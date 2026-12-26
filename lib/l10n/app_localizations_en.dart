@@ -427,4 +427,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportsMarginMissingCostNotice(int count) {
     return '$count sold item(s) missing cost price — set cost in Stock-In.';
   }
+
+  @override
+  String get navSuppliersTitle => 'Suppliers & CSV';
+
+  @override
+  String get suppliersCsvBtn => 'CSV Import / Export';
+
+  @override
+  String get suppliersRestockListBtn => 'Low-Stock List';
+
+  @override
+  String get suppliersEmptyMsg => 'No suppliers saved yet.';
+
+  @override
+  String get csvExportBtn => 'Export CSV';
+
+  @override
+  String get csvImportBtn => 'Import CSV';
+
+  @override
+  String get csvExportCopiedMsg =>
+      'Catalog CSV exported and copied to clipboard.';
+
+  @override
+  String csvImportSuccessMsg(int count) {
+    return 'Imported $count product(s) cleanly.';
+  }
 }

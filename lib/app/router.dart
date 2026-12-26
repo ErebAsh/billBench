@@ -14,6 +14,7 @@ import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
+import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
@@ -30,6 +31,7 @@ abstract final class AppRoutes {
   static const String products = '/products';
   static const String productForm = '/products/form';
   static const String stockIn = '/products/stock-in';
+  static const String suppliers = '/products/suppliers';
   static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
   static const String labelMaker = '/labels';
@@ -139,6 +141,9 @@ abstract final class AppRouter {
   static Future<T?> goToExpiryAlerts<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.expiryAlerts);
 
+  static Future<T?> goToSuppliers<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.suppliers);
+
   static Future<T?> goToLowStock<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.lowStock);
 
@@ -240,6 +245,7 @@ class _GuardedRouteHost extends ConsumerWidget {
           return StockInScreen(initialProductId: stockArgs?.initialProductId);
         }(),
       AppRoutes.expiryAlerts => const ExpiryAlertsScreen(),
+      AppRoutes.suppliers => const SuppliersScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
       AppRoutes.billing => const BillingScreen(),

@@ -883,6 +883,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} sold item(s) missing cost price — set cost in Stock-In.'**
   String reportsMarginMissingCostNotice(int count);
+
+  /// No description provided for @navSuppliersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers & CSV'**
+  String get navSuppliersTitle;
+
+  /// No description provided for @suppliersCsvBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV Import / Export'**
+  String get suppliersCsvBtn;
+
+  /// No description provided for @suppliersRestockListBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-Stock List'**
+  String get suppliersRestockListBtn;
+
+  /// No description provided for @suppliersEmptyMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'No suppliers saved yet.'**
+  String get suppliersEmptyMsg;
+
+  /// No description provided for @csvExportBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get csvExportBtn;
+
+  /// No description provided for @csvImportBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get csvImportBtn;
+
+  /// No description provided for @csvExportCopiedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog CSV exported and copied to clipboard.'**
+  String get csvExportCopiedMsg;
+
+  /// No description provided for @csvImportSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} product(s) cleanly.'**
+  String csvImportSuccessMsg(int count);
 }
 
 class _AppLocalizationsDelegate

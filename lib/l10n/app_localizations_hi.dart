@@ -426,4 +426,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String reportsMarginMissingCostNotice(int count) {
     return '$count बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।';
   }
+
+  @override
+  String get navSuppliersTitle => 'सप्लायर और CSV';
+
+  @override
+  String get suppliersCsvBtn => 'CSV इम्पोर्ट / एक्सपोर्ट';
+
+  @override
+  String get suppliersRestockListBtn => 'कम स्टॉक सूची';
+
+  @override
+  String get suppliersEmptyMsg => 'अभी तक कोई सप्लायर दर्ज नहीं है।';
+
+  @override
+  String get csvExportBtn => 'CSV एक्सपोर्ट';
+
+  @override
+  String get csvImportBtn => 'CSV इम्पोर्ट';
+
+  @override
+  String get csvExportCopiedMsg => 'कैटलॉग CSV कॉपी किया गया।';
+
+  @override
+  String csvImportSuccessMsg(int count) {
+    return '$count उत्पाद सफलतापूर्वक इम्पोर्ट हुए।';
+  }
 }

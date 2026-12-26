@@ -228,5 +228,21 @@
         "type": "int"
       }
     }
+  },
+
+  "navSuppliersTitle": "Suppliers & CSV",
+  "suppliersCsvBtn": "CSV Import / Export",
+  "suppliersRestockListBtn": "Low-Stock List",
+  "suppliersEmptyMsg": "No suppliers saved yet.",
+  "csvExportBtn": "Export CSV",
+  "csvImportBtn": "Import CSV",
+  "csvExportCopiedMsg": "Catalog CSV exported and copied to clipboard.",
+  "csvImportSuccessMsg": "Imported {count} product(s) cleanly.",
+  "@csvImportSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

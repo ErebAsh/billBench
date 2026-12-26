@@ -142,5 +142,14 @@
   "reportsMarginTitle": "अनुमानित सकल लाभ (मार्जिन)",
   "reportsMarginCoveredRevenue": "लागत वाले आइटम की बिक्री",
   "reportsMarginCostTotal": "अनुमानित खरीद लागत",
-  "reportsMarginMissingCostNotice": "{count} बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।"
+  "reportsMarginMissingCostNotice": "{count} बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।",
+
+  "navSuppliersTitle": "सप्लायर और CSV",
+  "suppliersCsvBtn": "CSV इम्पोर्ट / एक्सपोर्ट",
+  "suppliersRestockListBtn": "कम स्टॉक सूची",
+  "suppliersEmptyMsg": "अभी तक कोई सप्लायर दर्ज नहीं है।",
+  "csvExportBtn": "CSV एक्सपोर्ट",
+  "csvImportBtn": "CSV इम्पोर्ट",
+  "csvExportCopiedMsg": "कैटलॉग CSV कॉपी किया गया।",
+  "csvImportSuccessMsg": "{count} उत्पाद सफलतापूर्वक इम्पोर्ट हुए।"
 }
