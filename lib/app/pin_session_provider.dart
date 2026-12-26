@@ -2,14 +2,31 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/core/time/clock.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shared application clock provider (overridden with `FixedClock` in tests).
 final appClockProvider = Provider<AppClock>((Ref ref) => const SystemClock());
 
+/// Session-level override updated synchronously when first-run Setup completes.
+class ShopConfiguredSessionNotifier extends Notifier<bool?> {
+  @override
+  bool? build() => null;
+
+  void setConfigured(bool configured) {
+    state = configured;
+  }
+}
+
+final shopConfiguredSessionProvider =
+    NotifierProvider<ShopConfiguredSessionNotifier, bool?>(
+  ShopConfiguredSessionNotifier.new,
+);
+
 /// Indicates whether initial shop setup (`shop` table row) has been completed.
-/// Overridden once `ShopRepository` is wired in Stage 3.
-final shopConfiguredProvider = Provider<bool>((Ref ref) => false);
+final shopConfiguredProvider = Provider<bool>(
+  (Ref ref) => ref.watch(shopConfiguredSessionProvider) ?? false,
+);
 
 /// Async PIN verification callback overridden once `ShopRepository` / `PinHasher`
 /// are wired. Defaults to rejecting all inputs until configured.
@@ -145,4 +162,23 @@ class PinSessionNotifier extends Notifier<PinSessionState> {
 final pinSessionProvider =
     NotifierProvider<PinSessionNotifier, PinSessionState>(
   PinSessionNotifier.new,
+);
+
+/// Session-level locale override updated immediately on language switches.
+class AppLocaleNotifier extends Notifier<Locale?> {
+  @override
+  Locale? build() => null;
+
+  void setLanguageCode(String languageCode) {
+    state = Locale(languageCode == 'hi' ? 'hi' : 'en');
+  }
+}
+
+final appLocaleOverrideProvider = NotifierProvider<AppLocaleNotifier, Locale?>(
+  AppLocaleNotifier.new,
+);
+
+/// Resolved UI [Locale] driven by `shop.language` or session switch (`F18`).
+final appLocaleProvider = Provider<Locale>(
+  (Ref ref) => ref.watch(appLocaleOverrideProvider) ?? const Locale('en'),
 );

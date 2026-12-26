@@ -22,3 +22,6 @@ Always follow the authoritative specifications in [docs/](../../docs/) and [SECU
    - Store `shop.pin_hash` as a salted, slow hash; lock Khata, Reports, Bill Cancellation, and Backup Restore behind PIN.
    - Never persist audio recordings to disk, never log customer PII in error logs, and never include customer phone numbers or total khata dues in `#`-fragment Digital Bill URLs.
    - Keep pure business logic in `lib/core/` and `lib/domain/` outside Flutter widgets, and verify AGPL-3.0 compatibility before adding any `pub.dev` package, font, or icon.
+6. **Production-Grade UI Discipline (No AI-Generated UI Tropes):**
+   - **Never** use sparkle/magic icons (`✨`, `Icons.auto_awesome`), purple/indigo-pink neon gradients, glowing pill borders, decorative glassmorphism, or "AI-powered" buzzword labels anywhere in the app or `web_bill/`. Use crisp, utilitarian, daylight-readable Material 3 surfaces and standard retail/POS icons (`mic`, `qr_code_scanner`, `print`, `receipt_long`).
+   - **Minimal License Placement:** Do not show license labels (`AGPL-3.0`) on counter screens, Settings rows, printed labels, or customer Digital Bill receipts—display the license name solely inside `AboutScreen` and repository/package `LICENSE` files.

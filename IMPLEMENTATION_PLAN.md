@@ -35,7 +35,7 @@
 ### Phase 2: Design Tokens, Bright-Shop Theme & `48 dp` Touch Primitives
 - **Files:** `lib/app/tokens.dart`, `lib/app/theme.dart`, `lib/app/widgets/counter_button.dart`, `lib/app/widgets/kpi_card.dart`
 - **Coding Tasks:**
-  1. Implement `AppTokens` (`minTouchTarget = 48.0`, spacing scale, radii) and high-contrast daylight theme with bundled offline Noto Sans / Devanagari fonts.
+  1. Implement `AppTokens` (`minTouchTarget = 48.0`, spacing scale, radii) and a clean, utilitarian high-contrast daylight theme with bundled offline Noto Sans / Devanagari fonts—explicitly prohibiting sparkle icons, neon/purple-pink gradients, glowing borders, or AI-cliché styling.
   2. Build reusable `CounterButton` and `KpiCard` widgets enforcing `ConstrainedBox(minWidth: 48, minHeight: 48)`.
 - **Verification:** Widget test verifies primary interactive hit boxes measure `>= 48.0 × 48.0`.
 
@@ -363,16 +363,16 @@
 - **Files:** `web_bill/index.html`, `web_bill/styles.css`, `web_bill/app.js`, `web_bill/LICENSE`
 - **Coding Tasks:**
   1. Build standalone static web viewer decoding `window.location.hash.slice(1)` completely client-side (zero backend calls).
-  2. Render shop name prominently, **BillBench** header/footer (`B2`), itemized table, discount/total/payment summary, malformed-hash fallback, and visible payee verification warning (`SECURITY.md §3.3`).
+  2. Render shop name prominently, clean **BillBench** header/footer (`B2`, without license tags on receipts), itemized table, discount/total/payment summary, malformed-hash fallback, and visible payee verification warning (`SECURITY.md §3.3`).
 - **Verification:** Browser test loads sample `#`-fragment payload offline with zero network errors.
 
-### Phase 45: Customer Web UPI Button, Payment QR Fallback & PDF Download (`B3`, `B4`, `B5`)
+### Phase 45: Customer Web UPI Button, Floating Payment QR & Share PDF QR (`B3`, `B4`, `B5`)
 - **Files:** `web_bill/app.js`, `web_bill/vendor/`
 - **Coding Tasks:**
   1. Render **Pay ₹X by UPI** (`upi://pay?...`) button strictly when `upiDue > 0` (`B4`).
-  2. Render toggleable **Show Payment QR** (`B5`) encoding the exact `upi://pay` URI using a bundled AGPL-3.0 compatible JS QR library.
-  3. Implement **Download PDF** (`B3`) exporting/printing a clean bill matching the page.
-- **Verification:** Browser tests confirm `Pay` button visibility, QR render, and PDF export (`B3–B5`).
+  2. Render **Show Payment QR** (`B5`) opening a floating sheet with the exact `upi://pay` QR using a bundled AGPL-3.0 compatible JS QR library.
+  3. Implement **Share PDF** (`B3`) opening a floating QR sheet encoding the hosted `#`-fragment bill URL (so scanning with internet opens the bill in the scanner's phone browser with a **Download PDF** option) alongside a **Download PDF on This Phone** button.
+- **Verification:** Browser tests confirm `Pay` button visibility, both floating QR sheets (`15A`, `15B`), and client-side PDF export (`B3–B5`).
 
 ### Phase 46: In-App `ScanBillQrSheet` & 30+ Item File-Share Fallback (`B6`)
 - **Files:** `lib/features/billing/widgets/scan_bill_qr_sheet.dart`, `test/widget/scan_bill_qr_test.dart`

@@ -6,6 +6,12 @@ import 'dart:async';
 import 'package:billbench/app/pin_gate_view.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
+import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/bill_repository.dart';
+import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/dashboard_repository.dart';
+import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +52,15 @@ void main() {
         ProviderScope(
           overrides: [
             shopConfiguredProvider.overrideWithValue(true),
+            shopProfileProvider.overrideWithValue(
+              const AsyncData<ShopProfile?>(null),
+            ),
+            dashboardSummaryProvider.overrideWithValue(
+              const AsyncData<DashboardSummary>(DashboardSummary()),
+            ),
+            customersWithBalanceProvider.overrideWithValue(
+              const AsyncData<List<CustomerSummary>>(<CustomerSummary>[]),
+            ),
             pinVerifierProvider.overrideWithValue(
               (String pin) async => pin == '1234',
             ),
@@ -121,7 +136,7 @@ void main() {
 
       expect(find.text('Enter Shopkeeper PIN'), findsNothing);
       expect(
-        find.text('Customer balances and credit accounts'),
+        find.text('Total Shop Receivables'),
         findsOneWidget,
       );
     },
@@ -135,6 +150,21 @@ void main() {
         ProviderScope(
           overrides: [
             shopConfiguredProvider.overrideWithValue(true),
+            shopProfileProvider.overrideWithValue(
+              const AsyncData<ShopProfile?>(null),
+            ),
+            dashboardSummaryProvider.overrideWithValue(
+              const AsyncData<DashboardSummary>(DashboardSummary()),
+            ),
+            allProductsProvider.overrideWithValue(
+              const AsyncData<List<ProductRow>>(<ProductRow>[]),
+            ),
+            activeProductsProvider.overrideWithValue(
+              const AsyncData<List<ProductRow>>(<ProductRow>[]),
+            ),
+            billDetailProvider(42).overrideWithValue(
+              const AsyncData<SavedBillSummary?>(null),
+            ),
           ],
           child: BillBenchApp(navigatorKey: navKey),
         ),
@@ -142,26 +172,26 @@ void main() {
 
       final directRoutes = <({String expectedText, Future<void> Function() open})>[
         (
-          expectedText: 'Camera scan, voice draft, hold cart, and totals',
+          expectedText: 'Bill cart is empty',
           open: () => AppRouter.goToBilling(navKey.currentContext!),
         ),
         (
-          expectedText: 'Catalog search, stock counts, and aliases',
+          expectedText: 'No products added yet',
           open: () => AppRouter.goToProducts(navKey.currentContext!),
         ),
         (
-          expectedText: 'Barcode: 8901058001122',
+          expectedText: '8901058001122',
           open: () => AppRouter.goToProductForm(
             navKey.currentContext!,
             args: const ProductFormArgs(prefilledBarcode: '8901058001122'),
           ),
         ),
         (
-          expectedText: 'Weight-first and rupee-budget Code 128 labels',
+          expectedText: 'Add a product before printing labels',
           open: () => AppRouter.goToLabelMaker(navKey.currentContext!),
         ),
         (
-          expectedText: 'Discounts and Cash / UPI / Khata split tender',
+          expectedText: 'No items in cart to check out.',
           open: () => AppRouter.goToCheckout(navKey.currentContext!),
         ),
         (
@@ -172,15 +202,15 @@ void main() {
           ),
         ),
         (
-          expectedText: 'Language, printer, voice tally, and backups',
+          expectedText: 'SHOP & SECURITY',
           open: () => AppRouter.goToSettings(navKey.currentContext!),
         ),
         (
-          expectedText: 'A4 PDF and Bluetooth 50x25 mm thermal setup',
+          expectedText: 'A4 PDF Only Mode Active',
           open: () => AppRouter.goToPrinterSettings(navKey.currentContext!),
         ),
         (
-          expectedText: 'App version, privacy notice, and license info',
+          expectedText: 'GNU AGPL-3.0-or-later',
           open: () => AppRouter.goToAbout(navKey.currentContext!),
         ),
       ];

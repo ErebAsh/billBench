@@ -7,6 +7,9 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
+import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/dashboard_repository.dart';
+import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/main.dart';
 import 'package:billbench/services/security/pin_hasher.dart';
 import 'package:flutter/material.dart';
@@ -149,6 +152,15 @@ void main() {
         ProviderScope(
           overrides: [
             shopConfiguredProvider.overrideWithValue(true),
+            shopProfileProvider.overrideWithValue(
+              const AsyncData<ShopProfile?>(null),
+            ),
+            dashboardSummaryProvider.overrideWithValue(
+              const AsyncData<DashboardSummary>(DashboardSummary()),
+            ),
+            customersWithBalanceProvider.overrideWithValue(
+              const AsyncData<List<CustomerSummary>>(<CustomerSummary>[]),
+            ),
             pinVerifierProvider.overrideWithValue(
               (String pin) async => pin == '1234',
             ),
@@ -169,11 +181,13 @@ void main() {
 
       expect(find.text('Enter Shopkeeper PIN'), findsNothing);
       expect(
-        find.text('Customer balances and credit accounts'),
+        find.text('Total Shop Receivables'),
         findsOneWidget,
       );
 
-      // Simulate app moving to background (AppLifecycleState.paused) and resuming.
+      // Simulate app moving to background (inactive -> hidden -> paused) and resuming.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       expect(
         ProviderScope.containerOf(
@@ -182,6 +196,8 @@ void main() {
         isFalse,
       );
 
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
 

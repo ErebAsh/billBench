@@ -3,10 +3,11 @@
 
 import 'dart:async';
 
+import 'package:billbench/data/database/database_executor_factory.dart';
+import 'package:billbench/data/database/migrations.dart';
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/ledger_tables.dart';
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'app_database.g.dart';
@@ -18,7 +19,12 @@ bool get hasOpenAppDatabase => _hasOpenAppDatabase;
 
 /// Shared Riverpod provider for the local on-device Drift SQLite database.
 final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
-  final db = AppDatabase();
+  final executorFactory = ref.watch(sqliteExecutorFactoryProvider);
+  final db = AppDatabase(
+    executorFactory.openExecutor(
+      databaseName: AppDatabase.defaultDbName,
+    ),
+  );
   _hasOpenAppDatabase = true;
   ref.onDispose(() {
     _hasOpenAppDatabase = false;
@@ -46,24 +52,20 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
-  @override
-  int get schemaVersion => 1;
+  static const String defaultDbName = defaultDatabaseName;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-        },
-        beforeOpen: (OpeningDetails details) async {
-          await customStatement('PRAGMA foreign_keys = ON;');
-          await customStatement('PRAGMA journal_mode = WAL;');
-          await customStatement('PRAGMA synchronous = NORMAL;');
-          await customStatement('PRAGMA busy_timeout = 5000;');
-        },
-      );
+  int get schemaVersion => AppDatabaseMigrations.currentSchemaVersion;
+
+  @override
+  MigrationStrategy get migration =>
+      AppDatabaseMigrations.buildMigrationStrategy(this);
 
   /// Flushes pending WAL frames into the main SQLite file prior to backup or shutdown.
   Future<void> checkpointWal() => customStatement('PRAGMA wal_checkpoint(TRUNCATE);');
 
-  static QueryExecutor _openConnection() => driftDatabase(name: 'billbench');
+  static QueryExecutor _openConnection() =>
+      const UnencryptedDriftExecutorFactory().openExecutor(
+        databaseName: defaultDbName,
+      );
 }

@@ -349,7 +349,7 @@ BillBench runs on a shared counter phone (used by both the shop owner and family
 Customers want a clean digital receipt they can view, pay via UPI, or download as a PDF without installing an app—while BillBench Version 1 has no backend database to store or serve customer bills.
 
 ### Decision
-Compress the bill summary into the URL fragment after `#` pointing to a static AGPL-3.0 web page that decodes and renders the receipt entirely in the customer's browser. Exclude customer phone numbers and total khata dues from the payload, include a payment QR fallback alongside the UPI button, and fall back to file sharing for long bills (30+ items, `B6`).
+Compress the bill summary into the URL fragment after `#` pointing to a static AGPL-3.0 web page that decodes and renders the receipt entirely in the customer's browser. Exclude customer phone numbers and total khata dues from the payload, provide floating **Show Payment QR** (`B5`) and **Share PDF** (`B3`, opening the hosted `#`-fragment bill in the scanning phone's browser online with a **Download PDF** option) sheets alongside the UPI button, and fall back to file sharing for long bills (30+ items, `B6`).
 
 ### Consequences
 

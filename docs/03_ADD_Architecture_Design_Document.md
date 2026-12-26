@@ -305,7 +305,7 @@ Future<int> saveBill(CheckoutDraft draft) {
 
 1. **Client-Side Compression:** On **Scan bill**, the app serializes compact JSON (shop name, address, phone, UPI ID, bill no, date, items, discount, total, UPI due, khata added—**omitting customer phone and total khata due**), compresses it, and embeds it after `#` in a QR URL pointing to a static AGPL-3.0 web page.
 2. **Zero Server Payload:** Because browsers never transmit the URL `#` fragment in HTTP requests, no customer bill lines hit the static file server.
-3. **Interactive Customer Actions:** Renders shop branding prominently with BillBench header/footer, **Pay ₹X by UPI** deep-link button (when UPI amount > 0), fallback **Show payment QR**, and **Download PDF**.
+3. **Interactive Customer Actions:** Renders shop branding prominently with BillBench header/footer, **Pay ₹X by UPI** deep-link button (when UPI amount > 0), floating **Show payment QR**, and **Share PDF** (floating QR that opens the `#`-fragment bill in the scanner's browser online with a **Download PDF** option).
 4. **Long-Bill Fallback (`B6`):** When line count exceeds QR capacity (tested at 30 items), automatically offers PDF/text file sharing instead.
 
 ---

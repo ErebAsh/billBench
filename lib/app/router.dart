@@ -1,8 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_gate_view.dart';
+import 'package:billbench/features/billing/billing_screen.dart';
+import 'package:billbench/features/billing/checkout_screen.dart';
+import 'package:billbench/features/bills/bill_detail_screen.dart';
+import 'package:billbench/features/home/home_screen.dart';
+import 'package:billbench/features/khata/customer_ledger_screen.dart';
+import 'package:billbench/features/khata/khata_list_screen.dart';
+import 'package:billbench/features/labels/label_maker_screen.dart';
+import 'package:billbench/features/products/low_stock_screen.dart';
+import 'package:billbench/features/products/product_form_screen.dart';
+import 'package:billbench/features/products/products_screen.dart';
+import 'package:billbench/features/reports/reports_screen.dart';
+import 'package:billbench/features/settings/about_screen.dart';
+import 'package:billbench/features/settings/backup_settings_screen.dart';
+import 'package:billbench/features/settings/printer_settings_screen.dart';
+import 'package:billbench/features/settings/settings_screen.dart';
+import 'package:billbench/features/setup/setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +27,7 @@ abstract final class AppRoutes {
   static const String home = '/home';
   static const String products = '/products';
   static const String productForm = '/products/form';
+  static const String lowStock = '/products/low-stock';
   static const String labelMaker = '/labels';
   static const String billing = '/billing';
   static const String checkout = '/checkout';
@@ -27,10 +43,15 @@ abstract final class AppRoutes {
 
 /// Typed route arguments for [AppRoutes.productForm].
 class ProductFormArgs {
-  const ProductFormArgs({this.productId, this.prefilledBarcode});
+  const ProductFormArgs({
+    this.productId,
+    this.prefilledBarcode,
+    this.prefilledName,
+  });
 
   final int? productId;
   final String? prefilledBarcode;
+  final String? prefilledName;
 }
 
 /// Typed route arguments for [AppRoutes.billDetail].
@@ -94,6 +115,9 @@ abstract final class AppRouter {
         AppRoutes.productForm,
         arguments: args,
       );
+
+  static Future<T?> goToLowStock<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.lowStock);
 
   static Future<T?> goToLabelMaker<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.labelMaker);
@@ -178,142 +202,37 @@ class _GuardedRouteHost extends ConsumerWidget {
   Widget _resolveScreen(String? routeName, Object? args) {
     return switch (routeName) {
       AppRoutes.setup => _buildSetupScreen(),
-      AppRoutes.home => const AppShell(
-          title: 'BillBench',
-          automaticallyImplyLeading: false,
-          body: RoutePlaceholderBody(
-            screenTitle: 'Home',
-            subtitle: 'Shop launchpad and daily KPIs',
-          ),
-        ),
-      AppRoutes.products => const AppShell(
-          title: 'Products',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Products',
-            subtitle: 'Catalog search, stock counts, and aliases',
-          ),
-        ),
+      AppRoutes.home => const HomeScreen(),
+      AppRoutes.products => const ProductsScreen(),
       AppRoutes.productForm => () {
           final formArgs = args is ProductFormArgs ? args : null;
-          final label = formArgs?.productId == null
-              ? 'Add Product'
-              : 'Edit Product #${formArgs!.productId}';
-          return AppShell(
-            title: label,
-            body: RoutePlaceholderBody(
-              screenTitle: label,
-              subtitle: formArgs?.prefilledBarcode != null
-                  ? 'Barcode: ${formArgs!.prefilledBarcode}'
-                  : 'Product details, unit rate, and aliases',
-            ),
+          return ProductFormScreen(
+            productId: formArgs?.productId,
+            prefilledBarcode: formArgs?.prefilledBarcode,
+            prefilledName: formArgs?.prefilledName,
           );
         }(),
-      AppRoutes.labelMaker => const AppShell(
-          title: 'Label Maker',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Label Maker',
-            subtitle: 'Weight-first and rupee-budget Code 128 labels',
-          ),
-        ),
-      AppRoutes.billing => const AppShell(
-          title: 'New Bill',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Billing',
-            subtitle: 'Camera scan, voice draft, hold cart, and totals',
-          ),
-        ),
-      AppRoutes.checkout => const AppShell(
-          title: 'Checkout',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Checkout',
-            subtitle: 'Discounts and Cash / UPI / Khata split tender',
-          ),
-        ),
+      AppRoutes.lowStock => const LowStockScreen(),
+      AppRoutes.labelMaker => const LabelMakerScreen(),
+      AppRoutes.billing => const BillingScreen(),
+      AppRoutes.checkout => const CheckoutScreen(),
       AppRoutes.billDetail => () {
           final billArgs = args is BillDetailArgs ? args : null;
-          return AppShell(
-            title: billArgs != null
-                ? 'Bill #${billArgs.billId}'
-                : 'Bill Detail',
-            body: const RoutePlaceholderBody(
-              screenTitle: 'Bill Detail',
-              subtitle: 'Snapshot items, QR receipt, share, and cancellation',
-            ),
-          );
+          return BillDetailScreen(billId: billArgs?.billId);
         }(),
-      AppRoutes.khataList => const AppShell(
-          title: 'Khata',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Khata',
-            subtitle: 'Customer balances and credit accounts',
-          ),
-        ),
+      AppRoutes.khataList => const KhataListScreen(),
       AppRoutes.customerLedger => () {
           final ledgerArgs = args is CustomerLedgerArgs ? args : null;
-          return AppShell(
-            title: ledgerArgs != null
-                ? 'Customer #${ledgerArgs.customerId}'
-                : 'Customer Ledger',
-            body: const RoutePlaceholderBody(
-              screenTitle: 'Customer Ledger',
-              subtitle: 'Append-only entries, repayments, and itemized slip',
-            ),
-          );
+          return CustomerLedgerScreen(customerId: ledgerArgs?.customerId);
         }(),
-      AppRoutes.reports => const AppShell(
-          title: 'Reports',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Reports',
-            subtitle: 'Sales summary and daily cash closing',
-          ),
-        ),
-      AppRoutes.settings => const AppShell(
-          title: 'Settings',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Settings',
-            subtitle: 'Language, printer, voice tally, and backups',
-          ),
-        ),
-      AppRoutes.backupRestore => const AppShell(
-          title: 'Backup & Restore',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Backup & Restore',
-            subtitle: 'Password-encrypted export and restore',
-          ),
-        ),
-      AppRoutes.printerSettings => const AppShell(
-          title: 'Printer Settings',
-          body: RoutePlaceholderBody(
-            screenTitle: 'Printer Settings',
-            subtitle: 'A4 PDF and Bluetooth 50x25 mm thermal setup',
-          ),
-        ),
-      AppRoutes.about => const AppShell(
-          title: 'About BillBench',
-          body: RoutePlaceholderBody(
-            screenTitle: 'About BillBench',
-            subtitle: 'App version, privacy notice, and license info',
-          ),
-        ),
-      _ => const AppShell(
-          title: 'BillBench',
-          automaticallyImplyLeading: false,
-          body: RoutePlaceholderBody(
-            screenTitle: 'Home',
-            subtitle: 'Shop launchpad and daily KPIs',
-          ),
-        ),
+      AppRoutes.reports => const ReportsScreen(),
+      AppRoutes.settings => const SettingsScreen(),
+      AppRoutes.backupRestore => const BackupSettingsScreen(),
+      AppRoutes.printerSettings => const PrinterSettingsScreen(),
+      AppRoutes.about => const AboutScreen(),
+      _ => const HomeScreen(),
     };
   }
 
-  Widget _buildSetupScreen() {
-    return const AppShell(
-      title: 'BillBench Setup',
-      automaticallyImplyLeading: false,
-      body: RoutePlaceholderBody(
-        screenTitle: 'Shop Setup',
-        subtitle: 'Language, shop profile, UPI ID, and PIN',
-      ),
-    );
-  }
+  Widget _buildSetupScreen() => const SetupScreen();
 }

@@ -220,7 +220,7 @@ Version 1 is complete only when every **Must** requirement passes its acceptance
 | :--- | :--- | :--- |
 | **B1** | Bill QR opens the bill in a browser, with no app to install | Tested on both Android and iPhone |
 | **B2** | Shop name leads; BillBench branding appears in header and footer | Readable on a small screen and in exported PDF |
-| **B3** | Download PDF saves the bill when tapped | Generated PDF matches the web page |
+| **B3** | **Share PDF** opens a QR; scanning it (with internet) opens the bill in the scanner's browser with a **Download PDF** option | Generated PDF matches the web page; QR opens cleanly on Android & iPhone |
 | **B4** | Pay button opens a UPI app with payee and amount | Shown only when a UPI amount is due |
 | **B5** | Payment QR can be shown for paying from another phone | Displays same payee and amount as the button |
 | **B6** | Long bills fall back to file sharing | Tested with 30-item bills |

@@ -64,7 +64,7 @@
 
 ### Serverless Digital Bill Page (QR)
 - **Zero-App Customer Receipt:** After checkout, customers can scan a QR on the shopkeeper's screen to open a static, branded bill page in any mobile browser.
-- **Client-Side `#` Fragment Architecture:** Bill payload is compressed into the URL fragment (`#...`), which browsers never transmit to the server. Supports UPI deep-link payment, fallback payment QR, and PDF download (with file-share fallback for 30+ item bills).
+- **Client-Side `#` Fragment Architecture:** Bill payload is compressed into the URL fragment (`#...`), which browsers never transmit to the server. Supports UPI deep-link payment, floating **Show Payment QR**, and **Share PDF** (opens a scannable QR requiring internet that loads the bill in the scanner's phone browser with a **Download PDF** option, plus file-share fallback for 30+ item bills).
 
 ### Accessibility & Offline Resilience
 - **100% Offline Core:** Products, labels, billing, khata, stock, reports, and encrypted backups run without internet connectivity.
@@ -241,6 +241,7 @@ Full project specifications, technical records, and policies:
 | [Testing Strategy](docs/04_TST_Testing_Strategy.md) | `BB-TST-001` | 6-level test pyramid, `T1–T18` verification matrix, 50-phrase voice benchmark, and pilot evidence |
 | [Roadmap & Sprint Plan](docs/05_RPM_Project_Roadmap_Sprint_Plan.md) | `BB-RPM-001` | 27-phase solo developer execution plan across 5 stages, cost estimates, and release gates |
 | [Architecture Decision Records (ADRs)](docs/06_ADR_Architecture_Decision_Records.md) | `BB-ADR-001..012` | Formal decision records covering Flutter, Drift, integer paise, barcode IDs, UPI QR, and AGPL-3.0 |
+| [UI Wireframes & Screen Flows](docs/07_UI_Wireframes_And_Screen_Flows.md) | `BB-UI-001` | Complete mobile wireframes (all 12 screens, counter sheets, Icon Mode) & Digital Bill web view |
 | [Security & Privacy Policy](SECURITY.md) | `BB-SEC-001` | PIN protection, zero-recording voice policy, encrypted backups, and DPDP Rules 2025 alignment |
 
 ---

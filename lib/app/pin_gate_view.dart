@@ -4,36 +4,14 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
+import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Indicates whether initial shop setup (`shop` table row) has been completed.
-/// Overridden once `ShopRepository` is wired in Stage 3.
-final shopConfiguredProvider = Provider<bool>((Ref ref) => false);
-
-/// Async PIN verification callback overridden once `ShopRepository` / `PinHasher`
-/// are wired. Defaults to rejecting all inputs until configured.
-typedef PinVerifier = Future<bool> Function(String pin);
-
-final pinVerifierProvider = Provider<PinVerifier>(
-  (Ref ref) => (String _) async => false,
-);
-
-/// Tracks whether the shopkeeper PIN session is currently unlocked.
-class PinSessionNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void unlock() => state = true;
-
-  void lock() => state = false;
-}
-
-final pinSessionProvider = NotifierProvider<PinSessionNotifier, bool>(
-  PinSessionNotifier.new,
-);
+export 'package:billbench/app/pin_session_provider.dart';
 
 /// Utilitarian numeric PIN entry gate protecting sensitive routes (`Khata`,
 /// `Reports`, `Backup Restore`) per SECURITY.md §4.1.
@@ -90,32 +68,50 @@ class _PinGateViewState extends ConsumerState<PinGateView> {
       _errorMessage = null;
     });
 
-    final verifier = ref.read(pinVerifierProvider);
-    final ok = await verifier(_enteredPin);
+    final result = await ref
+        .read(pinSessionProvider.notifier)
+        .verifyAndUnlock(_enteredPin);
     if (!mounted) return;
 
-    if (ok) {
-      ref.read(pinSessionProvider.notifier).unlock();
-    } else {
-      setState(() {
-        _isVerifying = false;
-        _enteredPin = '';
-        _errorMessage = 'Incorrect PIN. Please try again.';
-      });
+    switch (result) {
+      case PinAttemptSuccess():
+        setState(() {
+          _isVerifying = false;
+          _enteredPin = '';
+        });
+      case PinAttemptWrongPin(:final cooldownSeconds):
+        final l10n = context.l10n;
+        setState(() {
+          _isVerifying = false;
+          _enteredPin = '';
+          _errorMessage = cooldownSeconds > 0
+              ? l10n.pinWaitSeconds(cooldownSeconds)
+              : l10n.pinWrong;
+        });
+      case PinAttemptLockedOut(:final remainingSeconds):
+        final l10n = context.l10n;
+        setState(() {
+          _isVerifying = false;
+          _enteredPin = '';
+          _errorMessage = l10n.pinLockedOutSeconds(remainingSeconds);
+        });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isUnlocked = ref.watch(pinSessionProvider);
+    final isUnlocked = ref.watch(
+      pinSessionProvider.select((PinSessionState s) => s.isUnlocked),
+    );
     if (isUnlocked) {
       return widget.protectedChild;
     }
 
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return AppShell(
-      title: 'Enter Shopkeeper PIN',
+      title: l10n.pinEnterTitle,
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           return SingleChildScrollView(
@@ -135,7 +131,7 @@ class _PinGateViewState extends ConsumerState<PinGateView> {
                       ),
                       const SizedBox(height: AppTokens.spaceSm),
                       Text(
-                        'Required to open: ${widget.destinationLabel}',
+                        l10n.pinRequiredToOpen(widget.destinationLabel),
                         style: textTheme.bodyLarge,
                         textAlign: TextAlign.center,
                       ),
@@ -179,7 +175,7 @@ class _PinGateViewState extends ConsumerState<PinGateView> {
                       Expanded(
                         child: CounterButton(
                           key: const ValueKey<String>('pin_cancel_btn'),
-                          label: 'Cancel',
+                          label: l10n.actionCancel,
                           variant: CounterButtonVariant.secondary,
                           expand: true,
                           onPressed: _isVerifying
@@ -191,7 +187,7 @@ class _PinGateViewState extends ConsumerState<PinGateView> {
                       Expanded(
                         child: CounterButton(
                           key: const ValueKey<String>('pin_unlock_btn'),
-                          label: 'Unlock',
+                          label: l10n.actionUnlock,
                           variant: CounterButtonVariant.primary,
                           expand: true,
                           isLoading: _isVerifying,

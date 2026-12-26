@@ -217,7 +217,7 @@ BillBench runs 100% locally on a single Android phone. All product catalogs, wei
 
 ### 3.6 Static Digital Bill Page (`B1–B6`)
 
-- **REQ-B1..B6:** Static AGPL-3.0 HTML/JS viewer decodes compressed bill data from the URL `#` fragment client-side (zero server transmission), shows shop name prominently with BillBench header/footer branding, renders **Pay by UPI** button (when UPI due > 0), fallback **Show payment QR**, and **Download PDF**. Bills with 30+ items fall back gracefully to file sharing (`B6`). Excludes customer phone numbers and total khata dues.
+- **REQ-B1..B6:** Static AGPL-3.0 HTML/JS viewer decodes compressed bill data from the URL `#` fragment client-side (zero server transmission), shows shop name prominently with BillBench header/footer branding, renders **Pay by UPI** button (when UPI due > 0), floating **Show payment QR**, and **Share PDF** (opens a scannable QR that, with internet, opens the bill in the scanning phone's browser with a **Download PDF** option). Bills with 30+ items fall back gracefully to file sharing (`B6`). Excludes customer phone numbers and total khata dues.
 
 ---
 
