@@ -5,6 +5,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/domain/reports/margin_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -141,6 +142,7 @@ class SalesReportSummary {
     this.khataRepaymentsUpiPaise = 0,
     this.topItems = const <TopSoldItem>[],
     this.bills = const <ReportBillEntry>[],
+    this.marginSummary = const MarginSummary(),
   });
 
   final ReportDateRange range;
@@ -155,6 +157,7 @@ class SalesReportSummary {
   final int khataRepaymentsUpiPaise;
   final List<TopSoldItem> topItems;
   final List<ReportBillEntry> bills;
+  final MarginSummary marginSummary;
 
   int get totalKhataRepaymentsPaise =>
       khataRepaymentsCashPaise + khataRepaymentsUpiPaise;
@@ -284,6 +287,33 @@ class ReportsRepository {
         )
         .get();
 
+    final marginLineRows = await db
+        .customSelect(
+          'SELECT bi.product_id AS product_id, '
+          'bi.name_snapshot AS item_name, '
+          "COALESCE(p.unit, 'piece') AS unit, "
+          'bi.qty AS qty, '
+          'bi.line_total_paise AS line_total_paise, '
+          'p.cost_paise AS cost_paise '
+          'FROM bill_items bi '
+          'INNER JOIN bills b ON b.id = bi.bill_id '
+          'LEFT JOIN products p ON p.id = bi.product_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ?;",
+          variables: dateVars,
+        )
+        .get();
+
+    final marginInputs = marginLineRows.map((QueryRow row) {
+      return SoldLineCostInput(
+        productId: row.read<int>('product_id'),
+        productName: row.read<String>('item_name'),
+        unit: ProductUnit.fromDbValue(row.read<String>('unit')),
+        qty: row.read<int>('qty'),
+        revenuePaise: row.read<int>('line_total_paise'),
+        unitCostPaise: row.readNullable<int>('cost_paise'),
+      );
+    }).toList(growable: false);
+
     final topItems = topItemRows.map((QueryRow row) {
       return TopSoldItem(
         productId: row.read<int>('product_id'),
@@ -318,6 +348,7 @@ class ReportsRepository {
       khataRepaymentsUpiPaise: repaymentRow.read<int>('repay_upi'),
       topItems: topItems,
       bills: bills,
+      marginSummary: MarginCalculator.compute(marginInputs),
     );
   }
 }

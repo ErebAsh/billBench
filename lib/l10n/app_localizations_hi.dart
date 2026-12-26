@@ -412,4 +412,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get expiryNoAlerts => 'अगले 14 दिनों में कोई एक्सपायरी बैच नहीं है।';
+
+  @override
+  String get reportsMarginTitle => 'अनुमानित सकल लाभ (मार्जिन)';
+
+  @override
+  String get reportsMarginCoveredRevenue => 'लागत वाले आइटम की बिक्री';
+
+  @override
+  String get reportsMarginCostTotal => 'अनुमानित खरीद लागत';
+
+  @override
+  String reportsMarginMissingCostNotice(int count) {
+    return '$count बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।';
+  }
 }

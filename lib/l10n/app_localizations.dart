@@ -859,6 +859,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expired or near-expiry batches within 14 days.'**
   String get expiryNoAlerts;
+
+  /// No description provided for @reportsMarginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Gross Margin'**
+  String get reportsMarginTitle;
+
+  /// No description provided for @reportsMarginCoveredRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Costed Sales Revenue'**
+  String get reportsMarginCoveredRevenue;
+
+  /// No description provided for @reportsMarginCostTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Cost'**
+  String get reportsMarginCostTotal;
+
+  /// No description provided for @reportsMarginMissingCostNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sold item(s) missing cost price — set cost in Stock-In.'**
+  String reportsMarginMissingCostNotice(int count);
 }
 
 class _AppLocalizationsDelegate

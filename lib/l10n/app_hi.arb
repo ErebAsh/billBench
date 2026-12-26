@@ -137,5 +137,10 @@
   "expiryStatusSoon": "{days} दिन शेष",
   "expiryWriteOffBtn": "बैच राइट-ऑफ करें",
   "expiryWriteOffSuccess": "{product} का {qty} स्टॉक राइट-ऑफ किया गया।",
-  "expiryNoAlerts": "अगले 14 दिनों में कोई एक्सपायरी बैच नहीं है।"
+  "expiryNoAlerts": "अगले 14 दिनों में कोई एक्सपायरी बैच नहीं है।",
+
+  "reportsMarginTitle": "अनुमानित सकल लाभ (मार्जिन)",
+  "reportsMarginCoveredRevenue": "लागत वाले आइटम की बिक्री",
+  "reportsMarginCostTotal": "अनुमानित खरीद लागत",
+  "reportsMarginMissingCostNotice": "{count} बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।"
 }

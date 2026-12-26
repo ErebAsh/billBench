@@ -216,5 +216,17 @@
       }
     }
   },
-  "expiryNoAlerts": "No expired or near-expiry batches within 14 days."
+  "expiryNoAlerts": "No expired or near-expiry batches within 14 days.",
+
+  "reportsMarginTitle": "Estimated Gross Margin",
+  "reportsMarginCoveredRevenue": "Costed Sales Revenue",
+  "reportsMarginCostTotal": "Estimated Cost",
+  "reportsMarginMissingCostNotice": "{count} sold item(s) missing cost price — set cost in Stock-In.",
+  "@reportsMarginMissingCostNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

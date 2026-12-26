@@ -10,6 +10,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/repositories/reports_repository.dart';
+import 'package:billbench/features/reports/margin_report_view.dart';
 import 'package:billbench/features/reports/widgets/daily_closing_sheet.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -305,6 +306,8 @@ class _ReportsBody extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: AppTokens.cardGap),
+        MarginReportView(summary: summary.marginSummary),
         const SizedBox(height: AppTokens.cardGap),
         _SectionCard(
           title: l10n.reportsTopItemsSold,

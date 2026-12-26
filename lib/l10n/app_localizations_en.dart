@@ -413,4 +413,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get expiryNoAlerts =>
       'No expired or near-expiry batches within 14 days.';
+
+  @override
+  String get reportsMarginTitle => 'Estimated Gross Margin';
+
+  @override
+  String get reportsMarginCoveredRevenue => 'Costed Sales Revenue';
+
+  @override
+  String get reportsMarginCostTotal => 'Estimated Cost';
+
+  @override
+  String reportsMarginMissingCostNotice(int count) {
+    return '$count sold item(s) missing cost price — set cost in Stock-In.';
+  }
 }
