@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icons/billbench_logo.png" alt="BillBench Logo" width="120" />
+
 <font size="6"><b>BillBench</b></font>
 
 <p><b>Offline Voice, Barcode &amp; Khata Counter for Small Shops</b></p>
