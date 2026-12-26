@@ -38,6 +38,49 @@ class _LegacyNineTableDb extends AppDatabase {
       );
 }
 
+class _PreV2V1Database extends AppDatabase {
+  _PreV2V1Database(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) async {
+          await m.createTable(shops);
+          await customStatement('''
+            CREATE TABLE products (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              local_name TEXT NULL,
+              unit TEXT NOT NULL DEFAULT 'pcs',
+              price_paise INTEGER NOT NULL CHECK (price_paise >= 0),
+              barcode TEXT NULL UNIQUE,
+              stock_qty INTEGER NOT NULL DEFAULT 0 CHECK (stock_qty >= 0),
+              low_stock_qty INTEGER NOT NULL DEFAULT 0 CHECK (low_stock_qty >= 0),
+              image_path TEXT NULL,
+              active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
+            );
+          ''');
+          await m.createTable(productAliases);
+          await m.createTable(labels);
+          await m.createTable(customers);
+          await m.createTable(bills);
+          await m.createTable(billItems);
+          await m.createTable(payments);
+          await m.createTable(khataEntries);
+          await m.createTable(stockMovements);
+          await m.createTable(dayClosings);
+          await m.createIndex(idxProductsActiveName);
+          await m.createIndex(idxBillsDate);
+          await m.createIndex(idxKhataCustomer);
+        },
+        beforeOpen: (_) async {
+          await customStatement('PRAGMA foreign_keys = ON;');
+        },
+      );
+}
+
 class _UpgradableTestDatabase extends AppDatabase {
   _UpgradableTestDatabase(
     super.executor, {
@@ -235,11 +278,14 @@ void main() {
     'runs sequential step-by-step v1 -> v2 -> v3 upgrade while preserving v1 rows and paise sums',
     () async {
       final dbFile = File('${tempDir.path}/v1_to_v3.sqlite');
-      final v1Db = AppDatabase(NativeDatabase(dbFile));
+      final v1Db = _UpgradableTestDatabase(
+        NativeDatabase(dbFile),
+        targetVersion: 1,
+      );
       late int customerId;
 
       try {
-        expect(v1Db.schemaVersion, AppDatabaseMigrations.currentSchemaVersion);
+        expect(v1Db.schemaVersion, 1);
 
         await v1Db.into(v1Db.shops).insert(
               ShopsCompanion.insert(
@@ -476,6 +522,142 @@ void main() {
         );
       } finally {
         await db.close();
+      }
+    },
+  );
+
+  test(
+    'upgrades real pre-v2 database to v2 preserving rows and adding purchase tables and cost_paise',
+    () async {
+      final dbFile = File('${tempDir.path}/real_v1_to_v2.sqlite');
+      final v1Db = _PreV2V1Database(NativeDatabase(dbFile));
+      late int productId;
+      late int customerId;
+
+      try {
+        expect(await _readUserVersion(v1Db), 1);
+
+        final v1Columns = await v1Db
+            .customSelect('PRAGMA table_info(products);')
+            .get();
+        expect(
+          v1Columns.map((row) => row.read<String>('name')).contains('cost_paise'),
+          isFalse,
+        );
+        final v1Tables = await _readUserTables(v1Db);
+        expect(v1Tables.contains('suppliers'), isFalse);
+        expect(v1Tables.contains('purchase_entries'), isFalse);
+
+        await v1Db.into(v1Db.shops).insert(
+              ShopsCompanion.insert(
+                id: const Value<int>(1),
+                name: 'Verma Kirana',
+              ),
+            );
+        productId = await v1Db.into(v1Db.products).insert(
+              ProductsCompanion.insert(
+                name: 'Mustard Oil 1L',
+                unit: 'litre',
+                pricePaise: 17500,
+                stockQty: const Value<int>(14),
+              ),
+            );
+        customerId = await v1Db.into(v1Db.customers).insert(
+              CustomersCompanion.insert(name: 'Ramesh Prasad'),
+            );
+        final billId = await v1Db.into(v1Db.bills).insert(
+              BillsCompanion.insert(
+                billNo: 'INV-2026-0201',
+                createdAt: '2026-12-06T11:00:00Z',
+                customerId: Value<int?>(customerId),
+                subtotalPaise: 35000,
+                totalPaise: 35000,
+              ),
+            );
+        await v1Db.into(v1Db.khataEntries).insert(
+              KhataEntriesCompanion.insert(
+                customerId: customerId,
+                billId: Value<int?>(billId),
+                amountPaise: 35000,
+                createdAt: '2026-12-06T11:00:00Z',
+              ),
+            );
+      } finally {
+        await v1Db.close();
+      }
+
+      final v2Db = AppDatabase(NativeDatabase(dbFile));
+      try {
+        expect(await _readUserVersion(v2Db), AppDatabaseMigrations.currentSchemaVersion);
+        expect(v2Db.schemaVersion, 2);
+
+        final v2Columns = await v2Db
+            .customSelect('PRAGMA table_info(products);')
+            .get();
+        expect(
+          v2Columns.map((row) => row.read<String>('name')).contains('cost_paise'),
+          isTrue,
+        );
+
+        final tables = await _readUserTables(v2Db);
+        expect(
+          tables,
+          containsAll(<String>['suppliers', 'purchase_entries']),
+        );
+
+        final indexes = await _readUserIndexes(v2Db);
+        expect(
+          indexes,
+          containsAll(<String>[
+            'idx_purchase_entries_product',
+            'idx_purchase_entries_supplier',
+            'idx_purchase_entries_expiry',
+          ]),
+        );
+
+        final product = await v2Db.select(v2Db.products).getSingle();
+        expect(product.id, productId);
+        expect(product.name, 'Mustard Oil 1L');
+        expect(product.pricePaise, 17500);
+        expect(product.costPaise, isNull);
+        expect(product.stockQty, 14);
+
+        final khataSumRow = await v2Db
+            .customSelect('SELECT SUM(amount_paise) AS balance FROM khata_entries;')
+            .getSingle();
+        expect(khataSumRow.read<int>('balance'), 35000);
+
+        final supplierId = await v2Db.into(v2Db.suppliers).insert(
+              SuppliersCompanion.insert(
+                name: 'Metro Wholesale',
+                phone: const Value<String?>('9876543210'),
+              ),
+            );
+        await v2Db.into(v2Db.purchaseEntries).insert(
+              PurchaseEntriesCompanion.insert(
+                supplierId: Value<int?>(supplierId),
+                productId: productId,
+                qty: 20,
+                costPaise: 15200,
+                expiryDate: const Value<String?>('2027-06-30'),
+                createdAt: '2026-12-06T12:00:00Z',
+              ),
+            );
+
+        final purchases = await v2Db.select(v2Db.purchaseEntries).get();
+        expect(purchases, hasLength(1));
+        expect(purchases.single.costPaise, 15200);
+        expect(purchases.single.expiryDate, '2027-06-30');
+
+        // Re-running v2 upgrade step must remain safe and idempotent.
+        await AppDatabaseMigrations.steps[2]!(v2Db.createMigrator(), v2Db);
+
+        expect(
+          await v2Db.customSelect('PRAGMA foreign_key_check;').get(),
+          isEmpty,
+        );
+      } finally {
+        await v2Db.close();
       }
     },
   );

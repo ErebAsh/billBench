@@ -33,11 +33,39 @@ abstract final class AppDatabaseMigrations {
     if (!hasCostPaise) {
       await migrator.addColumn(appDb.products, appDb.products.costPaise);
     }
-    await migrator.createTable(appDb.suppliers);
-    await migrator.createTable(appDb.purchaseEntries);
-    await migrator.createIndex(appDb.idxPurchaseEntriesProduct);
-    await migrator.createIndex(appDb.idxPurchaseEntriesSupplier);
-    await migrator.createIndex(appDb.idxPurchaseEntriesExpiry);
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('suppliers', 'purchase_entries');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('suppliers')) {
+      await migrator.createTable(appDb.suppliers);
+    }
+    if (!tableNames.contains('purchase_entries')) {
+      await migrator.createTable(appDb.purchaseEntries);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_purchase_entries_product', 'idx_purchase_entries_supplier', 'idx_purchase_entries_expiry');",
+        )
+        .get();
+    final indexNames = existingIndexes
+        .map((QueryRow row) => row.read<String>('name'))
+        .toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_purchase_entries_product', appDb.idxPurchaseEntriesProduct),
+      ('idx_purchase_entries_supplier', appDb.idxPurchaseEntriesSupplier),
+      ('idx_purchase_entries_expiry', appDb.idxPurchaseEntriesExpiry),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
   }
 
   /// Builds Drift's [MigrationStrategy] with step-by-step upgrade routing and
