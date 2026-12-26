@@ -41,6 +41,8 @@ class ProductUpsertInput {
     this.localName,
     required this.unit,
     required this.pricePaise,
+    this.costPaise,
+    this.clearCostPaise = false,
     this.barcode,
     this.stockQty,
     this.lowStockQty = 0,
@@ -53,6 +55,8 @@ class ProductUpsertInput {
   final String? localName;
   final ProductUnit unit;
   final int pricePaise;
+  final int? costPaise;
+  final bool clearCostPaise;
   final String? barcode;
   final int? stockQty;
   final int lowStockQty;
@@ -166,6 +170,9 @@ class ProductRepository {
     if (input.pricePaise < 0) {
       throw const ValidationFailure('Product price cannot be negative.');
     }
+    if (input.costPaise != null && input.costPaise! < 0) {
+      throw const ValidationFailure('Product cost price cannot be negative.');
+    }
     if (input.stockQty != null && input.stockQty! < 0) {
       throw const ValidationFailure('Stock quantity cannot be negative.');
     }
@@ -198,6 +205,7 @@ class ProductRepository {
                   localName: Value<String?>(cleanLocalName),
                   unit: input.unit.dbValue,
                   pricePaise: input.pricePaise,
+                  costPaise: Value<int?>(input.costPaise),
                   barcode: Value<String?>(cleanBarcode),
                   stockQty: Value<int>(openingStock),
                   lowStockQty: Value<int>(input.lowStockQty),
@@ -227,6 +235,9 @@ class ProductRepository {
 
         final nextStock = input.stockQty ?? existing.stockQty;
         final stockDelta = nextStock - existing.stockQty;
+        final nextCostPaise = input.clearCostPaise
+            ? null
+            : (input.costPaise ?? existing.costPaise);
 
         final update = db.update(db.products)
           ..where(($ProductsTable t) => t.id.equals(existing.id));
@@ -236,6 +247,7 @@ class ProductRepository {
             localName: Value<String?>(cleanLocalName),
             unit: Value<String>(input.unit.dbValue),
             pricePaise: Value<int>(input.pricePaise),
+            costPaise: Value<int?>(nextCostPaise),
             barcode: Value<String?>(cleanBarcode),
             stockQty: Value<int>(nextStock),
             lowStockQty: Value<int>(input.lowStockQty),
@@ -459,6 +471,7 @@ class ProductRepository {
         localName: row.read<String?>('local_name'),
         unit: row.read<String>('unit'),
         pricePaise: row.read<int>('price_paise'),
+        costPaise: row.readNullable<int>('cost_paise'),
         barcode: row.read<String?>('barcode'),
         stockQty: row.read<int>('stock_qty'),
         lowStockQty: row.read<int>('low_stock_qty'),
