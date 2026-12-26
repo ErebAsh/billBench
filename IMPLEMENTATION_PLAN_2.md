@@ -20,6 +20,18 @@
 
 ---
 
+## Team Work Division (15 Phases Each)
+
+| Owner | Phases (15 each) | Primary Ownership |
+| :--- | :--- | :--- |
+| **Himanshu** | **56–68, 95, 98, 100** | Security, SQLCipher Encryption, Backups, CI Security Gate & V2.0 Release |
+| **Indrajit** | **69–81, 97, 99** | Suppliers, Stock-In, Expiry, Margin, Khata Reminders, Profiling & Pilot |
+| **Chirag** | **82–94, 96** | Voice V2, Cart Crash Recovery, Thermal Print Queue, Daylight UI, l10n & Fuzzing |
+
+> **Handoff Rule:** Merge **Phase 58** (SQLCipher + Drift migration v1→v2) before Indrajit (**Phase 69**) and Chirag (**Phase 84**) add new Drift tables.
+
+---
+
 ## Stage 10: Database Encryption & Keystore Hardening (Phases 56–62)
 
 ### Phase 56: SQLCipher / `sqlite3mc` Native Integration
