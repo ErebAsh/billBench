@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
@@ -469,16 +470,40 @@ class CustomerLedgerScreen extends ConsumerWidget {
   }
 }
 
-class _LedgerEntryCard extends StatelessWidget {
+class _LedgerEntryCard extends ConsumerWidget {
   const _LedgerEntryCard({required this.detail});
 
   final KhataLedgerEntryDetail detail;
 
+  Future<void> _editNote(BuildContext context, WidgetRef ref) async {
+    final entry = detail.entry;
+    final updatedNote = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return _EntryNoteDialog(initialNote: entry.note ?? '');
+      },
+    );
+    if (updatedNote == null || !context.mounted) return;
+
+    try {
+      await ref.read(khataRepositoryProvider).updateEntryNote(
+            entryId: entry.id,
+            note: updatedNote,
+          );
+    } on AppFailure catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final entry = detail.entry;
     final isPositive = entry.amountPaise > 0;
+    final canOpenBill = entry.billId != null;
     final datePart = entry.createdAt.length >= 10
         ? entry.createdAt.substring(0, 10)
         : entry.createdAt;
@@ -495,58 +520,198 @@ class _LedgerEntryCard extends StatelessWidget {
       title = '$datePart • ${entry.note ?? 'Adjustment'}';
     }
 
+    final noteText = entry.note?.trim() ?? '';
+    final defaultRepaymentNote = detail.paymentMethod == 'upi'
+        ? 'UPI Repayment'
+        : (detail.paymentMethod == 'cash' ? 'Cash Repayment' : '');
+    final showNote = noteText.isNotEmpty &&
+        (detail.billNo != null ||
+            (detail.paymentMethod != null && noteText != defaultRepaymentNote));
+
     final sign = isPositive ? '+' : '-';
     final amountLabel = '$sign${PaiseFormatter.format(entry.amountPaise.abs())}';
 
-    return Container(
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+      child: InkWell(
+        key: ValueKey<String>('ledger_entry_card_${entry.id}'),
         borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+        onTap: canOpenBill
+            ? () => unawaited(
+                  AppRouter.goToBillDetail(
+                    context,
+                    args: BillDetailArgs(billId: entry.billId!),
                   ),
-                ),
+                )
+            : null,
+        child: Container(
+          padding: const EdgeInsets.all(AppTokens.spaceMd),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+            border: Border.all(
+              color: AppColors.borderSubtle,
+              width: AppTokens.borderWidth,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Text(
+                    amountLabel,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: isPositive ? AppColors.warning : AppColors.primary,
+                    ),
+                  ),
+                  if (canOpenBill) ...[
+                    const SizedBox(width: AppTokens.spaceXs),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(width: AppTokens.spaceSm),
-              Text(
-                amountLabel,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: isPositive ? AppColors.warning : AppColors.primary,
+              if (detail.billItems.isNotEmpty) ...[
+                const SizedBox(height: AppTokens.spaceXs),
+                for (final item in detail.billItems)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '• ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) — ${PaiseFormatter.format(item.lineTotalPaise)}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+              ],
+              if (showNote) ...[
+                const SizedBox(height: AppTokens.spaceXs),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(
+                        Icons.sticky_note_2_outlined,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceXs),
+                    Expanded(
+                      child: Text(
+                        noteText,
+                        key: ValueKey<String>('ledger_entry_note_${entry.id}'),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+              ],
+              const SizedBox(height: AppTokens.spaceXs),
+              Wrap(
+                spacing: AppTokens.spaceSm,
+                runSpacing: AppTokens.spaceXs,
+                children: [
+                  if (canOpenBill)
+                    TextButton.icon(
+                      key: ValueKey<String>('ledger_view_bill_btn_${entry.id}'),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: () => unawaited(
+                        AppRouter.goToBillDetail(
+                          context,
+                          args: BillDetailArgs(billId: entry.billId!),
+                        ),
+                      ),
+                      icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                      label: const Text('View Bill'),
+                    ),
+                  TextButton.icon(
+                    key: ValueKey<String>('ledger_edit_note_btn_${entry.id}'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => unawaited(_editNote(context, ref)),
+                    icon: const Icon(Icons.edit_note_outlined, size: 18),
+                    label: Text(noteText.isEmpty ? 'Add Note' : 'Edit Note'),
+                  ),
+                ],
               ),
             ],
           ),
-          if (detail.billItems.isNotEmpty) ...[
-            const SizedBox(height: AppTokens.spaceXs),
-            for (final item in detail.billItems)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  '• ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) — ${PaiseFormatter.format(item.lineTotalPaise)}',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-          ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _EntryNoteDialog extends StatefulWidget {
+  const _EntryNoteDialog({required this.initialNote});
+
+  final String initialNote;
+
+  @override
+  State<_EntryNoteDialog> createState() => _EntryNoteDialogState();
+}
+
+class _EntryNoteDialogState extends State<_EntryNoteDialog> {
+  late final TextEditingController _noteController = TextEditingController(
+    text: widget.initialNote,
+  );
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const ValueKey<String>('entry_note_dialog'),
+      title: const Text('Dispute-Proof Entry Note'),
+      content: TextField(
+        key: const ValueKey<String>('entry_note_input'),
+        controller: _noteController,
+        autofocus: true,
+        maxLength: 240,
+        maxLines: 3,
+        decoration: const InputDecoration(
+          labelText: 'Note',
+          hintText: 'e.g. Picked up by son Rajesh / Paid via GPay',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          key: const ValueKey<String>('entry_note_save_btn'),
+          onPressed: () => Navigator.of(context).pop(_noteController.text),
+          child: const Text('Save Note'),
+        ),
+      ],
     );
   }
 }
@@ -574,6 +739,7 @@ class _RepaymentDialog extends StatefulWidget {
 
 class _RepaymentDialogState extends State<_RepaymentDialog> {
   final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _noteController = TextEditingController();
   String _method = 'cash';
   bool _busy = false;
   String? _error;
@@ -581,6 +747,7 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
   @override
   void dispose() {
     _amountController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -621,6 +788,7 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
         customerId: widget.customerId,
         amountPaise: amountPaise,
         method: _method,
+        note: _noteController.text,
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -690,6 +858,16 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
               decoration: InputDecoration(
                 labelText: 'Amount Received (₹)',
                 errorText: _error,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            TextField(
+              key: const ValueKey<String>('repayment_note_input'),
+              controller: _noteController,
+              maxLength: 240,
+              decoration: const InputDecoration(
+                labelText: 'Note (Optional)',
+                hintText: 'e.g. Paid via son / GPay ref',
               ),
             ),
           ],

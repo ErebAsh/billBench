@@ -275,6 +275,41 @@ class KhataRepository {
     });
   }
 
+  /// Updates only the dispute-proof text [note] on an existing ledger row
+  /// without mutating immutable accounting amounts or references.
+  Future<KhataEntryRow> updateEntryNote({
+    required int entryId,
+    required String note,
+  }) async {
+    final trimmed = note.trim();
+    if (trimmed.length > 240) {
+      throw const ValidationFailure(
+        'Entry note must be 240 characters or fewer.',
+      );
+    }
+
+    return db.transaction<KhataEntryRow>(() async {
+      final existing = await (db.select(db.khataEntries)
+            ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
+          .getSingleOrNull();
+      if (existing == null) {
+        throw StorageFailure('Khata entry #$entryId was not found.');
+      }
+
+      await (db.update(db.khataEntries)
+            ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
+          .write(
+        KhataEntriesCompanion(
+          note: Value<String?>(trimmed.isEmpty ? null : trimmed),
+        ),
+      );
+
+      return (db.select(db.khataEntries)
+            ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
+          .getSingle();
+    });
+  }
+
   /// Formats a human-readable itemized Khata statement & optional UPI reminder (`U4`, `U6`, `T18`).
   static String buildItemizedSlipText(
     CustomerLedgerSnapshot ledger, {
@@ -316,6 +351,17 @@ class KhataRepository {
             '   • ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) '
             '${PaiseFormatter.format(item.lineTotalPaise)}',
           );
+        }
+
+        final noteText = detail.entry.note?.trim() ?? '';
+        final defaultRepaymentNote = detail.paymentMethod == 'upi'
+            ? 'UPI Repayment'
+            : (detail.paymentMethod == 'cash' ? 'Cash Repayment' : '');
+        if (noteText.isNotEmpty &&
+            (detail.billNo != null ||
+                (detail.paymentMethod != null &&
+                    noteText != defaultRepaymentNote))) {
+          buffer.writeln('   Note: $noteText');
         }
       }
     }
