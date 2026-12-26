@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/data/database/app_database.dart';
 import 'package:drift/drift.dart';
 
 /// Signature for a single incremental schema upgrade targeting version `N`
@@ -13,11 +14,31 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version for the 11-table V1 schema.
-  static const int currentSchemaVersion = 1;
+  /// Active production schema version including V2 purchase & expiry tables.
+  static const int currentSchemaVersion = 2;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
-  static const Map<int, MigrationStep> steps = <int, MigrationStep>{};
+  static const Map<int, MigrationStep> steps = <int, MigrationStep>{
+    2: _upgradeToV2,
+  };
+
+  static Future<void> _upgradeToV2(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final columns = await db.customSelect('PRAGMA table_info(products);').get();
+    final hasCostPaise =
+        columns.any((QueryRow row) => row.read<String>('name') == 'cost_paise');
+    if (!hasCostPaise) {
+      await migrator.addColumn(appDb.products, appDb.products.costPaise);
+    }
+    await migrator.createTable(appDb.suppliers);
+    await migrator.createTable(appDb.purchaseEntries);
+    await migrator.createIndex(appDb.idxPurchaseEntriesProduct);
+    await migrator.createIndex(appDb.idxPurchaseEntriesSupplier);
+    await migrator.createIndex(appDb.idxPurchaseEntriesExpiry);
+  }
 
   /// Builds Drift's [MigrationStrategy] with step-by-step upgrade routing and
   /// WAL / foreign-key PRAGMAs applied on every database open.
