@@ -165,4 +165,149 @@ class PurchaseRepository {
       );
     }
   }
+
+  /// Creates a new supplier when `input.id == null` or updates an existing one.
+  Future<SupplierRow> upsertSupplier(SupplierUpsertInput input) async {
+    final cleanName = input.name.trim();
+    if (cleanName.isEmpty) {
+      throw const ValidationFailure('Supplier name is required.');
+    }
+    final cleanPhone = _normalizeOptionalText(input.phone);
+    final cleanNotes = _normalizeOptionalText(input.notes);
+
+    return db.transaction<SupplierRow>(() async {
+      final supplierId = input.id;
+      if (supplierId == null) {
+        final insertedId = await db.into(db.suppliers).insert(
+              SuppliersCompanion.insert(
+                name: cleanName,
+                phone: Value<String?>(cleanPhone),
+                notes: Value<String?>(cleanNotes),
+              ),
+            );
+        return (db.select(db.suppliers)
+              ..where(($SuppliersTable t) => t.id.equals(insertedId)))
+            .getSingle();
+      }
+
+      final existing = await getSupplierById(supplierId);
+      if (existing == null) {
+        throw StorageFailure('Supplier #$supplierId was not found.');
+      }
+
+      await (db.update(db.suppliers)
+            ..where(($SuppliersTable t) => t.id.equals(supplierId)))
+          .write(
+        SuppliersCompanion(
+          name: Value<String>(cleanName),
+          phone: Value<String?>(cleanPhone),
+          notes: Value<String?>(cleanNotes),
+        ),
+      );
+
+      return (db.select(db.suppliers)
+            ..where(($SuppliersTable t) => t.id.equals(supplierId)))
+          .getSingle();
+    });
+  }
+
+  /// Fetches a single [SupplierRow] by [supplierId], or `null` if absent.
+  Future<SupplierRow?> getSupplierById(int supplierId) {
+    final query = db.select(db.suppliers)
+      ..where(($SuppliersTable t) => t.id.equals(supplierId));
+    return query.getSingleOrNull();
+  }
+
+  SimpleSelectStatement<$SuppliersTable, SupplierRow> _buildSuppliersQuery(
+    String searchQuery,
+  ) {
+    final query = db.select(db.suppliers);
+    final trimmed = searchQuery.trim().toLowerCase();
+    if (trimmed.isNotEmpty) {
+      final pattern = '%$trimmed%';
+      query.where(
+        ($SuppliersTable t) =>
+            t.name.lower().like(pattern) | t.phone.lower().like(pattern),
+      );
+    }
+    query.orderBy(<OrderingTerm Function($SuppliersTable)>[
+      ($SuppliersTable t) => OrderingTerm.asc(t.name),
+      ($SuppliersTable t) => OrderingTerm.asc(t.id),
+    ]);
+    return query;
+  }
+
+  /// Watches saved suppliers ordered alphabetically, optionally filtered by [searchQuery].
+  Stream<List<SupplierRow>> watchSuppliers({String searchQuery = ''}) {
+    return _buildSuppliersQuery(searchQuery).watch();
+  }
+
+  /// Loads saved suppliers once, optionally filtered by [searchQuery].
+  Future<List<SupplierRow>> listSuppliers({String searchQuery = ''}) {
+    return _buildSuppliersQuery(searchQuery).get();
+  }
+
+  Selectable<QueryRow> _buildSupplierSummaryStatement({
+    String searchQuery = '',
+  }) {
+    final trimmed = searchQuery.trim().toLowerCase();
+    final variables = <Variable<Object>>[];
+    final whereClause = StringBuffer();
+    if (trimmed.isNotEmpty) {
+      final pattern = '%$trimmed%';
+      whereClause.write(
+        ' WHERE LOWER(s.name) LIKE ? OR LOWER(COALESCE(s.phone, \'\')) LIKE ?',
+      );
+      variables
+        ..add(Variable.withString(pattern))
+        ..add(Variable.withString(pattern));
+    }
+
+    return db.customSelect(
+      'SELECT s.id, s.name, s.phone, s.notes, '
+      'CAST(COUNT(pe.id) AS INTEGER) AS purchase_count, '
+      'CAST(COALESCE(SUM(pe.qty * pe.cost_paise), 0) AS INTEGER) AS total_spend_paise, '
+      'MAX(pe.created_at) AS last_purchase_at '
+      'FROM suppliers s '
+      'LEFT JOIN purchase_entries pe ON pe.supplier_id = s.id'
+      '$whereClause '
+      'GROUP BY s.id, s.name, s.phone, s.notes '
+      'ORDER BY total_spend_paise DESC, LOWER(s.name) ASC, s.id ASC;',
+      variables: variables,
+      readsFrom: <TableInfo<Table, Object?>>{db.suppliers, db.purchaseEntries},
+    );
+  }
+
+  SupplierSummary _mapSupplierSummary(QueryRow row) {
+    return SupplierSummary(
+      supplier: SupplierRow(
+        id: row.read<int>('id'),
+        name: row.read<String>('name'),
+        phone: row.readNullable<String>('phone'),
+        notes: row.readNullable<String>('notes'),
+      ),
+      purchaseCount: row.read<int>('purchase_count'),
+      totalSpendPaise: row.read<int>('total_spend_paise'),
+      lastPurchaseAt: row.readNullable<String>('last_purchase_at'),
+    );
+  }
+
+  /// Watches suppliers paired with integer-paise spend and entry counts.
+  Stream<List<SupplierSummary>> watchSupplierSummaries({
+    String searchQuery = '',
+  }) {
+    return _buildSupplierSummaryStatement(searchQuery: searchQuery)
+        .watch()
+        .map((List<QueryRow> rows) => rows.map(_mapSupplierSummary).toList());
+  }
+
+  /// Loads suppliers paired with integer-paise spend and entry counts once.
+  Future<List<SupplierSummary>> listSupplierSummaries({
+    String searchQuery = '',
+  }) async {
+    final rows = await _buildSupplierSummaryStatement(
+      searchQuery: searchQuery,
+    ).get();
+    return rows.map(_mapSupplierSummary).toList(growable: false);
+  }
 }
