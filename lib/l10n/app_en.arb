@@ -1,0 +1,129 @@
+{
+  "@@locale": "en",
+  "appTitle": "BillBench",
+  "@appTitle": { "description": "Application name" },
+
+  "homeSectionTitle": "Home",
+  "homeTodaySale": "Today Sale",
+  "homeTotalDue": "Total Due",
+  "homeLowStock": "Low Stock",
+  "homeNewBill": "New Bill",
+  "homeNewBillSub": "Scan / Voice",
+  "homeLabels": "Labels",
+  "homeLabelsSub": "Weigh & Print",
+  "homeKhata": "Khata",
+  "homeKhataSub": "PIN Locked",
+  "homeProducts": "Products",
+  "homeProductsSub": "Catalog / Stock",
+  "homeReportsTooltip": "Reports",
+  "homeSettingsTooltip": "Settings",
+  "homeBackupOverdue": "Backup overdue ({days} days)",
+  "@homeBackupOverdue": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "homeBackupNow": "Backup Now",
+
+  "pinEnterTitle": "Enter Shopkeeper PIN",
+  "pinRequiredToOpen": "Required to open: {destination}",
+  "@pinRequiredToOpen": {
+    "placeholders": {
+      "destination": { "type": "String" }
+    }
+  },
+  "pinWrong": "Incorrect PIN. Please try again.",
+  "pinWaitSeconds": "Incorrect PIN. Wait {seconds}s before retrying.",
+  "@pinWaitSeconds": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "pinLockedOutSeconds": "Too many wrong attempts. Try again in {seconds}s.",
+  "@pinLockedOutSeconds": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "actionCancel": "Cancel",
+  "actionUnlock": "Unlock",
+  "actionSave": "Save",
+  "actionRetry": "Retry",
+  "actionClose": "Close",
+  "actionShare": "Share",
+
+  "setupAppBarTitle": "BillBench Setup",
+  "setupHeading": "Shop Setup",
+  "setupSubheading": "Configure your shop identity, UPI QR handle, and owner PIN.",
+  "setupSaveButton": "Save & Open Shop",
+
+  "navProductsTitle": "Products",
+  "navLowStockAlertsTitle": "Low Stock Alerts",
+  "navLabelMakerTitle": "Label Maker",
+  "navNewBillTitle": "New Bill",
+  "navCheckoutTitle": "Checkout",
+  "navKhataTitle": "Khata (Credit Book)",
+  "navAddCustomerBtn": "+ Customer",
+  "navTotalReceivables": "Total Shop Receivables",
+
+  "reportsTitle": "Sales Reports",
+  "reportsDailyClosingBtn": "Daily Closing",
+  "reportsPresetToday": "Today",
+  "reportsPresetYesterday": "Yesterday",
+  "reportsPreset7D": "7D",
+  "reportsPresetCustom": "Custom",
+  "reportsNetFinalizedSales": "Net Finalized Sales",
+  "reportsByTenderMethod": "By Tender Method",
+  "reportsTenderCash": "Cash",
+  "reportsTenderUpi": "UPI",
+  "reportsTenderKhata": "Khata (Credit)",
+  "reportsTopItemsSold": "Top Items Sold",
+  "reportsNoFinalizedSales": "No finalized sales in this period.",
+  "reportsBillsInPeriod": "Bills in Period",
+  "reportsNoBillsRecorded": "No bills recorded in this period.",
+  "reportsStatusCancelled": "CANCELLED",
+
+  "closingOpeningCash": "Opening Cash (₹)",
+  "closingCashSalesReceived": "+ Cash Sales Received",
+  "closingCashKhataRepayments": "+ Cash Khata Repayments",
+  "closingCashPaidOut": "Cash Paid Out (₹)",
+  "closingExpectedCash": "Expected Cash in Drawer",
+  "closingCountedCash": "Counted Cash (₹)",
+  "closingVariance": "Variance",
+  "closingSaveButton": "SAVE DAY CLOSING",
+
+  "settingsTitle": "Settings",
+  "settingsSectionShopSecurity": "SHOP & SECURITY",
+  "settingsEditShopProfile": "Edit Shop Profile & UPI ID",
+  "settingsChangePin": "Change Shopkeeper PIN",
+  "settingsLanguage": "Language",
+  "settingsLangEn": "English",
+  "settingsLangHi": "हिन्दी",
+  "settingsSectionCounterAccess": "COUNTER & ACCESSIBILITY",
+  "settingsIconMode": "Icon Mode (Picture Billing)",
+  "settingsIconModeSub": "Oversized visual category & staple tiles",
+  "settingsTts": "Spoken Counter Tally (TTS)",
+  "settingsTtsSub": "Read added items and bill totals aloud",
+  "settingsVoiceStatus": "Offline Voice Engine Status",
+  "settingsVoiceReady": "Ready",
+  "settingsVoiceOsFallback": "OS Fallback",
+  "settingsSectionHardwareData": "HARDWARE & DATA",
+  "settingsPrinterSetup": "Printer Setup (A4 / BT 50x25)",
+  "settingsEncryptedBackup": "Encrypted Backup & Restore (PIN)",
+  "settingsLastBackupNever": "Last backup: Never",
+  "settingsSectionLegalPrivacy": "LEGAL & PRIVACY",
+  "settingsAboutBillBench": "About BillBench & Privacy",
+
+  "backupTitle": "Backup & Restore",
+  "backupExportHeader": "EXPORT ENCRYPTED BACKUP",
+  "backupExportBtn": "Export & Share Encrypted Backup",
+  "backupRestoreHeader": "RESTORE BACKUP (PIN LOCKED)",
+  "backupSelectFileBtn": "Select .bbbak File & Restore",
+  "backupActionRestore": "Restore",
+
+  "aboutTitle": "About BillBench",
+  "aboutLicenseLabel": "License",
+  "aboutSourceRepoLabel": "Source Repository",
+  "aboutPrivacyTitle": "Privacy & DPDP Notice",
+  "aboutComplianceTitle": "Payments, Labels & Open-Source Notice"
+}

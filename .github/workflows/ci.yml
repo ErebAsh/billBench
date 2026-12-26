@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: BillBench CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-bill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run offline Digital Bill JS tests
+        run: node web_bill/test_web_bill.mjs
+
+  flutter-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Generate localizations & Drift bindings
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Static analysis (warnings & errors fatal)
+        run: flutter analyze --no-pub --no-fatal-infos
+      - name: Run full Flutter test suite
+        run: flutter test --no-pub
+      - name: Build split-ABI release APKs
+        run: flutter build apk --release --split-per-abi
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: billbench-release-apks
+          path: build/app/outputs/flutter-apk/*.apk

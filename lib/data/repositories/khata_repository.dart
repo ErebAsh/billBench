@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'package:billbench/app/pin_session_provider.dart';
+import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/core/money/paise_formatter.dart';
+import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/core/time/clock.dart';
+import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/domain/payments/upi_uri_builder.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Shared Riverpod provider for customer ledger reads, repayments, and slips (`F12`, `U4`, `U6`).
+final khataRepositoryProvider = Provider<KhataRepository>((Ref ref) {
+  return KhataRepository(
+    db: ref.watch(appDatabaseProvider),
+    clock: ref.watch(appClockProvider),
+  );
+});
+
+/// Reactive itemized ledger snapshot for a single customer.
+final customerLedgerProvider =
+    StreamProvider.autoDispose.family<CustomerLedgerSnapshot?, int>(
+  (Ref ref, int customerId) =>
+      ref.watch(khataRepositoryProvider).watchCustomerLedger(customerId),
+);
+
+/// Itemized line summary attached to a bill credit entry (`U6`, `T18`).
+class LedgerItemDetail {
+  const LedgerItemDetail({
+    required this.nameSnapshot,
+    required this.qty,
+    required this.unit,
+    required this.lineTotalPaise,
+  });
+
+  final String nameSnapshot;
+  final int qty;
+  final ProductUnit unit;
+  final int lineTotalPaise;
+}
+
+/// Hydrated Khata ledger movement with optional bill items or repayment method.
+class KhataLedgerEntryDetail {
+  const KhataLedgerEntryDetail({
+    required this.entry,
+    this.billNo,
+    this.billStatus,
+    this.paymentMethod,
+    this.billItems = const <LedgerItemDetail>[],
+  });
+
+  final KhataEntryRow entry;
+  final String? billNo;
+  final String? billStatus;
+  final String? paymentMethod;
+  final List<LedgerItemDetail> billItems;
+
+  bool get isCredit => entry.amountPaise > 0;
+  bool get isRepayment => entry.paymentId != null && entry.amountPaise < 0;
+  bool get isCancellationReversal =>
+      entry.billId != null && entry.paymentId == null && entry.amountPaise < 0;
+}
+
+/// Complete customer Khata ledger pairing derived balance and append-only entries.
+class CustomerLedgerSnapshot {
+  const CustomerLedgerSnapshot({
+    required this.customer,
+    required this.balancePaise,
+    required this.entries,
+  });
+
+  final CustomerRow customer;
+  final int balancePaise;
+  final List<KhataLedgerEntryDetail> entries;
+
+  bool get isSettled => balancePaise == 0;
+}
+
+/// Manages append-only Khata ledger queries, Cash/UPI repayments, and itemized
+/// customer statements (`F12`, `U4`, `U6`, `T6`, `T18`).
+class KhataRepository {
+  KhataRepository({
+    required this.db,
+    this.clock = const SystemClock(),
+  });
+
+  static const Set<String> supportedMethods = <String>{'cash', 'upi'};
+
+  final AppDatabase db;
+  final AppClock clock;
+
+  /// Watches [customerId]'s customer profile, net due, and itemized entries live.
+  Stream<CustomerLedgerSnapshot?> watchCustomerLedger(int customerId) {
+    final watchTrigger = db.customSelect(
+      'SELECT COUNT(*) AS c FROM khata_entries WHERE customer_id = ?',
+      variables: <Variable<Object>>[Variable.withInt(customerId)],
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        db.customers,
+        db.khataEntries,
+        db.bills,
+        db.billItems,
+        db.payments,
+      },
+    );
+    return watchTrigger.watch().asyncMap(
+          (List<QueryRow> _) => getCustomerLedger(customerId),
+        );
+  }
+
+  /// Loads [customerId]'s net integer-paise balance and itemized entry list.
+  Future<CustomerLedgerSnapshot?> getCustomerLedger(int customerId) async {
+    final customer = await (db.select(db.customers)
+          ..where(($CustomersTable t) => t.id.equals(customerId)))
+        .getSingleOrNull();
+    if (customer == null) return null;
+
+    final entries = await (db.select(db.khataEntries)
+          ..where(($KhataEntriesTable t) => t.customerId.equals(customerId))
+          ..orderBy(<OrderingTerm Function($KhataEntriesTable)>[
+            ($KhataEntriesTable t) => OrderingTerm.desc(t.id),
+          ]))
+        .get();
+
+    final balancePaise = entries.fold<int>(
+      0,
+      (int sum, KhataEntryRow row) => sum + row.amountPaise,
+    );
+
+    final billIds = entries
+        .map((KhataEntryRow e) => e.billId)
+        .whereType<int>()
+        .toSet()
+        .toList();
+    final paymentIds = entries
+        .map((KhataEntryRow e) => e.paymentId)
+        .whereType<int>()
+        .toSet()
+        .toList();
+
+    final billById = <int, BillRow>{};
+    final itemsByBillId = <int, List<LedgerItemDetail>>{};
+    if (billIds.isNotEmpty) {
+      final bills = await (db.select(db.bills)
+            ..where(($BillsTable t) => t.id.isIn(billIds)))
+          .get();
+      for (final b in bills) {
+        billById[b.id] = b;
+      }
+
+      final billItems = await (db.select(db.billItems)
+            ..where(($BillItemsTable t) => t.billId.isIn(billIds))
+            ..orderBy(<OrderingTerm Function($BillItemsTable)>[
+              ($BillItemsTable t) => OrderingTerm.asc(t.id),
+            ]))
+          .get();
+
+      final productIds =
+          billItems.map((BillItemRow i) => i.productId).toSet().toList();
+      final unitsByProductId = <int, ProductUnit>{};
+      if (productIds.isNotEmpty) {
+        final products = await (db.select(db.products)
+              ..where(($ProductsTable t) => t.id.isIn(productIds)))
+            .get();
+        for (final p in products) {
+          unitsByProductId[p.id] = ProductUnit.fromDbValue(p.unit);
+        }
+      }
+
+      for (final item in billItems) {
+        final list = itemsByBillId.putIfAbsent(
+          item.billId,
+          () => <LedgerItemDetail>[],
+        );
+        list.add(
+          LedgerItemDetail(
+            nameSnapshot: item.nameSnapshot,
+            qty: item.qty,
+            unit: unitsByProductId[item.productId] ?? ProductUnit.piece,
+            lineTotalPaise: item.lineTotalPaise,
+          ),
+        );
+      }
+    }
+
+    final paymentById = <int, PaymentRow>{};
+    if (paymentIds.isNotEmpty) {
+      final payments = await (db.select(db.payments)
+            ..where(($PaymentsTable t) => t.id.isIn(paymentIds)))
+          .get();
+      for (final p in payments) {
+        paymentById[p.id] = p;
+      }
+    }
+
+    final details = <KhataLedgerEntryDetail>[
+      for (final entry in entries)
+        KhataLedgerEntryDetail(
+          entry: entry,
+          billNo: entry.billId == null ? null : billById[entry.billId!]?.billNo,
+          billStatus:
+              entry.billId == null ? null : billById[entry.billId!]?.status,
+          paymentMethod: entry.paymentId == null
+              ? null
+              : paymentById[entry.paymentId!]?.method,
+          billItems: (entry.billId != null && entry.amountPaise > 0)
+              ? (itemsByBillId[entry.billId!] ?? const <LedgerItemDetail>[])
+              : const <LedgerItemDetail>[],
+        ),
+    ];
+
+    return CustomerLedgerSnapshot(
+      customer: customer,
+      balancePaise: balancePaise,
+      entries: details,
+    );
+  }
+
+  /// Atomically records a Cash or UPI repayment and appends an offsetting
+  /// negative `khata_entries` row (`F12`, `T6`).
+  Future<KhataEntryRow> recordRepayment({
+    required int customerId,
+    required int amountPaise,
+    required String method,
+    String? note,
+  }) async {
+    if (amountPaise <= 0) {
+      throw const ValidationFailure('Repayment amount must be greater than zero.');
+    }
+    final normalizedMethod = method.trim().toLowerCase();
+    if (!supportedMethods.contains(normalizedMethod)) {
+      throw ValidationFailure('Unsupported payment method "$method".');
+    }
+
+    final paidAt = clock.nowIsoTimestamp();
+    final cleanNote = note?.trim();
+
+    return db.transaction<KhataEntryRow>(() async {
+      final customer = await (db.select(db.customers)
+            ..where(($CustomersTable t) => t.id.equals(customerId)))
+          .getSingleOrNull();
+      if (customer == null) {
+        throw StorageFailure('Customer #$customerId was not found.');
+      }
+
+      final paymentId = await db.into(db.payments).insert(
+            PaymentsCompanion.insert(
+              billId: const Value<int?>(null),
+              customerId: Value<int?>(customerId),
+              method: normalizedMethod,
+              amountPaise: amountPaise,
+              paidAt: paidAt,
+            ),
+          );
+
+      final methodLabel = normalizedMethod == 'upi' ? 'UPI' : 'Cash';
+      final entryId = await db.into(db.khataEntries).insert(
+            KhataEntriesCompanion.insert(
+              customerId: customerId,
+              paymentId: Value<int?>(paymentId),
+              amountPaise: -amountPaise,
+              createdAt: paidAt,
+              note: Value<String?>(
+                cleanNote == null || cleanNote.isEmpty
+                    ? '$methodLabel Repayment'
+                    : cleanNote,
+              ),
+            ),
+          );
+
+      return (db.select(db.khataEntries)
+            ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
+          .getSingle();
+    });
+  }
+
+  /// Formats a human-readable itemized Khata statement & optional UPI reminder (`U4`, `U6`, `T18`).
+  static String buildItemizedSlipText(
+    CustomerLedgerSnapshot ledger, {
+    required String shopName,
+    String? upiId,
+  }) {
+    final buffer = StringBuffer()
+      ..writeln('${shopName.trim()} — Khata Statement')
+      ..writeln('Customer: ${ledger.customer.name}')
+      ..writeln('Net Balance Due: ${PaiseFormatter.format(ledger.balancePaise)}')
+      ..writeln();
+
+    if (ledger.entries.isEmpty) {
+      buffer.writeln('No ledger entries recorded.');
+    } else {
+      buffer.writeln('Ledger Entries:');
+      for (final detail in ledger.entries) {
+        final dateLabel = detail.entry.createdAt.length >= 10
+            ? detail.entry.createdAt.substring(0, 10)
+            : detail.entry.createdAt;
+        final sign = detail.entry.amountPaise >= 0 ? '+' : '-';
+        final amountStr =
+            '$sign${PaiseFormatter.format(detail.entry.amountPaise.abs())}';
+
+        if (detail.billNo != null) {
+          final prefix =
+              detail.isCredit ? 'Bill #${detail.billNo}' : 'Cancelled #${detail.billNo}';
+          buffer.writeln('- $dateLabel | $prefix | $amountStr');
+        } else if (detail.paymentMethod != null) {
+          final methodLabel = detail.paymentMethod == 'upi' ? 'UPI' : 'Cash';
+          buffer.writeln('- $dateLabel | $methodLabel Repayment | $amountStr');
+        } else {
+          final label = detail.entry.note ?? 'Adjustment';
+          buffer.writeln('- $dateLabel | $label | $amountStr');
+        }
+
+        for (final item in detail.billItems) {
+          buffer.writeln(
+            '   • ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) '
+            '${PaiseFormatter.format(item.lineTotalPaise)}',
+          );
+        }
+      }
+    }
+
+    final cleanUpiId = upiId?.trim() ?? '';
+    if (ledger.balancePaise > 0 && cleanUpiId.isNotEmpty) {
+      try {
+        final upiUri = UpiUriBuilder.build(
+          upiId: cleanUpiId,
+          payeeName: shopName,
+          amountPaise: ledger.balancePaise,
+          transactionNote: 'Khata Settlement - ${ledger.customer.name}',
+        );
+        buffer
+          ..writeln()
+          ..writeln('Pay due via UPI ($cleanUpiId):')
+          ..writeln(upiUri);
+      } on ValidationFailure {
+        // Skip invalid UPI link gracefully without breaking statement sharing.
+      }
+    }
+
+    return buffer.toString().trimRight();
+  }
+}

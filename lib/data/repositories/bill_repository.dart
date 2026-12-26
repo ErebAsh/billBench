@@ -1,0 +1,509 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'package:billbench/app/pin_session_provider.dart';
+import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/core/time/clock.dart';
+import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Shared Riverpod provider for atomic bill saving, snapshot reads, and cancellation (`F10`, `T9`, `T10`).
+final billRepositoryProvider = Provider<BillRepository>((Ref ref) {
+  return BillRepository(
+    db: ref.watch(appDatabaseProvider),
+    clock: ref.watch(appClockProvider),
+    shopRepository: ref.watch(shopRepositoryProvider),
+  );
+});
+
+/// Reactive detail stream for a single persisted bill by ID.
+final billDetailProvider =
+    StreamProvider.autoDispose.family<SavedBillSummary?, int>(
+  (Ref ref, int billId) =>
+      ref.watch(billRepositoryProvider).watchBillDetail(billId),
+);
+
+/// Input payload passed to [BillRepository.saveBill] for atomic checkout (`F10`).
+class CheckoutDraft {
+  const CheckoutDraft({
+    required this.lines,
+    required this.discountPaise,
+    required this.cashPaise,
+    required this.upiPaise,
+    required this.khataPaise,
+    this.customerId,
+  });
+
+  final List<CartLine> lines;
+  final int discountPaise;
+  final int cashPaise;
+  final int upiPaise;
+  final int khataPaise;
+  final int? customerId;
+}
+
+/// Restored product stock entry returned after atomic bill cancellation (`T10`).
+class RestoredStockItem {
+  const RestoredStockItem({
+    required this.productId,
+    required this.name,
+    required this.qty,
+    required this.unit,
+  });
+
+  final int productId;
+  final String name;
+  final int qty;
+  final ProductUnit unit;
+}
+
+/// Summary returned after PIN-gated bill cancellation (`ADD §7.2`, `T10`).
+class CancellationSummary {
+  const CancellationSummary({
+    required this.billId,
+    required this.billNo,
+    required this.restoredItems,
+    required this.cashRefundPaise,
+    required this.upiRefundPaise,
+    required this.khataReversedPaise,
+  });
+
+  final int billId;
+  final String billNo;
+  final List<RestoredStockItem> restoredItems;
+  final int cashRefundPaise;
+  final int upiRefundPaise;
+  final int khataReversedPaise;
+}
+
+/// Complete persisted bill snapshot including items, payments, and Khata entry.
+class SavedBillSummary {
+  const SavedBillSummary({
+    required this.bill,
+    required this.items,
+    required this.payments,
+    this.unitByProductId = const <int, ProductUnit>{},
+    this.khataEntry,
+    this.customer,
+  });
+
+  final BillRow bill;
+  final List<BillItemRow> items;
+  final List<PaymentRow> payments;
+  final Map<int, ProductUnit> unitByProductId;
+  final KhataEntryRow? khataEntry;
+  final CustomerRow? customer;
+
+  bool get isCancelled => bill.status == 'cancelled';
+
+  ProductUnit unitFor(BillItemRow item) =>
+      unitByProductId[item.productId] ?? ProductUnit.piece;
+
+  int get cashPaise => payments
+      .where((PaymentRow p) => p.method == 'cash')
+      .fold<int>(0, (int sum, PaymentRow p) => sum + p.amountPaise);
+
+  int get upiPaise => payments
+      .where((PaymentRow p) => p.method == 'upi')
+      .fold<int>(0, (int sum, PaymentRow p) => sum + p.amountPaise);
+
+  int get khataPaise => khataEntry?.amountPaise ?? 0;
+}
+
+/// Executes atomic SQLite checkout and cancellation transactions across bills,
+/// items, payments, khata ledger, stock movements, and weighed labels (`F10`, `T6–T10`, `ADD §7.1–7.2`).
+class BillRepository {
+  BillRepository({
+    required this.db,
+    this.clock = const SystemClock(),
+    this.shopRepository,
+  });
+
+  final AppDatabase db;
+  final AppClock clock;
+  final ShopRepository? shopRepository;
+
+  /// Formats canonical human-readable bill number (`BB-1001`, `BB-1002`, ...).
+  static String formatBillNumber(int billId) => 'BB-${1000 + billId}';
+
+  /// Atomically validates totals & split tender and persists the finalized bill
+  /// across `bills`, `bill_items`, `payments`, `khata_entries`, `stock_movements`,
+  /// `products.stock_qty`, and `labels.sold_bill_id` inside one transaction (`T9`).
+  Future<SavedBillSummary> saveBill(
+    CheckoutDraft draft, {
+    @visibleForTesting Future<void> Function(int billId)? onBeforeCommit,
+  }) async {
+    final totals = computeBillTotals(draft.lines, draft.discountPaise);
+    final split = validateSplitTender(
+      totalPaise: totals.totalPaise,
+      cashPaise: draft.cashPaise,
+      upiPaise: draft.upiPaise,
+      khataPaise: draft.khataPaise,
+      customerId: draft.customerId,
+    );
+
+    final createdAt = clock.nowIsoTimestamp();
+    final nonce = clock.now().microsecondsSinceEpoch;
+
+    return db.transaction<SavedBillSummary>(() async {
+      CustomerRow? customer;
+      if (split.customerId != null) {
+        customer = await (db.select(db.customers)
+              ..where(($CustomersTable t) => t.id.equals(split.customerId!)))
+            .getSingleOrNull();
+        if (customer == null) {
+          throw StorageFailure('Customer #${split.customerId} was not found.');
+        }
+      }
+
+      final stockByProduct = <int, int>{};
+      final seenLabelIds = <int>{};
+
+      for (final line in draft.lines) {
+        if (line.qty <= 0) {
+          throw const ValidationFailure(
+            'Bill line quantity must be greater than zero.',
+          );
+        }
+
+        if (!stockByProduct.containsKey(line.productId)) {
+          final product = await (db.select(db.products)
+                ..where(($ProductsTable t) => t.id.equals(line.productId)))
+              .getSingleOrNull();
+          if (product == null) {
+            throw StorageFailure('Product #${line.productId} was not found.');
+          }
+          stockByProduct[line.productId] = product.stockQty;
+        }
+
+        final labelId = line.labelId;
+        if (labelId != null) {
+          if (!seenLabelIds.add(labelId)) {
+            throw DuplicateLabelFailure(
+              'Label #$labelId appears more than once in this bill.',
+              labelCode: 'SL$labelId',
+            );
+          }
+          final label = await (db.select(db.labels)
+                ..where(($LabelsTable t) => t.id.equals(labelId)))
+              .getSingleOrNull();
+          if (label == null) {
+            throw StorageFailure('Label #$labelId was not found.');
+          }
+          if (label.productId != line.productId) {
+            throw ValidationFailure(
+              'Label ${label.code} does not belong to ${line.nameSnapshot}.',
+            );
+          }
+          if (label.soldBillId != null) {
+            throw DuplicateLabelFailure(
+              'Label ${label.code} was already sold on Bill #${label.soldBillId}.',
+              labelCode: label.code,
+              soldBillId: label.soldBillId,
+            );
+          }
+        }
+      }
+
+      final pendingBillNo = '__pending_$nonce';
+      final billId = await db.into(db.bills).insert(
+            BillsCompanion.insert(
+              billNo: pendingBillNo,
+              createdAt: createdAt,
+              customerId: Value<int?>(split.customerId),
+              subtotalPaise: totals.subtotalPaise,
+              discountPaise: Value<int>(totals.discountPaise),
+              totalPaise: totals.totalPaise,
+              status: const Value<String>('final'),
+            ),
+          );
+      final billNo = formatBillNumber(billId);
+      await (db.update(db.bills)..where(($BillsTable t) => t.id.equals(billId)))
+          .write(BillsCompanion(billNo: Value<String>(billNo)));
+
+      for (final line in draft.lines) {
+        final resolvedTotal = line.resolveLineTotalPaise();
+        await db.into(db.billItems).insert(
+              BillItemsCompanion.insert(
+                billId: billId,
+                productId: line.productId,
+                labelId: Value<int?>(line.labelId),
+                nameSnapshot: line.nameSnapshot,
+                qty: line.qty,
+                unitPricePaise: line.unitPricePaise,
+                lineTotalPaise: resolvedTotal,
+              ),
+            );
+
+        final currentStock = stockByProduct[line.productId]!;
+        final nextStock = currentStock - line.qty;
+        stockByProduct[line.productId] = nextStock;
+
+        await db.into(db.stockMovements).insert(
+              StockMovementsCompanion.insert(
+                productId: line.productId,
+                qtyChange: -line.qty,
+                reason: 'sale',
+                billId: Value<int?>(billId),
+                createdAt: createdAt,
+              ),
+            );
+
+        if (line.labelId != null) {
+          await (db.update(db.labels)
+                ..where(($LabelsTable t) => t.id.equals(line.labelId!)))
+              .write(LabelsCompanion(soldBillId: Value<int?>(billId)));
+        }
+      }
+
+      for (final entry in stockByProduct.entries) {
+        await (db.update(db.products)
+              ..where(($ProductsTable t) => t.id.equals(entry.key)))
+            .write(ProductsCompanion(stockQty: Value<int>(entry.value)));
+      }
+
+      if (split.cashPaise > 0) {
+        await db.into(db.payments).insert(
+              PaymentsCompanion.insert(
+                billId: Value<int?>(billId),
+                customerId: Value<int?>(split.customerId),
+                method: 'cash',
+                amountPaise: split.cashPaise,
+                paidAt: createdAt,
+              ),
+            );
+      }
+
+      if (split.upiPaise > 0) {
+        await db.into(db.payments).insert(
+              PaymentsCompanion.insert(
+                billId: Value<int?>(billId),
+                customerId: Value<int?>(split.customerId),
+                method: 'upi',
+                amountPaise: split.upiPaise,
+                paidAt: createdAt,
+              ),
+            );
+      }
+
+      if (split.khataPaise > 0) {
+        await db.into(db.khataEntries).insert(
+              KhataEntriesCompanion.insert(
+                customerId: split.customerId!,
+                billId: Value<int?>(billId),
+                amountPaise: split.khataPaise,
+                createdAt: createdAt,
+                note: Value<String?>('Credit on Bill $billNo'),
+              ),
+            );
+      }
+
+      if (onBeforeCommit != null) {
+        await onBeforeCommit(billId);
+      }
+
+      final saved = await _loadBillDetailInContext(billId);
+      return saved!;
+    });
+  }
+
+  /// PIN-gates and atomically cancels a finalized bill (`ADD §7.2`, `T10`).
+  ///
+  /// Verifies [pin] via [ShopRepository.verifyPin], marks `bills.status = 'cancelled'`,
+  /// restores stock + inserts positive `stock_movements` (`reason: 'cancel'`), clears
+  /// any weighed `SL` label `sold_bill_id` lock, and appends an offsetting negative
+  /// `khata_entries` reversal if the bill carried credit.
+  Future<CancellationSummary> cancelBill({
+    required int billId,
+    required String pin,
+    @visibleForTesting Future<void> Function(int billId)? onBeforeCommit,
+  }) async {
+    final trimmedPin = pin.trim();
+    if (trimmedPin.isEmpty) {
+      throw const AuthFailure('Shopkeeper PIN is required to cancel a bill.');
+    }
+
+    final shopRepo = shopRepository ?? ShopRepository(db: db);
+    final pinValid = await shopRepo.verifyPin(trimmedPin);
+    if (!pinValid) {
+      throw const AuthFailure('Incorrect shopkeeper PIN.');
+    }
+
+    final cancelledAt = clock.nowIsoTimestamp();
+
+    return db.transaction<CancellationSummary>(() async {
+      final summary = await _loadBillDetailInContext(billId);
+      if (summary == null) {
+        throw StorageFailure('Bill #$billId was not found.');
+      }
+      if (summary.isCancelled) {
+        throw ValidationFailure(
+          'Bill ${summary.bill.billNo} has already been cancelled.',
+        );
+      }
+
+      await (db.update(db.bills)..where(($BillsTable t) => t.id.equals(billId)))
+          .write(const BillsCompanion(status: Value<String>('cancelled')));
+
+      final restoredByProduct = <int, RestoredStockItem>{};
+      final currentStockByProduct = <int, int>{};
+
+      for (final item in summary.items) {
+        if (!currentStockByProduct.containsKey(item.productId)) {
+          final product = await (db.select(db.products)
+                ..where(($ProductsTable t) => t.id.equals(item.productId)))
+              .getSingleOrNull();
+          if (product != null) {
+            currentStockByProduct[item.productId] = product.stockQty;
+          }
+        }
+
+        if (currentStockByProduct.containsKey(item.productId)) {
+          currentStockByProduct[item.productId] =
+              currentStockByProduct[item.productId]! + item.qty;
+        }
+
+        await db.into(db.stockMovements).insert(
+              StockMovementsCompanion.insert(
+                productId: item.productId,
+                qtyChange: item.qty,
+                reason: 'cancel',
+                billId: Value<int?>(billId),
+                createdAt: cancelledAt,
+              ),
+            );
+
+        if (item.labelId != null) {
+          await (db.update(db.labels)
+                ..where(($LabelsTable t) => t.id.equals(item.labelId!)))
+              .write(const LabelsCompanion(soldBillId: Value<int?>(null)));
+        }
+
+        final existing = restoredByProduct[item.productId];
+        final unit = summary.unitFor(item);
+        restoredByProduct[item.productId] = existing == null
+            ? RestoredStockItem(
+                productId: item.productId,
+                name: item.nameSnapshot,
+                qty: item.qty,
+                unit: unit,
+              )
+            : RestoredStockItem(
+                productId: item.productId,
+                name: existing.name,
+                qty: existing.qty + item.qty,
+                unit: existing.unit,
+              );
+      }
+
+      for (final entry in currentStockByProduct.entries) {
+        await (db.update(db.products)
+              ..where(($ProductsTable t) => t.id.equals(entry.key)))
+            .write(ProductsCompanion(stockQty: Value<int>(entry.value)));
+      }
+
+      var khataReversedPaise = 0;
+      final positiveKhata = summary.khataEntry;
+      if (positiveKhata != null && positiveKhata.amountPaise > 0) {
+        khataReversedPaise = positiveKhata.amountPaise;
+        await db.into(db.khataEntries).insert(
+              KhataEntriesCompanion.insert(
+                customerId: positiveKhata.customerId,
+                billId: Value<int?>(billId),
+                amountPaise: -khataReversedPaise,
+                createdAt: cancelledAt,
+                note: Value<String?>('Reversal on cancelled ${summary.bill.billNo}'),
+              ),
+            );
+      }
+
+      if (onBeforeCommit != null) {
+        await onBeforeCommit(billId);
+      }
+
+      return CancellationSummary(
+        billId: billId,
+        billNo: summary.bill.billNo,
+        restoredItems: restoredByProduct.values.toList(growable: false),
+        cashRefundPaise: summary.cashPaise,
+        upiRefundPaise: summary.upiPaise,
+        khataReversedPaise: khataReversedPaise,
+      );
+    });
+  }
+
+  /// Watches live changes to a bill (`final` -> `cancelled`) by [billId].
+  Stream<SavedBillSummary?> watchBillDetail(int billId) {
+    final query = db.select(db.bills)
+      ..where(($BillsTable t) => t.id.equals(billId));
+    return query.watchSingleOrNull().asyncMap(
+          (BillRow? row) =>
+              row == null ? null : _loadBillDetailInContext(row.id),
+        );
+  }
+
+  /// Loads immutable bill header, items, payments, and optional Khata/customer rows.
+  Future<SavedBillSummary?> getBillDetail(int billId) =>
+      _loadBillDetailInContext(billId);
+
+  Future<SavedBillSummary?> _loadBillDetailInContext(int billId) async {
+    final bill = await (db.select(db.bills)
+          ..where(($BillsTable t) => t.id.equals(billId)))
+        .getSingleOrNull();
+    if (bill == null) return null;
+
+    final items = await (db.select(db.billItems)
+          ..where(($BillItemsTable t) => t.billId.equals(billId))
+          ..orderBy(<OrderingTerm Function($BillItemsTable)>[
+            ($BillItemsTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    final productIds =
+        items.map((BillItemRow i) => i.productId).toSet().toList();
+    final unitByProductId = <int, ProductUnit>{};
+    if (productIds.isNotEmpty) {
+      final productRows = await (db.select(db.products)
+            ..where(($ProductsTable t) => t.id.isIn(productIds)))
+          .get();
+      for (final row in productRows) {
+        unitByProductId[row.id] = ProductUnit.fromDbValue(row.unit);
+      }
+    }
+
+    final payments = await (db.select(db.payments)
+          ..where(($PaymentsTable t) => t.billId.equals(billId))
+          ..orderBy(<OrderingTerm Function($PaymentsTable)>[
+            ($PaymentsTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    final khataEntry = await (db.select(db.khataEntries)
+          ..where(
+            ($KhataEntriesTable t) =>
+                t.billId.equals(billId) & t.amountPaise.isBiggerThanValue(0),
+          ))
+        .getSingleOrNull();
+
+    CustomerRow? customer;
+    if (bill.customerId != null) {
+      customer = await (db.select(db.customers)
+            ..where(($CustomersTable t) => t.id.equals(bill.customerId!)))
+          .getSingleOrNull();
+    }
+
+    return SavedBillSummary(
+      bill: bill,
+      items: items,
+      payments: payments,
+      unitByProductId: unitByProductId,
+      khataEntry: khataEntry,
+      customer: customer,
+    );
+  }
+}

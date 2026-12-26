@@ -1,0 +1,308 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'BillBench';
+
+  @override
+  String get homeSectionTitle => 'Home';
+
+  @override
+  String get homeTodaySale => 'Today Sale';
+
+  @override
+  String get homeTotalDue => 'Total Due';
+
+  @override
+  String get homeLowStock => 'Low Stock';
+
+  @override
+  String get homeNewBill => 'New Bill';
+
+  @override
+  String get homeNewBillSub => 'Scan / Voice';
+
+  @override
+  String get homeLabels => 'Labels';
+
+  @override
+  String get homeLabelsSub => 'Weigh & Print';
+
+  @override
+  String get homeKhata => 'Khata';
+
+  @override
+  String get homeKhataSub => 'PIN Locked';
+
+  @override
+  String get homeProducts => 'Products';
+
+  @override
+  String get homeProductsSub => 'Catalog / Stock';
+
+  @override
+  String get homeReportsTooltip => 'Reports';
+
+  @override
+  String get homeSettingsTooltip => 'Settings';
+
+  @override
+  String homeBackupOverdue(int days) {
+    return 'Backup overdue ($days days)';
+  }
+
+  @override
+  String get homeBackupNow => 'Backup Now';
+
+  @override
+  String get pinEnterTitle => 'Enter Shopkeeper PIN';
+
+  @override
+  String pinRequiredToOpen(String destination) {
+    return 'Required to open: $destination';
+  }
+
+  @override
+  String get pinWrong => 'Incorrect PIN. Please try again.';
+
+  @override
+  String pinWaitSeconds(int seconds) {
+    return 'Incorrect PIN. Wait ${seconds}s before retrying.';
+  }
+
+  @override
+  String pinLockedOutSeconds(int seconds) {
+    return 'Too many wrong attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionUnlock => 'Unlock';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionRetry => 'Retry';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String get setupAppBarTitle => 'BillBench Setup';
+
+  @override
+  String get setupHeading => 'Shop Setup';
+
+  @override
+  String get setupSubheading =>
+      'Configure your shop identity, UPI QR handle, and owner PIN.';
+
+  @override
+  String get setupSaveButton => 'Save & Open Shop';
+
+  @override
+  String get navProductsTitle => 'Products';
+
+  @override
+  String get navLowStockAlertsTitle => 'Low Stock Alerts';
+
+  @override
+  String get navLabelMakerTitle => 'Label Maker';
+
+  @override
+  String get navNewBillTitle => 'New Bill';
+
+  @override
+  String get navCheckoutTitle => 'Checkout';
+
+  @override
+  String get navKhataTitle => 'Khata (Credit Book)';
+
+  @override
+  String get navAddCustomerBtn => '+ Customer';
+
+  @override
+  String get navTotalReceivables => 'Total Shop Receivables';
+
+  @override
+  String get reportsTitle => 'Sales Reports';
+
+  @override
+  String get reportsDailyClosingBtn => 'Daily Closing';
+
+  @override
+  String get reportsPresetToday => 'Today';
+
+  @override
+  String get reportsPresetYesterday => 'Yesterday';
+
+  @override
+  String get reportsPreset7D => '7D';
+
+  @override
+  String get reportsPresetCustom => 'Custom';
+
+  @override
+  String get reportsNetFinalizedSales => 'Net Finalized Sales';
+
+  @override
+  String get reportsByTenderMethod => 'By Tender Method';
+
+  @override
+  String get reportsTenderCash => 'Cash';
+
+  @override
+  String get reportsTenderUpi => 'UPI';
+
+  @override
+  String get reportsTenderKhata => 'Khata (Credit)';
+
+  @override
+  String get reportsTopItemsSold => 'Top Items Sold';
+
+  @override
+  String get reportsNoFinalizedSales => 'No finalized sales in this period.';
+
+  @override
+  String get reportsBillsInPeriod => 'Bills in Period';
+
+  @override
+  String get reportsNoBillsRecorded => 'No bills recorded in this period.';
+
+  @override
+  String get reportsStatusCancelled => 'CANCELLED';
+
+  @override
+  String get closingOpeningCash => 'Opening Cash (₹)';
+
+  @override
+  String get closingCashSalesReceived => '+ Cash Sales Received';
+
+  @override
+  String get closingCashKhataRepayments => '+ Cash Khata Repayments';
+
+  @override
+  String get closingCashPaidOut => 'Cash Paid Out (₹)';
+
+  @override
+  String get closingExpectedCash => 'Expected Cash in Drawer';
+
+  @override
+  String get closingCountedCash => 'Counted Cash (₹)';
+
+  @override
+  String get closingVariance => 'Variance';
+
+  @override
+  String get closingSaveButton => 'SAVE DAY CLOSING';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionShopSecurity => 'SHOP & SECURITY';
+
+  @override
+  String get settingsEditShopProfile => 'Edit Shop Profile & UPI ID';
+
+  @override
+  String get settingsChangePin => 'Change Shopkeeper PIN';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLangEn => 'English';
+
+  @override
+  String get settingsLangHi => 'हिन्दी';
+
+  @override
+  String get settingsSectionCounterAccess => 'COUNTER & ACCESSIBILITY';
+
+  @override
+  String get settingsIconMode => 'Icon Mode (Picture Billing)';
+
+  @override
+  String get settingsIconModeSub => 'Oversized visual category & staple tiles';
+
+  @override
+  String get settingsTts => 'Spoken Counter Tally (TTS)';
+
+  @override
+  String get settingsTtsSub => 'Read added items and bill totals aloud';
+
+  @override
+  String get settingsVoiceStatus => 'Offline Voice Engine Status';
+
+  @override
+  String get settingsVoiceReady => 'Ready';
+
+  @override
+  String get settingsVoiceOsFallback => 'OS Fallback';
+
+  @override
+  String get settingsSectionHardwareData => 'HARDWARE & DATA';
+
+  @override
+  String get settingsPrinterSetup => 'Printer Setup (A4 / BT 50x25)';
+
+  @override
+  String get settingsEncryptedBackup => 'Encrypted Backup & Restore (PIN)';
+
+  @override
+  String get settingsLastBackupNever => 'Last backup: Never';
+
+  @override
+  String get settingsSectionLegalPrivacy => 'LEGAL & PRIVACY';
+
+  @override
+  String get settingsAboutBillBench => 'About BillBench & Privacy';
+
+  @override
+  String get backupTitle => 'Backup & Restore';
+
+  @override
+  String get backupExportHeader => 'EXPORT ENCRYPTED BACKUP';
+
+  @override
+  String get backupExportBtn => 'Export & Share Encrypted Backup';
+
+  @override
+  String get backupRestoreHeader => 'RESTORE BACKUP (PIN LOCKED)';
+
+  @override
+  String get backupSelectFileBtn => 'Select .bbbak File & Restore';
+
+  @override
+  String get backupActionRestore => 'Restore';
+
+  @override
+  String get aboutTitle => 'About BillBench';
+
+  @override
+  String get aboutLicenseLabel => 'License';
+
+  @override
+  String get aboutSourceRepoLabel => 'Source Repository';
+
+  @override
+  String get aboutPrivacyTitle => 'Privacy & DPDP Notice';
+
+  @override
+  String get aboutComplianceTitle => 'Payments, Labels & Open-Source Notice';
+}

@@ -1,0 +1,350 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:billbench/services/voice/speech_recognizer_service.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+
+/// Filesystem paths for a bundled offline Sherpa-ONNX streaming model (`T12`).
+class SherpaModelPaths {
+  const SherpaModelPaths({
+    required this.encoderPath,
+    required this.decoderPath,
+    required this.joinerPath,
+    required this.tokensPath,
+    this.sampleRate = 16000,
+    this.modelType = 'zipformer2',
+  });
+
+  factory SherpaModelPaths.fromDirectory(String directoryPath) {
+    return SherpaModelPaths(
+      encoderPath: p.join(directoryPath, 'encoder.onnx'),
+      decoderPath: p.join(directoryPath, 'decoder.onnx'),
+      joinerPath: p.join(directoryPath, 'joiner.onnx'),
+      tokensPath: p.join(directoryPath, 'tokens.txt'),
+    );
+  }
+
+  final String encoderPath;
+  final String decoderPath;
+  final String joinerPath;
+  final String tokensPath;
+  final int sampleRate;
+  final String modelType;
+
+  /// Verifies all required model files exist locally before invoking native FFI.
+  bool get allFilesExist =>
+      File(encoderPath).existsSync() &&
+      File(decoderPath).existsSync() &&
+      File(joinerPath).existsSync() &&
+      File(tokensPath).existsSync();
+}
+
+/// In-memory microphone PCM capture stream (never writes `.wav` or `.pcm` to disk).
+abstract interface class InMemoryAudioCapture {
+  Stream<Float32List> startPcmStream({required int sampleRate});
+
+  Future<void> stopPcmStream();
+}
+
+/// Default method-channel PCM bridge gracefully unavailable when unimplemented.
+class MethodChannelAudioCapture implements InMemoryAudioCapture {
+  MethodChannelAudioCapture([
+    this._channel = const MethodChannel('billbench/audio_pcm'),
+    this._eventChannel = const EventChannel('billbench/audio_pcm_stream'),
+  ]);
+
+  final MethodChannel _channel;
+  final EventChannel _eventChannel;
+  StreamController<Float32List>? _controller;
+  StreamSubscription<dynamic>? _eventSub;
+
+  @override
+  Stream<Float32List> startPcmStream({required int sampleRate}) {
+    _controller?.close();
+    final controller = StreamController<Float32List>();
+    _controller = controller;
+
+    unawaited(() async {
+      try {
+        final granted = await _channel.invokeMethod<bool>(
+          'startCapture',
+          <String, Object?>{'sampleRate': sampleRate},
+        );
+        if (granted == false) {
+          controller.addError(const SpeechPermissionDeniedException());
+          return;
+        }
+        _eventSub = _eventChannel.receiveBroadcastStream().listen(
+          (dynamic event) {
+            if (event is Float32List) {
+              controller.add(event);
+            } else if (event is List<double>) {
+              controller.add(Float32List.fromList(event));
+            }
+          },
+          onError: controller.addError,
+        );
+      } on MissingPluginException catch (error) {
+        controller.addError(error);
+      } on PlatformException catch (error) {
+        if (error.code == 'permission_denied') {
+          controller.addError(
+            SpeechPermissionDeniedException(
+              error.message ?? 'Microphone permission denied.',
+            ),
+          );
+        } else {
+          controller.addError(error);
+        }
+      }
+    }());
+
+    return controller.stream;
+  }
+
+  @override
+  Future<void> stopPcmStream() async {
+    await _eventSub?.cancel();
+    _eventSub = null;
+    try {
+      await _channel.invokeMethod<void>('stopCapture');
+    } on MissingPluginException {
+      // Safe no-op on non-Android platforms or unit tests.
+    } on PlatformException {
+      // Ignore cleanup errors during teardown.
+    }
+    await _controller?.close();
+    _controller = null;
+  }
+}
+
+/// FFI backend seam wrapping `sherpa_onnx` [OnlineRecognizer] & [OnlineStream].
+abstract interface class SherpaRecognizerBackend {
+  Future<bool> initialize(SherpaModelPaths paths);
+
+  void beginUtterance();
+
+  String acceptAndDecode(Float32List samples, {required int sampleRate});
+
+  String finishUtterance();
+
+  void dispose();
+}
+
+/// Production [SherpaRecognizerBackend] powered by `sherpa_onnx: ^2.0.3`.
+class NativeSherpaRecognizerBackend implements SherpaRecognizerBackend {
+  sherpa.OnlineRecognizer? _recognizer;
+  sherpa.OnlineStream? _stream;
+  bool _bindingsReady = false;
+
+  @override
+  Future<bool> initialize(SherpaModelPaths paths) async {
+    if (!paths.allFilesExist) return false;
+    try {
+      if (!_bindingsReady) {
+        await sherpa.initBindingsAsync();
+        _bindingsReady = true;
+      }
+      final modelConfig = sherpa.OnlineModelConfig(
+        transducer: sherpa.OnlineTransducerModelConfig(
+          encoder: paths.encoderPath,
+          decoder: paths.decoderPath,
+          joiner: paths.joinerPath,
+        ),
+        tokens: paths.tokensPath,
+        modelType: paths.modelType,
+        numThreads: 2,
+      );
+      _recognizer = sherpa.OnlineRecognizer(
+        sherpa.OnlineRecognizerConfig(model: modelConfig),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  void beginUtterance() {
+    _stream?.free();
+    _stream = _recognizer?.createStream();
+  }
+
+  @override
+  String acceptAndDecode(Float32List samples, {required int sampleRate}) {
+    final recognizer = _recognizer;
+    final stream = _stream;
+    if (recognizer == null || stream == null) return '';
+
+    stream.acceptWaveform(samples: samples, sampleRate: sampleRate);
+    while (recognizer.isReady(stream)) {
+      recognizer.decode(stream);
+    }
+    return recognizer.getResult(stream).text.trim();
+  }
+
+  @override
+  String finishUtterance() {
+    final recognizer = _recognizer;
+    final stream = _stream;
+    if (recognizer == null || stream == null) return '';
+
+    stream.inputFinished();
+    while (recognizer.isReady(stream)) {
+      recognizer.decode(stream);
+    }
+    final text = recognizer.getResult(stream).text.trim();
+    stream.free();
+    _stream = null;
+    return text;
+  }
+
+  @override
+  void dispose() {
+    _stream?.free();
+    _stream = null;
+    _recognizer?.free();
+    _recognizer = null;
+  }
+}
+
+/// Offline-first Sherpa-ONNX STT driver (`T12`, `ADR-008`, `SECURITY.md §3.2`).
+///
+/// Buffers PCM audio chunks strictly in volatile RAM during active push-to-talk
+/// and zeroes/discards all chunks immediately on stop, cancel, or dispose.
+class OnDeviceSttEngine implements SpeechEngineDriver {
+  OnDeviceSttEngine({
+    this.modelPaths,
+    SherpaRecognizerBackend? backend,
+    InMemoryAudioCapture? audioCapture,
+  })  : _backend = backend ?? NativeSherpaRecognizerBackend(),
+        _audioCapture = audioCapture ?? MethodChannelAudioCapture();
+
+  final SherpaModelPaths? modelPaths;
+  final SherpaRecognizerBackend _backend;
+  final InMemoryAudioCapture _audioCapture;
+
+  final List<Float32List> _inMemoryChunks = <Float32List>[];
+  StreamSubscription<Float32List>? _pcmSubscription;
+  bool _initialized = false;
+  String _latestTranscript = '';
+
+  @override
+  String get engineLabel => 'Sherpa-ONNX Offline';
+
+  @override
+  bool get isOnlineFallback => false;
+
+  /// Exposed for unit verification that transient audio buffers are cleared in RAM.
+  int get activeBufferedSampleCount {
+    var count = 0;
+    for (final chunk in _inMemoryChunks) {
+      count += chunk.length;
+    }
+    return count;
+  }
+
+  @override
+  Future<bool> isAvailable() async {
+    final paths = modelPaths;
+    if (paths == null || !paths.allFilesExist) {
+      return false;
+    }
+    if (_initialized) return true;
+    _initialized = await _backend.initialize(paths);
+    return _initialized;
+  }
+
+  @override
+  Future<void> startListening({
+    required String localeId,
+    required SpeechPartialCallback onPartialResult,
+  }) async {
+    if (!await isAvailable()) {
+      throw StateError('On-device Sherpa-ONNX model is unavailable.');
+    }
+
+    _clearRamAudioBuffers();
+    _latestTranscript = '';
+    _backend.beginUtterance();
+
+    final sampleRate = modelPaths?.sampleRate ?? 16000;
+    final completer = Completer<void>();
+
+    _pcmSubscription = _audioCapture
+        .startPcmStream(sampleRate: sampleRate)
+        .listen(
+      (Float32List samples) {
+        // Keep bounded copy strictly in volatile RAM while listening.
+        _inMemoryChunks.add(samples);
+        final decoded = _backend.acceptAndDecode(
+          samples,
+          sampleRate: sampleRate,
+        );
+        if (decoded.isNotEmpty) {
+          _latestTranscript = decoded;
+          onPartialResult(decoded);
+        }
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      },
+      onError: (Object error) {
+        if (!completer.isCompleted) {
+          completer.completeError(error);
+        }
+      },
+    );
+
+    // Wait briefly if synchronous capture throws MissingPlugin / permission right away.
+    await Future.any<void>(<Future<void>>[
+      completer.future,
+      Future<void>.delayed(const Duration(milliseconds: 20)),
+    ]);
+  }
+
+  @override
+  Future<String> stopListening() async {
+    await _pcmSubscription?.cancel();
+    _pcmSubscription = null;
+    await _audioCapture.stopPcmStream();
+
+    final finalText = _backend.finishUtterance();
+    final resolved =
+        finalText.isNotEmpty ? finalText : _latestTranscript.trim();
+
+    _latestTranscript = '';
+    _clearRamAudioBuffers();
+    return resolved;
+  }
+
+  @override
+  Future<void> cancel() async {
+    await _pcmSubscription?.cancel();
+    _pcmSubscription = null;
+    await _audioCapture.stopPcmStream();
+    _backend.finishUtterance();
+    _latestTranscript = '';
+    _clearRamAudioBuffers();
+  }
+
+  @override
+  Future<void> dispose() async {
+    await cancel();
+    _backend.dispose();
+    _initialized = false;
+  }
+
+  void _clearRamAudioBuffers() {
+    for (final chunk in _inMemoryChunks) {
+      chunk.fillRange(0, chunk.length, 0);
+    }
+    _inMemoryChunks.clear();
+  }
+}

@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' show AppLifecycleState;
+
+import 'package:billbench/services/voice/on_device_stt_engine.dart';
+import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
+import 'package:billbench/services/voice/speech_recognizer_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+class _FakeAudioCapture implements InMemoryAudioCapture {
+  StreamController<Float32List>? _controller;
+  int stopCalls = 0;
+
+  @override
+  Stream<Float32List> startPcmStream({required int sampleRate}) {
+    _controller = StreamController<Float32List>();
+    return _controller!.stream;
+  }
+
+  void emitSamples(Float32List samples) {
+    _controller?.add(samples);
+  }
+
+  @override
+  Future<void> stopPcmStream() async {
+    stopCalls += 1;
+    await _controller?.close();
+    _controller = null;
+  }
+}
+
+class _FakeSherpaBackend implements SherpaRecognizerBackend {
+  int initCalls = 0;
+  int beginCalls = 0;
+  int finishCalls = 0;
+  int disposeCalls = 0;
+  String nextPartial = 'aadha kilo';
+  String nextFinal = 'aadha kilo cheeni';
+
+  @override
+  Future<bool> initialize(SherpaModelPaths paths) async {
+    initCalls += 1;
+    return true;
+  }
+
+  @override
+  void beginUtterance() {
+    beginCalls += 1;
+  }
+
+  @override
+  String acceptAndDecode(Float32List samples, {required int sampleRate}) {
+    return nextPartial;
+  }
+
+  @override
+  String finishUtterance() {
+    finishCalls += 1;
+    return nextFinal;
+  }
+
+  @override
+  void dispose() {
+    disposeCalls += 1;
+  }
+}
+
+class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
+  _FakeOsSpeechClient({
+    this.initSuccess = true,
+    this.emitPermissionError = false,
+  });
+
+  final bool initSuccess;
+  final bool emitPermissionError;
+  void Function(String recognizedWords, bool finalResult)? _onResult;
+  int stopCalls = 0;
+  int cancelCalls = 0;
+
+  @override
+  Future<bool> initialize({
+    required void Function(String errorMsg, bool permanent) onError,
+  }) async {
+    if (emitPermissionError) {
+      onError('error_permission', true);
+    }
+    return initSuccess;
+  }
+
+  @override
+  Future<void> listen({
+    required String localeId,
+    required void Function(String recognizedWords, bool finalResult) onResult,
+  }) async {
+    _onResult = onResult;
+  }
+
+  void emitWords(String words, {bool isFinal = false}) {
+    _onResult?.call(words, isFinal);
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCalls += 1;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancelCalls += 1;
+  }
+}
+
+void main() {
+  late Directory modelDir;
+
+  setUp(() async {
+    modelDir = await Directory.systemTemp.createTemp('billbench_stt_model_');
+    for (final fileName in const <String>[
+      'encoder.onnx',
+      'decoder.onnx',
+      'joiner.onnx',
+      'tokens.txt',
+    ]) {
+      await File(p.join(modelDir.path, fileName)).writeAsString('stub');
+    }
+  });
+
+  tearDown(() async {
+    if (await modelDir.exists()) {
+      await modelDir.delete(recursive: true);
+    }
+  });
+
+  test(
+      'T12: OnDeviceSttEngine processes push-to-talk audio strictly in RAM with 0 disk files and clears buffers on stop/pause',
+      () async {
+    final capture = _FakeAudioCapture();
+    final backend = _FakeSherpaBackend();
+    final primary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(modelDir.path),
+      backend: backend,
+      audioCapture: capture,
+    );
+    final fallback = OsSttFallbackEngine(
+      client: _FakeOsSpeechClient(),
+    );
+
+    final service = SpeechRecognizerService(
+      primaryEngine: primary,
+      fallbackEngine: fallback,
+    );
+    final states = <SpeechEngineState>[];
+    service.addListener(() => states.add(service.status));
+
+    final started = await service.startListening(localeId: 'hi_IN');
+    expect(started, isTrue);
+    expect(service.status, SpeechEngineState.listening);
+    expect(service.isOnlineFallbackActive, isFalse);
+    expect(service.activePrivacyNotice, isNull);
+    expect(backend.initCalls, 1);
+
+    final chunk = Float32List.fromList(<double>[0.1, -0.2, 0.3, -0.4]);
+    capture.emitSamples(chunk);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(service.partialTranscript, 'aadha kilo');
+    expect(primary.activeBufferedSampleCount, 4);
+
+    final outcome = await service.stopListening();
+    expect(outcome, isNotNull);
+    expect(outcome!.transcript, 'aadha kilo cheeni');
+    expect(outcome.usedOnlineFallback, isFalse);
+    expect(outcome.privacyNotice, isNull);
+    expect(outcome.engineLabel, 'Sherpa-ONNX Offline');
+    expect(service.status, SpeechEngineState.idle);
+
+    // RAM audio buffer zeroed + cleared, and zero files created in modelDir.
+    expect(primary.activeBufferedSampleCount, 0);
+    expect(chunk.every((double s) => s == 0.0), isTrue);
+    final filesAfter = modelDir.listSync().map((e) => p.basename(e.path)).toSet();
+    expect(filesAfter, <String>{
+      'encoder.onnx',
+      'decoder.onnx',
+      'joiner.onnx',
+      'tokens.txt',
+    });
+
+    // Verify transitions: initializing -> listening -> processing -> idle.
+    expect(states, containsAllInOrder(<SpeechEngineState>[
+      SpeechEngineState.initializing,
+      SpeechEngineState.listening,
+      SpeechEngineState.processing,
+      SpeechEngineState.idle,
+    ]));
+
+    // Verify lifecycle backgrounding cancels active capture cleanly.
+    await service.startListening();
+    capture.emitSamples(Float32List.fromList(<double>[0.5, 0.5]));
+    await Future<void>.delayed(Duration.zero);
+    expect(primary.activeBufferedSampleCount, 2);
+
+    await service.handleLifecycleState(AppLifecycleState.paused);
+    expect(service.status, SpeechEngineState.idle);
+    expect(primary.activeBufferedSampleCount, 0);
+
+    await service.disposeService();
+    expect(backend.disposeCalls, 1);
+  });
+
+  test(
+      'Falls back to OsSttFallbackEngine with mandatory online disclosure and handles permission denial',
+      () async {
+    // Missing modelPaths makes OnDeviceSttEngine unavailable -> OS fallback kicks in.
+    final unavailablePrimary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(
+        p.join(modelDir.path, 'missing_subdir'),
+      ),
+    );
+    final osClient = _FakeOsSpeechClient();
+    final fallback = OsSttFallbackEngine(client: osClient);
+
+    final service = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: fallback,
+    );
+
+    final started = await service.startListening(localeId: 'en_IN');
+    expect(started, isTrue);
+    expect(service.isOnlineFallbackActive, isTrue);
+    expect(
+      service.activePrivacyNotice,
+      SpeechRecognizerService.defaultOnlineFallbackNotice,
+    );
+
+    osClient.emitWords('20 rupaye ki cheeni', isFinal: true);
+    final outcome = await service.stopListening();
+    expect(outcome, isNotNull);
+    expect(outcome!.usedOnlineFallback, isTrue);
+    expect(
+      outcome.privacyNotice,
+      SpeechRecognizerService.defaultOnlineFallbackNotice,
+    );
+    expect(outcome.transcript, '20 rupaye ki cheeni');
+    await service.disposeService();
+
+    // Mic permission denial transitions cleanly to permissionDenied.
+    final deniedClient = _FakeOsSpeechClient(
+      initSuccess: false,
+      emitPermissionError: true,
+    );
+    final deniedService = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: OsSttFallbackEngine(client: deniedClient),
+    );
+    final deniedStart = await deniedService.startListening();
+    expect(deniedStart, isFalse);
+    expect(deniedService.status, SpeechEngineState.permissionDenied);
+    await deniedService.disposeService();
+  });
+}

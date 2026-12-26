@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Himanshu Raj and BillBench contributors -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none';"
+    />
+    <title>BillBench • Digital Receipt</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <span class="brand-label">BillBench &bull; Digital Receipt</span>
+        <button
+          type="button"
+          class="btn-share-top"
+          id="btn-share-pdf"
+          hidden
+        >
+          Share PDF
+        </button>
+      </div>
+    </header>
+
+    <main class="page-shell" id="bill-root">
+      <div class="loading-state">Loading digital receipt&hellip;</div>
+    </main>
+
+    <div
+      class="sheet-overlay no-print"
+      id="qr-sheet-overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-sheet-title"
+    >
+      <div class="sheet-dialog">
+        <div class="sheet-header">
+          <h2 class="sheet-title" id="qr-sheet-title">Receipt Action</h2>
+          <button
+            type="button"
+            class="btn-close"
+            id="btn-close-sheet"
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+        <div id="qr-sheet-body"></div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="page-shell">
+        <section class="error-card">
+          <h1>JavaScript Required</h1>
+          <p>
+            Enable JavaScript to decode and view this offline digital bill in
+            your browser. No data is ever sent to any server.
+          </p>
+        </section>
+      </div>
+    </noscript>
+
+    <script src="vendor/qr_svg.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,304 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/label_repository.dart';
+import 'package:billbench/data/repositories/parked_cart_store.dart';
+import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/domain/barcodes/barcode_parser.dart';
+import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:billbench/features/billing/state/cart_state.dart';
+import 'package:flutter/services.dart' show MissingPluginException;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Shared Riverpod provider for active billing cart mutations and scan guards.
+final cartProvider = NotifierProvider<CartNotifier, CartState>(
+  CartNotifier.new,
+);
+
+/// Manages active bill cart lines, `SP`/`SL`/EAN barcode scans (`T3`, `T4`, `T5`),
+/// discount bounds (`T8`), and non-blocking negative-stock warnings (`F13`).
+class CartNotifier extends Notifier<CartState> {
+  int _lineSequence = 0;
+
+  @override
+  CartState build() => CartState();
+
+  ProductRepository get _productRepo => ref.read(productRepositoryProvider);
+  LabelRepository get _labelRepo => ref.read(labelRepositoryProvider);
+  ParkedCartStore get _parkedStore => ref.read(parkedCartStoreProvider);
+
+  /// Standard single-scan increment in base integer units (`1 pc`, `1000 g`, `1000 ml`).
+  static int defaultScanQtyForUnit(ProductUnit unit) => switch (unit) {
+        ProductUnit.piece => 1,
+        ProductUnit.kg || ProductUnit.litre => 1000,
+      };
+
+  /// Resolves a scanned or typed barcode into an immutable cart mutation (`T3`, `T4`, `T5`).
+  Future<BarcodeScanOutcome> handleScannedBarcode(String raw) async {
+    final ParsedBarcode parsed;
+    try {
+      parsed = BarcodeParser.parse(raw);
+    } on AppFailure catch (error) {
+      return CartScanRejected(error);
+    }
+
+    switch (parsed) {
+      case WeighedLabelBarcode(:final labelId, :final code):
+        return _handleWeighedLabelScan(labelId: labelId, code: code);
+      case ShopPackBarcode(:final productId, :final code):
+        final product = await _productRepo.getById(productId);
+        if (product == null || !product.active) {
+          return CartScanUnknownBarcode(code);
+        }
+        return _incrementOrAddProductLine(product);
+      case ManufacturerBarcode(:final code):
+        final product = await _productRepo.findByBarcode(
+          code,
+          activeOnly: true,
+        );
+        if (product == null) {
+          return CartScanUnknownBarcode(code);
+        }
+        return _incrementOrAddProductLine(product);
+    }
+  }
+
+  /// Adds an unlabelled/loose product quantity or `₹`-budget locked line (`F8`, `T15`).
+  CartLineEntry addManualProduct(
+    ProductRow product, {
+    required int qty,
+    int? lockedBudgetPaise,
+  }) {
+    if (!product.active) {
+      throw ValidationFailure('${product.name} is inactive.');
+    }
+    if (qty <= 0) {
+      throw const ValidationFailure('Quantity must be greater than zero.');
+    }
+    if (lockedBudgetPaise != null && lockedBudgetPaise < 0) {
+      throw const ValidationFailure('Budget total cannot be negative.');
+    }
+
+    final unit = ProductUnit.fromDbValue(product.unit);
+
+    if (lockedBudgetPaise != null) {
+      final entry = CartLineEntry(
+        lineId: _nextLineId('budget_${product.id}'),
+        productId: product.id,
+        nameSnapshot: product.name,
+        unit: unit,
+        unitPricePaise: product.pricePaise,
+        qty: qty,
+        isBudgetLocked: true,
+        lockedLineTotalPaise: lockedBudgetPaise,
+        availableStockQty: product.stockQty,
+      );
+      _updateLines(<CartLineEntry>[...state.lines, entry]);
+      return entry;
+    }
+
+    return _incrementOrAddProductLine(product, stepQty: qty).line;
+  }
+
+  /// Updates quantity of an editable (non-`SL`, non-budget-locked) cart line.
+  void updateLineQty(String lineId, int nextQty) {
+    final index = state.lines.indexWhere((CartLineEntry l) => l.lineId == lineId);
+    if (index == -1) {
+      throw const ValidationFailure('Cart line not found.');
+    }
+    final existing = state.lines[index];
+    if (!existing.isQuantityEditable) {
+      throw const ValidationFailure(
+        'Weighed SL and budget-locked lines cannot have quantity edited.',
+      );
+    }
+
+    if (nextQty <= 0) {
+      removeLine(lineId);
+      return;
+    }
+
+    final updated = List<CartLineEntry>.from(state.lines);
+    updated[index] = existing.copyWith(qty: nextQty);
+    _updateLines(updated);
+  }
+
+  /// Removes a single line from the active cart, clamping any excess discount.
+  void removeLine(String lineId) {
+    final updated = <CartLineEntry>[
+      for (final line in state.lines)
+        if (line.lineId != lineId) line,
+    ];
+    if (updated.length == state.lines.length) {
+      throw const ValidationFailure('Cart line not found.');
+    }
+    _updateLines(updated);
+  }
+
+  /// Sets bill discount strictly within `0 <= discountPaise <= subtotalPaise` (`T8`).
+  void setDiscountPaise(int discountPaise) {
+    if (discountPaise < 0) {
+      throw const ValidationFailure('Discount cannot be negative.');
+    }
+    final subtotal = state.subtotalPaise;
+    if (discountPaise > subtotal) {
+      throw const ValidationFailure('Discount cannot exceed bill subtotal.');
+    }
+    state = state.copyWith(discountPaise: discountPaise);
+  }
+
+  /// Binds or clears the selected customer for Khata / receipt context.
+  void selectCustomer(int? customerId, {String? customerName}) {
+    if (customerId != null && customerId <= 0) {
+      throw const ValidationFailure('Customer ID must be positive.');
+    }
+    state = state.copyWith(
+      selectedCustomerId: customerId,
+      selectedCustomerName: customerId == null ? null : customerName,
+    );
+  }
+
+  /// Replaces active cart state (e.g., when resuming a held cart in Phase 28).
+  void replaceCartState(CartState nextState) {
+    // Re-validate total bounds so restored state never carries invalid discount.
+    computeBillTotals(
+      <CartLine>[for (final line in nextState.lines) line.toCartLine()],
+      nextState.discountPaise,
+      allowEmptyCart: nextState.lines.isEmpty,
+    );
+    state = nextState;
+  }
+
+  /// Clears all cart lines, discount, and customer binding cleanly.
+  void clearCart() {
+    state = CartState();
+  }
+
+  Future<BarcodeScanOutcome> _handleWeighedLabelScan({
+    required int labelId,
+    required String code,
+  }) async {
+    final detail = await _labelRepo.getDetailByCode(code);
+    if (detail == null) {
+      return CartScanUnknownBarcode(code);
+    }
+    if (!detail.product.active) {
+      return CartScanRejected(
+        ValidationFailure('${detail.product.name} is inactive.'),
+      );
+    }
+    if (detail.isSold) {
+      return CartScanRejected(
+        DuplicateLabelFailure(
+          'Label $code was already sold on Bill #${detail.label.soldBillId}.',
+          labelCode: code,
+          soldBillId: detail.label.soldBillId,
+        ),
+      );
+    }
+    if (state.activeLabelIds.contains(labelId)) {
+      return CartScanRejected(
+        DuplicateLabelFailure(
+          'Label $code is already in this cart.',
+          labelCode: code,
+        ),
+      );
+    }
+
+    final parkedCarts = await _listParkedCartsSafe();
+    for (final parked in parkedCarts) {
+      if (parked.activeLabelIds.contains(labelId)) {
+        return CartScanRejected(
+          DuplicateLabelFailure(
+            'Label $code is already locked in a held cart.',
+            labelCode: code,
+          ),
+        );
+      }
+    }
+
+    final unit = ProductUnit.fromDbValue(detail.product.unit);
+    final entry = CartLineEntry(
+      lineId: _nextLineId('sl_$labelId'),
+      productId: detail.product.id,
+      nameSnapshot: detail.product.name,
+      unit: unit,
+      unitPricePaise: detail.product.pricePaise,
+      qty: detail.label.qty,
+      labelId: labelId,
+      lockedLineTotalPaise: detail.label.pricePaise,
+      availableStockQty: detail.product.stockQty,
+    );
+    _updateLines(<CartLineEntry>[...state.lines, entry]);
+    return CartScanAdded(entry);
+  }
+
+  CartScanAdded _incrementOrAddProductLine(
+    ProductRow product, {
+    int? stepQty,
+  }) {
+    final unit = ProductUnit.fromDbValue(product.unit);
+    final increment = stepQty ?? defaultScanQtyForUnit(unit);
+    final updated = List<CartLineEntry>.from(state.lines);
+
+    for (var i = 0; i < updated.length; i++) {
+      final line = updated[i];
+      if (line.productId == product.id && line.isQuantityEditable) {
+        final merged = line.copyWith(
+          qty: line.qty + increment,
+          unitPricePaise: product.pricePaise,
+          availableStockQty: product.stockQty,
+        );
+        updated[i] = merged;
+        _updateLines(updated);
+        return CartScanAdded(merged, incrementedExisting: true);
+      }
+    }
+
+    final entry = CartLineEntry(
+      lineId: _nextLineId('prod_${product.id}'),
+      productId: product.id,
+      nameSnapshot: product.name,
+      unit: unit,
+      unitPricePaise: product.pricePaise,
+      qty: increment,
+      availableStockQty: product.stockQty,
+    );
+    updated.add(entry);
+    _updateLines(updated);
+    return CartScanAdded(entry);
+  }
+
+  void _updateLines(List<CartLineEntry> nextLines) {
+    final nextSubtotal = computeBillTotals(
+      <CartLine>[for (final line in nextLines) line.toCartLine()],
+      0,
+      allowEmptyCart: true,
+    ).subtotalPaise;
+    final clampedDiscount = state.discountPaise > nextSubtotal
+        ? nextSubtotal
+        : state.discountPaise;
+    state = state.copyWith(
+      lines: nextLines,
+      discountPaise: clampedDiscount,
+    );
+  }
+
+  Future<List<ParkedCart>> _listParkedCartsSafe() async {
+    try {
+      return await _parkedStore.listParkedCarts();
+    } on MissingPluginException {
+      return const <ParkedCart>[];
+    } on UnimplementedError {
+      return const <ParkedCart>[];
+    }
+  }
+
+  String _nextLineId(String prefix) {
+    _lineSequence += 1;
+    return '${prefix}_$_lineSequence';
+  }
+}

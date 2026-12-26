@@ -1,0 +1,308 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get appTitle => 'बिलबेंच';
+
+  @override
+  String get homeSectionTitle => 'होम';
+
+  @override
+  String get homeTodaySale => 'आज की बिक्री';
+
+  @override
+  String get homeTotalDue => 'कुल बकाया';
+
+  @override
+  String get homeLowStock => 'कम स्टॉक';
+
+  @override
+  String get homeNewBill => 'नया बिल';
+
+  @override
+  String get homeNewBillSub => 'स्कैन / आवाज़';
+
+  @override
+  String get homeLabels => 'लेबल';
+
+  @override
+  String get homeLabelsSub => 'तौल और प्रिंट';
+
+  @override
+  String get homeKhata => 'खाता';
+
+  @override
+  String get homeKhataSub => 'पिन लॉक';
+
+  @override
+  String get homeProducts => 'उत्पाद';
+
+  @override
+  String get homeProductsSub => 'सूची / स्टॉक';
+
+  @override
+  String get homeReportsTooltip => 'रिपोर्ट्स';
+
+  @override
+  String get homeSettingsTooltip => 'सेटिंग्स';
+
+  @override
+  String homeBackupOverdue(int days) {
+    return 'बैकअप बाकी ($days दिन)';
+  }
+
+  @override
+  String get homeBackupNow => 'बैकअप लें';
+
+  @override
+  String get pinEnterTitle => 'दुकानदार पिन दर्ज करें';
+
+  @override
+  String pinRequiredToOpen(String destination) {
+    return 'खोलने के लिए पिन ज़रूरी: $destination';
+  }
+
+  @override
+  String get pinWrong => 'गलत पिन। कृपया फिर से प्रयास करें।';
+
+  @override
+  String pinWaitSeconds(int seconds) {
+    return 'गलत पिन। $seconds सेकंड बाद प्रयास करें।';
+  }
+
+  @override
+  String pinLockedOutSeconds(int seconds) {
+    return 'कई गलत प्रयास। $seconds सेकंड बाद फिर प्रयास करें।';
+  }
+
+  @override
+  String get actionCancel => 'रद्द करें';
+
+  @override
+  String get actionUnlock => 'अनलॉक करें';
+
+  @override
+  String get actionSave => 'सहेजें';
+
+  @override
+  String get actionRetry => 'पुनः प्रयास';
+
+  @override
+  String get actionClose => 'बंद करें';
+
+  @override
+  String get actionShare => 'शेयर करें';
+
+  @override
+  String get setupAppBarTitle => 'बिलबेंच सेटअप';
+
+  @override
+  String get setupHeading => 'दुकान सेटअप';
+
+  @override
+  String get setupSubheading =>
+      'अपनी दुकान का नाम, यूपीआई आईडी और मालिक पिन सेट करें।';
+
+  @override
+  String get setupSaveButton => 'सहेजें और दुकान खोलें';
+
+  @override
+  String get navProductsTitle => 'उत्पाद';
+
+  @override
+  String get navLowStockAlertsTitle => 'कम स्टॉक अलर्ट';
+
+  @override
+  String get navLabelMakerTitle => 'वज़न लेबल मेकर';
+
+  @override
+  String get navNewBillTitle => 'नया बिल';
+
+  @override
+  String get navCheckoutTitle => 'चेकआउट';
+
+  @override
+  String get navKhataTitle => 'खाता (उधार बही)';
+
+  @override
+  String get navAddCustomerBtn => '+ ग्राहक';
+
+  @override
+  String get navTotalReceivables => 'कुल दुकान बकाया';
+
+  @override
+  String get reportsTitle => 'बिक्री रिपोर्ट्स';
+
+  @override
+  String get reportsDailyClosingBtn => 'दैनिक क्लोजिंग';
+
+  @override
+  String get reportsPresetToday => 'आज';
+
+  @override
+  String get reportsPresetYesterday => 'कल';
+
+  @override
+  String get reportsPreset7D => '7 दिन';
+
+  @override
+  String get reportsPresetCustom => 'तारीख चुनें';
+
+  @override
+  String get reportsNetFinalizedSales => 'कुल पक्की बिक्री';
+
+  @override
+  String get reportsByTenderMethod => 'भुगतान के अनुसार';
+
+  @override
+  String get reportsTenderCash => 'नकद';
+
+  @override
+  String get reportsTenderUpi => 'यूपीआई';
+
+  @override
+  String get reportsTenderKhata => 'खाता (उधार)';
+
+  @override
+  String get reportsTopItemsSold => 'सबसे ज़्यादा बिके उत्पाद';
+
+  @override
+  String get reportsNoFinalizedSales => 'इस अवधि में कोई पक्का बिल नहीं है।';
+
+  @override
+  String get reportsBillsInPeriod => 'इस अवधि के बिल';
+
+  @override
+  String get reportsNoBillsRecorded => 'इस अवधि में कोई बिल दर्ज नहीं है।';
+
+  @override
+  String get reportsStatusCancelled => 'रद्द';
+
+  @override
+  String get closingOpeningCash => 'शुरुआती नकद (₹)';
+
+  @override
+  String get closingCashSalesReceived => '+ नकद बिक्री प्राप्त';
+
+  @override
+  String get closingCashKhataRepayments => '+ नकद खाता वसूली';
+
+  @override
+  String get closingCashPaidOut => 'नकद खर्च / निकासी (₹)';
+
+  @override
+  String get closingExpectedCash => 'गल्ले में अपेक्षित नकद';
+
+  @override
+  String get closingCountedCash => 'गिनती किया गया नकद (₹)';
+
+  @override
+  String get closingVariance => 'अंतर';
+
+  @override
+  String get closingSaveButton => 'दैनिक क्लोजिंग सहेजें';
+
+  @override
+  String get settingsTitle => 'सेटिंग्स';
+
+  @override
+  String get settingsSectionShopSecurity => 'दुकान और सुरक्षा';
+
+  @override
+  String get settingsEditShopProfile => 'दुकान प्रोफ़ाइल और यूपीआई बदलें';
+
+  @override
+  String get settingsChangePin => 'दुकानदार पिन बदलें';
+
+  @override
+  String get settingsLanguage => 'भाषा';
+
+  @override
+  String get settingsLangEn => 'English';
+
+  @override
+  String get settingsLangHi => 'हिन्दी';
+
+  @override
+  String get settingsSectionCounterAccess => 'काउंटर और सुविधा';
+
+  @override
+  String get settingsIconMode => 'आइकन मोड (चित्र बिलिंग)';
+
+  @override
+  String get settingsIconModeSub => 'बड़े चित्र वाले उत्पाद बटन';
+
+  @override
+  String get settingsTts => 'बोलकर बिल गिनती (TTS)';
+
+  @override
+  String get settingsTtsSub => 'जुड़े आइटम और कुल राशि बोलकर सुनाएं';
+
+  @override
+  String get settingsVoiceStatus => 'ऑफ़लाइन आवाज़ इंजन स्थिति';
+
+  @override
+  String get settingsVoiceReady => 'तैयार';
+
+  @override
+  String get settingsVoiceOsFallback => 'फोन सेवा सक्रिय';
+
+  @override
+  String get settingsSectionHardwareData => 'हार्डवेयर और डेटा';
+
+  @override
+  String get settingsPrinterSetup => 'प्रिंटर सेटअप (A4 / BT 50x25)';
+
+  @override
+  String get settingsEncryptedBackup => 'एन्क्रिप्टेड बैकअप और रिस्टोर (पिन)';
+
+  @override
+  String get settingsLastBackupNever => 'आखिरी बैकअप: कभी नहीं';
+
+  @override
+  String get settingsSectionLegalPrivacy => 'नियम और गोपनीयता';
+
+  @override
+  String get settingsAboutBillBench => 'बिलबेंच और गोपनीयता जानकारी';
+
+  @override
+  String get backupTitle => 'बैकअप और रिस्टोर';
+
+  @override
+  String get backupExportHeader => 'एन्क्रिप्टेड बैकअप एक्सपोर्ट';
+
+  @override
+  String get backupExportBtn => 'एन्क्रिप्टेड बैकअप बनाएं और शेयर करें';
+
+  @override
+  String get backupRestoreHeader => 'बैकअप रिस्टोर (पिन लॉक)';
+
+  @override
+  String get backupSelectFileBtn => '.bbbak फ़ाइल चुनें और रिस्टोर करें';
+
+  @override
+  String get backupActionRestore => 'रिस्टोर';
+
+  @override
+  String get aboutTitle => 'बिलबेंच के बारे में';
+
+  @override
+  String get aboutLicenseLabel => 'लाइसेंस';
+
+  @override
+  String get aboutSourceRepoLabel => 'सोर्स कोड रिपॉज़िटरी';
+
+  @override
+  String get aboutPrivacyTitle => 'गोपनीयता और डीपीडीपी सूचना';
+
+  @override
+  String get aboutComplianceTitle => 'भुगतान, लेबल और ओपन-सोर्स सूचना';
+}

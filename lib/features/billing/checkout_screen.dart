@@ -1,0 +1,905 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'dart:async';
+
+import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/router.dart';
+import 'package:billbench/app/tokens.dart';
+import 'package:billbench/app/widgets/counter_button.dart';
+import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/core/money/paise_formatter.dart';
+import 'package:billbench/data/repositories/bill_repository.dart';
+import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/billing/state/cart_notifier.dart';
+import 'package:billbench/features/billing/state/cart_state.dart';
+import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
+import 'package:billbench/services/voice/counter_tts_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Quick payment presets on [CheckoutScreen] (`F10`).
+enum CheckoutPaymentMode {
+  cash('Cash'),
+  upi('UPI'),
+  khata('Khata'),
+  split('Split');
+
+  const CheckoutPaymentMode(this.label);
+
+  final String label;
+}
+
+/// Optional async gate invoked before persisting when `upiPaise > 0` (`F11`).
+typedef UpiPaymentVerificationHook = Future<bool> Function(
+  BuildContext context, {
+  required int upiPaise,
+});
+
+/// Split-tender checkout screen enforcing exact integer-paise conservation (`T7`),
+/// bounded discounts (`T8`), mandatory customer linkage for Khata (`T6`), and
+/// atomic transaction finalization (`F10`, `T9`).
+class CheckoutScreen extends ConsumerStatefulWidget {
+  const CheckoutScreen({
+    this.onVerifyUpiPayment,
+    super.key,
+  });
+
+  final UpiPaymentVerificationHook? onVerifyUpiPayment;
+
+  @override
+  ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  final TextEditingController _discountController = TextEditingController();
+  final TextEditingController _cashController = TextEditingController();
+  final TextEditingController _upiController = TextEditingController();
+  final TextEditingController _khataController = TextEditingController();
+
+  CheckoutPaymentMode _mode = CheckoutPaymentMode.cash;
+  int? _selectedCustomerId;
+  bool _isSaving = false;
+  String? _discountError;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    final cart = ref.read(cartProvider);
+    _selectedCustomerId = cart.selectedCustomerId;
+    if (cart.discountPaise > 0) {
+      _discountController.text = PaiseFormatter.formatPlain(cart.discountPaise);
+    }
+    _applySingleTenderPrefill(CheckoutPaymentMode.cash, cart.totalPaise);
+  }
+
+  @override
+  void dispose() {
+    _discountController.dispose();
+    _cashController.dispose();
+    _upiController.dispose();
+    _khataController.dispose();
+    super.dispose();
+  }
+
+  void _applySingleTenderPrefill(CheckoutPaymentMode mode, int billTotalPaise) {
+    final formatted = billTotalPaise == 0
+        ? '0.00'
+        : PaiseFormatter.formatPlain(billTotalPaise);
+    switch (mode) {
+      case CheckoutPaymentMode.cash:
+        _cashController.text = formatted;
+        _upiController.text = '0.00';
+        _khataController.text = '0.00';
+      case CheckoutPaymentMode.upi:
+        _cashController.text = '0.00';
+        _upiController.text = formatted;
+        _khataController.text = '0.00';
+      case CheckoutPaymentMode.khata:
+        _cashController.text = '0.00';
+        _upiController.text = '0.00';
+        _khataController.text = formatted;
+      case CheckoutPaymentMode.split:
+        break;
+    }
+  }
+
+  int? _parseOptionalAmount(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return 0;
+    return PaiseFormatter.parseInput(trimmed);
+  }
+
+  ({int discountPaise, String? error}) _evaluateDiscount(int subtotalPaise) {
+    final parsed = _parseOptionalAmount(_discountController.text);
+    if (parsed == null || parsed < 0) {
+      return (discountPaise: 0, error: 'Enter a valid discount amount.');
+    }
+    if (parsed > subtotalPaise) {
+      return (
+        discountPaise: parsed,
+        error:
+            'Discount cannot exceed subtotal (${PaiseFormatter.format(subtotalPaise)}).',
+      );
+    }
+    return (discountPaise: parsed, error: null);
+  }
+
+  void _onDiscountChanged(int subtotalPaise) {
+    final eval = _evaluateDiscount(subtotalPaise);
+    setState(() {
+      _discountError = eval.error;
+      _errorMessage = null;
+      if (eval.error == null) {
+        ref.read(cartProvider.notifier).setDiscountPaise(eval.discountPaise);
+        final nextTotal = subtotalPaise - eval.discountPaise;
+        if (_mode != CheckoutPaymentMode.split) {
+          _applySingleTenderPrefill(_mode, nextTotal);
+        }
+      }
+    });
+  }
+
+  void _selectMode(CheckoutPaymentMode mode, int billTotalPaise) {
+    setState(() {
+      _mode = mode;
+      _errorMessage = null;
+      if (mode != CheckoutPaymentMode.split) {
+        _applySingleTenderPrefill(mode, billTotalPaise);
+      }
+    });
+  }
+
+  void _onTenderFieldChanged() {
+    setState(() {
+      _mode = CheckoutPaymentMode.split;
+      _errorMessage = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = ref.watch(cartProvider);
+    final customersAsync = ref.watch(customersWithBalanceProvider);
+    final customers =
+        customersAsync.asData?.value ?? const <CustomerSummary>[];
+    final textTheme = Theme.of(context).textTheme;
+
+    if (cart.isEmpty) {
+      return AppShell(
+        title: 'Checkout',
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'No items in cart to check out.',
+                style: textTheme.titleMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              CounterButton(
+                key: const ValueKey<String>('checkout_back_to_billing_btn'),
+                label: 'Back to Billing',
+                variant: CounterButtonVariant.primary,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final discountEval = _evaluateDiscount(cart.subtotalPaise);
+    final activeDiscountPaise =
+        discountEval.error == null ? discountEval.discountPaise : cart.discountPaise;
+    final billTotalPaise = cart.subtotalPaise - activeDiscountPaise;
+
+    final cashPaise = _parseOptionalAmount(_cashController.text) ?? 0;
+    final upiPaise = _parseOptionalAmount(_upiController.text) ?? 0;
+    final khataPaise = _parseOptionalAmount(_khataController.text) ?? 0;
+    final splitSumPaise = cashPaise + upiPaise + khataPaise;
+    final remainingPaise = billTotalPaise - splitSumPaise;
+
+    CustomerSummary? selectedCustomer;
+    for (final c in customers) {
+      if (c.id == _selectedCustomerId) {
+        selectedCustomer = c;
+        break;
+      }
+    }
+
+    final creditLimitExceeded = selectedCustomer != null &&
+        selectedCustomer.wouldExceedCreditLimit(khataPaise);
+
+    return AppShell(
+      title: 'Checkout',
+      useScreenPadding: false,
+      bottomCta: CounterButton.primaryCta(
+        key: const ValueKey<String>('checkout_complete_btn'),
+        label: upiPaise > 0
+            ? 'Show UPI QR & Complete • ${PaiseFormatter.format(billTotalPaise)}'
+            : 'Complete Bill • ${PaiseFormatter.format(billTotalPaise)}',
+        icon: upiPaise > 0 ? Icons.qr_code_2 : Icons.check_circle_outline,
+        isLoading: _isSaving,
+        onPressed: _isSaving
+            ? null
+            : () => unawaited(_completeBill(cart, customers)),
+      ),
+      body: Column(
+        children: [
+          if (_errorMessage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.screenMargin,
+                AppTokens.spaceSm,
+                AppTokens.screenMargin,
+                0,
+              ),
+              child: Container(
+                key: const ValueKey<String>('checkout_error_banner'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: AppColors.dangerBorder),
+                ),
+                child: Text(
+                  _errorMessage!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(AppTokens.screenMargin),
+              children: [
+                _SummaryCard(
+                  lineCount: cart.lineCount,
+                  subtotalPaise: cart.subtotalPaise,
+                  discountController: _discountController,
+                  discountError: _discountError ?? discountEval.error,
+                  billTotalPaise: billTotalPaise,
+                  onDiscountChanged: (_) =>
+                      _onDiscountChanged(cart.subtotalPaise),
+                ),
+                const SizedBox(height: AppTokens.cardGap),
+                Text(
+                  'Payment Mode',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceSm,
+                  children: [
+                    for (final mode in CheckoutPaymentMode.values)
+                      CounterButton(
+                        key: ValueKey<String>('checkout_mode_${mode.name}'),
+                        label: mode.label,
+                        variant: _mode == mode
+                            ? CounterButtonVariant.primary
+                            : CounterButtonVariant.secondary,
+                        onPressed: () => _selectMode(mode, billTotalPaise),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.cardGap),
+                _TenderFieldsCard(
+                  cashController: _cashController,
+                  upiController: _upiController,
+                  khataController: _khataController,
+                  splitSumPaise: splitSumPaise,
+                  remainingPaise: remainingPaise,
+                  onChanged: _onTenderFieldChanged,
+                ),
+                const SizedBox(height: AppTokens.cardGap),
+                _CustomerSection(
+                  customers: customers,
+                  selectedCustomerId: _selectedCustomerId,
+                  selectedCustomer: selectedCustomer,
+                  khataPaise: khataPaise,
+                  creditLimitExceeded: creditLimitExceeded,
+                  onSelectCustomer: (int? customerId) {
+                    CustomerSummary? match;
+                    for (final c in customers) {
+                      if (c.id == customerId) {
+                        match = c;
+                        break;
+                      }
+                    }
+                    setState(() {
+                      _selectedCustomerId = customerId;
+                      _errorMessage = null;
+                    });
+                    ref.read(cartProvider.notifier).selectCustomer(
+                          customerId,
+                          customerName: match?.name,
+                        );
+                  },
+                  onCreateCustomer: () =>
+                      unawaited(_showCreateCustomerDialog()),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showCreateCustomerDialog() async {
+    final repo = ref.read(customerRepositoryProvider);
+    final created = await showDialog<({int id, String name})>(
+      context: context,
+      builder: (BuildContext _) => _CreateCustomerDialog(repository: repo),
+    );
+
+    if (!mounted || created == null) return;
+    setState(() {
+      _selectedCustomerId = created.id;
+      _errorMessage = null;
+    });
+    ref.read(cartProvider.notifier).selectCustomer(
+          created.id,
+          customerName: created.name,
+        );
+  }
+
+  Future<void> _completeBill(
+    CartState cart,
+    List<CustomerSummary> customers,
+  ) async {
+    final discountEval = _evaluateDiscount(cart.subtotalPaise);
+    if (discountEval.error != null) {
+      setState(() {
+        _discountError = discountEval.error;
+        _errorMessage = discountEval.error;
+      });
+      return;
+    }
+
+    final cashPaise = _parseOptionalAmount(_cashController.text);
+    final upiPaise = _parseOptionalAmount(_upiController.text);
+    final khataPaise = _parseOptionalAmount(_khataController.text);
+    if (cashPaise == null || upiPaise == null || khataPaise == null) {
+      setState(() {
+        _errorMessage = 'Enter valid non-negative rupee amounts for all split fields.';
+      });
+      return;
+    }
+
+    final billTotalPaise = cart.subtotalPaise - discountEval.discountPaise;
+    if (cashPaise + upiPaise + khataPaise != billTotalPaise) {
+      setState(() {
+        _errorMessage =
+            'Cash, UPI, and Khata must add up to ${PaiseFormatter.format(billTotalPaise)}.';
+      });
+      return;
+    }
+
+    if (khataPaise > 0 && _selectedCustomerId == null) {
+      setState(() {
+        _errorMessage = 'Select a customer before adding credit to Khata.';
+      });
+      return;
+    }
+
+    if (upiPaise > 0) {
+      if (widget.onVerifyUpiPayment != null) {
+        final verified = await widget.onVerifyUpiPayment!(
+          context,
+          upiPaise: upiPaise,
+        );
+        if (!mounted || !verified) return;
+      } else {
+        final shop = ref.read(shopProfileProvider).asData?.value ??
+            await ref.read(shopRepositoryProvider).getShop();
+        if (!mounted) return;
+        final upiId = shop?.upiId?.trim() ?? '';
+        if (upiId.isEmpty) {
+          setState(() {
+            _errorMessage =
+                'Add your shop UPI ID in Settings before accepting UPI payments.';
+          });
+          return;
+        }
+        final verified = await showUpiQrDialog(
+          context,
+          upiId: upiId,
+          shopName: shop!.name,
+          upiPaise: upiPaise,
+          transactionNote: 'Bill Payment',
+        );
+        if (!mounted || !verified) return;
+      }
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final draft = CheckoutDraft(
+        lines: cart.lines.map((CartLineEntry e) => e.toCartLine()).toList(),
+        discountPaise: discountEval.discountPaise,
+        cashPaise: cashPaise,
+        upiPaise: upiPaise,
+        khataPaise: khataPaise,
+        customerId: _selectedCustomerId,
+      );
+      final saved = await ref.read(billRepositoryProvider).saveBill(draft);
+
+      ref.read(cartProvider.notifier).clearCart();
+      unawaited(
+        ref.read(counterTtsServiceProvider).speakBillTotal(
+              lineCount: saved.items.length,
+              totalPaise: saved.bill.totalPaise,
+            ),
+      );
+
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacementNamed(
+        AppRoutes.billDetail,
+        arguments: BillDetailArgs(billId: saved.bill.id),
+      );
+    } on AppFailure catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _errorMessage = error.message;
+      });
+    }
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.lineCount,
+    required this.subtotalPaise,
+    required this.discountController,
+    required this.discountError,
+    required this.billTotalPaise,
+    required this.onDiscountChanged,
+  });
+
+  final int lineCount;
+  final int subtotalPaise;
+  final TextEditingController discountController;
+  final String? discountError;
+  final int billTotalPaise;
+  final ValueChanged<String> onDiscountChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Subtotal ($lineCount item${lineCount == 1 ? '' : 's'})',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                PaiseFormatter.format(subtotalPaise),
+                key: const ValueKey<String>('checkout_subtotal_text'),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          TextField(
+            key: const ValueKey<String>('checkout_discount_input'),
+            controller: discountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Discount (₹)',
+              hintText: '0.00',
+              errorText: discountError,
+            ),
+            onChanged: onDiscountChanged,
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          const Divider(height: 1, color: AppColors.borderSubtle),
+          const SizedBox(height: AppTokens.spaceSm),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'BILL TOTAL',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                PaiseFormatter.format(billTotalPaise),
+                key: const ValueKey<String>('checkout_total_text'),
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TenderFieldsCard extends StatelessWidget {
+  const _TenderFieldsCard({
+    required this.cashController,
+    required this.upiController,
+    required this.khataController,
+    required this.splitSumPaise,
+    required this.remainingPaise,
+    required this.onChanged,
+  });
+
+  final TextEditingController cashController;
+  final TextEditingController upiController;
+  final TextEditingController khataController;
+  final int splitSumPaise;
+  final int remainingPaise;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isBalanced = remainingPaise == 0;
+
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            key: const ValueKey<String>('checkout_cash_input'),
+            controller: cashController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Cash Received (₹)'),
+            onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          TextField(
+            key: const ValueKey<String>('checkout_upi_input'),
+            controller: upiController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'UPI Amount (₹)'),
+            onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          TextField(
+            key: const ValueKey<String>('checkout_khata_input'),
+            controller: khataController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Khata Credit (₹)'),
+            onChanged: (_) => onChanged(),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          Container(
+            padding: const EdgeInsets.all(AppTokens.spaceSm),
+            decoration: BoxDecoration(
+              color: isBalanced ? AppColors.primarySoft : AppColors.warningSoft,
+              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+              border: Border.all(
+                color:
+                    isBalanced ? AppColors.primaryBorder : AppColors.warningBorder,
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Split Sum: ${PaiseFormatter.format(splitSumPaise)}',
+                    key: const ValueKey<String>('checkout_split_sum_text'),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                Text(
+                  isBalanced
+                      ? 'Balanced'
+                      : 'Diff: ${PaiseFormatter.format(remainingPaise)}',
+                  key: const ValueKey<String>('checkout_split_balance_text'),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isBalanced ? AppColors.primary : AppColors.danger,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomerSection extends StatelessWidget {
+  const _CustomerSection({
+    required this.customers,
+    required this.selectedCustomerId,
+    required this.selectedCustomer,
+    required this.khataPaise,
+    required this.creditLimitExceeded,
+    required this.onSelectCustomer,
+    required this.onCreateCustomer,
+  });
+
+  final List<CustomerSummary> customers;
+  final int? selectedCustomerId;
+  final CustomerSummary? selectedCustomer;
+  final int khataPaise;
+  final bool creditLimitExceeded;
+  final ValueChanged<int?> onSelectCustomer;
+  final VoidCallback onCreateCustomer;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final needsCustomer = khataPaise > 0 && selectedCustomerId == null;
+
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: needsCustomer ? AppColors.dangerBorder : AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  khataPaise > 0
+                      ? 'Customer (Required for Khata)'
+                      : 'Customer (Optional)',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              CounterButton(
+                key: const ValueKey<String>('checkout_new_customer_btn'),
+                label: '+ New',
+                variant: CounterButtonVariant.tonal,
+                onPressed: onCreateCustomer,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          DropdownButtonFormField<int?>(
+            key: const ValueKey<String>('checkout_customer_dropdown'),
+            isExpanded: true,
+            initialValue: customers.any((CustomerSummary c) => c.id == selectedCustomerId)
+                ? selectedCustomerId
+                : null,
+            decoration: const InputDecoration(
+              labelText: 'Select Customer',
+            ),
+            items: <DropdownMenuItem<int?>>[
+              const DropdownMenuItem<int?>(
+                value: null,
+                child: Text('Walk-in / No Customer'),
+              ),
+              for (final summary in customers)
+                DropdownMenuItem<int?>(
+                  value: summary.id,
+                  child: Text(
+                    '${summary.name} (Due: ${PaiseFormatter.format(summary.balancePaise)})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: onSelectCustomer,
+          ),
+          if (needsCustomer) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Text(
+              'Select or add a customer before adding credit to Khata.',
+              key: const ValueKey<String>('checkout_customer_required_hint'),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (creditLimitExceeded) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Container(
+              key: const ValueKey<String>('checkout_credit_limit_warning'),
+              padding: const EdgeInsets.all(AppTokens.spaceSm),
+              decoration: BoxDecoration(
+                color: AppColors.warningSoft,
+                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                border: Border.all(color: AppColors.warningBorder),
+              ),
+              child: Text(
+                'Credit limit warning: Projected due '
+                '${PaiseFormatter.format(selectedCustomer!.balancePaise + khataPaise)} '
+                'exceeds limit ${PaiseFormatter.format(selectedCustomer!.creditLimitPaise!)}.',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+
+class _CreateCustomerDialog extends StatefulWidget {
+  const _CreateCustomerDialog({required this.repository});
+
+  final CustomerRepository repository;
+
+  @override
+  State<_CreateCustomerDialog> createState() => _CreateCustomerDialogState();
+}
+
+class _CreateCustomerDialogState extends State<_CreateCustomerDialog> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _limitController = TextEditingController();
+
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _limitController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    int? limitPaise;
+    final rawLimit = _limitController.text.trim();
+    if (rawLimit.isNotEmpty) {
+      limitPaise = PaiseFormatter.parseInput(rawLimit);
+      if (limitPaise == null || limitPaise < 0) {
+        setState(() {
+          _error = 'Enter a valid non-negative credit limit.';
+        });
+        return;
+      }
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      final row = await widget.repository.createCustomer(
+        name: _nameController.text,
+        phone: _phoneController.text,
+        creditLimitPaise: limitPaise,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop((id: row.id, name: row.name));
+    } on AppFailure catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New Khata Customer'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const ValueKey<String>('new_customer_name_input'),
+              controller: _nameController,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Customer Name *',
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            TextField(
+              key: const ValueKey<String>('new_customer_phone_input'),
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone (optional)',
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            TextField(
+              key: const ValueKey<String>('new_customer_limit_input'),
+              controller: _limitController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Credit Limit ₹ (optional)',
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: AppTokens.spaceSm),
+              Text(
+                _error!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.danger,
+                    ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          key: const ValueKey<String>('new_customer_save_btn'),
+          onPressed: _busy ? null : () => unawaited(_submit()),
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
