@@ -12,6 +12,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/inventory/expiry_checker.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/main.dart';
 import 'package:billbench/services/backup/encrypted_backup_service.dart';
@@ -125,6 +126,9 @@ void main() {
             ),
             dashboardSummaryProvider.overrideWithValue(
               const AsyncData<DashboardSummary>(DashboardSummary()),
+            ),
+            expiryAlertsProvider.overrideWithValue(
+              const AsyncData<ExpirySummary>(ExpirySummary()),
             ),
             encryptedBackupServiceProvider.overrideWithValue(service),
             backupFileShareProvider.overrideWithValue((File file) async {
