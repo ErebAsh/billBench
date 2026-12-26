@@ -258,5 +258,10 @@
   "gstSaveBtn": "SAVE GST SETTINGS",
   "gstSettingsSavedMsg": "GST settings saved.",
   "gstrSummaryTitle": "HSN GST Summary",
-  "gstrDisabledMsg": "GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries."
+  "gstrDisabledMsg": "GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.",
+
+  "reminderTitle": "Payment Reminder",
+  "reminderSendBtn": "Send Reminder",
+  "reminderWhatsAppBtn": "WhatsApp",
+  "reminderSmsBtn": "SMS"
 }

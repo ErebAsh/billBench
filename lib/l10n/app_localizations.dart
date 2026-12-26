@@ -1009,6 +1009,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.'**
   String get gstrDisabledMsg;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Reminder'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderSendBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reminder'**
+  String get reminderSendBtn;
+
+  /// No description provided for @reminderWhatsAppBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get reminderWhatsAppBtn;
+
+  /// No description provided for @reminderSmsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get reminderSmsBtn;
 }
 
 class _AppLocalizationsDelegate

@@ -494,4 +494,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gstrDisabledMsg =>
       'GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.';
+
+  @override
+  String get reminderTitle => 'Payment Reminder';
+
+  @override
+  String get reminderSendBtn => 'Send Reminder';
+
+  @override
+  String get reminderWhatsAppBtn => 'WhatsApp';
+
+  @override
+  String get reminderSmsBtn => 'SMS';
 }

@@ -12,8 +12,11 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/khata_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/khata/reminder_formatter.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
 import 'package:billbench/features/khata/widgets/customer_form_dialog.dart';
+import 'package:billbench/features/khata/widgets/reminder_preview_sheet.dart';
+import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -174,6 +177,26 @@ class CustomerLedgerScreen extends ConsumerWidget {
                       onPressed: () =>
                           unawaited(_openSlipDialog(context, ref, ledger, shop)),
                     ),
+                    if (ledger.balancePaise > 0)
+                      CounterButton(
+                        key: const ValueKey<String>('ledger_reminder_btn'),
+                        label: context.l10n.reminderSendBtn,
+                        icon: Icons.notifications_active_outlined,
+                        variant: CounterButtonVariant.tonal,
+                        onPressed: () => unawaited(
+                          showReminderPreviewSheet(
+                            context,
+                            customerName: ledger.customer.name,
+                            shopName: shop?.name ?? 'BillBench Shop',
+                            duePaise: ledger.balancePaise,
+                            initialLanguage: (shop?.language == 'hi')
+                                ? ReminderLanguage.hindi
+                                : ReminderLanguage.english,
+                            customerPhone: ledger.customer.phone,
+                            shopUpiId: shop?.upiId,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ],
