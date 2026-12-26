@@ -39,7 +39,7 @@ class DailyClosingSheet extends ConsumerStatefulWidget {
       ),
       builder: (BuildContext ctx) {
         return Consumer(
-          builder: (BuildContext _, WidgetRef ref, Widget? __) {
+          builder: (BuildContext _, WidgetRef ref, Widget? _) {
             final targetDate =
                 businessDate ?? ref.read(appClockProvider).todayBusinessDate();
             return DailyClosingSheet(businessDate: targetDate);
