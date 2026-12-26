@@ -4,6 +4,7 @@
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
+import 'package:billbench/domain/loyalty/loyalty_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -195,6 +196,17 @@ class CustomerRepository {
           name: Value<String>('Settled Customer #$customerId'),
           phone: const Value<String?>(null),
           creditLimitPaise: const Value<int?>(null),
+          isPinned: const Value<bool>(false),
+        ),
+      );
+
+      // Erase any personal context notes from ledger rows while keeping every
+      // financial amount, bill/payment foreign key, and timestamp intact (DPDP).
+      await (db.update(db.khataEntries)
+            ..where(($KhataEntriesTable t) => t.customerId.equals(customerId)))
+          .write(
+        const KhataEntriesCompanion(
+          note: Value<String?>(null),
         ),
       );
 
@@ -202,6 +214,85 @@ class CustomerRepository {
             ..where(($CustomersTable t) => t.id.equals(customerId)))
           .getSingle();
     });
+  }
+
+  /// Looks up mobile-number loyalty points earned from finalized bills (`Phase 81`).
+  Future<LoyaltyBalanceSummary> getLoyaltySummaryByPhone(
+    String phone, {
+    LoyaltyConfig config = const LoyaltyConfig(),
+  }) async {
+    final normalized = LoyaltyCalculator.normalizeMobile(phone);
+    if (normalized == null) {
+      throw const ValidationFailure('Enter a valid 10-digit mobile number.');
+    }
+
+    final customers = await (db.select(db.customers)
+          ..where(($CustomersTable t) => t.phone.isNotNull()))
+        .get();
+    final matchingIds = <int>[
+      for (final c in customers)
+        if (LoyaltyCalculator.normalizeMobile(c.phone) == normalized) c.id,
+    ];
+
+    if (matchingIds.isEmpty) {
+      return LoyaltyBalanceSummary(
+        normalizedPhone: normalized,
+        finalizedBillCount: 0,
+        finalizedSpendPaise: 0,
+        earnedPoints: 0,
+        redeemedPoints: 0,
+        pointValuePaise: config.pointValuePaise,
+      );
+    }
+
+    final finalizedBills = await (db.select(db.bills)
+          ..where(
+            ($BillsTable t) =>
+                t.customerId.isIn(matchingIds) & t.status.equals('final'),
+          ))
+        .get();
+
+    final spendPaise = finalizedBills.fold<int>(
+      0,
+      (int sum, BillRow bill) => sum + bill.totalPaise,
+    );
+    final earnedPoints = LoyaltyCalculator.earnPointsFromBillTotals(
+      finalizedBills.map((BillRow b) => b.totalPaise),
+      config: config,
+    );
+
+    return LoyaltyBalanceSummary(
+      normalizedPhone: normalized,
+      finalizedBillCount: finalizedBills.length,
+      finalizedSpendPaise: spendPaise,
+      earnedPoints: earnedPoints,
+      redeemedPoints: 0,
+      pointValuePaise: config.pointValuePaise,
+    );
+  }
+
+  /// Computes mobile-linked loyalty points for [customerId], returning zero
+  /// points if no mobile number is stored (including after DPDP erasure).
+  Future<LoyaltyBalanceSummary?> getLoyaltySummaryForCustomer(
+    int customerId, {
+    LoyaltyConfig config = const LoyaltyConfig(),
+  }) async {
+    final customer = await getById(customerId);
+    if (customer == null) return null;
+
+    final normalized = LoyaltyCalculator.normalizeMobile(customer.phone);
+    if (normalized == null) {
+      return LoyaltyBalanceSummary(
+        normalizedPhone: null,
+        finalizedBillCount: 0,
+        finalizedSpendPaise: 0,
+        earnedPoints: 0,
+        redeemedPoints: 0,
+        pointValuePaise: config.pointValuePaise,
+      );
+    }
+
+    return getLoyaltySummaryByPhone(normalized, config: config);
   }
 
   /// Pins or unpins [customerId] so regular buyers appear first on Checkout (`Phase 77`).

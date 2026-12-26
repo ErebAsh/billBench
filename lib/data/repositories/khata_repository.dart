@@ -7,6 +7,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/domain/payments/upi_uri_builder.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -308,6 +309,12 @@ class KhataRepository {
             ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
           .getSingle();
     });
+  }
+
+  /// Erases customer PII once net Khata balance is strictly ₹0.00 (DPDP,
+  /// `Phase 81`), delegating to the canonical `CustomerRepository` transaction.
+  Future<CustomerRow> eraseSettledCustomerDetails(int customerId) {
+    return CustomerRepository(db: db).eraseSettledCustomerDetails(customerId);
   }
 
   /// Formats a human-readable itemized Khata statement & optional UPI reminder (`U4`, `U6`, `T18`).
