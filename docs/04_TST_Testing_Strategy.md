@@ -25,6 +25,7 @@
 7. [Device, Hardware & Shopkeeper Pilot Testing](#7-device-hardware--shopkeeper-pilot-testing)
 8. [CI/CD Automation Pipeline](#8-cicd-automation-pipeline)
 9. [Public Evidence of Quality Protocol](#9-public-evidence-of-quality-protocol)
+10. [Split-ABI APK Size & Low-RAM Cold-Start Profiling (Phase 97)](#10-split-abi-apk-size--low-ram-cold-start-profiling-phase-97)
 
 ---
 
@@ -201,3 +202,42 @@ jobs:
 ---
 
 > **Traceability:** Test IDs `T1–T18` verify requirements `F1–F19`, `V1–V7`, `U1–U7`, and `B1–B6` defined in [BB-SRS-001](02_SRS_Software_Requirements_Specification.md).
+
+---
+
+## 10. Split-ABI APK Size & Low-RAM Cold-Start Profiling (Phase 97)
+
+Target hardware includes **2–3 GB RAM Android devices** (e.g., Redmi A-series, Moto E-series, Android Go counters) running fully offline with R8 shrinking, Argon2id key derivation, and SQLCipher / `sqlite3mc` encrypted storage.
+
+### 10.1 Split-ABI Release Build & Size Budgets
+
+Release builds MUST enable Gradle shrinking (`isMinifyEnabled = true` and `isShrinkResources = true` in `android/app/build.gradle.kts`) and produce per-ABI APKs via:
+
+```bash
+flutter build apk --release --split-per-abi
+dart run tool/apk_size_audit.dart --dir build/app/outputs/flutter-apk
+```
+
+| ABI Artifact | Maximum Budget | Target Use |
+| :--- | :--- | :--- |
+| `app-armeabi-v7a-release.apk` | `<= 25.00 MiB` | Legacy 32-bit low-RAM counter phones |
+| `app-arm64-v8a-release.apk` | `<= 28.00 MiB` | Standard 64-bit shop Android devices |
+| `app-x86_64-release.apk` | `<= 30.00 MiB` | Emulator / Intel kiosk builds |
+
+Universal fat APKs bundling all ABIs are omitted from shopkeeper distribution to preserve internal flash space and install speed on low-storage phones. The `.github/workflows/release_check.yml` workflow builds split-ABI APKs, logs byte/MiB sizes for every ABI, and fails the check if any APK breaches its budget.
+
+### 10.2 Low-RAM Cold-Start Profiling Budget
+
+Cold-start latency is measured across three deterministic initialization stages:
+
+| Initialization Stage | Production Parameters | Low-RAM Budget (2–3 GB Device) |
+| :--- | :--- | :--- |
+| **1. Argon2id + HKDF Key Derivation** | `memoryKiB = 65536` (`64 MiB`), `iterations = 3`, `parallelism = 1` (`KdfService`) | `<= 1,500 ms` off main UI isolate |
+| **2. SQLCipher Open & PRAGMA Key** | `cipherCompatibility = 4`, `kdfIterations = 256000`, `busyTimeoutMs = 5000` | `<= 600 ms` (`EncryptedDriftExecutorFactory`) |
+| **3. First Screen & Catalog Ready** | Initial schema health check + first `HomeScreen` frame | `<= 2,500 ms` warm unlock / `<= 4,000 ms` cold start |
+
+Regression budgets for CI environments run continuously via:
+
+```bash
+flutter test --no-pub test/integration/cold_start_profile_test.dart
+```
