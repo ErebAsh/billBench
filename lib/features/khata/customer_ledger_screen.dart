@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
@@ -17,6 +18,8 @@ import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
 import 'package:billbench/features/khata/widgets/customer_form_dialog.dart';
 import 'package:billbench/features/khata/widgets/reminder_preview_sheet.dart';
 import 'package:billbench/l10n/l10n.dart';
+import 'package:billbench/services/pdf/khata_statement_pdf.dart';
+import 'package:billbench/services/printing/a4_label_pdf_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -201,6 +204,15 @@ class CustomerLedgerScreen extends ConsumerWidget {
                       onPressed: () =>
                           unawaited(_openSlipDialog(context, ref, ledger, shop)),
                     ),
+                    CounterButton(
+                      key: const ValueKey<String>('ledger_statement_pdf_btn'),
+                      label: 'Statement PDF',
+                      icon: Icons.picture_as_pdf_outlined,
+                      variant: CounterButtonVariant.secondary,
+                      onPressed: () => unawaited(
+                        _exportStatementPdf(context, ref, ledger, shop),
+                      ),
+                    ),
                     if (ledger.balancePaise > 0)
                       CounterButton(
                         key: const ValueKey<String>('ledger_reminder_btn'),
@@ -270,6 +282,89 @@ class CustomerLedgerScreen extends ConsumerWidget {
       context,
       repository: ref.read(customerRepositoryProvider),
       existing: ledger.customer,
+    );
+  }
+
+  Future<void> _exportStatementPdf(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerLedgerSnapshot ledger,
+    ShopProfile? shop,
+  ) async {
+    final now = ref.read(appClockProvider).now();
+    final choice = await showModalBottomSheet<({DateTime? start, DateTime? end})>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: AppColors.surface,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.screenMargin),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Export Statement PDF',
+                  style: Theme.of(sheetContext)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                ListTile(
+                  key: const ValueKey<String>('statement_pdf_all_btn'),
+                  leading: const Icon(Icons.all_inclusive),
+                  title: const Text('All Transactions'),
+                  onTap: () => Navigator.of(sheetContext)
+                      .pop((start: null, end: null)),
+                ),
+                ListTile(
+                  key: const ValueKey<String>('statement_pdf_30d_btn'),
+                  leading: const Icon(Icons.date_range_outlined),
+                  title: const Text('Last 30 Days'),
+                  onTap: () => Navigator.of(sheetContext).pop((
+                    start: DateTime(now.year, now.month, now.day - 29),
+                    end: now,
+                  )),
+                ),
+                ListTile(
+                  key: const ValueKey<String>('statement_pdf_custom_btn'),
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Pick Date Range'),
+                  onTap: () async {
+                    final picked = await showDateRangePicker(
+                      context: sheetContext,
+                      firstDate: DateTime(now.year - 5),
+                      lastDate: now,
+                    );
+                    if (picked != null && sheetContext.mounted) {
+                      Navigator.of(sheetContext).pop((
+                        start: picked.start,
+                        end: picked.end,
+                      ));
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (choice == null) return;
+
+    final statement = KhataStatementFilter.build(
+      ledger: ledger,
+      shopName: shop?.name ?? 'BillBench Shop',
+      startDate: choice.start,
+      endDateInclusive: choice.end,
+    );
+    final bytes =
+        await ref.read(khataStatementPdfServiceProvider).buildPdf(statement);
+    await ref.read(a4PdfShareProvider)(
+      bytes,
+      'khata_statement_${ledger.customer.id}.pdf',
     );
   }
 
