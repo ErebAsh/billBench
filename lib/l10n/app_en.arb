@@ -175,5 +175,46 @@
   "supplierNameLabel": "Supplier Name",
   "supplierPhoneLabel": "Phone (Optional)",
   "supplierNotesLabel": "Notes (Optional)",
-  "supplierSaveBtn": "Save Supplier"
+  "supplierSaveBtn": "Save Supplier",
+
+  "navExpiryAlertsTitle": "Expiry Alerts",
+  "expiryBannerCount": "{count} batch(es) expired or expiring within 14 days",
+  "@expiryBannerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryReviewAction": "Review",
+  "expiryStatusExpired": "EXPIRED ({days}d ago)",
+  "@expiryStatusExpired": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryStatusToday": "EXPIRES TODAY",
+  "expiryStatusSoon": "IN {days}D",
+  "@expiryStatusSoon": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryWriteOffBtn": "Write Off Batch",
+  "expiryWriteOffSuccess": "Wrote off {qty} of {product}.",
+  "@expiryWriteOffSuccess": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "expiryNoAlerts": "No expired or near-expiry batches within 14 days."
 }

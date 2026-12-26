@@ -377,4 +377,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supplierSaveBtn => 'Save Supplier';
+
+  @override
+  String get navExpiryAlertsTitle => 'Expiry Alerts';
+
+  @override
+  String expiryBannerCount(int count) {
+    return '$count batch(es) expired or expiring within 14 days';
+  }
+
+  @override
+  String get expiryReviewAction => 'Review';
+
+  @override
+  String expiryStatusExpired(int days) {
+    return 'EXPIRED (${days}d ago)';
+  }
+
+  @override
+  String get expiryStatusToday => 'EXPIRES TODAY';
+
+  @override
+  String expiryStatusSoon(int days) {
+    return 'IN ${days}D';
+  }
+
+  @override
+  String get expiryWriteOffBtn => 'Write Off Batch';
+
+  @override
+  String expiryWriteOffSuccess(String qty, String product) {
+    return 'Wrote off $qty of $product.';
+  }
+
+  @override
+  String get expiryNoAlerts =>
+      'No expired or near-expiry batches within 14 days.';
 }

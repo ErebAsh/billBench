@@ -805,6 +805,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Supplier'**
   String get supplierSaveBtn;
+
+  /// No description provided for @navExpiryAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Alerts'**
+  String get navExpiryAlertsTitle;
+
+  /// No description provided for @expiryBannerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} batch(es) expired or expiring within 14 days'**
+  String expiryBannerCount(int count);
+
+  /// No description provided for @expiryReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get expiryReviewAction;
+
+  /// No description provided for @expiryStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED ({days}d ago)'**
+  String expiryStatusExpired(int days);
+
+  /// No description provided for @expiryStatusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRES TODAY'**
+  String get expiryStatusToday;
+
+  /// No description provided for @expiryStatusSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'IN {days}D'**
+  String expiryStatusSoon(int days);
+
+  /// No description provided for @expiryWriteOffBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Write Off Batch'**
+  String get expiryWriteOffBtn;
+
+  /// No description provided for @expiryWriteOffSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrote off {qty} of {product}.'**
+  String expiryWriteOffSuccess(String qty, String product);
+
+  /// No description provided for @expiryNoAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No expired or near-expiry batches within 14 days.'**
+  String get expiryNoAlerts;
 }
 
 class _AppLocalizationsDelegate

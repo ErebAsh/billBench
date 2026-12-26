@@ -377,4 +377,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get supplierSaveBtn => 'सप्लायर सहेजें';
+
+  @override
+  String get navExpiryAlertsTitle => 'एक्सपायरी अलर्ट';
+
+  @override
+  String expiryBannerCount(int count) {
+    return '$count बैच एक्सपायर हो चुके हैं या 14 दिन में होंगे';
+  }
+
+  @override
+  String get expiryReviewAction => 'देखें';
+
+  @override
+  String expiryStatusExpired(int days) {
+    return 'एक्सपायर ($days दिन पहले)';
+  }
+
+  @override
+  String get expiryStatusToday => 'आज एक्सपायर';
+
+  @override
+  String expiryStatusSoon(int days) {
+    return '$days दिन शेष';
+  }
+
+  @override
+  String get expiryWriteOffBtn => 'बैच राइट-ऑफ करें';
+
+  @override
+  String expiryWriteOffSuccess(String qty, String product) {
+    return '$product का $qty स्टॉक राइट-ऑफ किया गया।';
+  }
+
+  @override
+  String get expiryNoAlerts => 'अगले 14 दिनों में कोई एक्सपायरी बैच नहीं है।';
 }
