@@ -26,6 +26,7 @@
 6. [Production Release Gate (Version 1.0)](#6-production-release-gate-version-10)
 7. [Open-Source & Repository Readiness Checklist](#7-open-source--repository-readiness-checklist)
 8. [Dependency Flow Graph](#8-dependency-flow-graph)
+9. [V2.0 Extended Shop Pilot & Field Telemetry Protocol (Phase 99)](#9-v20-extended-shop-pilot--field-telemetry-protocol-phase-99)
 
 ---
 
@@ -232,3 +233,32 @@ Phase 4–5: Flutter Setup, AGPL-3.0 LICENSE & 11-Table Drift Database
 ---
 
 > **Cross-References:** [BB-PRD-001](01_PRD_Product_Requirements_Document.md) • [BB-SRS-001](02_SRS_Software_Requirements_Specification.md) • [BB-ADD-001](03_ADD_Architecture_Design_Document.md) • [BB-TST-001](04_TST_Testing_Strategy.md) • [BB-ADR-001..012](06_ADR_Architecture_Decision_Records.md)
+
+---
+
+## 9. V2.0 Extended Shop Pilot & Field Telemetry Protocol (Phase 99)
+
+**Release Candidate Target:** `2.0.0-rc.1` (see [CHANGELOG.md](../CHANGELOG.md))  
+**Pilot Readiness Status:** Automated verification and local telemetry tooling complete; **physical shop deployment sign-off pending field execution** before tagging `v2.0.0` in Phase 100.
+
+### 9.1 Field Verification Focus Areas (3–5 Kirana / General Stores)
+
+| Focus Area | Rush-Hour Verification Protocol | Telemetry Recorded |
+| :--- | :--- | :--- |
+| **SQLCipher Migration & Key Hygiene** | Upgrade existing plaintext V1 store backups (`T13`) via `BackupRestoreService` / `EncryptedDriftExecutorFactory`, verify background `InactivityTimer` lock & PIN unlock responsiveness | `sqlcipherMigrationOk`, `coldStartMs`, unlock errors |
+| **Thermal Print Queue & Fallback** | Stress-test rush-hour billing with periodic Bluetooth disconnect / paper-out events; verify queued retry and instant `3 × 8` A4 PDF fallback | `thermalPrintSuccessCount`, `thermalPrintFallbackCount` |
+| **Khata & WhatsApp Reminders** | Test itemized credit billing, WhatsApp / text slip reminders, partial cash/UPI repayments, and ₹0.00 DPDP erasure | `whatsappReminderCount`, user UX friction notes |
+| **Low-RAM 2–3 GB Device Responsiveness** | Profile Redmi A-series / Moto E-series hardware across 2,000+ SKUs and 10,000+ bill records | `ramMb`, `coldStartMs`, `ftsQueryMs` |
+
+### 9.2 Zero-PII Telemetry & Release Gate Rules
+
+1. **Offline & PII-Scrubbed Only:** All pilot metrics and field observations are captured locally through `PilotTelemetryReport` (`lib/services/telemetry/pilot_telemetry_log.dart`), which passes every note and issue summary through `PiiScrubber.scrub(...)` before export so zero customer names, phone numbers, or UPI IDs leave the shop device.
+2. **GA Blocking Gate (`Phase 100` Prerequisite):** `PilotTelemetryReport.isReleaseCandidateReady` requires at least one recorded multi-shop pilot sample, 100% SQLCipher migration pass rate (`allMigrationsPassed == true`), and **`0` open `Critical` or `High` severity issues** (`openCriticalOrHighCount == 0`).
+
+### 9.3 Field Feedback & Issue Triage Log Template
+
+| Issue ID | Shop Code | Area | Severity | Summary (PII-Scrubbed) | Status / Gate Impact |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| *Template* | `SHOP-01..05` | `sqlcipherMigration` / `thermalPrintQueue` / `khataReminders` / `lowRamPerformance` | `Critical` / `High` / `Medium` / `Low` | Observed behavior during rush-hour billing | `Open` (`Critical`/`High` blocks `v2.0.0`) or `Resolved` with fix commit |
+
+*To generate a clean Markdown summary from pilot telemetry JSON cleanly on-device, serialize `PilotTelemetryReport.toMarkdownReport()` and attach sanitized findings before Phase 100 tagging.*
