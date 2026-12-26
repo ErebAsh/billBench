@@ -2,11 +2,6 @@
 name: Deploy Digital Bill Viewer
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'web_bill/**'
-      - '.github/workflows/deploy_web_bill.yml'
   workflow_dispatch:
 
 permissions:
