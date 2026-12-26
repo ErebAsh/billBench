@@ -931,6 +931,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported {count} product(s) cleanly.'**
   String csvImportSuccessMsg(int count);
+
+  /// No description provided for @gstSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GST / HSN Settings'**
+  String get gstSettingsTitle;
+
+  /// No description provided for @gstEnableToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable GST & B2B Tax Mode'**
+  String get gstEnableToggle;
+
+  /// No description provided for @gstEnableSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default for regular Kirana counters'**
+  String get gstEnableSub;
+
+  /// No description provided for @gstGstinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop GSTIN (Optional, 15 chars)'**
+  String get gstGstinLabel;
+
+  /// No description provided for @gstSupplyIntra.
+  ///
+  /// In en, this message translates to:
+  /// **'Intra-State (CGST + SGST)'**
+  String get gstSupplyIntra;
+
+  /// No description provided for @gstSupplyInter.
+  ///
+  /// In en, this message translates to:
+  /// **'Inter-State (IGST)'**
+  String get gstSupplyInter;
+
+  /// No description provided for @gstInclusiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP Tax-Inclusive Prices'**
+  String get gstInclusiveLabel;
+
+  /// No description provided for @gstProductSlabsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Product HSN & GST Slabs'**
+  String get gstProductSlabsHeader;
+
+  /// No description provided for @gstHsnCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN Code'**
+  String get gstHsnCodeLabel;
+
+  /// No description provided for @gstSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE GST SETTINGS'**
+  String get gstSaveBtn;
+
+  /// No description provided for @gstSettingsSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'GST settings saved.'**
+  String get gstSettingsSavedMsg;
+
+  /// No description provided for @gstrSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN GST Summary'**
+  String get gstrSummaryTitle;
+
+  /// No description provided for @gstrDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.'**
+  String get gstrDisabledMsg;
 }
 
 class _AppLocalizationsDelegate

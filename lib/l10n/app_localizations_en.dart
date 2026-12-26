@@ -454,4 +454,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String csvImportSuccessMsg(int count) {
     return 'Imported $count product(s) cleanly.';
   }
+
+  @override
+  String get gstSettingsTitle => 'GST / HSN Settings';
+
+  @override
+  String get gstEnableToggle => 'Enable GST & B2B Tax Mode';
+
+  @override
+  String get gstEnableSub => 'Off by default for regular Kirana counters';
+
+  @override
+  String get gstGstinLabel => 'Shop GSTIN (Optional, 15 chars)';
+
+  @override
+  String get gstSupplyIntra => 'Intra-State (CGST + SGST)';
+
+  @override
+  String get gstSupplyInter => 'Inter-State (IGST)';
+
+  @override
+  String get gstInclusiveLabel => 'MRP Tax-Inclusive Prices';
+
+  @override
+  String get gstProductSlabsHeader => 'Product HSN & GST Slabs';
+
+  @override
+  String get gstHsnCodeLabel => 'HSN Code';
+
+  @override
+  String get gstSaveBtn => 'SAVE GST SETTINGS';
+
+  @override
+  String get gstSettingsSavedMsg => 'GST settings saved.';
+
+  @override
+  String get gstrSummaryTitle => 'HSN GST Summary';
+
+  @override
+  String get gstrDisabledMsg =>
+      'GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.';
 }

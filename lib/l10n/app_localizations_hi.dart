@@ -452,4 +452,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String csvImportSuccessMsg(int count) {
     return '$count उत्पाद सफलतापूर्वक इम्पोर्ट हुए।';
   }
+
+  @override
+  String get gstSettingsTitle => 'GST / HSN सेटिंग्स';
+
+  @override
+  String get gstEnableToggle => 'GST और B2B टैक्स मोड चालू करें';
+
+  @override
+  String get gstEnableSub => 'सामान्य किराना काउंटर के लिए डिफ़ॉल्ट रूप से बंद';
+
+  @override
+  String get gstGstinLabel => 'दुकान GSTIN (वैकल्पिक, 15 अक्षर)';
+
+  @override
+  String get gstSupplyIntra => 'राज्य के भीतर (CGST + SGST)';
+
+  @override
+  String get gstSupplyInter => 'अन्य राज्य (IGST)';
+
+  @override
+  String get gstInclusiveLabel => 'MRP टैक्स-सहित मूल्य';
+
+  @override
+  String get gstProductSlabsHeader => 'उत्पाद HSN और GST स्लैब';
+
+  @override
+  String get gstHsnCodeLabel => 'HSN कोड';
+
+  @override
+  String get gstSaveBtn => 'GST सेटिंग्स सहेजें';
+
+  @override
+  String get gstSettingsSavedMsg => 'GST सेटिंग्स सहेजी गईं।';
+
+  @override
+  String get gstrSummaryTitle => 'HSN GST सारांश';
+
+  @override
+  String get gstrDisabledMsg =>
+      'GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।';
 }

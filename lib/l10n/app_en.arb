@@ -244,5 +244,19 @@
         "type": "int"
       }
     }
-  }
+  },
+
+  "gstSettingsTitle": "GST / HSN Settings",
+  "gstEnableToggle": "Enable GST & B2B Tax Mode",
+  "gstEnableSub": "Off by default for regular Kirana counters",
+  "gstGstinLabel": "Shop GSTIN (Optional, 15 chars)",
+  "gstSupplyIntra": "Intra-State (CGST + SGST)",
+  "gstSupplyInter": "Inter-State (IGST)",
+  "gstInclusiveLabel": "MRP Tax-Inclusive Prices",
+  "gstProductSlabsHeader": "Product HSN & GST Slabs",
+  "gstHsnCodeLabel": "HSN Code",
+  "gstSaveBtn": "SAVE GST SETTINGS",
+  "gstSettingsSavedMsg": "GST settings saved.",
+  "gstrSummaryTitle": "HSN GST Summary",
+  "gstrDisabledMsg": "GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries."
 }

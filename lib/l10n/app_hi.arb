@@ -151,5 +151,19 @@
   "csvExportBtn": "CSV एक्सपोर्ट",
   "csvImportBtn": "CSV इम्पोर्ट",
   "csvExportCopiedMsg": "कैटलॉग CSV कॉपी किया गया।",
-  "csvImportSuccessMsg": "{count} उत्पाद सफलतापूर्वक इम्पोर्ट हुए।"
+  "csvImportSuccessMsg": "{count} उत्पाद सफलतापूर्वक इम्पोर्ट हुए।",
+
+  "gstSettingsTitle": "GST / HSN सेटिंग्स",
+  "gstEnableToggle": "GST और B2B टैक्स मोड चालू करें",
+  "gstEnableSub": "सामान्य किराना काउंटर के लिए डिफ़ॉल्ट रूप से बंद",
+  "gstGstinLabel": "दुकान GSTIN (वैकल्पिक, 15 अक्षर)",
+  "gstSupplyIntra": "राज्य के भीतर (CGST + SGST)",
+  "gstSupplyInter": "अन्य राज्य (IGST)",
+  "gstInclusiveLabel": "MRP टैक्स-सहित मूल्य",
+  "gstProductSlabsHeader": "उत्पाद HSN और GST स्लैब",
+  "gstHsnCodeLabel": "HSN कोड",
+  "gstSaveBtn": "GST सेटिंग्स सहेजें",
+  "gstSettingsSavedMsg": "GST सेटिंग्स सहेजी गईं।",
+  "gstrSummaryTitle": "HSN GST सारांश",
+  "gstrDisabledMsg": "GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।"
 }

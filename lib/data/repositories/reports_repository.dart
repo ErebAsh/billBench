@@ -6,6 +6,7 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
+import 'package:billbench/domain/tax/gst_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -350,5 +351,31 @@ class ReportsRepository {
       bills: bills,
       marginSummary: MarginCalculator.compute(marginInputs),
     );
+  }
+
+  /// Loads finalized bill line items in [range] for optional HSN GST reporting.
+  Future<List<GstOutwardLineInput>> fetchOutwardGstLines(
+    ReportDateRange range,
+  ) async {
+    final rows = await db
+        .customSelect(
+          'SELECT bi.product_id AS product_id, bi.line_total_paise AS line_total_paise '
+          'FROM bill_items bi '
+          'INNER JOIN bills b ON b.id = bi.bill_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ?;",
+          variables: <Variable<Object>>[
+            Variable.withString(range.startPrefix),
+            Variable.withString(range.endExclusivePrefix),
+          ],
+        )
+        .get();
+    return rows
+        .map(
+          (QueryRow r) => GstOutwardLineInput(
+            productId: r.read<int>('product_id'),
+            amountPaise: r.read<int>('line_total_paise'),
+          ),
+        )
+        .toList(growable: false);
   }
 }

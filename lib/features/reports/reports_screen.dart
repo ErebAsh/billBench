@@ -98,6 +98,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       title: l10n.reportsTitle,
       useScreenPadding: false,
       actions: <Widget>[
+        IconButton(
+          key: const ValueKey<String>('reports_gst_summary_btn'),
+          tooltip: l10n.gstrSummaryTitle,
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.receipt_long_outlined),
+          onPressed: () => AppRouter.goToGstrSummary(context),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: TextButton.icon(

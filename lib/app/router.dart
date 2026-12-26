@@ -15,9 +15,11 @@ import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
+import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
+import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
@@ -41,7 +43,9 @@ abstract final class AppRoutes {
   static const String khataList = '/khata';
   static const String customerLedger = '/khata/customer';
   static const String reports = '/reports';
+  static const String gstrSummary = '/reports/gst';
   static const String settings = '/settings';
+  static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
   static const String printerSettings = '/settings/printer';
   static const String about = '/settings/about';
@@ -88,6 +92,7 @@ abstract final class AppRouter {
     AppRoutes.khataList,
     AppRoutes.customerLedger,
     AppRoutes.reports,
+    AppRoutes.gstrSummary,
     AppRoutes.backupRestore,
   };
 
@@ -180,8 +185,14 @@ abstract final class AppRouter {
   static Future<T?> goToReports<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.reports);
 
+  static Future<T?> goToGstrSummary<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.gstrSummary);
+
   static Future<T?> goToSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.settings);
+
+  static Future<T?> goToGstSettings<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.gstSettings);
 
   static Future<T?> goToBackupRestore<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.backupRestore);
@@ -223,6 +234,7 @@ class _GuardedRouteHost extends ConsumerWidget {
         AppRoutes.khataList => 'Khata',
         AppRoutes.customerLedger => 'Customer Ledger',
         AppRoutes.reports => 'Reports',
+        AppRoutes.gstrSummary => 'GST Summary',
         AppRoutes.backupRestore => 'Backup Restore',
         _ => 'Protected Section',
       };
@@ -260,7 +272,9 @@ class _GuardedRouteHost extends ConsumerWidget {
           return CustomerLedgerScreen(customerId: ledgerArgs?.customerId);
         }(),
       AppRoutes.reports => const ReportsScreen(),
+      AppRoutes.gstrSummary => const GstrSummaryScreen(),
       AppRoutes.settings => const SettingsScreen(),
+      AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
       AppRoutes.about => const AboutScreen(),
