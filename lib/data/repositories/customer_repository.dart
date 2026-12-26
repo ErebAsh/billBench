@@ -3,6 +3,7 @@
 
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,9 +51,11 @@ class CustomerSummary {
 
   /// Returns whether adding [additionalCreditPaise] would push balance over limit.
   bool wouldExceedCreditLimit(int additionalCreditPaise) {
-    final limit = creditLimitPaise;
-    if (limit == null || additionalCreditPaise <= 0) return false;
-    return (balancePaise + additionalCreditPaise) > limit;
+    return CreditLimitChecker.evaluate(
+      currentBalancePaise: balancePaise,
+      additionalKhataPaise: additionalCreditPaise,
+      creditLimitPaise: creditLimitPaise,
+    ).isExceeded;
   }
 }
 

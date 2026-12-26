@@ -194,8 +194,17 @@ void main() {
         findsOneWidget,
       );
 
-      // Complete balanced bill with ₹100 UPI -> shows UPI QR modal -> Payment Received -> navigates to Bill #1 detail.
+      // Complete balanced bill with ₹100 UPI -> confirms soft credit override -> shows UPI QR modal -> Payment Received -> navigates to Bill #1 detail.
       await tester.tap(completeBtn);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('checkout_credit_override_dialog')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('checkout_credit_override_confirm_btn')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey<String>('upi_qr_dialog')), findsOneWidget);

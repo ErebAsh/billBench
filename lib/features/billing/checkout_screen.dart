@@ -12,6 +12,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
@@ -343,6 +344,40 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
+  Future<bool> _confirmCreditLimitOverride({
+    required CustomerSummary customer,
+    required CreditLimitEvaluation eval,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          key: const ValueKey<String>('checkout_credit_override_dialog'),
+          title: const Text('Credit Limit Exceeded'),
+          content: Text(
+            '${customer.name} will reach ${PaiseFormatter.format(eval.projectedBalancePaise)} '
+            '(limit ${PaiseFormatter.format(eval.creditLimitPaise!)}, '
+            'over by ${PaiseFormatter.format(eval.excessPaise)}).\n\n'
+            'Allow owner override and complete this Khata bill?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              key: const ValueKey<String>('checkout_credit_override_cancel_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              key: const ValueKey<String>('checkout_credit_override_confirm_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Allow & Save'),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed == true;
+  }
+
   Future<void> _showCreateCustomerDialog() async {
     final repo = ref.read(customerRepositoryProvider);
     final created = await showDialog<({int id, String name})>(
@@ -398,6 +433,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         _errorMessage = 'Select a customer before adding credit to Khata.';
       });
       return;
+    }
+
+    if (khataPaise > 0 && _selectedCustomerId != null) {
+      CustomerSummary? customer;
+      for (final c in customers) {
+        if (c.id == _selectedCustomerId) {
+          customer = c;
+          break;
+        }
+      }
+      if (customer != null) {
+        final limitEval = CreditLimitChecker.evaluate(
+          currentBalancePaise: customer.balancePaise,
+          additionalKhataPaise: khataPaise,
+          creditLimitPaise: customer.creditLimitPaise,
+        );
+        if (limitEval.isExceeded) {
+          final allowed = await _confirmCreditLimitOverride(
+            customer: customer,
+            eval: limitEval,
+          );
+          if (!mounted || !allowed) return;
+        }
+      }
     }
 
     if (upiPaise > 0) {
