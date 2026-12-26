@@ -114,6 +114,8 @@ See [Architecture Decision Records (ADRs)](docs/06_ADR_Architecture_Decision_Rec
 BillBench/
 ├── README.md                          # Project overview & quickstart
 ├── SECURITY.md                        # Security, privacy, DPDP Rules 2025 & backup policy
+├── IMPLEMENTATION_PLAN.md             # Phases 1–55: V1.0 production coding plan
+├── IMPLEMENTATION_PLAN_2.md           # Phases 56–100: V1.5–V2.0 security & feature upgrades
 ├── LICENSE                            # GNU Affero General Public License v3.0 (AGPL-3.0)
 ├── docs/                              # Technical specifications suite
 │   ├── 01_PRD_Product_Requirements_Document.md
