@@ -14,13 +14,14 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V3 pinned Khata customers.
-  static const int currentSchemaVersion = 3;
+  /// Active production schema version including V4 HLC/UUIDv7 event_log table.
+  static const int currentSchemaVersion = 4;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
     2: _upgradeToV2,
     3: _upgradeToV3,
+    4: _upgradeToV4,
   };
 
   static Future<void> _upgradeToV2(
@@ -79,6 +80,38 @@ abstract final class AppDatabaseMigrations {
         columns.any((QueryRow row) => row.read<String>('name') == 'is_pinned');
     if (!hasPinned) {
       await migrator.addColumn(appDb.customers, appDb.customers.isPinned);
+    }
+  }
+
+  static Future<void> _upgradeToV4(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'event_log';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.eventLog);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_event_log_hlc', 'idx_event_log_entity');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_event_log_hlc', appDb.idxEventLogHlc),
+      ('idx_event_log_entity', appDb.idxEventLogEntity),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
     }
   }
 

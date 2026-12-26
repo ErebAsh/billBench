@@ -6,6 +6,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,7 @@ final stockRepositoryProvider = Provider<StockRepository>((Ref ref) {
   return StockRepository(
     db: ref.watch(appDatabaseProvider),
     clock: ref.watch(appClockProvider),
+    eventLogRepository: ref.watch(eventLogRepositoryProvider),
   );
 });
 
@@ -33,10 +35,15 @@ class StockRepository {
   StockRepository({
     required this.db,
     this.clock = const SystemClock(),
+    this.eventLogRepository,
   });
 
   final AppDatabase db;
   final AppClock clock;
+  final EventLogRepository? eventLogRepository;
+
+  EventLogRepository get _eventLog =>
+      eventLogRepository ?? EventLogRepository(db: db, clock: clock);
 
   /// Atomically applies [qtyDelta] to `products.stock_qty` and inserts a
   /// matching `stock_movements` audit entry inside one SQLite transaction (`F13`).
@@ -75,6 +82,18 @@ class StockRepository {
               createdAt: clock.nowIsoTimestamp(),
             ),
           );
+
+      await _eventLog.appendEvent(
+        entityType: 'stock',
+        entityId: productId,
+        eventType: 'stock.adjusted',
+        payload: <String, Object?>{
+          'productId': productId,
+          'qtyDelta': qtyDelta,
+          'nextStock': nextStock,
+          'reason': reason.dbValue,
+        },
+      );
 
       return (db.select(db.products)
             ..where(($ProductsTable t) => t.id.equals(productId)))

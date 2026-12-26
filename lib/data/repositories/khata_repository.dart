@@ -7,6 +7,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/domain/payments/upi_uri_builder.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ final khataRepositoryProvider = Provider<KhataRepository>((Ref ref) {
   return KhataRepository(
     db: ref.watch(appDatabaseProvider),
     clock: ref.watch(appClockProvider),
+    eventLogRepository: ref.watch(eventLogRepositoryProvider),
   );
 });
 
@@ -84,12 +86,17 @@ class KhataRepository {
   KhataRepository({
     required this.db,
     this.clock = const SystemClock(),
+    this.eventLogRepository,
   });
 
   static const Set<String> supportedMethods = <String>{'cash', 'upi'};
 
   final AppDatabase db;
   final AppClock clock;
+  final EventLogRepository? eventLogRepository;
+
+  EventLogRepository get _eventLog =>
+      eventLogRepository ?? EventLogRepository(db: db, clock: clock);
 
   /// Watches [customerId]'s customer profile, net due, and itemized entries live.
   Stream<CustomerLedgerSnapshot?> watchCustomerLedger(int customerId) {
@@ -269,6 +276,19 @@ class KhataRepository {
             ),
           );
 
+      await _eventLog.appendEvent(
+        entityType: 'khata',
+        entityId: entryId,
+        eventType: 'khata.repayment_recorded',
+        payload: <String, Object?>{
+          'entryId': entryId,
+          'customerId': customerId,
+          'paymentId': paymentId,
+          'amountPaise': amountPaise,
+          'method': normalizedMethod,
+        },
+      );
+
       return (db.select(db.khataEntries)
             ..where(($KhataEntriesTable t) => t.id.equals(entryId)))
           .getSingle();
@@ -302,6 +322,17 @@ class KhataRepository {
         KhataEntriesCompanion(
           note: Value<String?>(trimmed.isEmpty ? null : trimmed),
         ),
+      );
+
+      await _eventLog.appendEvent(
+        entityType: 'khata',
+        entityId: entryId,
+        eventType: 'khata.note_updated',
+        payload: <String, Object?>{
+          'entryId': entryId,
+          'customerId': existing.customerId,
+          'hasNote': trimmed.isNotEmpty,
+        },
       );
 
       return (db.select(db.khataEntries)

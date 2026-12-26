@@ -6,6 +6,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:drift/drift.dart';
@@ -18,6 +19,7 @@ final billRepositoryProvider = Provider<BillRepository>((Ref ref) {
     db: ref.watch(appDatabaseProvider),
     clock: ref.watch(appClockProvider),
     shopRepository: ref.watch(shopRepositoryProvider),
+    eventLogRepository: ref.watch(eventLogRepositoryProvider),
   );
 });
 
@@ -122,11 +124,16 @@ class BillRepository {
     required this.db,
     this.clock = const SystemClock(),
     this.shopRepository,
+    this.eventLogRepository,
   });
 
   final AppDatabase db;
   final AppClock clock;
   final ShopRepository? shopRepository;
+  final EventLogRepository? eventLogRepository;
+
+  EventLogRepository get _eventLog =>
+      eventLogRepository ?? EventLogRepository(db: db, clock: clock);
 
   /// Formats canonical human-readable bill number (`BB-1001`, `BB-1002`, ...).
   static String formatBillNumber(int billId) => 'BB-${1000 + billId}';
@@ -303,6 +310,24 @@ class BillRepository {
             );
       }
 
+      await _eventLog.appendEvent(
+        entityType: 'bill',
+        entityId: billId,
+        eventType: 'bill.finalized',
+        payload: <String, Object?>{
+          'billId': billId,
+          'billNo': billNo,
+          if (split.customerId != null) 'customerId': split.customerId,
+          'subtotalPaise': totals.subtotalPaise,
+          'discountPaise': totals.discountPaise,
+          'totalPaise': totals.totalPaise,
+          'cashPaise': split.cashPaise,
+          'upiPaise': split.upiPaise,
+          'khataPaise': split.khataPaise,
+          'itemCount': draft.lines.length,
+        },
+      );
+
       if (onBeforeCommit != null) {
         await onBeforeCommit(billId);
       }
@@ -421,6 +446,18 @@ class BillRepository {
               ),
             );
       }
+
+      await _eventLog.appendEvent(
+        entityType: 'bill',
+        entityId: billId,
+        eventType: 'bill.cancelled',
+        payload: <String, Object?>{
+          'billId': billId,
+          'billNo': summary.bill.billNo,
+          'restoredItemCount': restoredByProduct.length,
+          'khataReversedPaise': khataReversedPaise,
+        },
+      );
 
       if (onBeforeCommit != null) {
         await onBeforeCommit(billId);

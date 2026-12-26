@@ -5761,6 +5761,617 @@ class PurchaseEntriesCompanion extends UpdateCompanion<PurchaseEntryRow> {
   }
 }
 
+class $EventLogTable extends EventLog
+    with TableInfo<$EventLogTable, EventLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<int> entityId = GeneratedColumn<int>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTypeMeta = const VerificationMeta(
+    'eventType',
+  );
+  @override
+  late final GeneratedColumn<String> eventType = GeneratedColumn<String>(
+    'event_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcPhysicalMsMeta = const VerificationMeta(
+    'hlcPhysicalMs',
+  );
+  @override
+  late final GeneratedColumn<int> hlcPhysicalMs = GeneratedColumn<int>(
+    'hlc_physical_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hlcLogicalMeta = const VerificationMeta(
+    'hlcLogical',
+  );
+  @override
+  late final GeneratedColumn<int> hlcLogical = GeneratedColumn<int>(
+    'hlc_logical',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nodeIdMeta = const VerificationMeta('nodeId');
+  @override
+  late final GeneratedColumn<String> nodeId = GeneratedColumn<String>(
+    'node_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    eventId,
+    entityType,
+    entityId,
+    eventType,
+    hlcPhysicalMs,
+    hlcLogical,
+    nodeId,
+    payloadJson,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EventLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('event_type')) {
+      context.handle(
+        _eventTypeMeta,
+        eventType.isAcceptableOrUnknown(data['event_type']!, _eventTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventTypeMeta);
+    }
+    if (data.containsKey('hlc_physical_ms')) {
+      context.handle(
+        _hlcPhysicalMsMeta,
+        hlcPhysicalMs.isAcceptableOrUnknown(
+          data['hlc_physical_ms']!,
+          _hlcPhysicalMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcPhysicalMsMeta);
+    }
+    if (data.containsKey('hlc_logical')) {
+      context.handle(
+        _hlcLogicalMeta,
+        hlcLogical.isAcceptableOrUnknown(data['hlc_logical']!, _hlcLogicalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hlcLogicalMeta);
+    }
+    if (data.containsKey('node_id')) {
+      context.handle(
+        _nodeIdMeta,
+        nodeId.isAcceptableOrUnknown(data['node_id']!, _nodeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nodeIdMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EventLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EventLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      eventType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_type'],
+      )!,
+      hlcPhysicalMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hlc_physical_ms'],
+      )!,
+      hlcLogical: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hlc_logical'],
+      )!,
+      nodeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}node_id'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $EventLogTable createAlias(String alias) {
+    return $EventLogTable(attachedDatabase, alias);
+  }
+}
+
+class EventLogRow extends DataClass implements Insertable<EventLogRow> {
+  final int id;
+  final String eventId;
+  final String entityType;
+  final int entityId;
+  final String eventType;
+  final int hlcPhysicalMs;
+  final int hlcLogical;
+  final String nodeId;
+  final String payloadJson;
+  final String createdAt;
+  const EventLogRow({
+    required this.id,
+    required this.eventId,
+    required this.entityType,
+    required this.entityId,
+    required this.eventType,
+    required this.hlcPhysicalMs,
+    required this.hlcLogical,
+    required this.nodeId,
+    required this.payloadJson,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['event_id'] = Variable<String>(eventId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<int>(entityId);
+    map['event_type'] = Variable<String>(eventType);
+    map['hlc_physical_ms'] = Variable<int>(hlcPhysicalMs);
+    map['hlc_logical'] = Variable<int>(hlcLogical);
+    map['node_id'] = Variable<String>(nodeId);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  EventLogCompanion toCompanion(bool nullToAbsent) {
+    return EventLogCompanion(
+      id: Value(id),
+      eventId: Value(eventId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      eventType: Value(eventType),
+      hlcPhysicalMs: Value(hlcPhysicalMs),
+      hlcLogical: Value(hlcLogical),
+      nodeId: Value(nodeId),
+      payloadJson: Value(payloadJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory EventLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EventLogRow(
+      id: serializer.fromJson<int>(json['id']),
+      eventId: serializer.fromJson<String>(json['eventId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<int>(json['entityId']),
+      eventType: serializer.fromJson<String>(json['eventType']),
+      hlcPhysicalMs: serializer.fromJson<int>(json['hlcPhysicalMs']),
+      hlcLogical: serializer.fromJson<int>(json['hlcLogical']),
+      nodeId: serializer.fromJson<String>(json['nodeId']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'eventId': serializer.toJson<String>(eventId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<int>(entityId),
+      'eventType': serializer.toJson<String>(eventType),
+      'hlcPhysicalMs': serializer.toJson<int>(hlcPhysicalMs),
+      'hlcLogical': serializer.toJson<int>(hlcLogical),
+      'nodeId': serializer.toJson<String>(nodeId),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  EventLogRow copyWith({
+    int? id,
+    String? eventId,
+    String? entityType,
+    int? entityId,
+    String? eventType,
+    int? hlcPhysicalMs,
+    int? hlcLogical,
+    String? nodeId,
+    String? payloadJson,
+    String? createdAt,
+  }) => EventLogRow(
+    id: id ?? this.id,
+    eventId: eventId ?? this.eventId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    eventType: eventType ?? this.eventType,
+    hlcPhysicalMs: hlcPhysicalMs ?? this.hlcPhysicalMs,
+    hlcLogical: hlcLogical ?? this.hlcLogical,
+    nodeId: nodeId ?? this.nodeId,
+    payloadJson: payloadJson ?? this.payloadJson,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  EventLogRow copyWithCompanion(EventLogCompanion data) {
+    return EventLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
+      hlcPhysicalMs: data.hlcPhysicalMs.present
+          ? data.hlcPhysicalMs.value
+          : this.hlcPhysicalMs,
+      hlcLogical: data.hlcLogical.present
+          ? data.hlcLogical.value
+          : this.hlcLogical,
+      nodeId: data.nodeId.present ? data.nodeId.value : this.nodeId,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventLogRow(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('eventType: $eventType, ')
+          ..write('hlcPhysicalMs: $hlcPhysicalMs, ')
+          ..write('hlcLogical: $hlcLogical, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    eventId,
+    entityType,
+    entityId,
+    eventType,
+    hlcPhysicalMs,
+    hlcLogical,
+    nodeId,
+    payloadJson,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EventLogRow &&
+          other.id == this.id &&
+          other.eventId == this.eventId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.eventType == this.eventType &&
+          other.hlcPhysicalMs == this.hlcPhysicalMs &&
+          other.hlcLogical == this.hlcLogical &&
+          other.nodeId == this.nodeId &&
+          other.payloadJson == this.payloadJson &&
+          other.createdAt == this.createdAt);
+}
+
+class EventLogCompanion extends UpdateCompanion<EventLogRow> {
+  final Value<int> id;
+  final Value<String> eventId;
+  final Value<String> entityType;
+  final Value<int> entityId;
+  final Value<String> eventType;
+  final Value<int> hlcPhysicalMs;
+  final Value<int> hlcLogical;
+  final Value<String> nodeId;
+  final Value<String> payloadJson;
+  final Value<String> createdAt;
+  const EventLogCompanion({
+    this.id = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.eventType = const Value.absent(),
+    this.hlcPhysicalMs = const Value.absent(),
+    this.hlcLogical = const Value.absent(),
+    this.nodeId = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  EventLogCompanion.insert({
+    this.id = const Value.absent(),
+    required String eventId,
+    required String entityType,
+    required int entityId,
+    required String eventType,
+    required int hlcPhysicalMs,
+    required int hlcLogical,
+    required String nodeId,
+    required String payloadJson,
+    required String createdAt,
+  }) : eventId = Value(eventId),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       eventType = Value(eventType),
+       hlcPhysicalMs = Value(hlcPhysicalMs),
+       hlcLogical = Value(hlcLogical),
+       nodeId = Value(nodeId),
+       payloadJson = Value(payloadJson),
+       createdAt = Value(createdAt);
+  static Insertable<EventLogRow> custom({
+    Expression<int>? id,
+    Expression<String>? eventId,
+    Expression<String>? entityType,
+    Expression<int>? entityId,
+    Expression<String>? eventType,
+    Expression<int>? hlcPhysicalMs,
+    Expression<int>? hlcLogical,
+    Expression<String>? nodeId,
+    Expression<String>? payloadJson,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (eventId != null) 'event_id': eventId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (eventType != null) 'event_type': eventType,
+      if (hlcPhysicalMs != null) 'hlc_physical_ms': hlcPhysicalMs,
+      if (hlcLogical != null) 'hlc_logical': hlcLogical,
+      if (nodeId != null) 'node_id': nodeId,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  EventLogCompanion copyWith({
+    Value<int>? id,
+    Value<String>? eventId,
+    Value<String>? entityType,
+    Value<int>? entityId,
+    Value<String>? eventType,
+    Value<int>? hlcPhysicalMs,
+    Value<int>? hlcLogical,
+    Value<String>? nodeId,
+    Value<String>? payloadJson,
+    Value<String>? createdAt,
+  }) {
+    return EventLogCompanion(
+      id: id ?? this.id,
+      eventId: eventId ?? this.eventId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      eventType: eventType ?? this.eventType,
+      hlcPhysicalMs: hlcPhysicalMs ?? this.hlcPhysicalMs,
+      hlcLogical: hlcLogical ?? this.hlcLogical,
+      nodeId: nodeId ?? this.nodeId,
+      payloadJson: payloadJson ?? this.payloadJson,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<int>(entityId.value);
+    }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(eventType.value);
+    }
+    if (hlcPhysicalMs.present) {
+      map['hlc_physical_ms'] = Variable<int>(hlcPhysicalMs.value);
+    }
+    if (hlcLogical.present) {
+      map['hlc_logical'] = Variable<int>(hlcLogical.value);
+    }
+    if (nodeId.present) {
+      map['node_id'] = Variable<String>(nodeId.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventLogCompanion(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('eventType: $eventType, ')
+          ..write('hlcPhysicalMs: $hlcPhysicalMs, ')
+          ..write('hlcLogical: $hlcLogical, ')
+          ..write('nodeId: $nodeId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5779,6 +6390,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PurchaseEntriesTable purchaseEntries = $PurchaseEntriesTable(
     this,
   );
+  late final $EventLogTable eventLog = $EventLogTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -5803,6 +6415,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_purchase_entries_expiry',
     'CREATE INDEX idx_purchase_entries_expiry ON purchase_entries (expiry_date)',
   );
+  late final Index idxEventLogHlc = Index(
+    'idx_event_log_hlc',
+    'CREATE INDEX idx_event_log_hlc ON event_log (hlc_physical_ms, hlc_logical, node_id)',
+  );
+  late final Index idxEventLogEntity = Index(
+    'idx_event_log_entity',
+    'CREATE INDEX idx_event_log_entity ON event_log (entity_type, entity_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5821,12 +6441,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dayClosings,
     suppliers,
     purchaseEntries,
+    eventLog,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
     idxPurchaseEntriesProduct,
     idxPurchaseEntriesSupplier,
     idxPurchaseEntriesExpiry,
+    idxEventLogHlc,
+    idxEventLogEntity,
   ];
 }
 
@@ -11963,6 +12586,307 @@ typedef $$PurchaseEntriesTableProcessedTableManager =
       PurchaseEntryRow,
       PrefetchHooks Function({bool supplierId, bool productId})
     >;
+typedef $$EventLogTableCreateCompanionBuilder = EventLogCompanion Function({
+  Value<int> id,
+  required String eventId,
+  required String entityType,
+  required int entityId,
+  required String eventType,
+  required int hlcPhysicalMs,
+  required int hlcLogical,
+  required String nodeId,
+  required String payloadJson,
+  required String createdAt,
+});
+typedef $$EventLogTableUpdateCompanionBuilder = EventLogCompanion Function({
+  Value<int> id,
+  Value<String> eventId,
+  Value<String> entityType,
+  Value<int> entityId,
+  Value<String> eventType,
+  Value<int> hlcPhysicalMs,
+  Value<int> hlcLogical,
+  Value<String> nodeId,
+  Value<String> payloadJson,
+  Value<String> createdAt,
+});
+
+class $$EventLogTableFilterComposer
+    extends Composer<_$AppDatabase, $EventLogTable> {
+  $$EventLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hlcPhysicalMs => $composableBuilder(
+    column: $table.hlcPhysicalMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hlcLogical => $composableBuilder(
+    column: $table.hlcLogical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventLogTable> {
+  $$EventLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hlcPhysicalMs => $composableBuilder(
+    column: $table.hlcPhysicalMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hlcLogical => $composableBuilder(
+    column: $table.hlcLogical,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nodeId => $composableBuilder(
+    column: $table.nodeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventLogTable> {
+  $$EventLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
+
+  GeneratedColumn<int> get hlcPhysicalMs => $composableBuilder(
+    column: $table.hlcPhysicalMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get hlcLogical => $composableBuilder(
+    column: $table.hlcLogical,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nodeId =>
+      $composableBuilder(column: $table.nodeId, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$EventLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventLogTable,
+          EventLogRow,
+          $$EventLogTableFilterComposer,
+          $$EventLogTableOrderingComposer,
+          $$EventLogTableAnnotationComposer,
+          $$EventLogTableCreateCompanionBuilder,
+          $$EventLogTableUpdateCompanionBuilder,
+          (
+            EventLogRow,
+            BaseReferences<_$AppDatabase, $EventLogTable, EventLogRow>,
+          ),
+          EventLogRow,
+          PrefetchHooks Function()
+        > {
+  $$EventLogTableTableManager(_$AppDatabase db, $EventLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> eventId = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<int> entityId = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<int> hlcPhysicalMs = const Value.absent(),
+                Value<int> hlcLogical = const Value.absent(),
+                Value<String> nodeId = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => EventLogCompanion(
+                id: id,
+                eventId: eventId,
+                entityType: entityType,
+                entityId: entityId,
+                eventType: eventType,
+                hlcPhysicalMs: hlcPhysicalMs,
+                hlcLogical: hlcLogical,
+                nodeId: nodeId,
+                payloadJson: payloadJson,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String eventId,
+                required String entityType,
+                required int entityId,
+                required String eventType,
+                required int hlcPhysicalMs,
+                required int hlcLogical,
+                required String nodeId,
+                required String payloadJson,
+                required String createdAt,
+              }) => EventLogCompanion.insert(
+                id: id,
+                eventId: eventId,
+                entityType: entityType,
+                entityId: entityId,
+                eventType: eventType,
+                hlcPhysicalMs: hlcPhysicalMs,
+                hlcLogical: hlcLogical,
+                nodeId: nodeId,
+                payloadJson: payloadJson,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EventLogTable, EventLogRow>(table),
+                  BaseReferences<_$AppDatabase, $EventLogTable, EventLogRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventLogTable,
+      EventLogRow,
+      $$EventLogTableFilterComposer,
+      $$EventLogTableOrderingComposer,
+      $$EventLogTableAnnotationComposer,
+      $$EventLogTableCreateCompanionBuilder,
+      $$EventLogTableUpdateCompanionBuilder,
+      (EventLogRow, BaseReferences<_$AppDatabase, $EventLogTable, EventLogRow>),
+      EventLogRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11993,4 +12917,6 @@ class $AppDatabaseManager {
       $$SuppliersTableTableManager(_db, _db.suppliers);
   $$PurchaseEntriesTableTableManager get purchaseEntries =>
       $$PurchaseEntriesTableTableManager(_db, _db.purchaseEntries);
+  $$EventLogTableTableManager get eventLog =>
+      $$EventLogTableTableManager(_db, _db.eventLog);
 }
