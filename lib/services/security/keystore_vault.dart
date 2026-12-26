@@ -70,5 +70,19 @@ class KeystoreVault {
   Future<void> writeKeyVersion(int version) =>
       _store.write(key: keyVersionKey, value: version.toString());
 
+  /// Persists the biometric-wrapped 32-byte master key in Android Keystore.
+  Future<void> saveWrappedMasterKey(Uint8List keyBytes) =>
+      _store.write(key: wrappedMasterKey, value: base64Encode(keyBytes));
+
+  /// Reads the biometric-wrapped 32-byte master key, or `null` if not enrolled.
+  Future<Uint8List?> readWrappedMasterKey() async {
+    final raw = await _store.read(key: wrappedMasterKey);
+    if (raw == null || raw.isEmpty) return null;
+    return Uint8List.fromList(base64Decode(raw));
+  }
+
+  /// Removes the biometric-wrapped master key.
+  Future<void> clearWrappedMasterKey() => _store.delete(key: wrappedMasterKey);
+
   Future<void> clearAll() => _store.deleteAll();
 }
