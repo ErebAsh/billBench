@@ -10,6 +10,8 @@ import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/domain/inventory/expiry_checker.dart';
+import 'package:billbench/features/products/expiry_alerts_screen.dart';
 import 'package:billbench/features/products/widgets/product_tile.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -67,6 +69,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         trimmedQuery.isNotEmpty && searchAsync!.isLoading && _lastSearchResults.isNotEmpty;
 
     final allProducts = allProductsAsync.asData?.value ?? const <ProductRow>[];
+    final expirySummary =
+        ref.watch(expiryAlertsProvider).asData?.value ?? const ExpirySummary();
     final activeCount = allProducts.where((ProductRow p) => p.active).length;
     final lowStockCount = allProducts
         .where((ProductRow p) => p.active && p.stockQty <= p.lowStockQty)
@@ -76,6 +80,32 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     return AppShell(
       title: context.l10n.navProductsTitle,
       actions: [
+        IconButton(
+          key: const ValueKey<String>('products_suppliers_btn'),
+          tooltip: context.l10n.navSuppliersTitle,
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.local_shipping_outlined,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToSuppliers(context)),
+        ),
+        IconButton(
+          key: const ValueKey<String>('products_stock_in_btn'),
+          tooltip: context.l10n.navStockInTitle,
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.inventory_2_outlined,
+            color: AppColors.primary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToStockIn(context)),
+        ),
         IconButton(
           key: const ValueKey<String>('products_low_stock_alerts_btn'),
           tooltip: context.l10n.navLowStockAlertsTitle,
@@ -102,6 +132,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (expirySummary.totalCount > 0) ...[
+            ExpiryAlertBanner(
+              key: const ValueKey<String>('products_expiry_banner'),
+              actionKey: const ValueKey<String>('products_expiry_review_btn'),
+              summary: expirySummary,
+              onReview: () => unawaited(AppRouter.goToExpiryAlerts(context)),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+          ],
           _buildSearchField(),
           const SizedBox(height: AppTokens.spaceMd),
           _buildFilterRow(

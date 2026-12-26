@@ -305,4 +305,205 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutComplianceTitle => 'Payments, Labels & Open-Source Notice';
+
+  @override
+  String get navStockInTitle => 'Stock In';
+
+  @override
+  String get stockInScanBarcodeBtn => 'Scan Barcode';
+
+  @override
+  String get stockInSearchHint => 'Search item name or scan barcode...';
+
+  @override
+  String stockInQtyLabel(String unit) {
+    return 'Add Quantity ($unit)';
+  }
+
+  @override
+  String get stockInCostLabel => 'Purchase Cost (₹)';
+
+  @override
+  String get stockInSupplierLabel => 'Supplier (Optional)';
+
+  @override
+  String get stockInNoSupplier => 'No Supplier / Walk-in Purchase';
+
+  @override
+  String get stockInSelectSupplier => 'Choose Supplier';
+
+  @override
+  String get stockInExpiryLabel => 'Expiry Date (Optional, YYYY-MM-DD)';
+
+  @override
+  String get stockInPickDate => 'Pick Date';
+
+  @override
+  String get stockInSaveBtn => 'SAVE STOCK-IN';
+
+  @override
+  String stockInUnknownBarcode(String barcode) {
+    return 'No product found for barcode \"$barcode\".';
+  }
+
+  @override
+  String get stockInCreateProductBtn => 'Create Product';
+
+  @override
+  String stockInSuccessMsg(String qty, String product, String newStock) {
+    return 'Added $qty to $product. New stock: $newStock';
+  }
+
+  @override
+  String get stockInRecentHeader => 'Recent Stock-In Entries';
+
+  @override
+  String get stockInNoRecent => 'No stock-in purchases recorded yet.';
+
+  @override
+  String get supplierSearchHint => 'Search suppliers by name or phone...';
+
+  @override
+  String get supplierAddNewBtn => 'New Supplier';
+
+  @override
+  String get supplierNameLabel => 'Supplier Name';
+
+  @override
+  String get supplierPhoneLabel => 'Phone (Optional)';
+
+  @override
+  String get supplierNotesLabel => 'Notes (Optional)';
+
+  @override
+  String get supplierSaveBtn => 'Save Supplier';
+
+  @override
+  String get navExpiryAlertsTitle => 'Expiry Alerts';
+
+  @override
+  String expiryBannerCount(int count) {
+    return '$count batch(es) expired or expiring within 14 days';
+  }
+
+  @override
+  String get expiryReviewAction => 'Review';
+
+  @override
+  String expiryStatusExpired(int days) {
+    return 'EXPIRED (${days}d ago)';
+  }
+
+  @override
+  String get expiryStatusToday => 'EXPIRES TODAY';
+
+  @override
+  String expiryStatusSoon(int days) {
+    return 'IN ${days}D';
+  }
+
+  @override
+  String get expiryWriteOffBtn => 'Write Off Batch';
+
+  @override
+  String expiryWriteOffSuccess(String qty, String product) {
+    return 'Wrote off $qty of $product.';
+  }
+
+  @override
+  String get expiryNoAlerts =>
+      'No expired or near-expiry batches within 14 days.';
+
+  @override
+  String get reportsMarginTitle => 'Estimated Gross Margin';
+
+  @override
+  String get reportsMarginCoveredRevenue => 'Costed Sales Revenue';
+
+  @override
+  String get reportsMarginCostTotal => 'Estimated Cost';
+
+  @override
+  String reportsMarginMissingCostNotice(int count) {
+    return '$count sold item(s) missing cost price — set cost in Stock-In.';
+  }
+
+  @override
+  String get navSuppliersTitle => 'Suppliers & CSV';
+
+  @override
+  String get suppliersCsvBtn => 'CSV Import / Export';
+
+  @override
+  String get suppliersRestockListBtn => 'Low-Stock List';
+
+  @override
+  String get suppliersEmptyMsg => 'No suppliers saved yet.';
+
+  @override
+  String get csvExportBtn => 'Export CSV';
+
+  @override
+  String get csvImportBtn => 'Import CSV';
+
+  @override
+  String get csvExportCopiedMsg =>
+      'Catalog CSV exported and copied to clipboard.';
+
+  @override
+  String csvImportSuccessMsg(int count) {
+    return 'Imported $count product(s) cleanly.';
+  }
+
+  @override
+  String get gstSettingsTitle => 'GST / HSN Settings';
+
+  @override
+  String get gstEnableToggle => 'Enable GST & B2B Tax Mode';
+
+  @override
+  String get gstEnableSub => 'Off by default for regular Kirana counters';
+
+  @override
+  String get gstGstinLabel => 'Shop GSTIN (Optional, 15 chars)';
+
+  @override
+  String get gstSupplyIntra => 'Intra-State (CGST + SGST)';
+
+  @override
+  String get gstSupplyInter => 'Inter-State (IGST)';
+
+  @override
+  String get gstInclusiveLabel => 'MRP Tax-Inclusive Prices';
+
+  @override
+  String get gstProductSlabsHeader => 'Product HSN & GST Slabs';
+
+  @override
+  String get gstHsnCodeLabel => 'HSN Code';
+
+  @override
+  String get gstSaveBtn => 'SAVE GST SETTINGS';
+
+  @override
+  String get gstSettingsSavedMsg => 'GST settings saved.';
+
+  @override
+  String get gstrSummaryTitle => 'HSN GST Summary';
+
+  @override
+  String get gstrDisabledMsg =>
+      'GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.';
+
+  @override
+  String get reminderTitle => 'Payment Reminder';
+
+  @override
+  String get reminderSendBtn => 'Send Reminder';
+
+  @override
+  String get reminderWhatsAppBtn => 'WhatsApp';
+
+  @override
+  String get reminderSmsBtn => 'SMS';
 }

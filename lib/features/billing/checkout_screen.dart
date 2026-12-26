@@ -12,8 +12,10 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
+import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:flutter/material.dart';
@@ -165,6 +167,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final customersAsync = ref.watch(customersWithBalanceProvider);
     final customers =
         customersAsync.asData?.value ?? const <CustomerSummary>[];
+    final topRegularCustomers =
+        ref.watch(topRegularCustomersProvider).asData?.value ??
+            const <CustomerSummary>[];
     final textTheme = Theme.of(context).textTheme;
 
     if (cart.isEmpty) {
@@ -306,6 +311,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 const SizedBox(height: AppTokens.cardGap),
                 _CustomerSection(
                   customers: customers,
+                  topRegularCustomers: topRegularCustomers,
                   selectedCustomerId: _selectedCustomerId,
                   selectedCustomer: selectedCustomer,
                   khataPaise: khataPaise,
@@ -336,6 +342,40 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ],
       ),
     );
+  }
+
+  Future<bool> _confirmCreditLimitOverride({
+    required CustomerSummary customer,
+    required CreditLimitEvaluation eval,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          key: const ValueKey<String>('checkout_credit_override_dialog'),
+          title: const Text('Credit Limit Exceeded'),
+          content: Text(
+            '${customer.name} will reach ${PaiseFormatter.format(eval.projectedBalancePaise)} '
+            '(limit ${PaiseFormatter.format(eval.creditLimitPaise!)}, '
+            'over by ${PaiseFormatter.format(eval.excessPaise)}).\n\n'
+            'Allow owner override and complete this Khata bill?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              key: const ValueKey<String>('checkout_credit_override_cancel_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              key: const ValueKey<String>('checkout_credit_override_confirm_btn'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Allow & Save'),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed == true;
   }
 
   Future<void> _showCreateCustomerDialog() async {
@@ -393,6 +433,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         _errorMessage = 'Select a customer before adding credit to Khata.';
       });
       return;
+    }
+
+    if (khataPaise > 0 && _selectedCustomerId != null) {
+      CustomerSummary? customer;
+      for (final c in customers) {
+        if (c.id == _selectedCustomerId) {
+          customer = c;
+          break;
+        }
+      }
+      if (customer != null) {
+        final limitEval = CreditLimitChecker.evaluate(
+          currentBalancePaise: customer.balancePaise,
+          additionalKhataPaise: khataPaise,
+          creditLimitPaise: customer.creditLimitPaise,
+        );
+        if (limitEval.isExceeded) {
+          final allowed = await _confirmCreditLimitOverride(
+            customer: customer,
+            eval: limitEval,
+          );
+          if (!mounted || !allowed) return;
+        }
+      }
     }
 
     if (upiPaise > 0) {
@@ -660,6 +724,7 @@ class _TenderFieldsCard extends StatelessWidget {
 class _CustomerSection extends StatelessWidget {
   const _CustomerSection({
     required this.customers,
+    required this.topRegularCustomers,
     required this.selectedCustomerId,
     required this.selectedCustomer,
     required this.khataPaise,
@@ -669,6 +734,7 @@ class _CustomerSection extends StatelessWidget {
   });
 
   final List<CustomerSummary> customers;
+  final List<CustomerSummary> topRegularCustomers;
   final int? selectedCustomerId;
   final CustomerSummary? selectedCustomer;
   final int khataPaise;
@@ -716,6 +782,14 @@ class _CustomerSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppTokens.spaceSm),
+          if (topRegularCustomers.isNotEmpty) ...<Widget>[
+            PinnedCustomersBar(
+              customers: topRegularCustomers,
+              selectedCustomerId: selectedCustomerId,
+              onSelectCustomer: onSelectCustomer,
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+          ],
           DropdownButtonFormField<int?>(
             key: const ValueKey<String>('checkout_customer_dropdown'),
             isExpanded: true,

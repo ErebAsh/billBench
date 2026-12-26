@@ -84,6 +84,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
     customer: const CustomerRow(
       id: 1,
       name: 'Ramesh Verma',
+      isPinned: false,
     ),
     unitByProductId: const <int, ProductUnit>{
       10: ProductUnit.kg,

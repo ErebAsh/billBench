@@ -11,6 +11,8 @@ import 'package:billbench/app/widgets/kpi_card.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/inventory/expiry_checker.dart';
+import 'package:billbench/features/products/expiry_alerts_screen.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +26,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final shopAsync = ref.watch(shopProfileProvider);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
+    final expirySummary =
+        ref.watch(expiryAlertsProvider).asData?.value ?? const ExpirySummary();
     final lastBackupAt = ref.watch(lastBackupAtProvider);
     final now = ref.watch(appClockProvider).now();
 
@@ -78,6 +82,15 @@ class HomeScreen extends ConsumerWidget {
                 daysOverdue: overdueDays,
                 onBackupNow: () =>
                     unawaited(AppRouter.goToBackupRestore(context)),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+            ],
+            if (expirySummary.totalCount > 0) ...[
+              ExpiryAlertBanner(
+                key: const ValueKey<String>('home_expiry_banner'),
+                actionKey: const ValueKey<String>('home_expiry_review_btn'),
+                summary: expirySummary,
+                onReview: () => unawaited(AppRouter.goToExpiryAlerts(context)),
               ),
               const SizedBox(height: AppTokens.spaceMd),
             ],

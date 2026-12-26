@@ -4,6 +4,7 @@
 import 'package:billbench/app/pin_gate_view.dart';
 import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/inventory/expiry_checker.dart';
 import 'package:billbench/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,9 @@ void main() {
           ),
           dashboardSummaryProvider.overrideWithValue(
             const AsyncData<DashboardSummary>(DashboardSummary()),
+          ),
+          expiryAlertsProvider.overrideWithValue(
+            const AsyncData<ExpirySummary>(ExpirySummary()),
           ),
         ],
         child: const BillBenchApp(),

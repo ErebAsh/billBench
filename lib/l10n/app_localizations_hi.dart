@@ -305,4 +305,203 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aboutComplianceTitle => 'भुगतान, लेबल और ओपन-सोर्स सूचना';
+
+  @override
+  String get navStockInTitle => 'स्टॉक इन';
+
+  @override
+  String get stockInScanBarcodeBtn => 'बारकोड स्कैन करें';
+
+  @override
+  String get stockInSearchHint => 'सामान का नाम खोजें या बारकोड स्कैन करें...';
+
+  @override
+  String stockInQtyLabel(String unit) {
+    return 'मात्रा जोड़ें ($unit)';
+  }
+
+  @override
+  String get stockInCostLabel => 'खरीद मूल्य (₹)';
+
+  @override
+  String get stockInSupplierLabel => 'सप्लायर (वैकल्पिक)';
+
+  @override
+  String get stockInNoSupplier => 'बिना सप्लायर / सीधा खरीद';
+
+  @override
+  String get stockInSelectSupplier => 'सप्लायर चुनें';
+
+  @override
+  String get stockInExpiryLabel => 'एक्सपायरी तारीख (वैकल्पिक, YYYY-MM-DD)';
+
+  @override
+  String get stockInPickDate => 'तारीख चुनें';
+
+  @override
+  String get stockInSaveBtn => 'स्टॉक इन सहेजें';
+
+  @override
+  String stockInUnknownBarcode(String barcode) {
+    return 'बारकोड \"$barcode\" का कोई उत्पाद नहीं मिला।';
+  }
+
+  @override
+  String get stockInCreateProductBtn => 'नया उत्पाद बनाएं';
+
+  @override
+  String stockInSuccessMsg(String qty, String product, String newStock) {
+    return '$product में $qty जोड़ा गया। नया स्टॉक: $newStock';
+  }
+
+  @override
+  String get stockInRecentHeader => 'हालिया स्टॉक-इन एंट्रीज़';
+
+  @override
+  String get stockInNoRecent => 'अभी तक कोई स्टॉक-इन दर्ज नहीं है।';
+
+  @override
+  String get supplierSearchHint => 'सप्लायर का नाम या नंबर खोजें...';
+
+  @override
+  String get supplierAddNewBtn => 'नया सप्लायर';
+
+  @override
+  String get supplierNameLabel => 'सप्लायर का नाम';
+
+  @override
+  String get supplierPhoneLabel => 'फ़ोन नंबर (वैकल्पिक)';
+
+  @override
+  String get supplierNotesLabel => 'नोट्स (वैकल्पिक)';
+
+  @override
+  String get supplierSaveBtn => 'सप्लायर सहेजें';
+
+  @override
+  String get navExpiryAlertsTitle => 'एक्सपायरी अलर्ट';
+
+  @override
+  String expiryBannerCount(int count) {
+    return '$count बैच एक्सपायर हो चुके हैं या 14 दिन में होंगे';
+  }
+
+  @override
+  String get expiryReviewAction => 'देखें';
+
+  @override
+  String expiryStatusExpired(int days) {
+    return 'एक्सपायर ($days दिन पहले)';
+  }
+
+  @override
+  String get expiryStatusToday => 'आज एक्सपायर';
+
+  @override
+  String expiryStatusSoon(int days) {
+    return '$days दिन शेष';
+  }
+
+  @override
+  String get expiryWriteOffBtn => 'बैच राइट-ऑफ करें';
+
+  @override
+  String expiryWriteOffSuccess(String qty, String product) {
+    return '$product का $qty स्टॉक राइट-ऑफ किया गया।';
+  }
+
+  @override
+  String get expiryNoAlerts => 'अगले 14 दिनों में कोई एक्सपायरी बैच नहीं है।';
+
+  @override
+  String get reportsMarginTitle => 'अनुमानित सकल लाभ (मार्जिन)';
+
+  @override
+  String get reportsMarginCoveredRevenue => 'लागत वाले आइटम की बिक्री';
+
+  @override
+  String get reportsMarginCostTotal => 'अनुमानित खरीद लागत';
+
+  @override
+  String reportsMarginMissingCostNotice(int count) {
+    return '$count बिके आइटम का खरीद मूल्य दर्ज नहीं है — स्टॉक-इन में जोड़ें।';
+  }
+
+  @override
+  String get navSuppliersTitle => 'सप्लायर और CSV';
+
+  @override
+  String get suppliersCsvBtn => 'CSV इम्पोर्ट / एक्सपोर्ट';
+
+  @override
+  String get suppliersRestockListBtn => 'कम स्टॉक सूची';
+
+  @override
+  String get suppliersEmptyMsg => 'अभी तक कोई सप्लायर दर्ज नहीं है।';
+
+  @override
+  String get csvExportBtn => 'CSV एक्सपोर्ट';
+
+  @override
+  String get csvImportBtn => 'CSV इम्पोर्ट';
+
+  @override
+  String get csvExportCopiedMsg => 'कैटलॉग CSV कॉपी किया गया।';
+
+  @override
+  String csvImportSuccessMsg(int count) {
+    return '$count उत्पाद सफलतापूर्वक इम्पोर्ट हुए।';
+  }
+
+  @override
+  String get gstSettingsTitle => 'GST / HSN सेटिंग्स';
+
+  @override
+  String get gstEnableToggle => 'GST और B2B टैक्स मोड चालू करें';
+
+  @override
+  String get gstEnableSub => 'सामान्य किराना काउंटर के लिए डिफ़ॉल्ट रूप से बंद';
+
+  @override
+  String get gstGstinLabel => 'दुकान GSTIN (वैकल्पिक, 15 अक्षर)';
+
+  @override
+  String get gstSupplyIntra => 'राज्य के भीतर (CGST + SGST)';
+
+  @override
+  String get gstSupplyInter => 'अन्य राज्य (IGST)';
+
+  @override
+  String get gstInclusiveLabel => 'MRP टैक्स-सहित मूल्य';
+
+  @override
+  String get gstProductSlabsHeader => 'उत्पाद HSN और GST स्लैब';
+
+  @override
+  String get gstHsnCodeLabel => 'HSN कोड';
+
+  @override
+  String get gstSaveBtn => 'GST सेटिंग्स सहेजें';
+
+  @override
+  String get gstSettingsSavedMsg => 'GST सेटिंग्स सहेजी गईं।';
+
+  @override
+  String get gstrSummaryTitle => 'HSN GST सारांश';
+
+  @override
+  String get gstrDisabledMsg =>
+      'GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।';
+
+  @override
+  String get reminderTitle => 'बकाया भुगतान रिमाइंडर';
+
+  @override
+  String get reminderSendBtn => 'रिमाइंडर भेजें';
+
+  @override
+  String get reminderWhatsAppBtn => 'व्हाट्सएप';
+
+  @override
+  String get reminderSmsBtn => 'SMS';
 }

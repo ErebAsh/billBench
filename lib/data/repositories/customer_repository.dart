@@ -3,6 +3,7 @@
 
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,12 @@ final customerRepositoryProvider = Provider<CustomerRepository>((Ref ref) {
 /// Reactive list of customers paired with their derived Khata balance.
 final customersWithBalanceProvider = StreamProvider<List<CustomerSummary>>(
   (Ref ref) => ref.watch(customerRepositoryProvider).watchCustomersWithBalance(),
+);
+
+/// Top-10 pinned & regular customers surfaced on Checkout for one-tap selection.
+final topRegularCustomersProvider = StreamProvider<List<CustomerSummary>>(
+  (Ref ref) =>
+      ref.watch(customerRepositoryProvider).watchTopRegularCustomers(),
 );
 
 /// Customer record paired with derived Khata balance (`SUM(khata_entries.amount_paise)`).
@@ -32,6 +39,7 @@ class CustomerSummary {
   String get name => customer.name;
   String? get phone => customer.phone;
   int? get creditLimitPaise => customer.creditLimitPaise;
+  bool get isPinned => customer.isPinned;
   bool get isSettled => balancePaise == 0;
 
   String get displaySubtitle {
@@ -43,9 +51,11 @@ class CustomerSummary {
 
   /// Returns whether adding [additionalCreditPaise] would push balance over limit.
   bool wouldExceedCreditLimit(int additionalCreditPaise) {
-    final limit = creditLimitPaise;
-    if (limit == null || additionalCreditPaise <= 0) return false;
-    return (balancePaise + additionalCreditPaise) > limit;
+    return CreditLimitChecker.evaluate(
+      currentBalancePaise: balancePaise,
+      additionalKhataPaise: additionalCreditPaise,
+      creditLimitPaise: creditLimitPaise,
+    ).isExceeded;
   }
 }
 
@@ -194,6 +204,53 @@ class CustomerRepository {
     });
   }
 
+  /// Pins or unpins [customerId] so regular buyers appear first on Checkout (`Phase 77`).
+  Future<CustomerRow> setPinned(
+    int customerId, {
+    required bool isPinned,
+  }) async {
+    return db.transaction<CustomerRow>(() async {
+      final existing = await getById(customerId);
+      if (existing == null) {
+        throw StorageFailure('Customer #$customerId was not found.');
+      }
+      await (db.update(db.customers)
+            ..where(($CustomersTable t) => t.id.equals(customerId)))
+          .write(CustomersCompanion(isPinned: Value<bool>(isPinned)));
+      return (db.select(db.customers)
+            ..where(($CustomersTable t) => t.id.equals(customerId)))
+          .getSingle();
+    });
+  }
+
+  /// Watches top [limit] regular customers ordered by `is_pinned` first,
+  /// then recent activity frequency (`Phase 77`).
+  Stream<List<CustomerSummary>> watchTopRegularCustomers({int limit = 10}) {
+    final statement = db.customSelect(
+      '''
+      SELECT
+        c.id,
+        c.name,
+        c.phone,
+        c.credit_limit_paise,
+        c.is_pinned,
+        CAST(COALESCE(SUM(ke.amount_paise), 0) AS INTEGER) AS balance_paise,
+        MAX(ke.created_at) AS last_activity_at
+      FROM customers c
+      LEFT JOIN khata_entries ke ON ke.customer_id = c.id
+      GROUP BY c.id
+      ORDER BY c.is_pinned DESC, COUNT(ke.id) DESC, COALESCE(MAX(ke.created_at), '') DESC, LOWER(c.name) ASC
+      LIMIT ?
+      ''',
+      variables: <Variable<Object>>[Variable.withInt(limit)],
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        db.customers,
+        db.khataEntries,
+      },
+    );
+    return statement.watch().map((List<QueryRow> rows) => rows.map(_mapRow).toList());
+  }
+
   Selectable<QueryRow> _buildSummaryStatement({
     required String searchQuery,
     required bool sortByHighestDue,
@@ -202,8 +259,8 @@ class CustomerRepository {
     final hasFilter = trimmed.isNotEmpty;
     final pattern = '%$trimmed%';
     final orderClause = sortByHighestDue
-        ? 'ORDER BY balance_paise DESC, LOWER(c.name) ASC'
-        : 'ORDER BY COALESCE(last_activity_at, \'\') DESC, LOWER(c.name) ASC';
+        ? 'ORDER BY c.is_pinned DESC, balance_paise DESC, LOWER(c.name) ASC'
+        : 'ORDER BY c.is_pinned DESC, COALESCE(last_activity_at, \'\') DESC, LOWER(c.name) ASC';
 
     return db.customSelect(
       '''
@@ -212,6 +269,7 @@ class CustomerRepository {
         c.name,
         c.phone,
         c.credit_limit_paise,
+        c.is_pinned,
         CAST(COALESCE(SUM(ke.amount_paise), 0) AS INTEGER) AS balance_paise,
         MAX(ke.created_at) AS last_activity_at
       FROM customers c
@@ -239,6 +297,7 @@ class CustomerRepository {
       name: row.read<String>('name'),
       phone: row.readNullable<String>('phone'),
       creditLimitPaise: row.readNullable<int>('credit_limit_paise'),
+      isPinned: row.read<bool>('is_pinned'),
     );
     return CustomerSummary(
       customer: customer,

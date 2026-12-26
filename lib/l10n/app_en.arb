@@ -125,5 +125,143 @@
   "aboutLicenseLabel": "License",
   "aboutSourceRepoLabel": "Source Repository",
   "aboutPrivacyTitle": "Privacy & DPDP Notice",
-  "aboutComplianceTitle": "Payments, Labels & Open-Source Notice"
+  "aboutComplianceTitle": "Payments, Labels & Open-Source Notice",
+
+  "navStockInTitle": "Stock In",
+  "stockInScanBarcodeBtn": "Scan Barcode",
+  "stockInSearchHint": "Search item name or scan barcode...",
+  "stockInQtyLabel": "Add Quantity ({unit})",
+  "@stockInQtyLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInCostLabel": "Purchase Cost (₹)",
+  "stockInSupplierLabel": "Supplier (Optional)",
+  "stockInNoSupplier": "No Supplier / Walk-in Purchase",
+  "stockInSelectSupplier": "Choose Supplier",
+  "stockInExpiryLabel": "Expiry Date (Optional, YYYY-MM-DD)",
+  "stockInPickDate": "Pick Date",
+  "stockInSaveBtn": "SAVE STOCK-IN",
+  "stockInUnknownBarcode": "No product found for barcode \"{barcode}\".",
+  "@stockInUnknownBarcode": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInCreateProductBtn": "Create Product",
+  "stockInSuccessMsg": "Added {qty} to {product}. New stock: {newStock}",
+  "@stockInSuccessMsg": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      },
+      "newStock": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInRecentHeader": "Recent Stock-In Entries",
+  "stockInNoRecent": "No stock-in purchases recorded yet.",
+  "supplierSearchHint": "Search suppliers by name or phone...",
+  "supplierAddNewBtn": "New Supplier",
+  "supplierNameLabel": "Supplier Name",
+  "supplierPhoneLabel": "Phone (Optional)",
+  "supplierNotesLabel": "Notes (Optional)",
+  "supplierSaveBtn": "Save Supplier",
+
+  "navExpiryAlertsTitle": "Expiry Alerts",
+  "expiryBannerCount": "{count} batch(es) expired or expiring within 14 days",
+  "@expiryBannerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryReviewAction": "Review",
+  "expiryStatusExpired": "EXPIRED ({days}d ago)",
+  "@expiryStatusExpired": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryStatusToday": "EXPIRES TODAY",
+  "expiryStatusSoon": "IN {days}D",
+  "@expiryStatusSoon": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expiryWriteOffBtn": "Write Off Batch",
+  "expiryWriteOffSuccess": "Wrote off {qty} of {product}.",
+  "@expiryWriteOffSuccess": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "expiryNoAlerts": "No expired or near-expiry batches within 14 days.",
+
+  "reportsMarginTitle": "Estimated Gross Margin",
+  "reportsMarginCoveredRevenue": "Costed Sales Revenue",
+  "reportsMarginCostTotal": "Estimated Cost",
+  "reportsMarginMissingCostNotice": "{count} sold item(s) missing cost price — set cost in Stock-In.",
+  "@reportsMarginMissingCostNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "navSuppliersTitle": "Suppliers & CSV",
+  "suppliersCsvBtn": "CSV Import / Export",
+  "suppliersRestockListBtn": "Low-Stock List",
+  "suppliersEmptyMsg": "No suppliers saved yet.",
+  "csvExportBtn": "Export CSV",
+  "csvImportBtn": "Import CSV",
+  "csvExportCopiedMsg": "Catalog CSV exported and copied to clipboard.",
+  "csvImportSuccessMsg": "Imported {count} product(s) cleanly.",
+  "@csvImportSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "gstSettingsTitle": "GST / HSN Settings",
+  "gstEnableToggle": "Enable GST & B2B Tax Mode",
+  "gstEnableSub": "Off by default for regular Kirana counters",
+  "gstGstinLabel": "Shop GSTIN (Optional, 15 chars)",
+  "gstSupplyIntra": "Intra-State (CGST + SGST)",
+  "gstSupplyInter": "Inter-State (IGST)",
+  "gstInclusiveLabel": "MRP Tax-Inclusive Prices",
+  "gstProductSlabsHeader": "Product HSN & GST Slabs",
+  "gstHsnCodeLabel": "HSN Code",
+  "gstSaveBtn": "SAVE GST SETTINGS",
+  "gstSettingsSavedMsg": "GST settings saved.",
+  "gstrSummaryTitle": "HSN GST Summary",
+  "gstrDisabledMsg": "GST mode is off. Enable it in GST Settings to generate HSN outward tax summaries.",
+
+  "reminderTitle": "Payment Reminder",
+  "reminderSendBtn": "Send Reminder",
+  "reminderWhatsAppBtn": "WhatsApp",
+  "reminderSmsBtn": "SMS"
 }
