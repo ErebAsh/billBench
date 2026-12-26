@@ -77,6 +77,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       title: context.l10n.navProductsTitle,
       actions: [
         IconButton(
+          key: const ValueKey<String>('products_stock_in_btn'),
+          tooltip: context.l10n.navStockInTitle,
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.inventory_2_outlined,
+            color: AppColors.primary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToStockIn(context)),
+        ),
+        IconButton(
           key: const ValueKey<String>('products_low_stock_alerts_btn'),
           tooltip: context.l10n.navLowStockAlertsTitle,
           constraints: const BoxConstraints(

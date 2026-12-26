@@ -12,6 +12,7 @@ import 'package:billbench/features/labels/label_maker_screen.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
+import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
@@ -27,6 +28,7 @@ abstract final class AppRoutes {
   static const String home = '/home';
   static const String products = '/products';
   static const String productForm = '/products/form';
+  static const String stockIn = '/products/stock-in';
   static const String lowStock = '/products/low-stock';
   static const String labelMaker = '/labels';
   static const String billing = '/billing';
@@ -52,6 +54,13 @@ class ProductFormArgs {
   final int? productId;
   final String? prefilledBarcode;
   final String? prefilledName;
+}
+
+/// Typed route arguments for [AppRoutes.stockIn].
+class StockInArgs {
+  const StockInArgs({this.initialProductId});
+
+  final int? initialProductId;
 }
 
 /// Typed route arguments for [AppRoutes.billDetail].
@@ -113,6 +122,15 @@ abstract final class AppRouter {
   }) =>
       Navigator.of(context).pushNamed<T>(
         AppRoutes.productForm,
+        arguments: args,
+      );
+
+  static Future<T?> goToStockIn<T>(
+    BuildContext context, {
+    StockInArgs? args,
+  }) =>
+      Navigator.of(context).pushNamed<T>(
+        AppRoutes.stockIn,
         arguments: args,
       );
 
@@ -211,6 +229,10 @@ class _GuardedRouteHost extends ConsumerWidget {
             prefilledBarcode: formArgs?.prefilledBarcode,
             prefilledName: formArgs?.prefilledName,
           );
+        }(),
+      AppRoutes.stockIn => () {
+          final stockArgs = args is StockInArgs ? args : null;
+          return StockInScreen(initialProductId: stockArgs?.initialProductId);
         }(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
