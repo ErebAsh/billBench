@@ -17,6 +17,73 @@ import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Shared compact warning/danger banner surfaced on Home and Products whenever
+/// expired or near-expiry batches exist within the 14-day window (`Phase 72`).
+class ExpiryAlertBanner extends StatelessWidget {
+  const ExpiryAlertBanner({
+    required this.summary,
+    required this.onReview,
+    this.actionKey,
+    super.key,
+  });
+
+  final ExpirySummary summary;
+  final VoidCallback onReview;
+  final Key? actionKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasExpired = summary.expiredCount > 0;
+    final bgColor = hasExpired ? AppColors.dangerSoft : AppColors.warningSoft;
+    final borderColor =
+        hasExpired ? AppColors.dangerBorder : AppColors.warningBorder;
+    final fgColor = hasExpired ? AppColors.danger : AppColors.warning;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.spaceMd,
+        vertical: AppTokens.spaceSm,
+      ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.event_busy_outlined,
+            color: fgColor,
+            size: 20,
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          Expanded(
+            child: Text(
+              context.l10n.expiryBannerCount(summary.totalCount),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: fgColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ),
+          TextButton(
+            key: actionKey,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(
+                AppTokens.minTouchTarget,
+                AppTokens.minTouchTarget,
+              ),
+              foregroundColor: fgColor,
+            ),
+            onPressed: onReview,
+            child: Text(context.l10n.expiryReviewAction),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// FEFO-ordered expiry monitor displaying expired and near-expiry purchase
 /// batches with one-tap stock write-off (`Phase 72`).
 class ExpiryAlertsScreen extends ConsumerStatefulWidget {

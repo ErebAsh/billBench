@@ -9,6 +9,7 @@ import 'package:billbench/features/home/home_screen.dart';
 import 'package:billbench/features/khata/customer_ledger_screen.dart';
 import 'package:billbench/features/khata/khata_list_screen.dart';
 import 'package:billbench/features/labels/label_maker_screen.dart';
+import 'package:billbench/features/products/expiry_alerts_screen.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const String products = '/products';
   static const String productForm = '/products/form';
   static const String stockIn = '/products/stock-in';
+  static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
   static const String labelMaker = '/labels';
   static const String billing = '/billing';
@@ -134,6 +136,9 @@ abstract final class AppRouter {
         arguments: args,
       );
 
+  static Future<T?> goToExpiryAlerts<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.expiryAlerts);
+
   static Future<T?> goToLowStock<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.lowStock);
 
@@ -234,6 +239,7 @@ class _GuardedRouteHost extends ConsumerWidget {
           final stockArgs = args is StockInArgs ? args : null;
           return StockInScreen(initialProductId: stockArgs?.initialProductId);
         }(),
+      AppRoutes.expiryAlerts => const ExpiryAlertsScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
       AppRoutes.billing => const BillingScreen(),
