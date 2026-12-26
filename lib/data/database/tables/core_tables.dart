@@ -37,6 +37,7 @@ class Products extends Table {
   TextColumn get localName => text().named('local_name').nullable()();
   TextColumn get unit => text()();
   IntColumn get pricePaise => integer().named('price_paise')();
+  IntColumn get costPaise => integer().named('cost_paise').nullable()();
   TextColumn get barcode => text().nullable().unique()();
   IntColumn get stockQty =>
       integer().named('stock_qty').withDefault(const Constant(0))();
@@ -49,6 +50,7 @@ class Products extends Table {
   List<String> get customConstraints => const <String>[
         "CHECK (unit IN ('piece','kg','litre'))",
         'CHECK (price_paise >= 0)',
+        'CHECK (cost_paise IS NULL OR cost_paise >= 0)',
       ];
 }
 

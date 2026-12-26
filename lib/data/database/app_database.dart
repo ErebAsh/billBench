@@ -7,6 +7,7 @@ import 'package:billbench/data/database/database_executor_factory.dart';
 import 'package:billbench/data/database/migrations.dart';
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/ledger_tables.dart';
+import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +48,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     KhataEntries,
     StockMovements,
     DayClosings,
+    Suppliers,
+    PurchaseEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {

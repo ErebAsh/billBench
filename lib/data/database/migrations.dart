@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/core/errors/app_failure.dart';
+import 'package:billbench/data/database/app_database.dart';
 import 'package:drift/drift.dart';
 
 /// Signature for a single incremental schema upgrade targeting version `N`
@@ -13,11 +14,59 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version for the 11-table V1 schema.
-  static const int currentSchemaVersion = 1;
+  /// Active production schema version including V2 purchase & expiry tables.
+  static const int currentSchemaVersion = 2;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
-  static const Map<int, MigrationStep> steps = <int, MigrationStep>{};
+  static const Map<int, MigrationStep> steps = <int, MigrationStep>{
+    2: _upgradeToV2,
+  };
+
+  static Future<void> _upgradeToV2(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final columns = await db.customSelect('PRAGMA table_info(products);').get();
+    final hasCostPaise =
+        columns.any((QueryRow row) => row.read<String>('name') == 'cost_paise');
+    if (!hasCostPaise) {
+      await migrator.addColumn(appDb.products, appDb.products.costPaise);
+    }
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('suppliers', 'purchase_entries');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('suppliers')) {
+      await migrator.createTable(appDb.suppliers);
+    }
+    if (!tableNames.contains('purchase_entries')) {
+      await migrator.createTable(appDb.purchaseEntries);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_purchase_entries_product', 'idx_purchase_entries_supplier', 'idx_purchase_entries_expiry');",
+        )
+        .get();
+    final indexNames = existingIndexes
+        .map((QueryRow row) => row.read<String>('name'))
+        .toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_purchase_entries_product', appDb.idxPurchaseEntriesProduct),
+      ('idx_purchase_entries_supplier', appDb.idxPurchaseEntriesSupplier),
+      ('idx_purchase_entries_expiry', appDb.idxPurchaseEntriesExpiry),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
 
   /// Builds Drift's [MigrationStrategy] with step-by-step upgrade routing and
   /// WAL / foreign-key PRAGMAs applied on every database open.
