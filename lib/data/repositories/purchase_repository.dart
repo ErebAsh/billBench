@@ -17,6 +17,21 @@ final purchaseRepositoryProvider = Provider<PurchaseRepository>((Ref ref) {
   );
 });
 
+/// Reactive list of saved suppliers ordered alphabetically.
+final suppliersProvider = StreamProvider<List<SupplierRow>>(
+  (Ref ref) => ref.watch(purchaseRepositoryProvider).watchSuppliers(),
+);
+
+/// Reactive supplier spend & restock count summaries.
+final supplierSummariesProvider = StreamProvider<List<SupplierSummary>>(
+  (Ref ref) => ref.watch(purchaseRepositoryProvider).watchSupplierSummaries(),
+);
+
+/// Reactive feed of recent purchase entries joined with product/supplier names.
+final recentPurchasesProvider = StreamProvider<List<PurchaseEntryDetail>>(
+  (Ref ref) => ref.watch(purchaseRepositoryProvider).watchRecentPurchases(),
+);
+
 /// Input payload for creating or updating a local [SupplierRow].
 class SupplierUpsertInput {
   const SupplierUpsertInput({
@@ -423,5 +438,129 @@ class PurchaseRepository {
       stockMovement: movementRow,
       supplier: supplier,
     );
+  }
+
+  Selectable<QueryRow> _buildPurchaseDetailStatement({
+    String whereSql = '',
+    List<Variable<Object>> variables = const <Variable<Object>>[],
+    String orderBySql = 'pe.created_at DESC, pe.id DESC',
+    int? limit,
+  }) {
+    if (limit != null && limit <= 0) {
+      throw const ValidationFailure('Query limit must be greater than zero.');
+    }
+    final limitClause = limit == null ? '' : ' LIMIT $limit';
+    final whereClause = whereSql.isEmpty ? '' : ' WHERE $whereSql';
+    return db.customSelect(
+      'SELECT pe.id, pe.supplier_id, pe.product_id, pe.qty, pe.cost_paise, '
+      'pe.expiry_date, pe.created_at, '
+      'p.name AS product_name, p.unit AS product_unit, '
+      's.name AS supplier_name '
+      'FROM purchase_entries pe '
+      'INNER JOIN products p ON p.id = pe.product_id '
+      'LEFT JOIN suppliers s ON s.id = pe.supplier_id'
+      '$whereClause '
+      'ORDER BY $orderBySql$limitClause;',
+      variables: variables,
+      readsFrom: <TableInfo<Table, Object?>>{
+        db.purchaseEntries,
+        db.products,
+        db.suppliers,
+      },
+    );
+  }
+
+  PurchaseEntryDetail _mapPurchaseDetail(QueryRow row) {
+    return PurchaseEntryDetail(
+      entry: PurchaseEntryRow(
+        id: row.read<int>('id'),
+        supplierId: row.readNullable<int>('supplier_id'),
+        productId: row.read<int>('product_id'),
+        qty: row.read<int>('qty'),
+        costPaise: row.read<int>('cost_paise'),
+        expiryDate: row.readNullable<String>('expiry_date'),
+        createdAt: row.read<String>('created_at'),
+      ),
+      productName: row.read<String>('product_name'),
+      productUnit: row.read<String>('product_unit'),
+      supplierName: row.readNullable<String>('supplier_name'),
+    );
+  }
+
+  /// Watches recent stock-in entries across all products (newest-first).
+  Stream<List<PurchaseEntryDetail>> watchRecentPurchases({int limit = 50}) {
+    return _buildPurchaseDetailStatement(limit: limit)
+        .watch()
+        .map((List<QueryRow> rows) => rows.map(_mapPurchaseDetail).toList());
+  }
+
+  /// Watches stock-in purchase entries for a single [productId] (newest-first).
+  Stream<List<PurchaseEntryDetail>> watchPurchasesForProduct(
+    int productId, {
+    int limit = 50,
+  }) {
+    return _buildPurchaseDetailStatement(
+      whereSql: 'pe.product_id = ?',
+      variables: <Variable<Object>>[Variable.withInt(productId)],
+      limit: limit,
+    ).watch().map((List<QueryRow> rows) => rows.map(_mapPurchaseDetail).toList());
+  }
+
+  /// Watches stock-in purchase entries supplied by [supplierId] (newest-first).
+  Stream<List<PurchaseEntryDetail>> watchPurchasesBySupplier(
+    int supplierId, {
+    int limit = 100,
+  }) {
+    return _buildPurchaseDetailStatement(
+      whereSql: 'pe.supplier_id = ?',
+      variables: <Variable<Object>>[Variable.withInt(supplierId)],
+      limit: limit,
+    ).watch().map((List<QueryRow> rows) => rows.map(_mapPurchaseDetail).toList());
+  }
+
+  Selectable<QueryRow> _buildExpiringStatement({
+    required String upToDateIso,
+    bool includeOutOfStock = false,
+    int limit = 200,
+  }) {
+    final normalizedCutoff = normalizeExpiryDate(upToDateIso);
+    if (normalizedCutoff == null) {
+      throw const ValidationFailure('Expiry cutoff date is required.');
+    }
+    final stockCondition = includeOutOfStock ? '' : ' AND p.stock_qty > 0';
+    return _buildPurchaseDetailStatement(
+      whereSql:
+          'pe.expiry_date IS NOT NULL AND p.active = 1$stockCondition AND pe.expiry_date <= ?',
+      variables: <Variable<Object>>[Variable.withString(normalizedCutoff)],
+      orderBySql: 'pe.expiry_date ASC, pe.id ASC',
+      limit: limit,
+    );
+  }
+
+  /// Watches purchase batches expiring on or before [upToDateIso], sorted FEFO.
+  Stream<List<PurchaseEntryDetail>> watchExpiringPurchases({
+    required String upToDateIso,
+    bool includeOutOfStock = false,
+    int limit = 200,
+  }) {
+    return _buildExpiringStatement(
+      upToDateIso: upToDateIso,
+      includeOutOfStock: includeOutOfStock,
+      limit: limit,
+    ).watch().map((List<QueryRow> rows) => rows.map(_mapPurchaseDetail).toList());
+  }
+
+  /// Loads purchase batches expiring on or before [upToDateIso], sorted FEFO.
+  Future<List<PurchaseEntryDetail>> listExpiringPurchases({
+    required String upToDateIso,
+    bool includeOutOfStock = false,
+    int limit = 200,
+  }) async {
+    final rows = await _buildExpiringStatement(
+      upToDateIso: upToDateIso,
+      includeOutOfStock: includeOutOfStock,
+      limit: limit,
+    ).get();
+    return rows.map(_mapPurchaseDetail).toList(growable: false);
   }
 }
