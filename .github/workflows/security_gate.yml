@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: BillBench Security Gate
+
+on:
+  workflow_dispatch:
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Run license & secret audit
+        run: dart run tool/license_audit.dart
+      - name: Check outdated dependencies (advisory)
+        run: flutter pub outdated || true
