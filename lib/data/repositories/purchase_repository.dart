@@ -310,4 +310,118 @@ class PurchaseRepository {
     ).get();
     return rows.map(_mapSupplierSummary).toList(growable: false);
   }
+
+  /// Atomically records a single purchase stock-in inside one SQLite
+  /// transaction (`Phase 70`):
+  /// 1. Inserts `purchase_entries` row.
+  /// 2. Increments `products.stock_qty` (and `products.cost_paise` when requested).
+  /// 3. Appends `stock_movements` row with `reason = 'purchase'`.
+  Future<PurchaseRecordResult> recordPurchase(PurchaseInput input) async {
+    final results = await recordPurchaseBatch(<PurchaseInput>[input]);
+    return results.single;
+  }
+
+  /// Atomically records a wholesale batch of purchase items in one SQLite
+  /// transaction; any failure rolls back the entire batch cleanly.
+  Future<List<PurchaseRecordResult>> recordPurchaseBatch(
+    List<PurchaseInput> inputs,
+  ) async {
+    if (inputs.isEmpty) {
+      throw const ValidationFailure('At least one purchase item is required.');
+    }
+
+    final prepared = <({PurchaseInput input, String? normalizedExpiry})>[];
+    for (final input in inputs) {
+      final normalizedExpiry = normalizeExpiryDate(input.expiryDate);
+      _validatePurchaseInput(input, normalizedExpiry: normalizedExpiry);
+      prepared.add((input: input, normalizedExpiry: normalizedExpiry));
+    }
+
+    final createdAt = clock.nowIsoTimestamp();
+
+    return db.transaction<List<PurchaseRecordResult>>(() async {
+      final results = <PurchaseRecordResult>[];
+      for (final item in prepared) {
+        results.add(
+          await _recordSinglePurchaseInTx(
+            item.input,
+            normalizedExpiry: item.normalizedExpiry,
+            createdAt: createdAt,
+          ),
+        );
+      }
+      return results;
+    });
+  }
+
+  Future<PurchaseRecordResult> _recordSinglePurchaseInTx(
+    PurchaseInput input, {
+    required String? normalizedExpiry,
+    required String createdAt,
+  }) async {
+    final existingProduct = await (db.select(db.products)
+          ..where(($ProductsTable t) => t.id.equals(input.productId)))
+        .getSingleOrNull();
+    if (existingProduct == null) {
+      throw StorageFailure('Product #${input.productId} was not found.');
+    }
+
+    SupplierRow? supplier;
+    final supplierId = input.supplierId;
+    if (supplierId != null) {
+      supplier = await getSupplierById(supplierId);
+      if (supplier == null) {
+        throw StorageFailure('Supplier #$supplierId was not found.');
+      }
+    }
+
+    final purchaseId = await db.into(db.purchaseEntries).insert(
+          PurchaseEntriesCompanion.insert(
+            supplierId: Value<int?>(supplierId),
+            productId: input.productId,
+            qty: input.qty,
+            costPaise: input.costPaise,
+            expiryDate: Value<String?>(normalizedExpiry),
+            createdAt: createdAt,
+          ),
+        );
+
+    final nextStock = existingProduct.stockQty + input.qty;
+    await (db.update(db.products)
+          ..where(($ProductsTable t) => t.id.equals(input.productId)))
+        .write(
+      ProductsCompanion(
+        stockQty: Value<int>(nextStock),
+        costPaise: input.updateProductCost
+            ? Value<int?>(input.costPaise)
+            : const Value<int?>.absent(),
+      ),
+    );
+
+    final movementId = await db.into(db.stockMovements).insert(
+          StockMovementsCompanion.insert(
+            productId: input.productId,
+            qtyChange: input.qty,
+            reason: StockAdjustmentReason.purchase.dbValue,
+            createdAt: createdAt,
+          ),
+        );
+
+    final entryRow = await (db.select(db.purchaseEntries)
+          ..where(($PurchaseEntriesTable t) => t.id.equals(purchaseId)))
+        .getSingle();
+    final updatedProduct = await (db.select(db.products)
+          ..where(($ProductsTable t) => t.id.equals(input.productId)))
+        .getSingle();
+    final movementRow = await (db.select(db.stockMovements)
+          ..where(($StockMovementsTable t) => t.id.equals(movementId)))
+        .getSingle();
+
+    return PurchaseRecordResult(
+      purchaseEntry: entryRow,
+      updatedProduct: updatedProduct,
+      stockMovement: movementRow,
+      supplier: supplier,
+    );
+  }
 }
