@@ -1443,8 +1443,29 @@ class $CustomersTable extends Customers
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isPinnedMeta = const VerificationMeta(
+    'isPinned',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, phone, creditLimitPaise];
+  late final GeneratedColumn<bool> isPinned = GeneratedColumn<bool>(
+    'is_pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    phone,
+    creditLimitPaise,
+    isPinned,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1483,6 +1504,12 @@ class $CustomersTable extends Customers
         ),
       );
     }
+    if (data.containsKey('is_pinned')) {
+      context.handle(
+        _isPinnedMeta,
+        isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta),
+      );
+    }
     return context;
   }
 
@@ -1508,6 +1535,10 @@ class $CustomersTable extends Customers
         DriftSqlType.int,
         data['${effectivePrefix}credit_limit_paise'],
       ),
+      isPinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_pinned'],
+      )!,
     );
   }
 
@@ -1522,11 +1553,13 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
   final String name;
   final String? phone;
   final int? creditLimitPaise;
+  final bool isPinned;
   const CustomerRow({
     required this.id,
     required this.name,
     this.phone,
     this.creditLimitPaise,
+    required this.isPinned,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1539,6 +1572,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     if (!nullToAbsent || creditLimitPaise != null) {
       map['credit_limit_paise'] = Variable<int>(creditLimitPaise);
     }
+    map['is_pinned'] = Variable<bool>(isPinned);
     return map;
   }
 
@@ -1552,6 +1586,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       creditLimitPaise: creditLimitPaise == null && nullToAbsent
           ? const Value.absent()
           : Value(creditLimitPaise),
+      isPinned: Value(isPinned),
     );
   }
 
@@ -1565,6 +1600,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       name: serializer.fromJson<String>(json['name']),
       phone: serializer.fromJson<String?>(json['phone']),
       creditLimitPaise: serializer.fromJson<int?>(json['creditLimitPaise']),
+      isPinned: serializer.fromJson<bool>(json['isPinned']),
     );
   }
   @override
@@ -1575,6 +1611,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       'name': serializer.toJson<String>(name),
       'phone': serializer.toJson<String?>(phone),
       'creditLimitPaise': serializer.toJson<int?>(creditLimitPaise),
+      'isPinned': serializer.toJson<bool>(isPinned),
     };
   }
 
@@ -1583,6 +1620,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     String? name,
     Value<String?> phone = const Value.absent(),
     Value<int?> creditLimitPaise = const Value.absent(),
+    bool? isPinned,
   }) => CustomerRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1590,6 +1628,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
     creditLimitPaise: creditLimitPaise.present
         ? creditLimitPaise.value
         : this.creditLimitPaise,
+    isPinned: isPinned ?? this.isPinned,
   );
   CustomerRow copyWithCompanion(CustomersCompanion data) {
     return CustomerRow(
@@ -1599,6 +1638,7 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
       creditLimitPaise: data.creditLimitPaise.present
           ? data.creditLimitPaise.value
           : this.creditLimitPaise,
+      isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
     );
   }
 
@@ -1608,13 +1648,14 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('phone: $phone, ')
-          ..write('creditLimitPaise: $creditLimitPaise')
+          ..write('creditLimitPaise: $creditLimitPaise, ')
+          ..write('isPinned: $isPinned')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, phone, creditLimitPaise);
+  int get hashCode => Object.hash(id, name, phone, creditLimitPaise, isPinned);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1622,7 +1663,8 @@ class CustomerRow extends DataClass implements Insertable<CustomerRow> {
           other.id == this.id &&
           other.name == this.name &&
           other.phone == this.phone &&
-          other.creditLimitPaise == this.creditLimitPaise);
+          other.creditLimitPaise == this.creditLimitPaise &&
+          other.isPinned == this.isPinned);
 }
 
 class CustomersCompanion extends UpdateCompanion<CustomerRow> {
@@ -1630,29 +1672,34 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
   final Value<String> name;
   final Value<String?> phone;
   final Value<int?> creditLimitPaise;
+  final Value<bool> isPinned;
   const CustomersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.phone = const Value.absent(),
     this.creditLimitPaise = const Value.absent(),
+    this.isPinned = const Value.absent(),
   });
   CustomersCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.phone = const Value.absent(),
     this.creditLimitPaise = const Value.absent(),
+    this.isPinned = const Value.absent(),
   }) : name = Value(name);
   static Insertable<CustomerRow> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? phone,
     Expression<int>? creditLimitPaise,
+    Expression<bool>? isPinned,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (phone != null) 'phone': phone,
       if (creditLimitPaise != null) 'credit_limit_paise': creditLimitPaise,
+      if (isPinned != null) 'is_pinned': isPinned,
     });
   }
 
@@ -1661,12 +1708,14 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     Value<String>? name,
     Value<String?>? phone,
     Value<int?>? creditLimitPaise,
+    Value<bool>? isPinned,
   }) {
     return CustomersCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       phone: phone ?? this.phone,
       creditLimitPaise: creditLimitPaise ?? this.creditLimitPaise,
+      isPinned: isPinned ?? this.isPinned,
     );
   }
 
@@ -1685,6 +1734,9 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
     if (creditLimitPaise.present) {
       map['credit_limit_paise'] = Variable<int>(creditLimitPaise.value);
     }
+    if (isPinned.present) {
+      map['is_pinned'] = Variable<bool>(isPinned.value);
+    }
     return map;
   }
 
@@ -1694,7 +1746,8 @@ class CustomersCompanion extends UpdateCompanion<CustomerRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('phone: $phone, ')
-          ..write('creditLimitPaise: $creditLimitPaise')
+          ..write('creditLimitPaise: $creditLimitPaise, ')
+          ..write('isPinned: $isPinned')
           ..write(')'))
         .toString();
   }
@@ -7103,12 +7156,14 @@ typedef $$CustomersTableCreateCompanionBuilder = CustomersCompanion Function({
   required String name,
   Value<String?> phone,
   Value<int?> creditLimitPaise,
+  Value<bool> isPinned,
 });
 typedef $$CustomersTableUpdateCompanionBuilder = CustomersCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<String?> phone,
   Value<int?> creditLimitPaise,
+  Value<bool> isPinned,
 });
 
 final class $$CustomersTableReferences
@@ -7197,6 +7252,11 @@ class $$CustomersTableFilterComposer
 
   ColumnFilters<int> get creditLimitPaise => $composableBuilder(
     column: $table.creditLimitPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPinned => $composableBuilder(
+    column: $table.isPinned,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7304,6 +7364,11 @@ class $$CustomersTableOrderingComposer
     column: $table.creditLimitPaise,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isPinned => $composableBuilder(
+    column: $table.isPinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CustomersTableAnnotationComposer
@@ -7328,6 +7393,9 @@ class $$CustomersTableAnnotationComposer
     column: $table.creditLimitPaise,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isPinned =>
+      $composableBuilder(column: $table.isPinned, builder: (column) => column);
 
   Expression<T> billsRefs<T extends Object>(
     Expression<T> Function($$BillsTableAnnotationComposer a) f,
@@ -7441,11 +7509,13 @@ class $$CustomersTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
                 Value<int?> creditLimitPaise = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
               }) => CustomersCompanion(
                 id: id,
                 name: name,
                 phone: phone,
                 creditLimitPaise: creditLimitPaise,
+                isPinned: isPinned,
               ),
           createCompanionCallback:
               ({
@@ -7453,11 +7523,13 @@ class $$CustomersTableTableManager
                 required String name,
                 Value<String?> phone = const Value.absent(),
                 Value<int?> creditLimitPaise = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
               }) => CustomersCompanion.insert(
                 id: id,
                 name: name,
                 phone: phone,
                 creditLimitPaise: creditLimitPaise,
+                isPinned: isPinned,
               ),
           withReferenceMapper: (p0) => p0
               .map(

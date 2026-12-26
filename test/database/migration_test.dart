@@ -589,7 +589,14 @@ void main() {
       final v2Db = AppDatabase(NativeDatabase(dbFile));
       try {
         expect(await _readUserVersion(v2Db), AppDatabaseMigrations.currentSchemaVersion);
-        expect(v2Db.schemaVersion, 2);
+        expect(v2Db.schemaVersion, AppDatabaseMigrations.currentSchemaVersion);
+        final customerCols = await v2Db
+            .customSelect('PRAGMA table_info(customers);')
+            .get();
+        expect(
+          customerCols.map((row) => row.read<String>('name')).contains('is_pinned'),
+          isTrue,
+        );
 
         final v2Columns = await v2Db
             .customSelect('PRAGMA table_info(products);')

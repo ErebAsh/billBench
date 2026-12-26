@@ -492,4 +492,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get gstrDisabledMsg =>
       'GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।';
+
+  @override
+  String get reminderTitle => 'बकाया भुगतान रिमाइंडर';
+
+  @override
+  String get reminderSendBtn => 'रिमाइंडर भेजें';
+
+  @override
+  String get reminderWhatsAppBtn => 'व्हाट्सएप';
+
+  @override
+  String get reminderSmsBtn => 'SMS';
 }

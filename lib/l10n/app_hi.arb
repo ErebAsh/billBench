@@ -165,5 +165,10 @@
   "gstSaveBtn": "GST सेटिंग्स सहेजें",
   "gstSettingsSavedMsg": "GST सेटिंग्स सहेजी गईं।",
   "gstrSummaryTitle": "HSN GST सारांश",
-  "gstrDisabledMsg": "GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।"
+  "gstrDisabledMsg": "GST मोड बंद है। HSN सारांश देखने के लिए GST सेटिंग्स में चालू करें।",
+
+  "reminderTitle": "बकाया भुगतान रिमाइंडर",
+  "reminderSendBtn": "रिमाइंडर भेजें",
+  "reminderWhatsAppBtn": "व्हाट्सएप",
+  "reminderSmsBtn": "SMS"
 }
