@@ -305,4 +305,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutComplianceTitle => 'Payments, Labels & Open-Source Notice';
+
+  @override
+  String get navStockInTitle => 'Stock In';
+
+  @override
+  String get stockInScanBarcodeBtn => 'Scan Barcode';
+
+  @override
+  String get stockInSearchHint => 'Search item name or scan barcode...';
+
+  @override
+  String stockInQtyLabel(String unit) {
+    return 'Add Quantity ($unit)';
+  }
+
+  @override
+  String get stockInCostLabel => 'Purchase Cost (₹)';
+
+  @override
+  String get stockInSupplierLabel => 'Supplier (Optional)';
+
+  @override
+  String get stockInNoSupplier => 'No Supplier / Walk-in Purchase';
+
+  @override
+  String get stockInSelectSupplier => 'Choose Supplier';
+
+  @override
+  String get stockInExpiryLabel => 'Expiry Date (Optional, YYYY-MM-DD)';
+
+  @override
+  String get stockInPickDate => 'Pick Date';
+
+  @override
+  String get stockInSaveBtn => 'SAVE STOCK-IN';
+
+  @override
+  String stockInUnknownBarcode(String barcode) {
+    return 'No product found for barcode \"$barcode\".';
+  }
+
+  @override
+  String get stockInCreateProductBtn => 'Create Product';
+
+  @override
+  String stockInSuccessMsg(String qty, String product, String newStock) {
+    return 'Added $qty to $product. New stock: $newStock';
+  }
+
+  @override
+  String get stockInRecentHeader => 'Recent Stock-In Entries';
+
+  @override
+  String get stockInNoRecent => 'No stock-in purchases recorded yet.';
+
+  @override
+  String get supplierSearchHint => 'Search suppliers by name or phone...';
+
+  @override
+  String get supplierAddNewBtn => 'New Supplier';
+
+  @override
+  String get supplierNameLabel => 'Supplier Name';
+
+  @override
+  String get supplierPhoneLabel => 'Phone (Optional)';
+
+  @override
+  String get supplierNotesLabel => 'Notes (Optional)';
+
+  @override
+  String get supplierSaveBtn => 'Save Supplier';
 }

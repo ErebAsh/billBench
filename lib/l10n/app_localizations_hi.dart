@@ -305,4 +305,76 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aboutComplianceTitle => 'भुगतान, लेबल और ओपन-सोर्स सूचना';
+
+  @override
+  String get navStockInTitle => 'स्टॉक इन';
+
+  @override
+  String get stockInScanBarcodeBtn => 'बारकोड स्कैन करें';
+
+  @override
+  String get stockInSearchHint => 'सामान का नाम खोजें या बारकोड स्कैन करें...';
+
+  @override
+  String stockInQtyLabel(String unit) {
+    return 'मात्रा जोड़ें ($unit)';
+  }
+
+  @override
+  String get stockInCostLabel => 'खरीद मूल्य (₹)';
+
+  @override
+  String get stockInSupplierLabel => 'सप्लायर (वैकल्पिक)';
+
+  @override
+  String get stockInNoSupplier => 'बिना सप्लायर / सीधा खरीद';
+
+  @override
+  String get stockInSelectSupplier => 'सप्लायर चुनें';
+
+  @override
+  String get stockInExpiryLabel => 'एक्सपायरी तारीख (वैकल्पिक, YYYY-MM-DD)';
+
+  @override
+  String get stockInPickDate => 'तारीख चुनें';
+
+  @override
+  String get stockInSaveBtn => 'स्टॉक इन सहेजें';
+
+  @override
+  String stockInUnknownBarcode(String barcode) {
+    return 'बारकोड \"$barcode\" का कोई उत्पाद नहीं मिला।';
+  }
+
+  @override
+  String get stockInCreateProductBtn => 'नया उत्पाद बनाएं';
+
+  @override
+  String stockInSuccessMsg(String qty, String product, String newStock) {
+    return '$product में $qty जोड़ा गया। नया स्टॉक: $newStock';
+  }
+
+  @override
+  String get stockInRecentHeader => 'हालिया स्टॉक-इन एंट्रीज़';
+
+  @override
+  String get stockInNoRecent => 'अभी तक कोई स्टॉक-इन दर्ज नहीं है।';
+
+  @override
+  String get supplierSearchHint => 'सप्लायर का नाम या नंबर खोजें...';
+
+  @override
+  String get supplierAddNewBtn => 'नया सप्लायर';
+
+  @override
+  String get supplierNameLabel => 'सप्लायर का नाम';
+
+  @override
+  String get supplierPhoneLabel => 'फ़ोन नंबर (वैकल्पिक)';
+
+  @override
+  String get supplierNotesLabel => 'नोट्स (वैकल्पिक)';
+
+  @override
+  String get supplierSaveBtn => 'सप्लायर सहेजें';
 }

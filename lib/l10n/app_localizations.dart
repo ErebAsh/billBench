@@ -673,6 +673,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payments, Labels & Open-Source Notice'**
   String get aboutComplianceTitle;
+
+  /// No description provided for @navStockInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock In'**
+  String get navStockInTitle;
+
+  /// No description provided for @stockInScanBarcodeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Barcode'**
+  String get stockInScanBarcodeBtn;
+
+  /// No description provided for @stockInSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search item name or scan barcode...'**
+  String get stockInSearchHint;
+
+  /// No description provided for @stockInQtyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Quantity ({unit})'**
+  String stockInQtyLabel(String unit);
+
+  /// No description provided for @stockInCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Cost (₹)'**
+  String get stockInCostLabel;
+
+  /// No description provided for @stockInSupplierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier (Optional)'**
+  String get stockInSupplierLabel;
+
+  /// No description provided for @stockInNoSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'No Supplier / Walk-in Purchase'**
+  String get stockInNoSupplier;
+
+  /// No description provided for @stockInSelectSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Supplier'**
+  String get stockInSelectSupplier;
+
+  /// No description provided for @stockInExpiryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date (Optional, YYYY-MM-DD)'**
+  String get stockInExpiryLabel;
+
+  /// No description provided for @stockInPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Date'**
+  String get stockInPickDate;
+
+  /// No description provided for @stockInSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE STOCK-IN'**
+  String get stockInSaveBtn;
+
+  /// No description provided for @stockInUnknownBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'No product found for barcode \"{barcode}\".'**
+  String stockInUnknownBarcode(String barcode);
+
+  /// No description provided for @stockInCreateProductBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Product'**
+  String get stockInCreateProductBtn;
+
+  /// No description provided for @stockInSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {qty} to {product}. New stock: {newStock}'**
+  String stockInSuccessMsg(String qty, String product, String newStock);
+
+  /// No description provided for @stockInRecentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Stock-In Entries'**
+  String get stockInRecentHeader;
+
+  /// No description provided for @stockInNoRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock-in purchases recorded yet.'**
+  String get stockInNoRecent;
+
+  /// No description provided for @supplierSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suppliers by name or phone...'**
+  String get supplierSearchHint;
+
+  /// No description provided for @supplierAddNewBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'New Supplier'**
+  String get supplierAddNewBtn;
+
+  /// No description provided for @supplierNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier Name'**
+  String get supplierNameLabel;
+
+  /// No description provided for @supplierPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (Optional)'**
+  String get supplierPhoneLabel;
+
+  /// No description provided for @supplierNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (Optional)'**
+  String get supplierNotesLabel;
+
+  /// No description provided for @supplierSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Supplier'**
+  String get supplierSaveBtn;
 }
 
 class _AppLocalizationsDelegate

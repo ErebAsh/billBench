@@ -125,5 +125,55 @@
   "aboutLicenseLabel": "License",
   "aboutSourceRepoLabel": "Source Repository",
   "aboutPrivacyTitle": "Privacy & DPDP Notice",
-  "aboutComplianceTitle": "Payments, Labels & Open-Source Notice"
+  "aboutComplianceTitle": "Payments, Labels & Open-Source Notice",
+
+  "navStockInTitle": "Stock In",
+  "stockInScanBarcodeBtn": "Scan Barcode",
+  "stockInSearchHint": "Search item name or scan barcode...",
+  "stockInQtyLabel": "Add Quantity ({unit})",
+  "@stockInQtyLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInCostLabel": "Purchase Cost (₹)",
+  "stockInSupplierLabel": "Supplier (Optional)",
+  "stockInNoSupplier": "No Supplier / Walk-in Purchase",
+  "stockInSelectSupplier": "Choose Supplier",
+  "stockInExpiryLabel": "Expiry Date (Optional, YYYY-MM-DD)",
+  "stockInPickDate": "Pick Date",
+  "stockInSaveBtn": "SAVE STOCK-IN",
+  "stockInUnknownBarcode": "No product found for barcode \"{barcode}\".",
+  "@stockInUnknownBarcode": {
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInCreateProductBtn": "Create Product",
+  "stockInSuccessMsg": "Added {qty} to {product}. New stock: {newStock}",
+  "@stockInSuccessMsg": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      },
+      "newStock": {
+        "type": "String"
+      }
+    }
+  },
+  "stockInRecentHeader": "Recent Stock-In Entries",
+  "stockInNoRecent": "No stock-in purchases recorded yet.",
+  "supplierSearchHint": "Search suppliers by name or phone...",
+  "supplierAddNewBtn": "New Supplier",
+  "supplierNameLabel": "Supplier Name",
+  "supplierPhoneLabel": "Phone (Optional)",
+  "supplierNotesLabel": "Notes (Optional)",
+  "supplierSaveBtn": "Save Supplier"
 }
