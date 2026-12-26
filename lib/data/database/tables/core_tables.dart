@@ -104,4 +104,6 @@ class Customers extends Table {
   TextColumn get phone => text().nullable()();
   IntColumn get creditLimitPaise =>
       integer().named('credit_limit_paise').nullable()();
+  BoolColumn get isPinned =>
+      boolean().named('is_pinned').withDefault(const Constant(false))();
 }

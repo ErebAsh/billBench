@@ -79,6 +79,30 @@ class CustomerLedgerScreen extends ConsumerWidget {
       title: title,
       useScreenPadding: false,
       actions: [
+        IconButton(
+          key: const ValueKey<String>('ledger_pin_toggle_btn'),
+          tooltip: ledger.customer.isPinned
+              ? 'Unpin from Checkout'
+              : 'Pin to Checkout',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: Icon(
+            ledger.customer.isPinned
+                ? Icons.push_pin
+                : Icons.push_pin_outlined,
+            color: ledger.customer.isPinned
+                ? AppColors.primary
+                : AppColors.textSecondary,
+          ),
+          onPressed: () => unawaited(
+            ref.read(customerRepositoryProvider).setPinned(
+                  ledger.customer.id,
+                  isPinned: !ledger.customer.isPinned,
+                ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: CounterButton(
