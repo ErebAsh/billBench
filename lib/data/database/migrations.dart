@@ -14,12 +14,13 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V2 purchase & expiry tables.
-  static const int currentSchemaVersion = 2;
+  /// Active production schema version including V3 pinned Khata customers.
+  static const int currentSchemaVersion = 3;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
     2: _upgradeToV2,
+    3: _upgradeToV3,
   };
 
   static Future<void> _upgradeToV2(
@@ -65,6 +66,19 @@ abstract final class AppDatabaseMigrations {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
       }
+    }
+  }
+
+  static Future<void> _upgradeToV3(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final columns = await db.customSelect('PRAGMA table_info(customers);').get();
+    final hasPinned =
+        columns.any((QueryRow row) => row.read<String>('name') == 'is_pinned');
+    if (!hasPinned) {
+      await migrator.addColumn(appDb.customers, appDb.customers.isPinned);
     }
   }
 

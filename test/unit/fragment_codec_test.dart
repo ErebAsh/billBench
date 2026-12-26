@@ -68,6 +68,7 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
       name: 'Ramesh Verma',
       phone: '9911223344',
       creditLimitPaise: 50000,
+      isPinned: false,
     ),
     unitByProductId: <int, ProductUnit>{
       for (var i = 0; i < itemCount; i++) 100 + i: ProductUnit.piece,
