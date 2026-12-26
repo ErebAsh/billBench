@@ -310,21 +310,16 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
           _buildRecentSection(context, recentAsync),
         ],
       ),
-      bottomNavigationBar: _selectedProduct == null
+      bottomCta: _selectedProduct == null
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTokens.screenMargin),
-                child: SizedBox(
-                  height: AppTokens.primaryCtaHeight,
-                  child: CounterButton(
-                    key: const ValueKey<String>('stock_in_save_btn'),
-                    label: l10n.stockInSaveBtn,
-                    icon: Icons.inventory_2_outlined,
-                    isLoading: _isSaving,
-                    onPressed: _isSaving ? null : _submitStockIn,
-                  ),
-                ),
+          : SizedBox(
+              height: AppTokens.primaryCtaHeight,
+              child: CounterButton(
+                key: const ValueKey<String>('stock_in_save_btn'),
+                label: l10n.stockInSaveBtn,
+                icon: Icons.inventory_2_outlined,
+                isLoading: _isSaving,
+                onPressed: _isSaving ? null : _submitStockIn,
               ),
             ),
     );
