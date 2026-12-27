@@ -4,6 +4,7 @@
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
+import 'package:billbench/domain/voice/phonetic_matcher.dart';
 import 'package:billbench/domain/voice/unit_normalizer.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 
@@ -394,6 +395,17 @@ abstract final class VoicePhraseParser {
 
       if (score > 0 && (best == null || score > best.score)) {
         best = (term: entry.raw.trim(), score: score);
+      }
+    }
+
+    if (best == null) {
+      final phonetic = PhoneticMatcher.scoreCandidate(
+        query: normalizedQuery,
+        candidate: candidate,
+        minimumThreshold: 78,
+      );
+      if (phonetic != null) {
+        return (term: phonetic.matchedTerm, score: phonetic.score);
       }
     }
 
