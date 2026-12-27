@@ -2,6 +2,10 @@
 name: Deploy Digital Bill Viewer
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'web_bill/**'
   workflow_dispatch:
 
 permissions:
