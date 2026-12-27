@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V9 bill round-off & misc charges.
-  static const int currentSchemaVersion = 9;
+  /// Active production schema version including V10 stock write-off tables.
+  static const int currentSchemaVersion = 10;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -27,6 +27,7 @@ abstract final class AppDatabaseMigrations {
     7: _upgradeToV7,
     8: _upgradeToV8,
     9: _upgradeToV9,
+    10: _upgradeToV10,
   };
 
   static Future<void> _upgradeToV2(
@@ -295,6 +296,38 @@ abstract final class AppDatabaseMigrations {
     }
     if (!colNames.contains('round_off_paise')) {
       await migrator.addColumn(appDb.bills, appDb.bills.roundOffPaise);
+    }
+  }
+
+  static Future<void> _upgradeToV10(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_writeoffs';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.stockWriteoffs);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_stock_writeoffs_product', 'idx_stock_writeoffs_reason');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_stock_writeoffs_product', appDb.idxStockWriteoffsProduct),
+      ('idx_stock_writeoffs_reason', appDb.idxStockWriteoffsReason),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
     }
   }
 

@@ -81,6 +81,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       title: context.l10n.navProductsTitle,
       actions: [
         IconButton(
+          key: const ValueKey<String>('products_writeoff_btn'),
+          tooltip: 'Stock Write-Off & Returns',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.delete_sweep_outlined,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToWriteoff(context)),
+        ),
+        IconButton(
           key: const ValueKey<String>('products_schemes_btn'),
           tooltip: 'Schemes & Offers',
           constraints: const BoxConstraints(

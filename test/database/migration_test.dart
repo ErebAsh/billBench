@@ -623,6 +623,7 @@ void main() {
             'promo_scheme_components',
             'sales_returns',
             'sales_return_items',
+            'stock_writeoffs',
           ]),
         );
 
@@ -644,16 +645,19 @@ void main() {
             'idx_promo_components_scheme',
             'idx_sales_returns_bill',
             'idx_sales_return_items_bill_item',
+            'idx_stock_writeoffs_product',
+            'idx_stock_writeoffs_reason',
           ]),
         );
 
-        // Re-running v4, v5, v6, v7, v8, and v9 upgrade steps must remain safe and idempotent.
+        // Re-running v4..v10 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[7]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[8]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[9]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[10]!(v2Db.createMigrator(), v2Db);
 
         final billCols =
             await v2Db.customSelect('PRAGMA table_info(bills);').get();

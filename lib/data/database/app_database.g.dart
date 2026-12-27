@@ -11971,6 +11971,789 @@ class SalesReturnItemsCompanion extends UpdateCompanion<SalesReturnItemRow> {
   }
 }
 
+class $StockWriteoffsTable extends StockWriteoffs
+    with TableInfo<$StockWriteoffsTable, StockWriteoffRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockWriteoffsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _writeoffNoMeta = const VerificationMeta(
+    'writeoffNo',
+  );
+  @override
+  late final GeneratedColumn<String> writeoffNo = GeneratedColumn<String>(
+    'writeoff_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _supplierIdMeta = const VerificationMeta(
+    'supplierId',
+  );
+  @override
+  late final GeneratedColumn<int> supplierId = GeneratedColumn<int>(
+    'supplier_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES suppliers (id)',
+    ),
+  );
+  static const VerificationMeta _purchaseEntryIdMeta = const VerificationMeta(
+    'purchaseEntryId',
+  );
+  @override
+  late final GeneratedColumn<int> purchaseEntryId = GeneratedColumn<int>(
+    'purchase_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES purchase_entries (id)',
+    ),
+  );
+  static const VerificationMeta _reasonCodeMeta = const VerificationMeta(
+    'reasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> reasonCode = GeneratedColumn<String>(
+    'reason_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitCostPaiseMeta = const VerificationMeta(
+    'unitCostPaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitCostPaise = GeneratedColumn<int>(
+    'unit_cost_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _costImpactPaiseMeta = const VerificationMeta(
+    'costImpactPaise',
+  );
+  @override
+  late final GeneratedColumn<int> costImpactPaise = GeneratedColumn<int>(
+    'cost_impact_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recoveredPaiseMeta = const VerificationMeta(
+    'recoveredPaise',
+  );
+  @override
+  late final GeneratedColumn<int> recoveredPaise = GeneratedColumn<int>(
+    'recovered_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _netLossPaiseMeta = const VerificationMeta(
+    'netLossPaise',
+  );
+  @override
+  late final GeneratedColumn<int> netLossPaise = GeneratedColumn<int>(
+    'net_loss_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    writeoffNo,
+    productId,
+    supplierId,
+    purchaseEntryId,
+    reasonCode,
+    qty,
+    unitCostPaise,
+    costImpactPaise,
+    recoveredPaise,
+    netLossPaise,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_writeoffs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockWriteoffRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('writeoff_no')) {
+      context.handle(
+        _writeoffNoMeta,
+        writeoffNo.isAcceptableOrUnknown(data['writeoff_no']!, _writeoffNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_writeoffNoMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('supplier_id')) {
+      context.handle(
+        _supplierIdMeta,
+        supplierId.isAcceptableOrUnknown(data['supplier_id']!, _supplierIdMeta),
+      );
+    }
+    if (data.containsKey('purchase_entry_id')) {
+      context.handle(
+        _purchaseEntryIdMeta,
+        purchaseEntryId.isAcceptableOrUnknown(
+          data['purchase_entry_id']!,
+          _purchaseEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reason_code')) {
+      context.handle(
+        _reasonCodeMeta,
+        reasonCode.isAcceptableOrUnknown(data['reason_code']!, _reasonCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonCodeMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('unit_cost_paise')) {
+      context.handle(
+        _unitCostPaiseMeta,
+        unitCostPaise.isAcceptableOrUnknown(
+          data['unit_cost_paise']!,
+          _unitCostPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCostPaiseMeta);
+    }
+    if (data.containsKey('cost_impact_paise')) {
+      context.handle(
+        _costImpactPaiseMeta,
+        costImpactPaise.isAcceptableOrUnknown(
+          data['cost_impact_paise']!,
+          _costImpactPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_costImpactPaiseMeta);
+    }
+    if (data.containsKey('recovered_paise')) {
+      context.handle(
+        _recoveredPaiseMeta,
+        recoveredPaise.isAcceptableOrUnknown(
+          data['recovered_paise']!,
+          _recoveredPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('net_loss_paise')) {
+      context.handle(
+        _netLossPaiseMeta,
+        netLossPaise.isAcceptableOrUnknown(
+          data['net_loss_paise']!,
+          _netLossPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netLossPaiseMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockWriteoffRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockWriteoffRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      writeoffNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}writeoff_no'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      supplierId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}supplier_id'],
+      ),
+      purchaseEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_entry_id'],
+      ),
+      reasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason_code'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      unitCostPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost_paise'],
+      )!,
+      costImpactPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_impact_paise'],
+      )!,
+      recoveredPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recovered_paise'],
+      )!,
+      netLossPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_loss_paise'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockWriteoffsTable createAlias(String alias) {
+    return $StockWriteoffsTable(attachedDatabase, alias);
+  }
+}
+
+class StockWriteoffRow extends DataClass
+    implements Insertable<StockWriteoffRow> {
+  final int id;
+  final String writeoffNo;
+  final int productId;
+  final int? supplierId;
+  final int? purchaseEntryId;
+  final String reasonCode;
+  final int qty;
+  final int unitCostPaise;
+  final int costImpactPaise;
+  final int recoveredPaise;
+  final int netLossPaise;
+  final String? notes;
+  final String createdAt;
+  const StockWriteoffRow({
+    required this.id,
+    required this.writeoffNo,
+    required this.productId,
+    this.supplierId,
+    this.purchaseEntryId,
+    required this.reasonCode,
+    required this.qty,
+    required this.unitCostPaise,
+    required this.costImpactPaise,
+    required this.recoveredPaise,
+    required this.netLossPaise,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['writeoff_no'] = Variable<String>(writeoffNo);
+    map['product_id'] = Variable<int>(productId);
+    if (!nullToAbsent || supplierId != null) {
+      map['supplier_id'] = Variable<int>(supplierId);
+    }
+    if (!nullToAbsent || purchaseEntryId != null) {
+      map['purchase_entry_id'] = Variable<int>(purchaseEntryId);
+    }
+    map['reason_code'] = Variable<String>(reasonCode);
+    map['qty'] = Variable<int>(qty);
+    map['unit_cost_paise'] = Variable<int>(unitCostPaise);
+    map['cost_impact_paise'] = Variable<int>(costImpactPaise);
+    map['recovered_paise'] = Variable<int>(recoveredPaise);
+    map['net_loss_paise'] = Variable<int>(netLossPaise);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  StockWriteoffsCompanion toCompanion(bool nullToAbsent) {
+    return StockWriteoffsCompanion(
+      id: Value(id),
+      writeoffNo: Value(writeoffNo),
+      productId: Value(productId),
+      supplierId: supplierId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supplierId),
+      purchaseEntryId: purchaseEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseEntryId),
+      reasonCode: Value(reasonCode),
+      qty: Value(qty),
+      unitCostPaise: Value(unitCostPaise),
+      costImpactPaise: Value(costImpactPaise),
+      recoveredPaise: Value(recoveredPaise),
+      netLossPaise: Value(netLossPaise),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StockWriteoffRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockWriteoffRow(
+      id: serializer.fromJson<int>(json['id']),
+      writeoffNo: serializer.fromJson<String>(json['writeoffNo']),
+      productId: serializer.fromJson<int>(json['productId']),
+      supplierId: serializer.fromJson<int?>(json['supplierId']),
+      purchaseEntryId: serializer.fromJson<int?>(json['purchaseEntryId']),
+      reasonCode: serializer.fromJson<String>(json['reasonCode']),
+      qty: serializer.fromJson<int>(json['qty']),
+      unitCostPaise: serializer.fromJson<int>(json['unitCostPaise']),
+      costImpactPaise: serializer.fromJson<int>(json['costImpactPaise']),
+      recoveredPaise: serializer.fromJson<int>(json['recoveredPaise']),
+      netLossPaise: serializer.fromJson<int>(json['netLossPaise']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'writeoffNo': serializer.toJson<String>(writeoffNo),
+      'productId': serializer.toJson<int>(productId),
+      'supplierId': serializer.toJson<int?>(supplierId),
+      'purchaseEntryId': serializer.toJson<int?>(purchaseEntryId),
+      'reasonCode': serializer.toJson<String>(reasonCode),
+      'qty': serializer.toJson<int>(qty),
+      'unitCostPaise': serializer.toJson<int>(unitCostPaise),
+      'costImpactPaise': serializer.toJson<int>(costImpactPaise),
+      'recoveredPaise': serializer.toJson<int>(recoveredPaise),
+      'netLossPaise': serializer.toJson<int>(netLossPaise),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  StockWriteoffRow copyWith({
+    int? id,
+    String? writeoffNo,
+    int? productId,
+    Value<int?> supplierId = const Value.absent(),
+    Value<int?> purchaseEntryId = const Value.absent(),
+    String? reasonCode,
+    int? qty,
+    int? unitCostPaise,
+    int? costImpactPaise,
+    int? recoveredPaise,
+    int? netLossPaise,
+    Value<String?> notes = const Value.absent(),
+    String? createdAt,
+  }) => StockWriteoffRow(
+    id: id ?? this.id,
+    writeoffNo: writeoffNo ?? this.writeoffNo,
+    productId: productId ?? this.productId,
+    supplierId: supplierId.present ? supplierId.value : this.supplierId,
+    purchaseEntryId: purchaseEntryId.present
+        ? purchaseEntryId.value
+        : this.purchaseEntryId,
+    reasonCode: reasonCode ?? this.reasonCode,
+    qty: qty ?? this.qty,
+    unitCostPaise: unitCostPaise ?? this.unitCostPaise,
+    costImpactPaise: costImpactPaise ?? this.costImpactPaise,
+    recoveredPaise: recoveredPaise ?? this.recoveredPaise,
+    netLossPaise: netLossPaise ?? this.netLossPaise,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StockWriteoffRow copyWithCompanion(StockWriteoffsCompanion data) {
+    return StockWriteoffRow(
+      id: data.id.present ? data.id.value : this.id,
+      writeoffNo: data.writeoffNo.present
+          ? data.writeoffNo.value
+          : this.writeoffNo,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      supplierId: data.supplierId.present
+          ? data.supplierId.value
+          : this.supplierId,
+      purchaseEntryId: data.purchaseEntryId.present
+          ? data.purchaseEntryId.value
+          : this.purchaseEntryId,
+      reasonCode: data.reasonCode.present
+          ? data.reasonCode.value
+          : this.reasonCode,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      unitCostPaise: data.unitCostPaise.present
+          ? data.unitCostPaise.value
+          : this.unitCostPaise,
+      costImpactPaise: data.costImpactPaise.present
+          ? data.costImpactPaise.value
+          : this.costImpactPaise,
+      recoveredPaise: data.recoveredPaise.present
+          ? data.recoveredPaise.value
+          : this.recoveredPaise,
+      netLossPaise: data.netLossPaise.present
+          ? data.netLossPaise.value
+          : this.netLossPaise,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockWriteoffRow(')
+          ..write('id: $id, ')
+          ..write('writeoffNo: $writeoffNo, ')
+          ..write('productId: $productId, ')
+          ..write('supplierId: $supplierId, ')
+          ..write('purchaseEntryId: $purchaseEntryId, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('qty: $qty, ')
+          ..write('unitCostPaise: $unitCostPaise, ')
+          ..write('costImpactPaise: $costImpactPaise, ')
+          ..write('recoveredPaise: $recoveredPaise, ')
+          ..write('netLossPaise: $netLossPaise, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    writeoffNo,
+    productId,
+    supplierId,
+    purchaseEntryId,
+    reasonCode,
+    qty,
+    unitCostPaise,
+    costImpactPaise,
+    recoveredPaise,
+    netLossPaise,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockWriteoffRow &&
+          other.id == this.id &&
+          other.writeoffNo == this.writeoffNo &&
+          other.productId == this.productId &&
+          other.supplierId == this.supplierId &&
+          other.purchaseEntryId == this.purchaseEntryId &&
+          other.reasonCode == this.reasonCode &&
+          other.qty == this.qty &&
+          other.unitCostPaise == this.unitCostPaise &&
+          other.costImpactPaise == this.costImpactPaise &&
+          other.recoveredPaise == this.recoveredPaise &&
+          other.netLossPaise == this.netLossPaise &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class StockWriteoffsCompanion extends UpdateCompanion<StockWriteoffRow> {
+  final Value<int> id;
+  final Value<String> writeoffNo;
+  final Value<int> productId;
+  final Value<int?> supplierId;
+  final Value<int?> purchaseEntryId;
+  final Value<String> reasonCode;
+  final Value<int> qty;
+  final Value<int> unitCostPaise;
+  final Value<int> costImpactPaise;
+  final Value<int> recoveredPaise;
+  final Value<int> netLossPaise;
+  final Value<String?> notes;
+  final Value<String> createdAt;
+  const StockWriteoffsCompanion({
+    this.id = const Value.absent(),
+    this.writeoffNo = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.supplierId = const Value.absent(),
+    this.purchaseEntryId = const Value.absent(),
+    this.reasonCode = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.unitCostPaise = const Value.absent(),
+    this.costImpactPaise = const Value.absent(),
+    this.recoveredPaise = const Value.absent(),
+    this.netLossPaise = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  StockWriteoffsCompanion.insert({
+    this.id = const Value.absent(),
+    required String writeoffNo,
+    required int productId,
+    this.supplierId = const Value.absent(),
+    this.purchaseEntryId = const Value.absent(),
+    required String reasonCode,
+    required int qty,
+    required int unitCostPaise,
+    required int costImpactPaise,
+    this.recoveredPaise = const Value.absent(),
+    required int netLossPaise,
+    this.notes = const Value.absent(),
+    required String createdAt,
+  }) : writeoffNo = Value(writeoffNo),
+       productId = Value(productId),
+       reasonCode = Value(reasonCode),
+       qty = Value(qty),
+       unitCostPaise = Value(unitCostPaise),
+       costImpactPaise = Value(costImpactPaise),
+       netLossPaise = Value(netLossPaise),
+       createdAt = Value(createdAt);
+  static Insertable<StockWriteoffRow> custom({
+    Expression<int>? id,
+    Expression<String>? writeoffNo,
+    Expression<int>? productId,
+    Expression<int>? supplierId,
+    Expression<int>? purchaseEntryId,
+    Expression<String>? reasonCode,
+    Expression<int>? qty,
+    Expression<int>? unitCostPaise,
+    Expression<int>? costImpactPaise,
+    Expression<int>? recoveredPaise,
+    Expression<int>? netLossPaise,
+    Expression<String>? notes,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (writeoffNo != null) 'writeoff_no': writeoffNo,
+      if (productId != null) 'product_id': productId,
+      if (supplierId != null) 'supplier_id': supplierId,
+      if (purchaseEntryId != null) 'purchase_entry_id': purchaseEntryId,
+      if (reasonCode != null) 'reason_code': reasonCode,
+      if (qty != null) 'qty': qty,
+      if (unitCostPaise != null) 'unit_cost_paise': unitCostPaise,
+      if (costImpactPaise != null) 'cost_impact_paise': costImpactPaise,
+      if (recoveredPaise != null) 'recovered_paise': recoveredPaise,
+      if (netLossPaise != null) 'net_loss_paise': netLossPaise,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  StockWriteoffsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? writeoffNo,
+    Value<int>? productId,
+    Value<int?>? supplierId,
+    Value<int?>? purchaseEntryId,
+    Value<String>? reasonCode,
+    Value<int>? qty,
+    Value<int>? unitCostPaise,
+    Value<int>? costImpactPaise,
+    Value<int>? recoveredPaise,
+    Value<int>? netLossPaise,
+    Value<String?>? notes,
+    Value<String>? createdAt,
+  }) {
+    return StockWriteoffsCompanion(
+      id: id ?? this.id,
+      writeoffNo: writeoffNo ?? this.writeoffNo,
+      productId: productId ?? this.productId,
+      supplierId: supplierId ?? this.supplierId,
+      purchaseEntryId: purchaseEntryId ?? this.purchaseEntryId,
+      reasonCode: reasonCode ?? this.reasonCode,
+      qty: qty ?? this.qty,
+      unitCostPaise: unitCostPaise ?? this.unitCostPaise,
+      costImpactPaise: costImpactPaise ?? this.costImpactPaise,
+      recoveredPaise: recoveredPaise ?? this.recoveredPaise,
+      netLossPaise: netLossPaise ?? this.netLossPaise,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (writeoffNo.present) {
+      map['writeoff_no'] = Variable<String>(writeoffNo.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (supplierId.present) {
+      map['supplier_id'] = Variable<int>(supplierId.value);
+    }
+    if (purchaseEntryId.present) {
+      map['purchase_entry_id'] = Variable<int>(purchaseEntryId.value);
+    }
+    if (reasonCode.present) {
+      map['reason_code'] = Variable<String>(reasonCode.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (unitCostPaise.present) {
+      map['unit_cost_paise'] = Variable<int>(unitCostPaise.value);
+    }
+    if (costImpactPaise.present) {
+      map['cost_impact_paise'] = Variable<int>(costImpactPaise.value);
+    }
+    if (recoveredPaise.present) {
+      map['recovered_paise'] = Variable<int>(recoveredPaise.value);
+    }
+    if (netLossPaise.present) {
+      map['net_loss_paise'] = Variable<int>(netLossPaise.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockWriteoffsCompanion(')
+          ..write('id: $id, ')
+          ..write('writeoffNo: $writeoffNo, ')
+          ..write('productId: $productId, ')
+          ..write('supplierId: $supplierId, ')
+          ..write('purchaseEntryId: $purchaseEntryId, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('qty: $qty, ')
+          ..write('unitCostPaise: $unitCostPaise, ')
+          ..write('costImpactPaise: $costImpactPaise, ')
+          ..write('recoveredPaise: $recoveredPaise, ')
+          ..write('netLossPaise: $netLossPaise, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12008,6 +12791,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SalesReturnItemsTable salesReturnItems = $SalesReturnItemsTable(
     this,
   );
+  late final $StockWriteoffsTable stockWriteoffs = $StockWriteoffsTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -12076,6 +12860,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_sales_return_items_bill_item',
     'CREATE INDEX idx_sales_return_items_bill_item ON sales_return_items (bill_item_id)',
   );
+  late final Index idxStockWriteoffsProduct = Index(
+    'idx_stock_writeoffs_product',
+    'CREATE INDEX idx_stock_writeoffs_product ON stock_writeoffs (product_id, created_at)',
+  );
+  late final Index idxStockWriteoffsReason = Index(
+    'idx_stock_writeoffs_reason',
+    'CREATE INDEX idx_stock_writeoffs_reason ON stock_writeoffs (reason_code)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12105,6 +12897,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     promoSchemeComponents,
     salesReturns,
     salesReturnItems,
+    stockWriteoffs,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -12122,6 +12915,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPromoComponentsScheme,
     idxSalesReturnsBill,
     idxSalesReturnItemsBillItem,
+    idxStockWriteoffsProduct,
+    idxStockWriteoffsReason,
   ];
 }
 
@@ -12543,6 +13338,24 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$StockWriteoffsTable, List<StockWriteoffRow>>
+  _stockWriteoffsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockWriteoffs,
+    aliasName: 'products__id__stock_writeoffs__product_id',
+  );
+
+  $$StockWriteoffsTableProcessedTableManager get stockWriteoffsRefs {
+    final manager = $$StockWriteoffsTableTableManager(
+      $_db,
+      $_db.stockWriteoffs,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stockWriteoffsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -12801,6 +13614,31 @@ class $$ProductsTableFilterComposer
           }) => $$SalesReturnItemsTableFilterComposer(
             $db: $db,
             $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockWriteoffsRefs(
+    Expression<bool> Function($$StockWriteoffsTableFilterComposer f) f,
+  ) {
+    final $$StockWriteoffsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13122,6 +13960,31 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stockWriteoffsRefs<T extends Object>(
+    Expression<T> Function($$StockWriteoffsTableAnnotationComposer a) f,
+  ) {
+    final $$StockWriteoffsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -13146,6 +14009,7 @@ class $$ProductsTableTableManager
             bool priceTierRulesRefs,
             bool promoSchemeComponentsRefs,
             bool salesReturnItemsRefs,
+            bool stockWriteoffsRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -13229,6 +14093,7 @@ class $$ProductsTableTableManager
                 priceTierRulesRefs = false,
                 promoSchemeComponentsRefs = false,
                 salesReturnItemsRefs = false,
+                stockWriteoffsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -13241,6 +14106,7 @@ class $$ProductsTableTableManager
                     if (priceTierRulesRefs) db.priceTierRules,
                     if (promoSchemeComponentsRefs) db.promoSchemeComponents,
                     if (salesReturnItemsRefs) db.salesReturnItems,
+                    if (stockWriteoffsRefs) db.stockWriteoffs,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -13405,6 +14271,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (stockWriteoffsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          StockWriteoffRow,
+                          $StockWriteoffsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._stockWriteoffsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockWriteoffsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -13434,6 +14320,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool priceTierRulesRefs,
         bool promoSchemeComponentsRefs,
         bool salesReturnItemsRefs,
+        bool stockWriteoffsRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -18316,6 +19203,24 @@ final class $$SuppliersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$StockWriteoffsTable, List<StockWriteoffRow>>
+  _stockWriteoffsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockWriteoffs,
+    aliasName: 'suppliers__id__stock_writeoffs__supplier_id',
+  );
+
+  $$StockWriteoffsTableProcessedTableManager get stockWriteoffsRefs {
+    final manager = $$StockWriteoffsTableTableManager(
+      $_db,
+      $_db.stockWriteoffs,
+    ).filter((f) => f.supplierId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stockWriteoffsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SuppliersTableFilterComposer
@@ -18363,6 +19268,31 @@ class $$SuppliersTableFilterComposer
           }) => $$PurchaseEntriesTableFilterComposer(
             $db: $db,
             $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockWriteoffsRefs(
+    Expression<bool> Function($$StockWriteoffsTableFilterComposer f) f,
+  ) {
+    final $$StockWriteoffsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.supplierId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -18448,6 +19378,31 @@ class $$SuppliersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stockWriteoffsRefs<T extends Object>(
+    Expression<T> Function($$StockWriteoffsTableAnnotationComposer a) f,
+  ) {
+    final $$StockWriteoffsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.supplierId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SuppliersTableTableManager
@@ -18463,7 +19418,10 @@ class $$SuppliersTableTableManager
           $$SuppliersTableUpdateCompanionBuilder,
           (SupplierRow, $$SuppliersTableReferences),
           SupplierRow,
-          PrefetchHooks Function({bool purchaseEntriesRefs})
+          PrefetchHooks Function({
+            bool purchaseEntriesRefs,
+            bool stockWriteoffsRefs,
+          })
         > {
   $$SuppliersTableTableManager(_$AppDatabase db, $SuppliersTable table)
     : super(
@@ -18508,39 +19466,61 @@ class $$SuppliersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({purchaseEntriesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (purchaseEntriesRefs) db.purchaseEntries,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (purchaseEntriesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      SupplierRow,
-                      $SuppliersTable,
-                      PurchaseEntryRow,
-                      $PurchaseEntriesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SuppliersTableReferences
-                          ._purchaseEntriesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$SuppliersTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).purchaseEntriesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'supplier_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({purchaseEntriesRefs = false, stockWriteoffsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (purchaseEntriesRefs) db.purchaseEntries,
+                    if (stockWriteoffsRefs) db.stockWriteoffs,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (purchaseEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SupplierRow,
+                          $SuppliersTable,
+                          PurchaseEntryRow,
+                          $PurchaseEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SuppliersTableReferences
+                              ._purchaseEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SuppliersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).purchaseEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'supplier_id',
+                          typedResults: items,
+                        ),
+                      if (stockWriteoffsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SupplierRow,
+                          $SuppliersTable,
+                          StockWriteoffRow,
+                          $StockWriteoffsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SuppliersTableReferences
+                              ._stockWriteoffsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SuppliersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockWriteoffsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'supplier_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -18557,7 +19537,10 @@ typedef $$SuppliersTableProcessedTableManager =
       $$SuppliersTableUpdateCompanionBuilder,
       (SupplierRow, $$SuppliersTableReferences),
       SupplierRow,
-      PrefetchHooks Function({bool purchaseEntriesRefs})
+      PrefetchHooks Function({
+        bool purchaseEntriesRefs,
+        bool stockWriteoffsRefs,
+      })
     >;
 typedef $$PurchaseEntriesTableCreateCompanionBuilder =
     PurchaseEntriesCompanion Function({
@@ -18620,6 +19603,24 @@ final class $$PurchaseEntriesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$StockWriteoffsTable, List<StockWriteoffRow>>
+  _stockWriteoffsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockWriteoffs,
+    aliasName: 'purchase_entries__id__stock_writeoffs__purchase_entry_id',
+  );
+
+  $$StockWriteoffsTableProcessedTableManager get stockWriteoffsRefs {
+    final manager = $$StockWriteoffsTableTableManager(
+      $_db,
+      $_db.stockWriteoffs,
+    ).filter((f) => f.purchaseEntryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stockWriteoffsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -18702,6 +19703,31 @@ class $$PurchaseEntriesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> stockWriteoffsRefs(
+    Expression<bool> Function($$StockWriteoffsTableFilterComposer f) f,
+  ) {
+    final $$StockWriteoffsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.purchaseEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -18857,6 +19883,31 @@ class $$PurchaseEntriesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> stockWriteoffsRefs<T extends Object>(
+    Expression<T> Function($$StockWriteoffsTableAnnotationComposer a) f,
+  ) {
+    final $$StockWriteoffsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.purchaseEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PurchaseEntriesTableTableManager
@@ -18872,7 +19923,11 @@ class $$PurchaseEntriesTableTableManager
           $$PurchaseEntriesTableUpdateCompanionBuilder,
           (PurchaseEntryRow, $$PurchaseEntriesTableReferences),
           PurchaseEntryRow,
-          PrefetchHooks Function({bool supplierId, bool productId})
+          PrefetchHooks Function({
+            bool supplierId,
+            bool productId,
+            bool stockWriteoffsRefs,
+          })
         > {
   $$PurchaseEntriesTableTableManager(
     _$AppDatabase db,
@@ -18931,56 +19986,84 @@ class $$PurchaseEntriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({supplierId = false, productId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (supplierId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.supplierId,
-                        referencedTable: $$PurchaseEntriesTableReferences
-                            ._supplierIdTable(db),
-                        referencedColumn: $$PurchaseEntriesTableReferences
-                            ._supplierIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (productId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.productId,
-                        referencedTable: $$PurchaseEntriesTableReferences
-                            ._productIdTable(db),
-                        referencedColumn: $$PurchaseEntriesTableReferences
-                            ._productIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                supplierId = false,
+                productId = false,
+                stockWriteoffsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stockWriteoffsRefs) db.stockWriteoffs,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (supplierId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.supplierId,
+                            referencedTable: $$PurchaseEntriesTableReferences
+                                ._supplierIdTable(db),
+                            referencedColumn: $$PurchaseEntriesTableReferences
+                                ._supplierIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$PurchaseEntriesTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$PurchaseEntriesTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stockWriteoffsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PurchaseEntryRow,
+                          $PurchaseEntriesTable,
+                          StockWriteoffRow,
+                          $StockWriteoffsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PurchaseEntriesTableReferences
+                              ._stockWriteoffsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PurchaseEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockWriteoffsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'purchase_entry_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -18997,7 +20080,11 @@ typedef $$PurchaseEntriesTableProcessedTableManager =
       $$PurchaseEntriesTableUpdateCompanionBuilder,
       (PurchaseEntryRow, $$PurchaseEntriesTableReferences),
       PurchaseEntryRow,
-      PrefetchHooks Function({bool supplierId, bool productId})
+      PrefetchHooks Function({
+        bool supplierId,
+        bool productId,
+        bool stockWriteoffsRefs,
+      })
     >;
 typedef $$EventLogTableCreateCompanionBuilder = EventLogCompanion Function({
   Value<int> id,
@@ -23583,6 +24670,668 @@ typedef $$SalesReturnItemsTableProcessedTableManager =
         bool productId,
       })
     >;
+typedef $$StockWriteoffsTableCreateCompanionBuilder =
+    StockWriteoffsCompanion Function({
+      Value<int> id,
+      required String writeoffNo,
+      required int productId,
+      Value<int?> supplierId,
+      Value<int?> purchaseEntryId,
+      required String reasonCode,
+      required int qty,
+      required int unitCostPaise,
+      required int costImpactPaise,
+      Value<int> recoveredPaise,
+      required int netLossPaise,
+      Value<String?> notes,
+      required String createdAt,
+    });
+typedef $$StockWriteoffsTableUpdateCompanionBuilder =
+    StockWriteoffsCompanion Function({
+      Value<int> id,
+      Value<String> writeoffNo,
+      Value<int> productId,
+      Value<int?> supplierId,
+      Value<int?> purchaseEntryId,
+      Value<String> reasonCode,
+      Value<int> qty,
+      Value<int> unitCostPaise,
+      Value<int> costImpactPaise,
+      Value<int> recoveredPaise,
+      Value<int> netLossPaise,
+      Value<String?> notes,
+      Value<String> createdAt,
+    });
+
+final class $$StockWriteoffsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $StockWriteoffsTable, StockWriteoffRow> {
+  $$StockWriteoffsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('stock_writeoffs__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SuppliersTable _supplierIdTable(_$AppDatabase db) =>
+      db.suppliers.createAlias('stock_writeoffs__supplier_id__suppliers__id');
+
+  $$SuppliersTableProcessedTableManager? get supplierId {
+    final $_column = $_itemColumn<int>('supplier_id');
+    if ($_column == null) return null;
+    final manager = $$SuppliersTableTableManager(
+      $_db,
+      $_db.suppliers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_supplierIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PurchaseEntriesTable _purchaseEntryIdTable(_$AppDatabase db) => db
+      .purchaseEntries
+      .createAlias('stock_writeoffs__purchase_entry_id__purchase_entries__id');
+
+  $$PurchaseEntriesTableProcessedTableManager? get purchaseEntryId {
+    final $_column = $_itemColumn<int>('purchase_entry_id');
+    if ($_column == null) return null;
+    final manager = $$PurchaseEntriesTableTableManager(
+      $_db,
+      $_db.purchaseEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_purchaseEntryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockWriteoffsTableFilterComposer
+    extends Composer<_$AppDatabase, $StockWriteoffsTable> {
+  $$StockWriteoffsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get writeoffNo => $composableBuilder(
+    column: $table.writeoffNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCostPaise => $composableBuilder(
+    column: $table.unitCostPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costImpactPaise => $composableBuilder(
+    column: $table.costImpactPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recoveredPaise => $composableBuilder(
+    column: $table.recoveredPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get netLossPaise => $composableBuilder(
+    column: $table.netLossPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SuppliersTableFilterComposer get supplierId {
+    final $$SuppliersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.supplierId,
+      referencedTable: $db.suppliers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SuppliersTableFilterComposer(
+            $db: $db,
+            $table: $db.suppliers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableFilterComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockWriteoffsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockWriteoffsTable> {
+  $$StockWriteoffsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get writeoffNo => $composableBuilder(
+    column: $table.writeoffNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCostPaise => $composableBuilder(
+    column: $table.unitCostPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costImpactPaise => $composableBuilder(
+    column: $table.costImpactPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recoveredPaise => $composableBuilder(
+    column: $table.recoveredPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get netLossPaise => $composableBuilder(
+    column: $table.netLossPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SuppliersTableOrderingComposer get supplierId {
+    final $$SuppliersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.supplierId,
+      referencedTable: $db.suppliers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SuppliersTableOrderingComposer(
+            $db: $db,
+            $table: $db.suppliers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableOrderingComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockWriteoffsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockWriteoffsTable> {
+  $$StockWriteoffsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get writeoffNo => $composableBuilder(
+    column: $table.writeoffNo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<int> get unitCostPaise => $composableBuilder(
+    column: $table.unitCostPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get costImpactPaise => $composableBuilder(
+    column: $table.costImpactPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get recoveredPaise => $composableBuilder(
+    column: $table.recoveredPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get netLossPaise => $composableBuilder(
+    column: $table.netLossPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SuppliersTableAnnotationComposer get supplierId {
+    final $$SuppliersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.supplierId,
+      referencedTable: $db.suppliers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SuppliersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.suppliers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableAnnotationComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockWriteoffsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockWriteoffsTable,
+          StockWriteoffRow,
+          $$StockWriteoffsTableFilterComposer,
+          $$StockWriteoffsTableOrderingComposer,
+          $$StockWriteoffsTableAnnotationComposer,
+          $$StockWriteoffsTableCreateCompanionBuilder,
+          $$StockWriteoffsTableUpdateCompanionBuilder,
+          (StockWriteoffRow, $$StockWriteoffsTableReferences),
+          StockWriteoffRow,
+          PrefetchHooks Function({
+            bool productId,
+            bool supplierId,
+            bool purchaseEntryId,
+          })
+        > {
+  $$StockWriteoffsTableTableManager(
+    _$AppDatabase db,
+    $StockWriteoffsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockWriteoffsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockWriteoffsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockWriteoffsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> writeoffNo = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int?> supplierId = const Value.absent(),
+                Value<int?> purchaseEntryId = const Value.absent(),
+                Value<String> reasonCode = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int> unitCostPaise = const Value.absent(),
+                Value<int> costImpactPaise = const Value.absent(),
+                Value<int> recoveredPaise = const Value.absent(),
+                Value<int> netLossPaise = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => StockWriteoffsCompanion(
+                id: id,
+                writeoffNo: writeoffNo,
+                productId: productId,
+                supplierId: supplierId,
+                purchaseEntryId: purchaseEntryId,
+                reasonCode: reasonCode,
+                qty: qty,
+                unitCostPaise: unitCostPaise,
+                costImpactPaise: costImpactPaise,
+                recoveredPaise: recoveredPaise,
+                netLossPaise: netLossPaise,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String writeoffNo,
+                required int productId,
+                Value<int?> supplierId = const Value.absent(),
+                Value<int?> purchaseEntryId = const Value.absent(),
+                required String reasonCode,
+                required int qty,
+                required int unitCostPaise,
+                required int costImpactPaise,
+                Value<int> recoveredPaise = const Value.absent(),
+                required int netLossPaise,
+                Value<String?> notes = const Value.absent(),
+                required String createdAt,
+              }) => StockWriteoffsCompanion.insert(
+                id: id,
+                writeoffNo: writeoffNo,
+                productId: productId,
+                supplierId: supplierId,
+                purchaseEntryId: purchaseEntryId,
+                reasonCode: reasonCode,
+                qty: qty,
+                unitCostPaise: unitCostPaise,
+                costImpactPaise: costImpactPaise,
+                recoveredPaise: recoveredPaise,
+                netLossPaise: netLossPaise,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockWriteoffsTable, StockWriteoffRow>(table),
+                  $$StockWriteoffsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                productId = false,
+                supplierId = false,
+                purchaseEntryId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$StockWriteoffsTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$StockWriteoffsTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (supplierId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.supplierId,
+                            referencedTable: $$StockWriteoffsTableReferences
+                                ._supplierIdTable(db),
+                            referencedColumn: $$StockWriteoffsTableReferences
+                                ._supplierIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (purchaseEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.purchaseEntryId,
+                            referencedTable: $$StockWriteoffsTableReferences
+                                ._purchaseEntryIdTable(db),
+                            referencedColumn: $$StockWriteoffsTableReferences
+                                ._purchaseEntryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockWriteoffsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockWriteoffsTable,
+      StockWriteoffRow,
+      $$StockWriteoffsTableFilterComposer,
+      $$StockWriteoffsTableOrderingComposer,
+      $$StockWriteoffsTableAnnotationComposer,
+      $$StockWriteoffsTableCreateCompanionBuilder,
+      $$StockWriteoffsTableUpdateCompanionBuilder,
+      (StockWriteoffRow, $$StockWriteoffsTableReferences),
+      StockWriteoffRow,
+      PrefetchHooks Function({
+        bool productId,
+        bool supplierId,
+        bool purchaseEntryId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -23635,4 +25384,6 @@ class $AppDatabaseManager {
       $$SalesReturnsTableTableManager(_db, _db.salesReturns);
   $$SalesReturnItemsTableTableManager get salesReturnItems =>
       $$SalesReturnItemsTableTableManager(_db, _db.salesReturnItems);
+  $$StockWriteoffsTableTableManager get stockWriteoffs =>
+      $$StockWriteoffsTableTableManager(_db, _db.stockWriteoffs);
 }

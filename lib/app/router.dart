@@ -20,6 +20,7 @@ import 'package:billbench/features/products/products_screen.dart';
 import 'package:billbench/features/products/schemes_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
+import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
   static const String schemes = '/products/schemes';
+  static const String writeoff = '/products/writeoff';
   static const String labelMaker = '/labels';
   static const String labelDesigner = '/labels/designer';
   static const String scaleLabels = '/labels/scale';
@@ -79,6 +81,13 @@ class ProductFormArgs {
 /// Typed route arguments for [AppRoutes.stockIn].
 class StockInArgs {
   const StockInArgs({this.initialProductId});
+
+  final int? initialProductId;
+}
+
+/// Typed route arguments for [AppRoutes.writeoff].
+class WriteoffArgs {
+  const WriteoffArgs({this.initialProductId});
 
   final int? initialProductId;
 }
@@ -173,6 +182,15 @@ abstract final class AppRouter {
 
   static Future<T?> goToSchemes<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.schemes);
+
+  static Future<T?> goToWriteoff<T>(
+    BuildContext context, {
+    WriteoffArgs? args,
+  }) =>
+      Navigator.of(context).pushNamed<T>(
+        AppRoutes.writeoff,
+        arguments: args,
+      );
 
   static Future<T?> goToLabelMaker<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.labelMaker);
@@ -303,6 +321,10 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.suppliers => const SuppliersScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.schemes => const SchemesScreen(),
+      AppRoutes.writeoff => () {
+          final woArgs = args is WriteoffArgs ? args : null;
+          return WriteoffScreen(initialProductId: woArgs?.initialProductId);
+        }(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
       AppRoutes.labelDesigner => const LabelDesignerScreen(),
       AppRoutes.scaleLabels => const ScaleLabelScreen(),
