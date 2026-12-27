@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: BillBench V3.0 Reproducible Release
+
+on:
+  push:
+    tags:
+      - 'v3.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+  LC_ALL: C.UTF-8
+  LANG: C.UTF-8
+
+jobs:
+  reproducible-release-v3:
+    name: Dual-Pass Reproducible Split-ABI Build, Manifest & SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source with full commit timestamp history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Export deterministic SOURCE_DATE_EPOCH
+        run: |
+          EPOCH=$(git log -1 --format=%ct)
+          echo "SOURCE_DATE_EPOCH=$EPOCH" >> "$GITHUB_ENV"
+          echo "Resolved SOURCE_DATE_EPOCH=$EPOCH"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install locked dependencies cleanly
+        run: flutter pub get --enforce-lockfile
+
+      - name: Generate l10n & Drift bindings
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Static analysis & security/license/build-config audits
+        run: |
+          flutter analyze --no-pub --no-fatal-infos
+          dart run tool/license_audit.dart
+          dart run tool/reproducible_build_check.dart --verify-config
+
+      - name: Run V3 verification gates (accounting, chaos, reproducible tooling)
+        run: >
+          flutter test --no-pub
+          test/unit/trial_balance_test.dart
+          test/integration/fault_injection_test.dart
+          test/unit/reproducible_build_test.dart
+
+      - name: Reproducible Build Pass A (split-per-abi)
+        run: |
+          flutter build apk --release --split-per-abi
+          mkdir -p build/repro_a
+          cp build/app/outputs/flutter-apk/*.apk build/repro_a/
+
+      - name: Clean build outputs before Pass B
+        run: |
+          rm -rf build/app android/.gradle android/app/build
+
+      - name: Reproducible Build Pass B (split-per-abi)
+        run: |
+          flutter build apk --release --split-per-abi
+          mkdir -p build/repro_b
+          cp build/app/outputs/flutter-apk/*.apk build/repro_b/
+
+      - name: Enforce Split-ABI APK size budgets
+        run: dart run tool/apk_size_audit.dart --dir build/repro_b
+
+      - name: Verify Pass A == Pass B reproducibility
+        run: >
+          dart run tool/reproducible_build_check.dart
+          --compare
+          --dir-a build/repro_a
+          --dir-b build/repro_b
+          --normalized-zip
+
+      - name: Generate SHA-256 Manifest & CycloneDX 1.5 SBOM
+        run: |
+          dart run tool/reproducible_build_check.dart \
+            --manifest \
+            --dir build/repro_b \
+            --out build/repro_b/artifact_manifest.json \
+            --sums-out build/repro_b/SHA256SUMS.txt \
+            --epoch "$SOURCE_DATE_EPOCH"
+          dart run tool/reproducible_build_check.dart \
+            --sbom \
+            --out build/repro_b/sbom.cdx.json \
+            --epoch "$SOURCE_DATE_EPOCH"
+          dart run tool/reproducible_build_check.dart \
+            --verify-manifest build/repro_b/artifact_manifest.json \
+            --dir build/repro_b
+
+      - name: Upload V3.0 release APKs, checksums, and SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: billbench-v3-release-artifacts
+          path: |
+            build/repro_b/*.apk
+            build/repro_b/SHA256SUMS.txt
+            build/repro_b/artifact_manifest.json
+            build/repro_b/sbom.cdx.json
+          retention-days: 90

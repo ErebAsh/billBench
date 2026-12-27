@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 
 plugins {
     id("com.android.application")
@@ -81,4 +82,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Strip archive entry timestamps and enforce deterministic entry ordering across builds (`Phase 147`).
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
 }
