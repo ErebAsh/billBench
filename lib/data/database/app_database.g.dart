@@ -15992,6 +15992,930 @@ class SecurityAuditLogCompanion extends UpdateCompanion<SecurityAuditLogRow> {
   }
 }
 
+class $ShopExpensesTable extends ShopExpenses
+    with TableInfo<$ShopExpensesTable, ShopExpenseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShopExpensesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _expenseNoMeta = const VerificationMeta(
+    'expenseNo',
+  );
+  @override
+  late final GeneratedColumn<String> expenseNo = GeneratedColumn<String>(
+    'expense_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _businessDateMeta = const VerificationMeta(
+    'businessDate',
+  );
+  @override
+  late final GeneratedColumn<String> businessDate = GeneratedColumn<String>(
+    'business_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paymentModeMeta = const VerificationMeta(
+    'paymentMode',
+  );
+  @override
+  late final GeneratedColumn<String> paymentMode = GeneratedColumn<String>(
+    'payment_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidToMeta = const VerificationMeta('paidTo');
+  @override
+  late final GeneratedColumn<String> paidTo = GeneratedColumn<String>(
+    'paid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dayClosingIdMeta = const VerificationMeta(
+    'dayClosingId',
+  );
+  @override
+  late final GeneratedColumn<int> dayClosingId = GeneratedColumn<int>(
+    'day_closing_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES day_closings (id)',
+    ),
+  );
+  static const VerificationMeta _shiftIdMeta = const VerificationMeta(
+    'shiftId',
+  );
+  @override
+  late final GeneratedColumn<int> shiftId = GeneratedColumn<int>(
+    'shift_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffNameSnapshotMeta = const VerificationMeta(
+    'staffNameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> staffNameSnapshot =
+      GeneratedColumn<String>(
+        'staff_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('posted'),
+  );
+  static const VerificationMeta _voidedAtMeta = const VerificationMeta(
+    'voidedAt',
+  );
+  @override
+  late final GeneratedColumn<String> voidedAt = GeneratedColumn<String>(
+    'voided_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voidReasonMeta = const VerificationMeta(
+    'voidReason',
+  );
+  @override
+  late final GeneratedColumn<String> voidReason = GeneratedColumn<String>(
+    'void_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    expenseNo,
+    businessDate,
+    category,
+    paymentMode,
+    amountPaise,
+    paidTo,
+    note,
+    dayClosingId,
+    shiftId,
+    staffId,
+    staffNameSnapshot,
+    status,
+    voidedAt,
+    voidReason,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shop_expenses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ShopExpenseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('expense_no')) {
+      context.handle(
+        _expenseNoMeta,
+        expenseNo.isAcceptableOrUnknown(data['expense_no']!, _expenseNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expenseNoMeta);
+    }
+    if (data.containsKey('business_date')) {
+      context.handle(
+        _businessDateMeta,
+        businessDate.isAcceptableOrUnknown(
+          data['business_date']!,
+          _businessDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_businessDateMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('payment_mode')) {
+      context.handle(
+        _paymentModeMeta,
+        paymentMode.isAcceptableOrUnknown(
+          data['payment_mode']!,
+          _paymentModeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentModeMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('paid_to')) {
+      context.handle(
+        _paidToMeta,
+        paidTo.isAcceptableOrUnknown(data['paid_to']!, _paidToMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('day_closing_id')) {
+      context.handle(
+        _dayClosingIdMeta,
+        dayClosingId.isAcceptableOrUnknown(
+          data['day_closing_id']!,
+          _dayClosingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('shift_id')) {
+      context.handle(
+        _shiftIdMeta,
+        shiftId.isAcceptableOrUnknown(data['shift_id']!, _shiftIdMeta),
+      );
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    }
+    if (data.containsKey('staff_name_snapshot')) {
+      context.handle(
+        _staffNameSnapshotMeta,
+        staffNameSnapshot.isAcceptableOrUnknown(
+          data['staff_name_snapshot']!,
+          _staffNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('voided_at')) {
+      context.handle(
+        _voidedAtMeta,
+        voidedAt.isAcceptableOrUnknown(data['voided_at']!, _voidedAtMeta),
+      );
+    }
+    if (data.containsKey('void_reason')) {
+      context.handle(
+        _voidReasonMeta,
+        voidReason.isAcceptableOrUnknown(data['void_reason']!, _voidReasonMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ShopExpenseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ShopExpenseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      expenseNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expense_no'],
+      )!,
+      businessDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_date'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      paymentMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_mode'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      paidTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paid_to'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      dayClosingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_closing_id'],
+      ),
+      shiftId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shift_id'],
+      ),
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      ),
+      staffNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name_snapshot'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      voidedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}voided_at'],
+      ),
+      voidReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}void_reason'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ShopExpensesTable createAlias(String alias) {
+    return $ShopExpensesTable(attachedDatabase, alias);
+  }
+}
+
+class ShopExpenseRow extends DataClass implements Insertable<ShopExpenseRow> {
+  final int id;
+  final String expenseNo;
+
+  /// Local calendar date (`YYYY-MM-DD`) aligned with `day_closings.business_date`.
+  final String businessDate;
+  final String category;
+  final String paymentMode;
+  final int amountPaise;
+  final String? paidTo;
+  final String? note;
+
+  /// Foreign-key reference to the reconciled `day_closings` row when closed.
+  final int? dayClosingId;
+  final int? shiftId;
+  final int? staffId;
+  final String? staffNameSnapshot;
+  final String status;
+  final String? voidedAt;
+  final String? voidReason;
+  final String createdAt;
+  const ShopExpenseRow({
+    required this.id,
+    required this.expenseNo,
+    required this.businessDate,
+    required this.category,
+    required this.paymentMode,
+    required this.amountPaise,
+    this.paidTo,
+    this.note,
+    this.dayClosingId,
+    this.shiftId,
+    this.staffId,
+    this.staffNameSnapshot,
+    required this.status,
+    this.voidedAt,
+    this.voidReason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['expense_no'] = Variable<String>(expenseNo);
+    map['business_date'] = Variable<String>(businessDate);
+    map['category'] = Variable<String>(category);
+    map['payment_mode'] = Variable<String>(paymentMode);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    if (!nullToAbsent || paidTo != null) {
+      map['paid_to'] = Variable<String>(paidTo);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || dayClosingId != null) {
+      map['day_closing_id'] = Variable<int>(dayClosingId);
+    }
+    if (!nullToAbsent || shiftId != null) {
+      map['shift_id'] = Variable<int>(shiftId);
+    }
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<int>(staffId);
+    }
+    if (!nullToAbsent || staffNameSnapshot != null) {
+      map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || voidedAt != null) {
+      map['voided_at'] = Variable<String>(voidedAt);
+    }
+    if (!nullToAbsent || voidReason != null) {
+      map['void_reason'] = Variable<String>(voidReason);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  ShopExpensesCompanion toCompanion(bool nullToAbsent) {
+    return ShopExpensesCompanion(
+      id: Value(id),
+      expenseNo: Value(expenseNo),
+      businessDate: Value(businessDate),
+      category: Value(category),
+      paymentMode: Value(paymentMode),
+      amountPaise: Value(amountPaise),
+      paidTo: paidTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidTo),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      dayClosingId: dayClosingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dayClosingId),
+      shiftId: shiftId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shiftId),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
+      staffNameSnapshot: staffNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffNameSnapshot),
+      status: Value(status),
+      voidedAt: voidedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voidedAt),
+      voidReason: voidReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voidReason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ShopExpenseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ShopExpenseRow(
+      id: serializer.fromJson<int>(json['id']),
+      expenseNo: serializer.fromJson<String>(json['expenseNo']),
+      businessDate: serializer.fromJson<String>(json['businessDate']),
+      category: serializer.fromJson<String>(json['category']),
+      paymentMode: serializer.fromJson<String>(json['paymentMode']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      paidTo: serializer.fromJson<String?>(json['paidTo']),
+      note: serializer.fromJson<String?>(json['note']),
+      dayClosingId: serializer.fromJson<int?>(json['dayClosingId']),
+      shiftId: serializer.fromJson<int?>(json['shiftId']),
+      staffId: serializer.fromJson<int?>(json['staffId']),
+      staffNameSnapshot: serializer.fromJson<String?>(
+        json['staffNameSnapshot'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      voidedAt: serializer.fromJson<String?>(json['voidedAt']),
+      voidReason: serializer.fromJson<String?>(json['voidReason']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'expenseNo': serializer.toJson<String>(expenseNo),
+      'businessDate': serializer.toJson<String>(businessDate),
+      'category': serializer.toJson<String>(category),
+      'paymentMode': serializer.toJson<String>(paymentMode),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'paidTo': serializer.toJson<String?>(paidTo),
+      'note': serializer.toJson<String?>(note),
+      'dayClosingId': serializer.toJson<int?>(dayClosingId),
+      'shiftId': serializer.toJson<int?>(shiftId),
+      'staffId': serializer.toJson<int?>(staffId),
+      'staffNameSnapshot': serializer.toJson<String?>(staffNameSnapshot),
+      'status': serializer.toJson<String>(status),
+      'voidedAt': serializer.toJson<String?>(voidedAt),
+      'voidReason': serializer.toJson<String?>(voidReason),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  ShopExpenseRow copyWith({
+    int? id,
+    String? expenseNo,
+    String? businessDate,
+    String? category,
+    String? paymentMode,
+    int? amountPaise,
+    Value<String?> paidTo = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    Value<int?> dayClosingId = const Value.absent(),
+    Value<int?> shiftId = const Value.absent(),
+    Value<int?> staffId = const Value.absent(),
+    Value<String?> staffNameSnapshot = const Value.absent(),
+    String? status,
+    Value<String?> voidedAt = const Value.absent(),
+    Value<String?> voidReason = const Value.absent(),
+    String? createdAt,
+  }) => ShopExpenseRow(
+    id: id ?? this.id,
+    expenseNo: expenseNo ?? this.expenseNo,
+    businessDate: businessDate ?? this.businessDate,
+    category: category ?? this.category,
+    paymentMode: paymentMode ?? this.paymentMode,
+    amountPaise: amountPaise ?? this.amountPaise,
+    paidTo: paidTo.present ? paidTo.value : this.paidTo,
+    note: note.present ? note.value : this.note,
+    dayClosingId: dayClosingId.present ? dayClosingId.value : this.dayClosingId,
+    shiftId: shiftId.present ? shiftId.value : this.shiftId,
+    staffId: staffId.present ? staffId.value : this.staffId,
+    staffNameSnapshot: staffNameSnapshot.present
+        ? staffNameSnapshot.value
+        : this.staffNameSnapshot,
+    status: status ?? this.status,
+    voidedAt: voidedAt.present ? voidedAt.value : this.voidedAt,
+    voidReason: voidReason.present ? voidReason.value : this.voidReason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ShopExpenseRow copyWithCompanion(ShopExpensesCompanion data) {
+    return ShopExpenseRow(
+      id: data.id.present ? data.id.value : this.id,
+      expenseNo: data.expenseNo.present ? data.expenseNo.value : this.expenseNo,
+      businessDate: data.businessDate.present
+          ? data.businessDate.value
+          : this.businessDate,
+      category: data.category.present ? data.category.value : this.category,
+      paymentMode: data.paymentMode.present
+          ? data.paymentMode.value
+          : this.paymentMode,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      paidTo: data.paidTo.present ? data.paidTo.value : this.paidTo,
+      note: data.note.present ? data.note.value : this.note,
+      dayClosingId: data.dayClosingId.present
+          ? data.dayClosingId.value
+          : this.dayClosingId,
+      shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      staffNameSnapshot: data.staffNameSnapshot.present
+          ? data.staffNameSnapshot.value
+          : this.staffNameSnapshot,
+      status: data.status.present ? data.status.value : this.status,
+      voidedAt: data.voidedAt.present ? data.voidedAt.value : this.voidedAt,
+      voidReason: data.voidReason.present
+          ? data.voidReason.value
+          : this.voidReason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShopExpenseRow(')
+          ..write('id: $id, ')
+          ..write('expenseNo: $expenseNo, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('category: $category, ')
+          ..write('paymentMode: $paymentMode, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('paidTo: $paidTo, ')
+          ..write('note: $note, ')
+          ..write('dayClosingId: $dayClosingId, ')
+          ..write('shiftId: $shiftId, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('status: $status, ')
+          ..write('voidedAt: $voidedAt, ')
+          ..write('voidReason: $voidReason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    expenseNo,
+    businessDate,
+    category,
+    paymentMode,
+    amountPaise,
+    paidTo,
+    note,
+    dayClosingId,
+    shiftId,
+    staffId,
+    staffNameSnapshot,
+    status,
+    voidedAt,
+    voidReason,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ShopExpenseRow &&
+          other.id == this.id &&
+          other.expenseNo == this.expenseNo &&
+          other.businessDate == this.businessDate &&
+          other.category == this.category &&
+          other.paymentMode == this.paymentMode &&
+          other.amountPaise == this.amountPaise &&
+          other.paidTo == this.paidTo &&
+          other.note == this.note &&
+          other.dayClosingId == this.dayClosingId &&
+          other.shiftId == this.shiftId &&
+          other.staffId == this.staffId &&
+          other.staffNameSnapshot == this.staffNameSnapshot &&
+          other.status == this.status &&
+          other.voidedAt == this.voidedAt &&
+          other.voidReason == this.voidReason &&
+          other.createdAt == this.createdAt);
+}
+
+class ShopExpensesCompanion extends UpdateCompanion<ShopExpenseRow> {
+  final Value<int> id;
+  final Value<String> expenseNo;
+  final Value<String> businessDate;
+  final Value<String> category;
+  final Value<String> paymentMode;
+  final Value<int> amountPaise;
+  final Value<String?> paidTo;
+  final Value<String?> note;
+  final Value<int?> dayClosingId;
+  final Value<int?> shiftId;
+  final Value<int?> staffId;
+  final Value<String?> staffNameSnapshot;
+  final Value<String> status;
+  final Value<String?> voidedAt;
+  final Value<String?> voidReason;
+  final Value<String> createdAt;
+  const ShopExpensesCompanion({
+    this.id = const Value.absent(),
+    this.expenseNo = const Value.absent(),
+    this.businessDate = const Value.absent(),
+    this.category = const Value.absent(),
+    this.paymentMode = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.paidTo = const Value.absent(),
+    this.note = const Value.absent(),
+    this.dayClosingId = const Value.absent(),
+    this.shiftId = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffNameSnapshot = const Value.absent(),
+    this.status = const Value.absent(),
+    this.voidedAt = const Value.absent(),
+    this.voidReason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ShopExpensesCompanion.insert({
+    this.id = const Value.absent(),
+    required String expenseNo,
+    required String businessDate,
+    required String category,
+    required String paymentMode,
+    required int amountPaise,
+    this.paidTo = const Value.absent(),
+    this.note = const Value.absent(),
+    this.dayClosingId = const Value.absent(),
+    this.shiftId = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffNameSnapshot = const Value.absent(),
+    this.status = const Value.absent(),
+    this.voidedAt = const Value.absent(),
+    this.voidReason = const Value.absent(),
+    required String createdAt,
+  }) : expenseNo = Value(expenseNo),
+       businessDate = Value(businessDate),
+       category = Value(category),
+       paymentMode = Value(paymentMode),
+       amountPaise = Value(amountPaise),
+       createdAt = Value(createdAt);
+  static Insertable<ShopExpenseRow> custom({
+    Expression<int>? id,
+    Expression<String>? expenseNo,
+    Expression<String>? businessDate,
+    Expression<String>? category,
+    Expression<String>? paymentMode,
+    Expression<int>? amountPaise,
+    Expression<String>? paidTo,
+    Expression<String>? note,
+    Expression<int>? dayClosingId,
+    Expression<int>? shiftId,
+    Expression<int>? staffId,
+    Expression<String>? staffNameSnapshot,
+    Expression<String>? status,
+    Expression<String>? voidedAt,
+    Expression<String>? voidReason,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (expenseNo != null) 'expense_no': expenseNo,
+      if (businessDate != null) 'business_date': businessDate,
+      if (category != null) 'category': category,
+      if (paymentMode != null) 'payment_mode': paymentMode,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (paidTo != null) 'paid_to': paidTo,
+      if (note != null) 'note': note,
+      if (dayClosingId != null) 'day_closing_id': dayClosingId,
+      if (shiftId != null) 'shift_id': shiftId,
+      if (staffId != null) 'staff_id': staffId,
+      if (staffNameSnapshot != null) 'staff_name_snapshot': staffNameSnapshot,
+      if (status != null) 'status': status,
+      if (voidedAt != null) 'voided_at': voidedAt,
+      if (voidReason != null) 'void_reason': voidReason,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ShopExpensesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? expenseNo,
+    Value<String>? businessDate,
+    Value<String>? category,
+    Value<String>? paymentMode,
+    Value<int>? amountPaise,
+    Value<String?>? paidTo,
+    Value<String?>? note,
+    Value<int?>? dayClosingId,
+    Value<int?>? shiftId,
+    Value<int?>? staffId,
+    Value<String?>? staffNameSnapshot,
+    Value<String>? status,
+    Value<String?>? voidedAt,
+    Value<String?>? voidReason,
+    Value<String>? createdAt,
+  }) {
+    return ShopExpensesCompanion(
+      id: id ?? this.id,
+      expenseNo: expenseNo ?? this.expenseNo,
+      businessDate: businessDate ?? this.businessDate,
+      category: category ?? this.category,
+      paymentMode: paymentMode ?? this.paymentMode,
+      amountPaise: amountPaise ?? this.amountPaise,
+      paidTo: paidTo ?? this.paidTo,
+      note: note ?? this.note,
+      dayClosingId: dayClosingId ?? this.dayClosingId,
+      shiftId: shiftId ?? this.shiftId,
+      staffId: staffId ?? this.staffId,
+      staffNameSnapshot: staffNameSnapshot ?? this.staffNameSnapshot,
+      status: status ?? this.status,
+      voidedAt: voidedAt ?? this.voidedAt,
+      voidReason: voidReason ?? this.voidReason,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (expenseNo.present) {
+      map['expense_no'] = Variable<String>(expenseNo.value);
+    }
+    if (businessDate.present) {
+      map['business_date'] = Variable<String>(businessDate.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (paymentMode.present) {
+      map['payment_mode'] = Variable<String>(paymentMode.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (paidTo.present) {
+      map['paid_to'] = Variable<String>(paidTo.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (dayClosingId.present) {
+      map['day_closing_id'] = Variable<int>(dayClosingId.value);
+    }
+    if (shiftId.present) {
+      map['shift_id'] = Variable<int>(shiftId.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
+    }
+    if (staffNameSnapshot.present) {
+      map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (voidedAt.present) {
+      map['voided_at'] = Variable<String>(voidedAt.value);
+    }
+    if (voidReason.present) {
+      map['void_reason'] = Variable<String>(voidReason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShopExpensesCompanion(')
+          ..write('id: $id, ')
+          ..write('expenseNo: $expenseNo, ')
+          ..write('businessDate: $businessDate, ')
+          ..write('category: $category, ')
+          ..write('paymentMode: $paymentMode, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('paidTo: $paidTo, ')
+          ..write('note: $note, ')
+          ..write('dayClosingId: $dayClosingId, ')
+          ..write('shiftId: $shiftId, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('status: $status, ')
+          ..write('voidedAt: $voidedAt, ')
+          ..write('voidReason: $voidReason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -16036,6 +16960,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SecurityAuditLogTable securityAuditLog = $SecurityAuditLogTable(
     this,
   );
+  late final $ShopExpensesTable shopExpenses = $ShopExpensesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -16140,6 +17065,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_audit_log_actor_time',
     'CREATE INDEX idx_audit_log_actor_time ON security_audit_log (actor_staff_id, occurred_at)',
   );
+  late final Index idxShopExpensesDateStatus = Index(
+    'idx_shop_expenses_date_status',
+    'CREATE INDEX idx_shop_expenses_date_status ON shop_expenses (business_date, status)',
+  );
+  late final Index idxShopExpensesClosing = Index(
+    'idx_shop_expenses_closing',
+    'CREATE INDEX idx_shop_expenses_closing ON shop_expenses (day_closing_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16174,6 +17107,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     staffProfiles,
     cashShifts,
     securityAuditLog,
+    shopExpenses,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -16200,6 +17134,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxCashShiftsStaff,
     idxAuditLogTypeTime,
     idxAuditLogActorTime,
+    idxShopExpensesDateStatus,
+    idxShopExpensesClosing,
   ];
 }
 
@@ -22331,6 +23267,29 @@ typedef $$DayClosingsTableUpdateCompanionBuilder =
       Value<String?> note,
     });
 
+final class $$DayClosingsTableReferences
+    extends BaseReferences<_$AppDatabase, $DayClosingsTable, DayClosingRow> {
+  $$DayClosingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ShopExpensesTable, List<ShopExpenseRow>>
+  _shopExpensesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.shopExpenses,
+    aliasName: 'day_closings__id__shop_expenses__day_closing_id',
+  );
+
+  $$ShopExpensesTableProcessedTableManager get shopExpensesRefs {
+    final manager = $$ShopExpensesTableTableManager(
+      $_db,
+      $_db.shopExpenses,
+    ).filter((f) => f.dayClosingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_shopExpensesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$DayClosingsTableFilterComposer
     extends Composer<_$AppDatabase, $DayClosingsTable> {
   $$DayClosingsTableFilterComposer({
@@ -22374,6 +23333,31 @@ class $$DayClosingsTableFilterComposer
     column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> shopExpensesRefs(
+    Expression<bool> Function($$ShopExpensesTableFilterComposer f) f,
+  ) {
+    final $$ShopExpensesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shopExpenses,
+      getReferencedColumn: (t) => t.dayClosingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShopExpensesTableFilterComposer(
+            $db: $db,
+            $table: $db.shopExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DayClosingsTableOrderingComposer
@@ -22460,6 +23444,31 @@ class $$DayClosingsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  Expression<T> shopExpensesRefs<T extends Object>(
+    Expression<T> Function($$ShopExpensesTableAnnotationComposer a) f,
+  ) {
+    final $$ShopExpensesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shopExpenses,
+      getReferencedColumn: (t) => t.dayClosingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShopExpensesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shopExpenses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DayClosingsTableTableManager
@@ -22473,12 +23482,9 @@ class $$DayClosingsTableTableManager
           $$DayClosingsTableAnnotationComposer,
           $$DayClosingsTableCreateCompanionBuilder,
           $$DayClosingsTableUpdateCompanionBuilder,
-          (
-            DayClosingRow,
-            BaseReferences<_$AppDatabase, $DayClosingsTable, DayClosingRow>,
-          ),
+          (DayClosingRow, $$DayClosingsTableReferences),
           DayClosingRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool shopExpensesRefs})
         > {
   $$DayClosingsTableTableManager(_$AppDatabase db, $DayClosingsTable table)
     : super(
@@ -22531,15 +23537,41 @@ class $$DayClosingsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$DayClosingsTable, DayClosingRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $DayClosingsTable,
-                    DayClosingRow
-                  >(db, table, e),
+                  $$DayClosingsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({shopExpensesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (shopExpensesRefs) db.shopExpenses],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (shopExpensesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DayClosingRow,
+                      $DayClosingsTable,
+                      ShopExpenseRow,
+                      $ShopExpensesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DayClosingsTableReferences
+                          ._shopExpensesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DayClosingsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).shopExpensesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'day_closing_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -22554,12 +23586,9 @@ typedef $$DayClosingsTableProcessedTableManager =
       $$DayClosingsTableAnnotationComposer,
       $$DayClosingsTableCreateCompanionBuilder,
       $$DayClosingsTableUpdateCompanionBuilder,
-      (
-        DayClosingRow,
-        BaseReferences<_$AppDatabase, $DayClosingsTable, DayClosingRow>,
-      ),
+      (DayClosingRow, $$DayClosingsTableReferences),
       DayClosingRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool shopExpensesRefs})
     >;
 typedef $$SuppliersTableCreateCompanionBuilder = SuppliersCompanion Function({
   Value<int> id,
@@ -30729,6 +31758,535 @@ typedef $$SecurityAuditLogTableProcessedTableManager =
       SecurityAuditLogRow,
       PrefetchHooks Function({bool actorStaffId})
     >;
+typedef $$ShopExpensesTableCreateCompanionBuilder =
+    ShopExpensesCompanion Function({
+      Value<int> id,
+      required String expenseNo,
+      required String businessDate,
+      required String category,
+      required String paymentMode,
+      required int amountPaise,
+      Value<String?> paidTo,
+      Value<String?> note,
+      Value<int?> dayClosingId,
+      Value<int?> shiftId,
+      Value<int?> staffId,
+      Value<String?> staffNameSnapshot,
+      Value<String> status,
+      Value<String?> voidedAt,
+      Value<String?> voidReason,
+      required String createdAt,
+    });
+typedef $$ShopExpensesTableUpdateCompanionBuilder =
+    ShopExpensesCompanion Function({
+      Value<int> id,
+      Value<String> expenseNo,
+      Value<String> businessDate,
+      Value<String> category,
+      Value<String> paymentMode,
+      Value<int> amountPaise,
+      Value<String?> paidTo,
+      Value<String?> note,
+      Value<int?> dayClosingId,
+      Value<int?> shiftId,
+      Value<int?> staffId,
+      Value<String?> staffNameSnapshot,
+      Value<String> status,
+      Value<String?> voidedAt,
+      Value<String?> voidReason,
+      Value<String> createdAt,
+    });
+
+final class $$ShopExpensesTableReferences
+    extends BaseReferences<_$AppDatabase, $ShopExpensesTable, ShopExpenseRow> {
+  $$ShopExpensesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DayClosingsTable _dayClosingIdTable(_$AppDatabase db) => db
+      .dayClosings
+      .createAlias('shop_expenses__day_closing_id__day_closings__id');
+
+  $$DayClosingsTableProcessedTableManager? get dayClosingId {
+    final $_column = $_itemColumn<int>('day_closing_id');
+    if ($_column == null) return null;
+    final manager = $$DayClosingsTableTableManager(
+      $_db,
+      $_db.dayClosings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_dayClosingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ShopExpensesTableFilterComposer
+    extends Composer<_$AppDatabase, $ShopExpensesTable> {
+  $$ShopExpensesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expenseNo => $composableBuilder(
+    column: $table.expenseNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paidTo => $composableBuilder(
+    column: $table.paidTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shiftId => $composableBuilder(
+    column: $table.shiftId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get voidedAt => $composableBuilder(
+    column: $table.voidedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get voidReason => $composableBuilder(
+    column: $table.voidReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DayClosingsTableFilterComposer get dayClosingId {
+    final $$DayClosingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayClosingId,
+      referencedTable: $db.dayClosings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayClosingsTableFilterComposer(
+            $db: $db,
+            $table: $db.dayClosings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShopExpensesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ShopExpensesTable> {
+  $$ShopExpensesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expenseNo => $composableBuilder(
+    column: $table.expenseNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paidTo => $composableBuilder(
+    column: $table.paidTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shiftId => $composableBuilder(
+    column: $table.shiftId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get voidedAt => $composableBuilder(
+    column: $table.voidedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get voidReason => $composableBuilder(
+    column: $table.voidReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DayClosingsTableOrderingComposer get dayClosingId {
+    final $$DayClosingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayClosingId,
+      referencedTable: $db.dayClosings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayClosingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.dayClosings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShopExpensesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ShopExpensesTable> {
+  $$ShopExpensesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get expenseNo =>
+      $composableBuilder(column: $table.expenseNo, builder: (column) => column);
+
+  GeneratedColumn<String> get businessDate => $composableBuilder(
+    column: $table.businessDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMode => $composableBuilder(
+    column: $table.paymentMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paidTo =>
+      $composableBuilder(column: $table.paidTo, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get shiftId =>
+      $composableBuilder(column: $table.shiftId, builder: (column) => column);
+
+  GeneratedColumn<int> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get voidedAt =>
+      $composableBuilder(column: $table.voidedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get voidReason => $composableBuilder(
+    column: $table.voidReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DayClosingsTableAnnotationComposer get dayClosingId {
+    final $$DayClosingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.dayClosingId,
+      referencedTable: $db.dayClosings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DayClosingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dayClosings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShopExpensesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ShopExpensesTable,
+          ShopExpenseRow,
+          $$ShopExpensesTableFilterComposer,
+          $$ShopExpensesTableOrderingComposer,
+          $$ShopExpensesTableAnnotationComposer,
+          $$ShopExpensesTableCreateCompanionBuilder,
+          $$ShopExpensesTableUpdateCompanionBuilder,
+          (ShopExpenseRow, $$ShopExpensesTableReferences),
+          ShopExpenseRow,
+          PrefetchHooks Function({bool dayClosingId})
+        > {
+  $$ShopExpensesTableTableManager(_$AppDatabase db, $ShopExpensesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ShopExpensesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ShopExpensesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ShopExpensesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> expenseNo = const Value.absent(),
+                Value<String> businessDate = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> paymentMode = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String?> paidTo = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> dayClosingId = const Value.absent(),
+                Value<int?> shiftId = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String?> staffNameSnapshot = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> voidedAt = const Value.absent(),
+                Value<String?> voidReason = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => ShopExpensesCompanion(
+                id: id,
+                expenseNo: expenseNo,
+                businessDate: businessDate,
+                category: category,
+                paymentMode: paymentMode,
+                amountPaise: amountPaise,
+                paidTo: paidTo,
+                note: note,
+                dayClosingId: dayClosingId,
+                shiftId: shiftId,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                status: status,
+                voidedAt: voidedAt,
+                voidReason: voidReason,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String expenseNo,
+                required String businessDate,
+                required String category,
+                required String paymentMode,
+                required int amountPaise,
+                Value<String?> paidTo = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> dayClosingId = const Value.absent(),
+                Value<int?> shiftId = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String?> staffNameSnapshot = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> voidedAt = const Value.absent(),
+                Value<String?> voidReason = const Value.absent(),
+                required String createdAt,
+              }) => ShopExpensesCompanion.insert(
+                id: id,
+                expenseNo: expenseNo,
+                businessDate: businessDate,
+                category: category,
+                paymentMode: paymentMode,
+                amountPaise: amountPaise,
+                paidTo: paidTo,
+                note: note,
+                dayClosingId: dayClosingId,
+                shiftId: shiftId,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                status: status,
+                voidedAt: voidedAt,
+                voidReason: voidReason,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ShopExpensesTable, ShopExpenseRow>(table),
+                  $$ShopExpensesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({dayClosingId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (dayClosingId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.dayClosingId,
+                        referencedTable: $$ShopExpensesTableReferences
+                            ._dayClosingIdTable(db),
+                        referencedColumn: $$ShopExpensesTableReferences
+                            ._dayClosingIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ShopExpensesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ShopExpensesTable,
+      ShopExpenseRow,
+      $$ShopExpensesTableFilterComposer,
+      $$ShopExpensesTableOrderingComposer,
+      $$ShopExpensesTableAnnotationComposer,
+      $$ShopExpensesTableCreateCompanionBuilder,
+      $$ShopExpensesTableUpdateCompanionBuilder,
+      (ShopExpenseRow, $$ShopExpensesTableReferences),
+      ShopExpenseRow,
+      PrefetchHooks Function({bool dayClosingId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -30791,4 +32349,6 @@ class $AppDatabaseManager {
       $$CashShiftsTableTableManager(_db, _db.cashShifts);
   $$SecurityAuditLogTableTableManager get securityAuditLog =>
       $$SecurityAuditLogTableTableManager(_db, _db.securityAuditLog);
+  $$ShopExpensesTableTableManager get shopExpenses =>
+      $$ShopExpensesTableTableManager(_db, _db.shopExpenses);
 }

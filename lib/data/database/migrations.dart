@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V15 bill staff attribution.
-  static const int currentSchemaVersion = 15;
+  /// Active production schema version including V16 shop expenses & petty cash.
+  static const int currentSchemaVersion = 16;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -33,6 +33,7 @@ abstract final class AppDatabaseMigrations {
     13: _upgradeToV13,
     14: _upgradeToV14,
     15: _upgradeToV15,
+    16: _upgradeToV16,
   };
 
   static Future<void> _upgradeToV2(
@@ -472,6 +473,38 @@ abstract final class AppDatabaseMigrations {
         .get();
     if (existingIndexes.isEmpty) {
       await migrator.createIndex(appDb.idxBillsStaffDate);
+    }
+  }
+
+  static Future<void> _upgradeToV16(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'shop_expenses';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.shopExpenses);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_shop_expenses_date_status', 'idx_shop_expenses_closing');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_shop_expenses_date_status', appDb.idxShopExpensesDateStatus),
+      ('idx_shop_expenses_closing', appDb.idxShopExpensesClosing),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
     }
   }
 

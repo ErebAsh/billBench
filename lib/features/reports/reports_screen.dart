@@ -442,6 +442,19 @@ class _ReportsBody extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppTokens.spaceXs),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            key: const ValueKey<String>('reports_expenses_btn'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AppTokens.minTouchTarget),
+            ),
+            onPressed: () => AppRouter.goToExpenses(context),
+            icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
+            label: const Text('Expenses & Petty Cash Book'),
+          ),
+        ),
         const SizedBox(height: AppTokens.cardGap),
         _SectionCard(
           title: l10n.reportsBillsInPeriod,

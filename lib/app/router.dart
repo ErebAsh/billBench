@@ -28,6 +28,7 @@ import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/audit_log_screen.dart';
+import 'package:billbench/features/reports/expenses_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/reports/shift_handover_screen.dart';
@@ -69,6 +70,7 @@ abstract final class AppRoutes {
   static const String shiftHandover = '/reports/shift-handover';
   static const String auditLog = '/reports/audit-log';
   static const String staffReports = '/reports/staff-performance';
+  static const String expenses = '/reports/expenses';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
@@ -137,6 +139,7 @@ abstract final class AppRouter {
     AppRoutes.gstrSummary,
     AppRoutes.auditLog,
     AppRoutes.staffReports,
+    AppRoutes.expenses,
     AppRoutes.backupRestore,
   };
 
@@ -268,6 +271,9 @@ abstract final class AppRouter {
   static Future<T?> goToStaffReports<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.staffReports);
 
+  static Future<T?> goToExpenses<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.expenses);
+
   static Future<T?> goToSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.settings);
 
@@ -390,6 +396,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.gstrSummary ||
       AppRoutes.auditLog ||
       AppRoutes.staffReports ||
+      AppRoutes.expenses ||
       AppRoutes.backupRestore =>
         StaffAction.exportReports,
       _ => null,
@@ -410,6 +417,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.gstrSummary => 'GST Summary',
         AppRoutes.auditLog => 'Security Audit Log',
         AppRoutes.staffReports => 'Staff Performance Reports',
+        AppRoutes.expenses => 'Shop Expenses',
         AppRoutes.backupRestore => 'Backup Restore',
         _ => 'Protected Section',
       };
@@ -462,6 +470,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.shiftHandover => const ShiftHandoverScreen(),
       AppRoutes.auditLog => const AuditLogScreen(),
       AppRoutes.staffReports => const StaffReportsScreen(),
+      AppRoutes.expenses => const ExpensesScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),

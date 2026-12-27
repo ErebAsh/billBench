@@ -9,6 +9,7 @@ import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/cart_tables.dart';
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/event_log_table.dart';
+import 'package:billbench/data/database/tables/expense_tables.dart';
 import 'package:billbench/data/database/tables/ledger_tables.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/database/tables/pricing_tables.dart';
@@ -73,6 +74,7 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     StaffProfiles,
     CashShifts,
     SecurityAuditLog,
+    ShopExpenses,
   ],
 )
 class AppDatabase extends _$AppDatabase {

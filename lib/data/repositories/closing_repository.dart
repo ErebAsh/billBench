@@ -29,6 +29,7 @@ class DailyClosingPreview {
     required this.businessDate,
     required this.cashSalesReceivedPaise,
     required this.cashKhataRepaymentsPaise,
+    this.pettyCashOutflowsPaise = 0,
     this.suggestedOpeningCashPaise = 0,
     this.existingClosing,
   });
@@ -36,18 +37,25 @@ class DailyClosingPreview {
   final String businessDate;
   final int cashSalesReceivedPaise;
   final int cashKhataRepaymentsPaise;
+
+  /// Sum of posted `cash_drawer` expenses on [businessDate] (`Phase 129`).
+  final int pettyCashOutflowsPaise;
   final int suggestedOpeningCashPaise;
   final DayClosingRow? existingClosing;
 
   int get totalCashReceivedPaise =>
       cashSalesReceivedPaise + cashKhataRepaymentsPaise;
 
-  /// Computes `opening + cash_received - cash_out` in whole integer paise.
+  /// Computes `opening + cash_received - petty_cash_outflows - cash_out`
+  /// strictly in whole integer paise.
   int computeExpectedCashPaise({
     required int openingCashPaise,
     required int cashOutPaise,
   }) {
-    return openingCashPaise + totalCashReceivedPaise - cashOutPaise;
+    return openingCashPaise +
+        totalCashReceivedPaise -
+        pettyCashOutflowsPaise -
+        cashOutPaise;
   }
 
   /// Computes `counted - expected` (`0` matched, `>0` over, `<0` short).
@@ -89,6 +97,7 @@ class ClosingRepository {
             db.bills,
             db.payments,
             db.dayClosings,
+            db.shopExpenses,
           },
         )
         .watch()
@@ -124,6 +133,16 @@ class ClosingRepository {
         )
         .getSingle();
 
+    final pettyCashRow = await db
+        .customSelect(
+          'SELECT COALESCE(SUM(amount_paise), 0) AS total_petty '
+          'FROM shop_expenses '
+          "WHERE business_date = ? AND payment_mode = 'cash_drawer' "
+          "AND status = 'posted';",
+          variables: <Variable<Object>>[Variable.withString(businessDate)],
+        )
+        .getSingle();
+
     final existing = await (db.select(db.dayClosings)
           ..where(($DayClosingsTable t) => t.businessDate.equals(businessDate)))
         .getSingleOrNull();
@@ -143,6 +162,7 @@ class ClosingRepository {
       businessDate: businessDate,
       cashSalesReceivedPaise: cashSalesRow.read<int>('total_cash'),
       cashKhataRepaymentsPaise: cashRepayRow.read<int>('total_repay_cash'),
+      pettyCashOutflowsPaise: pettyCashRow.read<int>('total_petty'),
       suggestedOpeningCashPaise: priorClosing?.countedCashPaise ?? 0,
       existingClosing: existing,
     );
@@ -193,11 +213,22 @@ class ClosingRepository {
             ),
           );
 
-      return (await (db.select(db.dayClosings)
+      final savedClosing = await (db.select(db.dayClosings)
             ..where(
               ($DayClosingsTable t) => t.businessDate.equals(businessDate),
             ))
-          .getSingle());
+          .getSingle();
+
+      // Link all operating & petty-cash expenses for this business date to this closing.
+      await (db.update(db.shopExpenses)
+            ..where(
+              ($ShopExpensesTable t) => t.businessDate.equals(businessDate),
+            ))
+          .write(
+        ShopExpensesCompanion(dayClosingId: Value<int?>(savedClosing.id)),
+      );
+
+      return savedClosing;
     });
   }
 

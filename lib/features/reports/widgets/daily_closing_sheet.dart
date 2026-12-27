@@ -294,6 +294,15 @@ class _DailyClosingSheetState extends ConsumerState<DailyClosingSheet> {
             label: l10n.closingCashKhataRepayments,
             value: PaiseFormatter.format(preview.cashKhataRepaymentsPaise),
           ),
+          if (preview.pettyCashOutflowsPaise > 0) ...<Widget>[
+            const SizedBox(height: AppTokens.spaceXs),
+            _LedgerReadoutRow(
+              key: const ValueKey<String>('closing_petty_cash_row'),
+              label: 'Petty Cash Book Outflows',
+              value:
+                  '-${PaiseFormatter.format(preview.pettyCashOutflowsPaise)}',
+            ),
+          ],
           const SizedBox(height: AppTokens.spaceMd),
           TextField(
             key: const ValueKey<String>('closing_cash_out_input'),
