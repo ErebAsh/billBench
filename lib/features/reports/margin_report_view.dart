@@ -22,13 +22,14 @@ class MarginReportView extends StatelessWidget {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final marginPositive = summary.estimatedGrossMarginPaise >= 0;
+    final visibleItems = summary.items.take(8).toList(growable: false);
 
     return Container(
       key: const ValueKey<String>('reports_margin_card'),
       padding: const EdgeInsets.all(AppTokens.spaceLg),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
@@ -36,50 +37,73 @@ class MarginReportView extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
+              const Icon(
+                Icons.trending_up_rounded,
+                size: 19,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppTokens.spaceSm),
               Expanded(
                 child: Text(
                   l10n.reportsMarginTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
-              if (summary.itemsWithCostCount > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceSm,
-                    vertical: AppTokens.spaceXs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: marginPositive
-                        ? AppColors.primarySoft
-                        : AppColors.dangerSoft,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                    border: Border.all(
-                      color: marginPositive
-                          ? AppColors.primaryBorder
-                          : AppColors.dangerBorder,
-                    ),
-                  ),
-                  child: Text(
-                    '${PaiseFormatter.format(summary.estimatedGrossMarginPaise)} (${summary.formatMarginPercent()})',
-                    key: const ValueKey<String>('reports_margin_total_badge'),
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: marginPositive
-                          ? AppColors.primary
-                          : AppColors.danger,
+              if (summary.itemsWithCostCount > 0) ...<Widget>[
+                const SizedBox(width: AppTokens.spaceXs),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.spaceSm + 2,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: marginPositive
+                            ? AppColors.cream
+                            : AppColors.dangerSoft,
+                        borderRadius:
+                            BorderRadius.circular(AppTokens.radiusPill),
+                        border: Border.all(
+                          color: marginPositive
+                              ? AppColors.primaryBorder
+                              : AppColors.dangerBorder,
+                        ),
+                      ),
+                      child: Text(
+                        '${PaiseFormatter.format(summary.estimatedGrossMarginPaise)} (${summary.formatMarginPercent()})',
+                        key: const ValueKey<String>(
+                          'reports_margin_total_badge',
+                        ),
+                        style: textTheme.labelLarge?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: marginPositive
+                              ? AppColors.primary
+                              : AppColors.danger,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: AppTokens.spaceMd),
           if (summary.items.isEmpty)
             Text(
               l10n.reportsNoFinalizedSales,
-              style: textTheme.bodyMedium?.copyWith(
+              style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,
               ),
             )
@@ -88,7 +112,7 @@ class MarginReportView extends StatelessWidget {
               label: l10n.reportsMarginCoveredRevenue,
               value: PaiseFormatter.format(summary.coveredRevenuePaise),
             ),
-            const SizedBox(height: AppTokens.spaceXs),
+            const SizedBox(height: AppTokens.spaceSm),
             _MarginStatRow(
               label: l10n.reportsMarginCostTotal,
               value: PaiseFormatter.format(summary.coveredCostPaise),
@@ -96,17 +120,19 @@ class MarginReportView extends StatelessWidget {
             if (summary.itemsMissingCostCount > 0) ...<Widget>[
               const SizedBox(height: AppTokens.spaceSm),
               Container(
-                key: const ValueKey<String>('reports_margin_missing_cost_banner'),
-                padding: const EdgeInsets.all(AppTokens.spaceSm),
+                key: const ValueKey<String>(
+                  'reports_margin_missing_cost_banner',
+                ),
+                padding: const EdgeInsets.all(AppTokens.spaceSm + 2),
                 decoration: BoxDecoration(
                   color: AppColors.warningSoft,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                   border: Border.all(color: AppColors.warningBorder),
                 ),
                 child: Row(
                   children: <Widget>[
                     const Icon(
-                      Icons.info_outline,
+                      Icons.info_outline_rounded,
                       size: 18,
                       color: AppColors.warning,
                     ),
@@ -127,9 +153,11 @@ class MarginReportView extends StatelessWidget {
               ),
             ],
             const Divider(height: AppTokens.spaceLg),
-            ...summary.items.take(8).map((MarginProductBreakdown item) {
+            ...List<Widget>.generate(visibleItems.length, (int idx) {
+              final item = visibleItems[idx];
+              final isLast = idx == visibleItems.length - 1;
               return Padding(
-                padding: const EdgeInsets.only(bottom: AppTokens.spaceSm),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : AppTokens.spaceSm),
                 child: Row(
                   children: <Widget>[
                     Expanded(
@@ -139,6 +167,7 @@ class MarginReportView extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
+                          color: AppColors.bodyText,
                         ),
                       ),
                     ),
@@ -151,6 +180,9 @@ class MarginReportView extends StatelessWidget {
                           color: item.marginPaise! >= 0
                               ? AppColors.primary
                               : AppColors.danger,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                       )
                     else
@@ -183,21 +215,28 @@ class _MarginStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       children: <Widget>[
         Expanded(
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 13.5,
+            ),
           ),
         ),
         Text(
           value,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 13.5,
+            color: AppColors.primary,
+            fontFeatures: const <FontFeature>[
+              FontFeature.tabularFigures(),
+            ],
+          ),
         ),
       ],
     );

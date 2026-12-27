@@ -84,11 +84,28 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.setupHeading, style: theme.textTheme.titleLarge),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppTokens.spaceMd),
+                  child: Image.asset(
+                    'assets/icons/billbench_header_logo.png',
+                    height: 38,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.medium,
+                    semanticLabel: 'BillBench',
+                  ),
+                ),
+              ),
+              Text(
+                l10n.setupHeading,
+                style: theme.textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: AppTokens.spaceXs),
               Text(
                 l10n.setupSubheading,
                 style: theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppTokens.spaceLg),
               if (formState.errorMessage != null) ...[
@@ -270,31 +287,36 @@ class _LanguageOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = selected ? AppColors.primarySoft : AppColors.surface;
-    final border = selected ? AppColors.primary : AppColors.border;
-    final textColor = selected ? AppColors.primary : AppColors.textPrimary;
+    final background = selected ? AppColors.primary : AppColors.surface;
+    final border = selected ? AppColors.primary : AppColors.borderSubtle;
+    final textColor = selected ? AppColors.textOnAccent : AppColors.primary;
 
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        child: Container(
-          constraints: const BoxConstraints(
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            border: Border.all(color: border, width: selected ? 1.5 : 1.0),
-          ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: textColor,
-                ),
+    return AnimatedContainer(
+      duration: AppTokens.motionFast,
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        border: Border.all(color: border),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceMd),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
           ),
         ),
       ),

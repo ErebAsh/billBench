@@ -3,10 +3,8 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
-import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
@@ -86,8 +84,10 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
         ref.watch(activePriceListsProvider).asData?.value ??
             const <PriceListRow>[];
     final drawerConfigured = ref.watch(
-      cashDrawerTransportProvider.select((CashDrawerTransport t) => t.isConfigured),
+      cashDrawerTransportProvider
+          .select((CashDrawerTransport t) => t.isConfigured),
     );
+    final textTheme = Theme.of(context).textTheme;
 
     ref.listen<CartState>(cartProvider, (CartState? prev, CartState next) {
       final shopName =
@@ -107,72 +107,142 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       unawaited(
         ref.read(poleDisplayProvider.notifier).showCartLine(
               itemName: latestLine.nameSnapshot,
-              qtyLabel: QuantityFormatter.format(latestLine.qty, latestLine.unit),
+              qtyLabel:
+                  QuantityFormatter.format(latestLine.qty, latestLine.unit),
               lineTotalPaise: latestLine.lineTotalPaise,
               billTotalPaise: next.totalPaise,
             ),
       );
     });
 
-    return AppShell(
-      title: context.l10n.navNewBillTitle,
-      useScreenPadding: false,
-      actions: <Widget>[
-        if (priceLists.length > 1)
-          TextButton.icon(
-            key: const ValueKey<String>('billing_price_tier_btn'),
-            onPressed: () => unawaited(
-              _openPriceListPicker(context, priceLists, cart.activePriceListId),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: const Border(),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              context.l10n.navNewBillTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+                fontSize: 20,
+                height: 1.15,
+              ),
             ),
-            icon: const Icon(Icons.layers_outlined, size: 18),
-            label: Text(cart.activePriceListName ?? 'Retail'),
-          ),
-        if (drawerConfigured)
+            Text(
+              cart.isEmpty
+                  ? 'Scan, speak or tap items'
+                  : '${cart.lineCount} item${cart.lineCount == 1 ? '' : 's'} in cart',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                height: 1.15,
+              ),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          if (priceLists.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: AppTokens.spaceXs),
+              child: Center(
+                child: _HeaderPillButton(
+                  key: const ValueKey<String>('billing_price_tier_btn'),
+                  icon: Icons.layers_outlined,
+                  label: cart.activePriceListName ?? 'Retail',
+                  onTap: () => unawaited(
+                    _openPriceListPicker(
+                      context,
+                      priceLists,
+                      cart.activePriceListId,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (drawerConfigured)
+            IconButton(
+              key: const ValueKey<String>('billing_open_drawer_btn'),
+              tooltip: 'Open Cash Drawer (PIN)',
+              constraints: const BoxConstraints(
+                minWidth: AppTokens.minTouchTarget,
+                minHeight: AppTokens.minTouchTarget,
+              ),
+              onPressed: () => unawaited(_promptPinAndOpenDrawer(context)),
+              icon: const Icon(
+                Icons.point_of_sale_outlined,
+                color: AppColors.primary,
+              ),
+            ),
           IconButton(
-            key: const ValueKey<String>('billing_open_drawer_btn'),
-            tooltip: 'Open Cash Drawer (PIN)',
+            key: const ValueKey<String>('billing_handsfree_btn'),
+            tooltip: _handsFreeExpanded
+                ? 'Hide Hands-Free VAD'
+                : 'Hands-Free VAD Voice',
             constraints: const BoxConstraints(
               minWidth: AppTokens.minTouchTarget,
               minHeight: AppTokens.minTouchTarget,
             ),
-            onPressed: () => unawaited(_promptPinAndOpenDrawer(context)),
-            icon: const Icon(Icons.point_of_sale_outlined),
-          ),
-        IconButton(
-          key: const ValueKey<String>('billing_handsfree_btn'),
-          tooltip: _handsFreeExpanded
-              ? 'Hide Hands-Free VAD'
-              : 'Hands-Free VAD Voice',
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          color: _handsFreeExpanded ? AppColors.primary : null,
-          onPressed: () {
-            setState(() {
-              _handsFreeExpanded = !_handsFreeExpanded;
-            });
-          },
-          icon: const Icon(Icons.record_voice_over_outlined),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(right: AppTokens.spaceSm),
-          child: TextButton.icon(
-            key: const ValueKey<String>('billing_icon_mode_toggle_btn'),
-            onPressed: () => unawaited(
-              ref
-                  .read(iconModeEnabledProvider.notifier)
-                  .setEnabled(!iconModeEnabled),
+            onPressed: () {
+              setState(() {
+                _handsFreeExpanded = !_handsFreeExpanded;
+              });
+            },
+            icon: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: _handsFreeExpanded
+                    ? AppColors.primary
+                    : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                border: Border.all(
+                  color: _handsFreeExpanded
+                      ? AppColors.primary
+                      : AppColors.borderSubtle,
+                ),
+              ),
+              child: Icon(
+                Icons.record_voice_over_outlined,
+                size: 19,
+                color: _handsFreeExpanded
+                    ? AppColors.textOnAccent
+                    : AppColors.primary,
+              ),
             ),
-            icon: Icon(
-              iconModeEnabled ? Icons.list_alt_outlined : Icons.grid_view_rounded,
-              size: 18,
-            ),
-            label: Text(iconModeEnabled ? 'Standard' : 'Icons'),
           ),
-        ),
-      ],
-      bottomCta: _BillingBottomBar(
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceSm),
+            child: Center(
+              child: _HeaderPillButton(
+                key: const ValueKey<String>('billing_icon_mode_toggle_btn'),
+                icon: iconModeEnabled
+                    ? Icons.list_alt_outlined
+                    : Icons.grid_view_rounded,
+                label: iconModeEnabled ? 'Standard' : 'Icons',
+                isHighlighted: iconModeEnabled,
+                onTap: () => unawaited(
+                  ref
+                      .read(iconModeEnabledProvider.notifier)
+                      .setEnabled(!iconModeEnabled),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _BillingBottomBar(
         cart: cart,
         ttsEnabled: ttsConfig.enabled,
         onReadTotal: () => unawaited(
@@ -185,170 +255,184 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             ? null
             : () => unawaited(AppRouter.goToCheckout(context)),
       ),
-      body: Focus(
-        onKeyEvent: (FocusNode node, KeyEvent event) {
-          // Only intercept physical wedge key bursts when no TextField holds primary focus.
-          final primaryFocus = FocusManager.instance.primaryFocus;
-          if (primaryFocus?.context?.widget is EditableText) {
+      body: SafeArea(
+        bottom: false,
+        child: Focus(
+          onKeyEvent: (FocusNode node, KeyEvent event) {
+            // Only intercept physical wedge key bursts when no TextField holds primary focus.
+            final primaryFocus = FocusManager.instance.primaryFocus;
+            if (primaryFocus?.context?.widget is EditableText) {
+              return KeyEventResult.ignored;
+            }
+            ref.read(hidBatchScannerProvider.notifier).handleKeyEvent(event);
             return KeyEventResult.ignored;
-          }
-          ref.read(hidBatchScannerProvider.notifier).handleKeyEvent(event);
-          return KeyEventResult.ignored;
-        },
-        child: Column(
-          children: [
-          _TopActionBar(
-            heldCount: parkedState.heldCount,
-            hasActiveCart: !cart.isEmpty,
-            scannerExpanded: _scannerExpanded,
-            isHoldBusy: parkedState.isBusy,
-            ttsEnabled: ttsConfig.enabled,
-            onHoldOrViewPressed: () =>
-                unawaited(_onHoldOrViewPressed(cart.isEmpty)),
-            onViewHeldPressed: () => unawaited(showParkedCartsSheet(context)),
-            onToggleScanner: () {
-              setState(() {
-                _scannerExpanded = !_scannerExpanded;
-              });
-            },
-            onToggleTts: () =>
-                unawaited(ref.read(ttsSettingsProvider.notifier).toggle()),
-            onMicPressed: _handleMicPressed,
-            onSearchPressed: () => unawaited(_openSearch()),
-          ),
-          if (_handsFreeExpanded)
-            ContinuousVoiceBar(
-              onCloseRequested: () {
-                setState(() {
-                  _handsFreeExpanded = false;
-                });
-              },
-            ),
-          if (!hidBatch.isEmpty)
-            BatchScanBanner(
-              totalScans: hidBatch.totalScans,
-              distinctBarcodes: hidBatch.distinctBarcodes,
-              onCommit: () => unawaited(_commitHidBatch()),
-              onClear: () => ref.read(hidBatchScannerProvider.notifier).clear(),
-            ),
-          if (_bannerMessage != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTokens.screenMargin,
-                AppTokens.spaceSm,
-                AppTokens.screenMargin,
-                0,
-              ),
-              child: _FeedbackBanner(
-                message: _bannerMessage!,
-                isError: _bannerIsError,
-                unknownBarcode: _unknownBarcode,
-                onDismiss: () {
+          },
+          child: Column(
+            children: <Widget>[
+              _TopActionBar(
+                heldCount: parkedState.heldCount,
+                hasActiveCart: !cart.isEmpty,
+                scannerExpanded: _scannerExpanded,
+                isHoldBusy: parkedState.isBusy,
+                ttsEnabled: ttsConfig.enabled,
+                onHoldOrViewPressed: () =>
+                    unawaited(_onHoldOrViewPressed(cart.isEmpty)),
+                onViewHeldPressed: () =>
+                    unawaited(showParkedCartsSheet(context)),
+                onToggleScanner: () {
                   setState(() {
-                    _bannerMessage = null;
-                    _unknownBarcode = null;
+                    _scannerExpanded = !_scannerExpanded;
                   });
                 },
-                onAddUnknownProduct: _unknownBarcode == null
-                    ? null
-                    : () {
-                        final code = _unknownBarcode!;
-                        setState(() {
-                          _bannerMessage = null;
-                          _unknownBarcode = null;
-                        });
-                        unawaited(
-                          AppRouter.goToProductForm(
-                            context,
-                            args: ProductFormArgs(prefilledBarcode: code),
-                          ),
-                        );
-                      },
+                onToggleTts: () =>
+                    unawaited(ref.read(ttsSettingsProvider.notifier).toggle()),
+                onMicPressed: _handleMicPressed,
+                onSearchPressed: () => unawaited(_openSearch()),
               ),
-            ),
-          if (_scannerExpanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTokens.screenMargin,
-                AppTokens.spaceSm,
-                AppTokens.screenMargin,
-                0,
-              ),
-              child: ScannerViewport(
-                height: 170,
-                scannerService: widget.scannerService,
-                previewBuilder: widget.scannerPreviewBuilder,
-                onBarcodeDetected: (String code) =>
-                    unawaited(_onBarcodeScanned(code)),
-                onManualSearchFallback: () => unawaited(_openSearch()),
-              ),
-            ),
-          if (iconModeEnabled)
-            Expanded(
-              child: IconModeBillingView(
-                products: products,
-                cart: cart,
-                onAddProduct: () =>
-                    unawaited(AppRouter.goToProductForm(context)),
-              ),
-            )
-          else ...<Widget>[
-            LiveScaleBar(
-              onCaptured: (CartLineEntry entry) {
-                if (entry.isNegativeStockWarning) {
-                  setState(() {
-                    _bannerMessage =
-                        'Low stock warning: ${entry.nameSnapshot} stock dropped below zero.';
-                    _bannerIsError = false;
-                  });
-                }
-              },
-              onError: (String message) {
-                setState(() {
-                  _bannerMessage = message;
-                  _bannerIsError = true;
-                });
-              },
-            ),
-            QuickItemsBar(
-              products: products,
-              onProductTap: (ProductRow product) =>
-                  unawaited(showQuickItemSheet(context, product)),
-              onAddProduct: () => unawaited(AppRouter.goToProductForm(context)),
-            ),
-            const Divider(height: 1, color: AppColors.borderSubtle),
-            Expanded(
-              child: cart.isEmpty
-                  ? _EmptyCartView(
-                      onSearchPressed: () => unawaited(_openSearch()),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(AppTokens.screenMargin),
-                      itemCount: cart.lines.length,
-                      separatorBuilder: (BuildContext _, int _) =>
-                          const SizedBox(height: AppTokens.spaceSm),
-                      itemBuilder: (BuildContext context, int index) {
-                        final line = cart.lines[index];
-                        return _CartLineTile(
-                          index: index,
-                          line: line,
-                          hasNegativeStock:
-                              cart.isNegativeStockForProduct(line.productId),
-                          onIncrement: line.isQuantityEditable
-                              ? () => _stepLineQty(line, 1)
-                              : null,
-                          onDecrement: line.isQuantityEditable
-                              ? () => _stepLineQty(line, -1)
-                              : null,
-                          onRemove: () => ref
-                              .read(cartProvider.notifier)
-                              .removeLine(line.lineId),
-                        );
-                      },
+              if (_handsFreeExpanded)
+                ContinuousVoiceBar(
+                  onCloseRequested: () {
+                    setState(() {
+                      _handsFreeExpanded = false;
+                    });
+                  },
+                ),
+              if (!hidBatch.isEmpty)
+                BatchScanBanner(
+                  totalScans: hidBatch.totalScans,
+                  distinctBarcodes: hidBatch.distinctBarcodes,
+                  onCommit: () => unawaited(_commitHidBatch()),
+                  onClear: () =>
+                      ref.read(hidBatchScannerProvider.notifier).clear(),
+                ),
+              if (_bannerMessage != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.screenMargin,
+                    AppTokens.spaceSm,
+                    AppTokens.screenMargin,
+                    0,
+                  ),
+                  child: _FeedbackBanner(
+                    message: _bannerMessage!,
+                    isError: _bannerIsError,
+                    unknownBarcode: _unknownBarcode,
+                    onDismiss: () {
+                      setState(() {
+                        _bannerMessage = null;
+                        _unknownBarcode = null;
+                      });
+                    },
+                    onAddUnknownProduct: _unknownBarcode == null
+                        ? null
+                        : () {
+                            final code = _unknownBarcode!;
+                            setState(() {
+                              _bannerMessage = null;
+                              _unknownBarcode = null;
+                            });
+                            unawaited(
+                              AppRouter.goToProductForm(
+                                context,
+                                args: ProductFormArgs(prefilledBarcode: code),
+                              ),
+                            );
+                          },
+                  ),
+                ),
+              if (_scannerExpanded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.screenMargin,
+                    AppTokens.spaceSm,
+                    AppTokens.screenMargin,
+                    0,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                    child: ScannerViewport(
+                      height: 170,
+                      scannerService: widget.scannerService,
+                      previewBuilder: widget.scannerPreviewBuilder,
+                      onBarcodeDetected: (String code) =>
+                          unawaited(_onBarcodeScanned(code)),
+                      onManualSearchFallback: () => unawaited(_openSearch()),
                     ),
-            ),
-          ],
-        ],
+                  ),
+                ),
+              if (iconModeEnabled)
+                Expanded(
+                  child: IconModeBillingView(
+                    products: products,
+                    cart: cart,
+                    onAddProduct: () =>
+                        unawaited(AppRouter.goToProductForm(context)),
+                  ),
+                )
+              else ...<Widget>[
+                LiveScaleBar(
+                  onCaptured: (CartLineEntry entry) {
+                    if (entry.isNegativeStockWarning) {
+                      setState(() {
+                        _bannerMessage =
+                            'Low stock warning: ${entry.nameSnapshot} stock dropped below zero.';
+                        _bannerIsError = false;
+                      });
+                    }
+                  },
+                  onError: (String message) {
+                    setState(() {
+                      _bannerMessage = message;
+                      _bannerIsError = true;
+                    });
+                  },
+                ),
+                QuickItemsBar(
+                  products: products,
+                  onProductTap: (ProductRow product) =>
+                      unawaited(showQuickItemSheet(context, product)),
+                  onAddProduct: () =>
+                      unawaited(AppRouter.goToProductForm(context)),
+                ),
+                const Divider(height: 1, color: AppColors.borderSubtle),
+                Expanded(
+                  child: cart.isEmpty
+                      ? _EmptyCartView(
+                          onSearchPressed: () => unawaited(_openSearch()),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.screenMargin,
+                            AppTokens.spaceMd,
+                            AppTokens.screenMargin,
+                            AppTokens.spaceLg,
+                          ),
+                          itemCount: cart.lines.length,
+                          separatorBuilder: (BuildContext _, int _) =>
+                              const SizedBox(height: AppTokens.spaceSm),
+                          itemBuilder: (BuildContext context, int index) {
+                            final line = cart.lines[index];
+                            return _CartLineTile(
+                              index: index,
+                              line: line,
+                              hasNegativeStock: cart
+                                  .isNegativeStockForProduct(line.productId),
+                              onIncrement: line.isQuantityEditable
+                                  ? () => _stepLineQty(line, 1)
+                                  : null,
+                              onDecrement: line.isQuantityEditable
+                                  ? () => _stepLineQty(line, -1)
+                                  : null,
+                              onRemove: () => ref
+                                  .read(cartProvider.notifier)
+                                  .removeLine(line.lineId),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -463,6 +547,9 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: const Text('Open Cash Drawer'),
           content: TextField(
             obscureText: true,
@@ -473,7 +560,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               labelText: 'Shopkeeper PIN',
             ),
           ),
-          actions: [
+          actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('Cancel'),
@@ -513,6 +600,10 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final picked = await showModalBottomSheet<PriceListRow?>(
       context: context,
       useSafeArea: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (BuildContext ctx) {
         return SafeArea(
           child: Padding(
@@ -520,25 +611,49 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: <Widget>[
                 Text(
                   'Counter Price List',
-                  style: Theme.of(ctx).textTheme.titleMedium,
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
                 for (final list in priceLists)
-                  ListTile(
-                    key: ValueKey<String>('billing_price_list_${list.code}'),
-                    minTileHeight: AppTokens.minTouchTarget,
-                    leading: Icon(
-                      list.id == activeListId ||
-                              (activeListId == null && list.isDefault)
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppTokens.spaceXs),
+                    child: Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      child: ListTile(
+                        key: ValueKey<String>(
+                          'billing_price_list_${list.code}',
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                          side: const BorderSide(color: AppColors.borderSubtle),
+                        ),
+                        minTileHeight: AppTokens.minTouchTarget,
+                        leading: Icon(
+                          list.id == activeListId ||
+                                  (activeListId == null && list.isDefault)
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          color: AppColors.primary,
+                        ),
+                        title: Text(
+                          list.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        subtitle: Text(list.tierType.toUpperCase()),
+                        onTap: () => Navigator.of(ctx).pop(list),
+                      ),
                     ),
-                    title: Text(list.name),
-                    subtitle: Text(list.tierType.toUpperCase()),
-                    onTap: () => Navigator.of(ctx).pop(list),
                   ),
               ],
             ),
@@ -551,6 +666,63 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
           picked.isDefault ? null : picked.id,
           priceListName: picked.isDefault ? null : picked.name,
         );
+  }
+}
+
+class _HeaderPillButton extends StatelessWidget {
+  const _HeaderPillButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isHighlighted = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isHighlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isHighlighted ? AppColors.primary : AppColors.surface;
+    final fg = isHighlighted ? AppColors.textOnAccent : AppColors.primary;
+    final border = isHighlighted ? AppColors.primary : AppColors.borderSubtle;
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: 38,
+            minWidth: AppTokens.minTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 17, color: fg),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -585,73 +757,191 @@ class _TopActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.screenMargin,
-        vertical: AppTokens.spaceSm,
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.screenMargin,
+        AppTokens.spaceXs,
+        AppTokens.screenMargin,
+        AppTokens.spaceSm,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.borderSubtle,
-            width: AppTokens.borderWidth,
+      color: AppColors.background,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Wrap(
+            spacing: AppTokens.spaceSm,
+            runSpacing: AppTokens.spaceSm,
+            children: <Widget>[
+              _ActionPill(
+                key: const ValueKey<String>('billing_hold_btn'),
+                label: hasActiveCart ? 'Hold' : 'Hold ($heldCount)',
+                icon: Icons.pause_circle_outline_rounded,
+                tone: hasActiveCart ? _PillTone.neutral : _PillTone.cream,
+                isLoading: isHoldBusy,
+                onPressed: onHoldOrViewPressed,
+              ),
+              if (hasActiveCart && heldCount > 0)
+                _ActionPill(
+                  key: const ValueKey<String>('billing_held_list_btn'),
+                  label: 'Held ($heldCount)',
+                  tone: _PillTone.cream,
+                  onPressed: onViewHeldPressed,
+                ),
+              _ActionPill(
+                key: const ValueKey<String>('billing_scan_toggle_btn'),
+                label: scannerExpanded ? 'Hide Scan' : 'Scan',
+                icon: Icons.qr_code_scanner_outlined,
+                tone: scannerExpanded ? _PillTone.primary : _PillTone.neutral,
+                onPressed: onToggleScanner,
+              ),
+              _ActionPill(
+                key: const ValueKey<String>('billing_mic_btn'),
+                label: 'Mic',
+                icon: Icons.mic_none_rounded,
+                tone: _PillTone.neutral,
+                onPressed: onMicPressed,
+              ),
+              _ActionPill(
+                key: const ValueKey<String>('billing_tts_toggle_btn'),
+                label: ttsEnabled ? 'Tally: ON' : 'Tally',
+                icon: ttsEnabled
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_off_outlined,
+                tone: ttsEnabled ? _PillTone.primary : _PillTone.neutral,
+                onPressed: onToggleTts,
+              ),
+            ],
           ),
-        ),
-      ),
-      child: Wrap(
-        spacing: AppTokens.spaceSm,
-        runSpacing: AppTokens.spaceSm,
-        children: [
-          CounterButton(
-            key: const ValueKey<String>('billing_hold_btn'),
-            label: hasActiveCart ? 'Hold' : 'Hold ($heldCount)',
-            icon: Icons.pause_circle_outline,
-            variant: hasActiveCart
-                ? CounterButtonVariant.secondary
-                : CounterButtonVariant.tonal,
-            isLoading: isHoldBusy,
-            onPressed: onHoldOrViewPressed,
-          ),
-          if (hasActiveCart && heldCount > 0)
-            CounterButton(
-              key: const ValueKey<String>('billing_held_list_btn'),
-              label: 'Held ($heldCount)',
-              variant: CounterButtonVariant.tonal,
-              onPressed: onViewHeldPressed,
+          const SizedBox(height: AppTokens.spaceSm),
+          Material(
+            color: AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+            child: InkWell(
+              key: const ValueKey<String>('billing_search_btn'),
+              onTap: onSearchPressed,
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              child: Container(
+                height: AppTokens.minTouchTarget,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.spaceMd,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm + 2),
+                    Expanded(
+                      child: Text(
+                        'Search name, Hindi, alias, barcode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontSize: 13.5,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          CounterButton(
-            key: const ValueKey<String>('billing_scan_toggle_btn'),
-            label: scannerExpanded ? 'Hide Scan' : 'Scan',
-            icon: Icons.qr_code_scanner_outlined,
-            variant: scannerExpanded
-                ? CounterButtonVariant.primary
-                : CounterButtonVariant.secondary,
-            onPressed: onToggleScanner,
-          ),
-          CounterButton(
-            key: const ValueKey<String>('billing_mic_btn'),
-            label: 'Mic',
-            icon: Icons.mic_none_outlined,
-            variant: CounterButtonVariant.secondary,
-            onPressed: onMicPressed,
-          ),
-          CounterButton(
-            key: const ValueKey<String>('billing_tts_toggle_btn'),
-            label: ttsEnabled ? 'Tally: ON' : 'Tally',
-            icon: ttsEnabled ? Icons.volume_up : Icons.volume_off_outlined,
-            variant: ttsEnabled
-                ? CounterButtonVariant.primary
-                : CounterButtonVariant.secondary,
-            onPressed: onToggleTts,
-          ),
-          CounterButton(
-            key: const ValueKey<String>('billing_search_btn'),
-            label: 'Search',
-            icon: Icons.search,
-            variant: CounterButtonVariant.secondary,
-            onPressed: onSearchPressed,
           ),
         ],
+      ),
+    );
+  }
+}
+
+enum _PillTone { neutral, cream, primary }
+
+class _ActionPill extends StatelessWidget {
+  const _ActionPill({
+    required this.label,
+    required this.tone,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    super.key,
+  });
+
+  final String label;
+  final _PillTone tone;
+  final VoidCallback onPressed;
+  final IconData? icon;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, border, fg) = switch (tone) {
+      _PillTone.primary => (
+          AppColors.primary,
+          AppColors.primary,
+          AppColors.textOnAccent,
+        ),
+      _PillTone.cream => (
+          AppColors.cream,
+          AppColors.primaryBorder,
+          AppColors.primary,
+        ),
+      _PillTone.neutral => (
+          AppColors.surface,
+          AppColors.borderSubtle,
+          AppColors.primary,
+        ),
+    };
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+      child: InkWell(
+        onTap: isLoading ? null : onPressed,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        child: AnimatedContainer(
+          duration: AppTokens.motionFast,
+          curve: Curves.easeOut,
+          constraints: const BoxConstraints(
+            minHeight: AppTokens.minTouchTarget,
+            minWidth: AppTokens.minTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (isLoading) ...<Widget>[
+                SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: fg,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ] else if (icon != null) ...<Widget>[
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -674,6 +964,12 @@ class _CartLineTile extends StatelessWidget {
   final VoidCallback? onDecrement;
   final VoidCallback onRemove;
 
+  IconData _unitIcon(ProductUnit unit) => switch (unit) {
+        ProductUnit.kg => Icons.scale_outlined,
+        ProductUnit.litre => Icons.water_drop_outlined,
+        ProductUnit.piece => Icons.inventory_2_outlined,
+      };
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -682,34 +978,57 @@ class _CartLineTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
+          color: hasNegativeStock
+              ? AppColors.warningBorder
+              : AppColors.borderSubtle,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: hasNegativeStock
+                      ? AppColors.warningSoft
+                      : AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                ),
+                child: Icon(
+                  _unitIcon(line.unit),
+                  size: 20,
+                  color: hasNegativeStock
+                      ? AppColors.warning
+                      : AppColors.secondary,
+                ),
+              ),
+              const SizedBox(width: AppTokens.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       line.nameSnapshot,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        fontSize: 14.5,
                       ),
                     ),
-                    const SizedBox(height: AppTokens.spaceXs),
+                    const SizedBox(height: 3),
                     Wrap(
                       spacing: AppTokens.spaceXs,
                       runSpacing: AppTokens.spaceXs,
-                      children: [
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
                         Text(
                           '${QuantityFormatter.format(line.qty, line.unit)} @ '
                           '${PaiseFormatter.format(line.unitPricePaise)}${line.unit.rateSuffix}',
@@ -720,19 +1039,19 @@ class _CartLineTile extends StatelessWidget {
                         if (line.isWeighedLabel)
                           _Badge(
                             label: 'SL#${line.labelId}',
-                            background: AppColors.primarySoft,
+                            background: AppColors.cream,
                             foreground: AppColors.primary,
                           ),
                         if (line.isBudgetLocked)
                           const _Badge(
                             label: '₹ Budget',
-                            background: AppColors.primarySoft,
+                            background: AppColors.cream,
                             foreground: AppColors.primary,
                           ),
                         if (line.appliedTierLabel != null)
                           _Badge(
                             label: line.appliedTierLabel!,
-                            background: AppColors.primarySoft,
+                            background: AppColors.cream,
                             foreground: AppColors.primary,
                           ),
                         if (hasNegativeStock)
@@ -751,39 +1070,58 @@ class _CartLineTile extends StatelessWidget {
                 PaiseFormatter.format(line.lineTotalPaise),
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.spaceSm),
+          const SizedBox(height: AppTokens.spaceSm + 2),
           Row(
-            children: [
-              if (line.isQuantityEditable) ...[
-                _StepperIconButton(
-                  key: ValueKey<String>('cart_line_dec_$index'),
-                  icon: Icons.remove,
-                  tooltip: 'Decrease quantity',
-                  onPressed: onDecrement,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceSm,
+            children: <Widget>[
+              if (line.isQuantityEditable)
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    border: Border.all(color: AppColors.borderSubtle),
                   ),
-                  child: Text(
-                    QuantityFormatter.format(line.qty, line.unit),
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _StepperIconButton(
+                        key: ValueKey<String>('cart_line_dec_$index'),
+                        icon: Icons.remove_rounded,
+                        tooltip: 'Decrease quantity',
+                        onPressed: onDecrement,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.spaceSm + 2,
+                        ),
+                        child: Text(
+                          QuantityFormatter.format(line.qty, line.unit),
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _StepperIconButton(
+                        key: ValueKey<String>('cart_line_inc_$index'),
+                        icon: Icons.add_rounded,
+                        tooltip: 'Increase quantity',
+                        onPressed: onIncrement,
+                      ),
+                    ],
                   ),
-                ),
-                _StepperIconButton(
-                  key: ValueKey<String>('cart_line_inc_$index'),
-                  icon: Icons.add,
-                  tooltip: 'Increase quantity',
-                  onPressed: onIncrement,
-                ),
-              ] else
+                )
+              else
                 Expanded(
                   child: Text(
                     line.isWeighedLabel
@@ -791,22 +1129,28 @@ class _CartLineTile extends StatelessWidget {
                         : 'Rupee budget price locked',
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               if (line.isQuantityEditable) const Spacer(),
-              IconButton(
-                key: ValueKey<String>('cart_line_remove_$index'),
-                constraints: const BoxConstraints(
-                  minWidth: AppTokens.minTouchTarget,
-                  minHeight: AppTokens.minTouchTarget,
+              Material(
+                color: AppColors.dangerSoft,
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                child: IconButton(
+                  key: ValueKey<String>('cart_line_remove_$index'),
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                  tooltip: 'Remove item',
+                  onPressed: onRemove,
                 ),
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: AppColors.danger,
-                ),
-                tooltip: 'Remove item',
-                onPressed: onRemove,
               ),
             ],
           ),
@@ -830,21 +1174,14 @@ class _StepperIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Ink(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        border: Border.all(color: AppColors.borderSubtle),
+    return IconButton(
+      constraints: const BoxConstraints(
+        minWidth: AppTokens.minTouchTarget,
+        minHeight: AppTokens.minTouchTarget,
       ),
-      child: IconButton(
-        constraints: const BoxConstraints(
-          minWidth: AppTokens.minTouchTarget,
-          minHeight: AppTokens.minTouchTarget,
-        ),
-        icon: Icon(icon, color: AppColors.textPrimary),
-        tooltip: tooltip,
-        onPressed: onPressed,
-      ),
+      icon: Icon(icon, color: AppColors.primary, size: 20),
+      tooltip: tooltip,
+      onPressed: onPressed,
     );
   }
 }
@@ -863,19 +1200,17 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceSm,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w700,
+              fontSize: 10.5,
             ),
       ),
     );
@@ -900,37 +1235,48 @@ class _FeedbackBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final fg = isError ? AppColors.danger : AppColors.primary;
     return Container(
       key: ValueKey<String>(
         isError ? 'billing_error_banner' : 'billing_status_banner',
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.spaceMd,
-        vertical: AppTokens.spaceSm,
+        vertical: AppTokens.spaceXs + 2,
       ),
       decoration: BoxDecoration(
-        color: isError ? AppColors.dangerSoft : AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        color: isError ? AppColors.dangerSoft : AppColors.cream,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(
           color: isError ? AppColors.dangerBorder : AppColors.primaryBorder,
         ),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.check_circle_outline,
+            size: 18,
+            color: fg,
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
           Expanded(
             child: Text(
               message,
               style: textTheme.bodySmall?.copyWith(
-                color: isError ? AppColors.danger : AppColors.textPrimary,
+                color: fg,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          if (unknownBarcode != null && onAddUnknownProduct != null) ...[
+          if (unknownBarcode != null && onAddUnknownProduct != null) ...<Widget>[
             const SizedBox(width: AppTokens.spaceXs),
             TextButton(
               key: const ValueKey<String>('billing_unknown_add_product_btn'),
               onPressed: onAddUnknownProduct,
+              style: TextButton.styleFrom(
+                foregroundColor: fg,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
               child: const Text('Add Product'),
             ),
           ],
@@ -940,7 +1286,7 @@ class _FeedbackBanner extends StatelessWidget {
               minHeight: AppTokens.minTouchTarget,
             ),
             onPressed: onDismiss,
-            icon: const Icon(Icons.close, size: 18),
+            icon: Icon(Icons.close_rounded, size: 18, color: fg),
             tooltip: 'Dismiss',
           ),
         ],
@@ -960,39 +1306,69 @@ class _EmptyCartView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTokens.screenMargin),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.receipt_long_outlined,
-              size: 40,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            Text(
-              'Bill cart is empty',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 320),
+          padding: const EdgeInsets.all(AppTokens.spaceXl),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 32,
+                  color: AppColors.primary,
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.spaceXs),
-            Text(
-              'Tap a quick item above, scan a barcode, or search your catalog.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+              const SizedBox(height: AppTokens.spaceMd),
+              Text(
+                'Bill cart is empty',
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppTokens.spaceMd),
-            CounterButton(
-              key: const ValueKey<String>('billing_empty_search_btn'),
-              label: 'Search Catalog',
-              icon: Icons.search,
-              variant: CounterButtonVariant.secondary,
-              onPressed: onSearchPressed,
-            ),
-          ],
+              const SizedBox(height: AppTokens.spaceXs),
+              Text(
+                'Tap a quick item above, scan a barcode, or search your catalog.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTokens.spaceLg),
+              SizedBox(
+                height: AppTokens.minTouchTarget,
+                child: OutlinedButton.icon(
+                  key: const ValueKey<String>('billing_empty_search_btn'),
+                  onPressed: onSearchPressed,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primaryBorder),
+                    backgroundColor: AppColors.surfaceMuted,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.spaceLg,
+                    ),
+                  ),
+                  icon: const Icon(Icons.search_rounded, size: 18),
+                  label: const Text('Search Catalog'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1015,77 +1391,129 @@ class _BillingBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    cart.isEmpty
-                        ? '0 items'
-                        : '${cart.lineCount} line${cart.lineCount == 1 ? '' : 's'}'
-                            '${cart.promoDiscountPaise > 0 ? ' • Offer -${PaiseFormatter.format(cart.promoDiscountPaise)}' : ''}'
-                            '${cart.hasNegativeStockWarning ? ' • Low stock warning' : ''}',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cart.hasNegativeStockWarning
-                          ? AppColors.warning
-                          : AppColors.textSecondary,
-                      fontWeight: cart.hasNegativeStockWarning
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+    final checkoutEnabled = onCheckout != null;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: const Border(
+          top: BorderSide(color: AppColors.borderSubtle),
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.screenMargin,
+            AppTokens.spaceMd,
+            AppTokens.screenMargin,
+            AppTokens.spaceMd,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      cart.isEmpty
+                          ? '0 items'
+                          : '${cart.lineCount} line${cart.lineCount == 1 ? '' : 's'}'
+                              '${cart.promoDiscountPaise > 0 ? ' • Offer -${PaiseFormatter.format(cart.promoDiscountPaise)}' : ''}'
+                              '${cart.hasNegativeStockWarning ? ' • Low stock warning' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cart.hasNegativeStockWarning
+                            ? AppColors.warning
+                            : AppColors.textSecondary,
+                        fontWeight: cart.hasNegativeStockWarning
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'TOTAL ${PaiseFormatter.format(cart.totalPaise)}',
-                    key: const ValueKey<String>('billing_total_text'),
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'TOTAL ${PaiseFormatter.format(cart.totalPaise)}',
+                        key: const ValueKey<String>('billing_total_text'),
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          fontSize: 20,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            if (ttsEnabled && !cart.isEmpty) ...[
-              const SizedBox(width: AppTokens.spaceXs),
-              Ink(
-                decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                  border: Border.all(color: AppColors.primaryBorder),
+                  ],
                 ),
-                child: IconButton(
-                  key: const ValueKey<String>('billing_tts_read_total_btn'),
-                  constraints: const BoxConstraints(
-                    minWidth: AppTokens.minTouchTarget,
-                    minHeight: AppTokens.minTouchTarget,
+              ),
+              if (ttsEnabled && !cart.isEmpty) ...<Widget>[
+                const SizedBox(width: AppTokens.spaceXs),
+                Material(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  child: IconButton(
+                    key: const ValueKey<String>('billing_tts_read_total_btn'),
+                    constraints: const BoxConstraints(
+                      minWidth: AppTokens.minTouchTarget,
+                      minHeight: AppTokens.minTouchTarget,
+                    ),
+                    icon: const Icon(
+                      Icons.volume_up_outlined,
+                      color: AppColors.primary,
+                    ),
+                    tooltip: 'Read bill total aloud',
+                    onPressed: onReadTotal,
                   ),
-                  icon: const Icon(
-                    Icons.volume_up_outlined,
-                    color: AppColors.primary,
+                ),
+              ],
+              const SizedBox(width: AppTokens.spaceSm),
+              SizedBox(
+                height: AppTokens.primaryCtaHeight - 2,
+                child: FilledButton.icon(
+                  key: const ValueKey<String>('billing_checkout_btn'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: checkoutEnabled
+                        ? AppColors.primary
+                        : const Color(0xFFB5C2B8),
+                    foregroundColor: AppColors.textOnAccent,
+                    minimumSize: const Size(136, AppTokens.minTouchTarget),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  tooltip: 'Read bill total aloud',
-                  onPressed: onReadTotal,
+                  onPressed: onCheckout,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                  iconAlignment: IconAlignment.end,
+                  label: Text(
+                    'CHECKOUT',
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.textOnAccent,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
                 ),
               ),
             ],
-            const SizedBox(width: AppTokens.spaceSm),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 136, maxWidth: 152),
-              child: CounterButton.primaryCta(
-                key: const ValueKey<String>('billing_checkout_btn'),
-                label: 'CHECKOUT',
-                icon: Icons.arrow_forward,
-                onPressed: onCheckout,
-              ),
-            ),
-          ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }

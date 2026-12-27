@@ -3,11 +3,9 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
-import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
@@ -48,12 +46,18 @@ class CustomerLedgerScreen extends ConsumerWidget {
 
   final int? customerId;
 
+  String _initial(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    return trimmed[0].toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final targetId = customerId;
     if (targetId == null || targetId <= 0) {
-      return const AppShell(
-        title: 'Customer Ledger',
+      return const Scaffold(
+        backgroundColor: AppColors.background,
         body: Center(child: Text('Customer reference is missing.')),
       );
     }
@@ -62,214 +66,507 @@ class CustomerLedgerScreen extends ConsumerWidget {
     final ledger = ledgerAsync.asData?.value;
     final shop = ref.watch(shopProfileProvider).asData?.value;
     final title = ledger != null ? ledger.customer.name : 'Customer #$targetId';
+    final textTheme = Theme.of(context).textTheme;
 
     if (ledgerAsync.isLoading && ledger == null) {
-      return AppShell(
-        title: title,
-        body: const Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.background,
+          elevation: 0,
+          shape: const Border(),
+          title: Text(title),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
     if (ledger == null) {
-      return AppShell(
-        title: title,
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.background,
+          elevation: 0,
+          shape: const Border(),
+          title: Text(title),
+        ),
         body: const Center(child: Text('Customer not found.')),
       );
     }
 
-    final textTheme = Theme.of(context).textTheme;
-
-    return AppShell(
-      title: title,
-      useScreenPadding: false,
-      actions: [
-        IconButton(
-          key: const ValueKey<String>('ledger_pin_toggle_btn'),
-          tooltip: ledger.customer.isPinned
-              ? 'Unpin from Checkout'
-              : 'Pin to Checkout',
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: Icon(
-            ledger.customer.isPinned
-                ? Icons.push_pin
-                : Icons.push_pin_outlined,
-            color: ledger.customer.isPinned
-                ? AppColors.primary
-                : AppColors.textSecondary,
-          ),
-          onPressed: () => unawaited(
-            ref.read(customerRepositoryProvider).setPinned(
-                  ledger.customer.id,
-                  isPinned: !ledger.customer.isPinned,
-                ),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: const Border(),
+        titleSpacing: 0,
+        title: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+            fontSize: 19,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(right: AppTokens.spaceSm),
-          child: CounterButton(
-            key: const ValueKey<String>('ledger_edit_customer_btn'),
-            label: 'Edit',
-            variant: CounterButtonVariant.tonal,
-            onPressed: () => unawaited(_editCustomer(context, ref, ledger)),
-          ),
-        ),
-      ],
-      bottomCta: CounterButton(
-        key: const ValueKey<String>('ledger_erase_pii_btn'),
-        label: ledger.isSettled
-            ? 'Erase Customer Details'
-            : 'Settle Balance to Erase Details',
-        icon: Icons.delete_outline,
-        variant: CounterButtonVariant.danger,
-        onPressed: ledger.isSettled
-            ? () => unawaited(_confirmEraseCustomer(context, ref, ledger))
-            : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppTokens.spaceMd),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-              border: Border.all(
-                color: AppColors.borderSubtle,
-                width: AppTokens.borderWidth,
-              ),
+        actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('ledger_pin_toggle_btn'),
+            tooltip: ledger.customer.isPinned
+                ? 'Unpin from Checkout'
+                : 'Pin to Checkout',
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Net Balance Due',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+            icon: Icon(
+              ledger.customer.isPinned
+                  ? Icons.push_pin_rounded
+                  : Icons.push_pin_outlined,
+              color: ledger.customer.isPinned
+                  ? AppColors.primary
+                  : AppColors.textSecondary,
+            ),
+            onPressed: () => unawaited(
+              ref.read(customerRepositoryProvider).setPinned(
+                    ledger.customer.id,
+                    isPinned: !ledger.customer.isPinned,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  PaiseFormatter.format(ledger.balancePaise),
-                  key: const ValueKey<String>('ledger_balance_text'),
-                  style: textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: ledger.isSettled
-                        ? AppColors.primary
-                        : AppColors.warning,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.spaceXs),
-                Wrap(
-                  spacing: AppTokens.spaceMd,
-                  runSpacing: AppTokens.spaceXs,
-                  children: [
-                    if (ledger.customer.phone != null &&
-                        ledger.customer.phone!.trim().isNotEmpty)
-                      Text(
-                        'Phone: ${ledger.customer.phone}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceSm),
+            child: Center(
+              child: Material(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                child: InkWell(
+                  key: const ValueKey<String>('ledger_edit_customer_btn'),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  onTap: () => unawaited(_editCustomer(context, ref, ledger)),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: 38,
+                      minWidth: AppTokens.minTouchTarget,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: AppColors.primary,
                         ),
-                      ),
-                    Text(
-                      ledger.customer.creditLimitPaise == null
-                          ? 'No credit limit'
-                          : 'Limit: ${PaiseFormatter.format(ledger.customer.creditLimitPaise!)}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppTokens.spaceMd),
-                Wrap(
-                  spacing: AppTokens.spaceSm,
-                  runSpacing: AppTokens.spaceSm,
-                  children: [
-                    CounterButton(
-                      key: const ValueKey<String>('ledger_receive_payment_btn'),
-                      label: 'Receive Payment',
-                      icon: Icons.payments_outlined,
-                      variant: CounterButtonVariant.primary,
-                      onPressed: () =>
-                          unawaited(_openRepaymentDialog(context, ref, ledger, shop)),
-                    ),
-                    CounterButton(
-                      key: const ValueKey<String>('ledger_share_slip_btn'),
-                      label: 'Share Slip / QR',
-                      icon: Icons.share_outlined,
-                      variant: CounterButtonVariant.secondary,
-                      onPressed: () =>
-                          unawaited(_openSlipDialog(context, ref, ledger, shop)),
-                    ),
-                    CounterButton(
-                      key: const ValueKey<String>('ledger_statement_pdf_btn'),
-                      label: 'Statement PDF',
-                      icon: Icons.picture_as_pdf_outlined,
-                      variant: CounterButtonVariant.secondary,
-                      onPressed: () => unawaited(
-                        _exportStatementPdf(context, ref, ledger, shop),
-                      ),
-                    ),
-                    if (ledger.balancePaise > 0)
-                      CounterButton(
-                        key: const ValueKey<String>('ledger_reminder_btn'),
-                        label: context.l10n.reminderSendBtn,
-                        icon: Icons.notifications_active_outlined,
-                        variant: CounterButtonVariant.tonal,
-                        onPressed: () => unawaited(
-                          showReminderPreviewSheet(
-                            context,
-                            customerName: ledger.customer.name,
-                            shopName: shop?.name ?? 'BillBench Shop',
-                            duePaise: ledger.balancePaise,
-                            initialLanguage: (shop?.language == 'hi')
-                                ? ReminderLanguage.hindi
-                                : ReminderLanguage.english,
-                            customerPhone: ledger.customer.phone,
-                            shopUpiId: shop?.upiId,
+                        const SizedBox(width: 5),
+                        Text(
+                          'Edit',
+                          style: textTheme.labelLarge?.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
                           ),
                         ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: AppTokens.cardGap),
-          Text(
-            'LEDGER ENTRIES (Append-Only)',
-            style: textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(
+            top: BorderSide(color: AppColors.borderSubtle),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.screenMargin),
+            child: SizedBox(
+              height: AppTokens.minTouchTarget + 2,
+              child: FilledButton.icon(
+                key: const ValueKey<String>('ledger_erase_pii_btn'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: ledger.isSettled
+                      ? AppColors.danger
+                      : AppColors.surfaceMuted,
+                  foregroundColor: ledger.isSettled
+                      ? AppColors.textOnAccent
+                      : AppColors.textSecondary,
+                  disabledBackgroundColor: AppColors.surfaceMuted,
+                  disabledForegroundColor: AppColors.textSecondary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                ),
+                onPressed: ledger.isSettled
+                    ? () => unawaited(
+                          _confirmEraseCustomer(context, ref, ledger),
+                        )
+                    : null,
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                label: Text(
+                  ledger.isSettled
+                      ? 'Erase Customer Details'
+                      : 'Settle Balance to Erase Details',
+                  style: textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: ledger.isSettled
+                        ? AppColors.textOnAccent
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: AppTokens.spaceSm),
-          if (ledger.entries.isEmpty)
+        ),
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.screenMargin,
+            AppTokens.spaceSm,
+            AppTokens.screenMargin,
+            AppTokens.spaceXl,
+          ),
+          children: <Widget>[
+            // Customer summary card.
             Container(
               padding: const EdgeInsets.all(AppTokens.spaceLg),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                borderRadius: BorderRadius.circular(AppTokens.radiusLg),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: Text(
-                'No credit bills or repayments yet.',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.cream,
+                        ),
+                        child: Text(
+                          _initial(ledger.customer.name),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.spaceMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              ledger.customer.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Wrap(
+                              spacing: AppTokens.spaceSm,
+                              runSpacing: 2,
+                              children: <Widget>[
+                                if (ledger.customer.phone != null &&
+                                    ledger.customer.phone!.trim().isNotEmpty)
+                                  Text(
+                                    ledger.customer.phone!,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                Text(
+                                  ledger.customer.creditLimitPaise == null
+                                      ? 'No credit limit'
+                                      : 'Limit: ${PaiseFormatter.format(ledger.customer.creditLimitPaise!)}',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppTokens.spaceMd,
+                            vertical: AppTokens.spaceSm + 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ledger.isSettled
+                                ? AppColors.successSoft
+                                : AppColors.dangerSoft,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusMd),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Net Balance Due',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.bodyText,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  PaiseFormatter.format(ledger.balancePaise),
+                                  key: const ValueKey<String>(
+                                    'ledger_balance_text',
+                                  ),
+                                  style: textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 22,
+                                    color: ledger.isSettled
+                                        ? AppColors.success
+                                        : AppColors.danger,
+                                    fontFeatures: const <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                          border: Border.all(color: AppColors.borderSubtle),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(
+                              Icons.bar_chart_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${ledger.entries.length} Entr${ledger.entries.length == 1 ? 'y' : 'ies'}',
+                              style: textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            )
-          else
-            for (var i = 0; i < ledger.entries.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppTokens.spaceSm),
-              _LedgerEntryCard(detail: ledger.entries[i]),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            // Primary & secondary actions.
+            SizedBox(
+              height: AppTokens.minTouchTarget + 2,
+              child: FilledButton.icon(
+                key: const ValueKey<String>('ledger_receive_payment_btn'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.textOnAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                ),
+                onPressed: () => unawaited(
+                  _openRepaymentDialog(context, ref, ledger, shop),
+                ),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 19,
+                ),
+                label: Text(
+                  'Receive Payment',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppColors.textOnAccent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey<String>('ledger_share_slip_btn'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.borderSubtle),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                        ),
+                      ),
+                      onPressed: () => unawaited(
+                        _openSlipDialog(context, ref, ledger, shop),
+                      ),
+                      icon: const Icon(Icons.share_outlined, size: 17),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Share Slip / QR'),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey<String>('ledger_statement_pdf_btn'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.borderSubtle),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                        ),
+                      ),
+                      onPressed: () => unawaited(
+                        _exportStatementPdf(context, ref, ledger, shop),
+                      ),
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Statement PDF'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (ledger.balancePaise > 0) ...<Widget>[
+              const SizedBox(height: AppTokens.spaceSm),
+              SizedBox(
+                height: AppTokens.minTouchTarget,
+                child: FilledButton.icon(
+                  key: const ValueKey<String>('ledger_reminder_btn'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.cream,
+                    foregroundColor: AppColors.primary,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      side: const BorderSide(color: AppColors.primaryBorder),
+                    ),
+                  ),
+                  onPressed: () => unawaited(
+                    showReminderPreviewSheet(
+                      context,
+                      customerName: ledger.customer.name,
+                      shopName: shop?.name ?? 'BillBench Shop',
+                      duePaise: ledger.balancePaise,
+                      initialLanguage: (shop?.language == 'hi')
+                          ? ReminderLanguage.hindi
+                          : ReminderLanguage.english,
+                      customerPhone: ledger.customer.phone,
+                      shopUpiId: shop?.upiId,
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.notifications_active_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    context.l10n.reminderSendBtn,
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ],
-        ],
+            const SizedBox(height: AppTokens.spaceLg),
+            Text(
+              'Ledger Entries (Append-Only)',
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            if (ledger.entries.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(AppTokens.spaceLg),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+                child: Text(
+                  'No credit bills or repayments yet.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else
+              for (var i = 0; i < ledger.entries.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(height: AppTokens.spaceSm),
+                _LedgerEntryCard(detail: ledger.entries[i]),
+              ],
+          ],
+        ),
       ),
     );
   }
@@ -293,10 +590,14 @@ class CustomerLedgerScreen extends ConsumerWidget {
     ShopProfile? shop,
   ) async {
     final now = ref.read(appClockProvider).now();
-    final choice = await showModalBottomSheet<({DateTime? start, DateTime? end})>(
+    final choice =
+        await showModalBottomSheet<({DateTime? start, DateTime? end})>(
       context: context,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (BuildContext sheetContext) {
         return SafeArea(
           child: Padding(
@@ -307,32 +608,34 @@ class CustomerLedgerScreen extends ConsumerWidget {
               children: <Widget>[
                 Text(
                   'Export Statement PDF',
-                  style: Theme.of(sheetContext)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
-                ListTile(
+                _PdfOptionTile(
                   key: const ValueKey<String>('statement_pdf_all_btn'),
-                  leading: const Icon(Icons.all_inclusive),
-                  title: const Text('All Transactions'),
+                  icon: Icons.all_inclusive,
+                  title: 'All Transactions',
                   onTap: () => Navigator.of(sheetContext)
                       .pop((start: null, end: null)),
                 ),
-                ListTile(
+                const SizedBox(height: AppTokens.spaceXs),
+                _PdfOptionTile(
                   key: const ValueKey<String>('statement_pdf_30d_btn'),
-                  leading: const Icon(Icons.date_range_outlined),
-                  title: const Text('Last 30 Days'),
+                  icon: Icons.date_range_outlined,
+                  title: 'Last 30 Days',
                   onTap: () => Navigator.of(sheetContext).pop((
                     start: DateTime(now.year, now.month, now.day - 29),
                     end: now,
                   )),
                 ),
-                ListTile(
+                const SizedBox(height: AppTokens.spaceXs),
+                _PdfOptionTile(
                   key: const ValueKey<String>('statement_pdf_custom_btn'),
-                  leading: const Icon(Icons.calendar_month_outlined),
-                  title: const Text('Pick Date Range'),
+                  icon: Icons.calendar_month_outlined,
+                  title: 'Pick Date Range',
                   onTap: () async {
                     final picked = await showDateRangePicker(
                       context: sheetContext,
@@ -432,12 +735,15 @@ class CustomerLedgerScreen extends ConsumerWidget {
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           key: const ValueKey<String>('erase_customer_dialog'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: const Text('Erase Customer Details?'),
           content: Text(
             'Removes personal name, phone, and credit limit for ${ledger.customer.name}. '
             'Settled accounting history stays intact.',
           ),
-          actions: [
+          actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
@@ -467,6 +773,46 @@ class CustomerLedgerScreen extends ConsumerWidget {
         SnackBar(content: Text(error.message)),
       );
     }
+  }
+}
+
+class _PdfOptionTile extends StatelessWidget {
+  const _PdfOptionTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+      child: ListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          side: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        leading: Icon(icon, color: AppColors.primary),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: AppColors.primary,
+          ),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: AppColors.primary,
+        ),
+        onTap: onTap,
+      ),
+    );
   }
 }
 
@@ -529,14 +875,16 @@ class _LedgerEntryCard extends ConsumerWidget {
             (detail.paymentMethod != null && noteText != defaultRepaymentNote));
 
     final sign = isPositive ? '+' : '-';
-    final amountLabel = '$sign${PaiseFormatter.format(entry.amountPaise.abs())}';
+    final amountLabel =
+        '$sign${PaiseFormatter.format(entry.amountPaise.abs())}';
+    final accentColor = isPositive ? AppColors.secondary : AppColors.danger;
 
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
       child: InkWell(
         key: ValueKey<String>('ledger_entry_card_${entry.id}'),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         onTap: canOpenBill
             ? () => unawaited(
                   AppRouter.goToBillDetail(
@@ -545,119 +893,138 @@ class _LedgerEntryCard extends ConsumerWidget {
                   ),
                 )
             : null,
-        child: Container(
-          padding: const EdgeInsets.all(AppTokens.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            border: Border.all(
-              color: AppColors.borderSubtle,
-              width: AppTokens.borderWidth,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  Text(
-                    amountLabel,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: isPositive ? AppColors.warning : AppColors.primary,
-                    ),
-                  ),
-                  if (canOpenBill) ...[
-                    const SizedBox(width: AppTokens.spaceXs),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
-                ],
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: accentColor, width: 4),
+                top: const BorderSide(color: AppColors.borderSubtle),
+                right: const BorderSide(color: AppColors.borderSubtle),
+                bottom: const BorderSide(color: AppColors.borderSubtle),
               ),
-              if (detail.billItems.isNotEmpty) ...[
-                const SizedBox(height: AppTokens.spaceXs),
-                for (final item in detail.billItems)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      '• ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) — ${PaiseFormatter.format(item.lineTotalPaise)}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-              ],
-              if (showNote) ...[
-                const SizedBox(height: AppTokens.spaceXs),
+            ),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 2),
-                      child: Icon(
-                        Icons.sticky_note_2_outlined,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
+                  children: <Widget>[
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 14,
+                      color: AppColors.primary,
                     ),
-                    const SizedBox(width: AppTokens.spaceXs),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        noteText,
-                        key: ValueKey<String>('ledger_entry_note_${entry.id}'),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          fontSize: 13.5,
                         ),
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    Text(
+                      amountLabel,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: isPositive ? AppColors.primary : AppColors.danger,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
-              const SizedBox(height: AppTokens.spaceXs),
-              Wrap(
-                spacing: AppTokens.spaceSm,
-                runSpacing: AppTokens.spaceXs,
-                children: [
-                  if (canOpenBill)
-                    TextButton.icon(
-                      key: ValueKey<String>('ledger_view_bill_btn_${entry.id}'),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: () => unawaited(
-                        AppRouter.goToBillDetail(
-                          context,
-                          args: BillDetailArgs(billId: entry.billId!),
+                if (detail.billItems.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 6),
+                  for (final item in detail.billItems)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '• ${item.nameSnapshot} (${QuantityFormatter.format(item.qty, item.unit)}) — ${PaiseFormatter.format(item.lineTotalPaise)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5,
                         ),
                       ),
-                      icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                      label: const Text('View Bill'),
                     ),
-                  TextButton.icon(
-                    key: ValueKey<String>('ledger_edit_note_btn_${entry.id}'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                    ),
-                    onPressed: () => unawaited(_editNote(context, ref)),
-                    icon: const Icon(Icons.edit_note_outlined, size: 18),
-                    label: Text(noteText.isEmpty ? 'Add Note' : 'Edit Note'),
+                ],
+                if (showNote) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Padding(
+                        padding: EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.sticky_note_2_outlined,
+                          size: 15,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          noteText,
+                          key: ValueKey<String>(
+                            'ledger_entry_note_${entry.id}',
+                          ),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
+                const SizedBox(height: 2),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceXs,
+                  children: <Widget>[
+                    if (canOpenBill)
+                      TextButton.icon(
+                        key: ValueKey<String>(
+                          'ledger_view_bill_btn_${entry.id}',
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          minimumSize: const Size(48, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: () => unawaited(
+                          AppRouter.goToBillDetail(
+                            context,
+                            args: BillDetailArgs(billId: entry.billId!),
+                          ),
+                        ),
+                        icon: const Icon(Icons.receipt_long_outlined, size: 17),
+                        label: const Text('View Bill'),
+                      ),
+                    TextButton.icon(
+                      key: ValueKey<String>(
+                        'ledger_edit_note_btn_${entry.id}',
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        minimumSize: const Size(48, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: () => unawaited(_editNote(context, ref)),
+                      icon: const Icon(Icons.edit_note_outlined, size: 18),
+                      label: Text(noteText.isEmpty ? 'Add Note' : 'Edit Note'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -689,7 +1056,12 @@ class _EntryNoteDialogState extends State<_EntryNoteDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const ValueKey<String>('entry_note_dialog'),
-      title: const Text('Dispute-Proof Entry Note'),
+      backgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Text(
+        'Dispute-Proof Entry Note',
+        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+      ),
       content: TextField(
         key: const ValueKey<String>('entry_note_input'),
         controller: _noteController,
@@ -701,13 +1073,17 @@ class _EntryNoteDialogState extends State<_EntryNoteDialog> {
           hintText: 'e.g. Picked up by son Rajesh / Paid via GPay',
         ),
       ),
-      actions: [
+      actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        TextButton(
+        FilledButton(
           key: const ValueKey<String>('entry_note_save_btn'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.textOnAccent,
+          ),
           onPressed: () => Navigator.of(context).pop(_noteController.text),
           child: const Text('Save Note'),
         ),
@@ -764,7 +1140,8 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
       final upiId = widget.shopUpiId?.trim() ?? '';
       if (upiId.isEmpty) {
         setState(() {
-          _error = 'Add your shop UPI ID in Settings before taking UPI payments.';
+          _error =
+              'Add your shop UPI ID in Settings before taking UPI payments.';
         });
         return;
       }
@@ -805,16 +1182,25 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const ValueKey<String>('repayment_dialog'),
-      title: Text('Receive Payment — ${widget.customerName}'),
+      backgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Receive Payment — ${widget.customerName}',
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Wrap(
               spacing: AppTokens.spaceSm,
               runSpacing: AppTokens.spaceSm,
-              children: [
+              children: <Widget>[
                 ChoiceChip(
                   key: const ValueKey<String>('repayment_method_cash'),
                   label: const Text('Cash'),
@@ -836,8 +1222,13 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
                 if (widget.currentDuePaise > 0)
                   ActionChip(
                     key: const ValueKey<String>('repayment_full_due_btn'),
+                    backgroundColor: AppColors.cream,
                     label: Text(
                       'Full Due (${PaiseFormatter.format(widget.currentDuePaise)})',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     onPressed: () {
                       _amountController.text =
@@ -854,7 +1245,8 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
               key: const ValueKey<String>('repayment_amount_input'),
               controller: _amountController,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: 'Amount Received (₹)',
                 errorText: _error,
@@ -873,13 +1265,17 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
           ],
         ),
       ),
-      actions: [
+      actions: <Widget>[
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
           child: const Text('Cancel'),
         ),
-        TextButton(
+        FilledButton(
           key: const ValueKey<String>('repayment_confirm_btn'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.textOnAccent,
+          ),
           onPressed: _busy ? null : () => unawaited(_submit()),
           child: const Text('Record Payment'),
         ),
@@ -912,15 +1308,34 @@ class _ItemizedSlipDialog extends StatelessWidget {
 
     return AlertDialog(
       key: const ValueKey<String>('itemized_slip_dialog'),
-      title: Text('Khata Slip — $customerName'),
-      content: SingleChildScrollView(
-        child: SelectableText(
-          slipText,
-          key: const ValueKey<String>('itemized_slip_text'),
-          style: Theme.of(context).textTheme.bodyMedium,
+      backgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Khata Slip — $customerName',
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
         ),
       ),
-      actions: [
+      content: Container(
+        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        child: SingleChildScrollView(
+          child: SelectableText(
+            slipText,
+            key: const ValueKey<String>('itemized_slip_text'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.bodyText,
+                ),
+          ),
+        ),
+      ),
+      actions: <Widget>[
         if (canShowUpiQr)
           TextButton(
             key: const ValueKey<String>('ledger_show_reminder_qr_btn'),
@@ -939,8 +1354,12 @@ class _ItemizedSlipDialog extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Close'),
         ),
-        TextButton(
+        FilledButton(
           key: const ValueKey<String>('ledger_share_text_btn'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.textOnAccent,
+          ),
           onPressed: () => unawaited(onShare()),
           child: const Text('Share'),
         ),

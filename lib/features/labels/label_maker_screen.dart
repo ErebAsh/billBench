@@ -125,31 +125,53 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
         return AppShell(
           title: 'Label Maker',
           actions: <Widget>[
-            TextButton.icon(
+            IconButton(
               key: const ValueKey<String>('label_open_designer_btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(
-                  AppTokens.minTouchTarget,
-                  AppTokens.minTouchTarget,
-                ),
+              tooltip: 'Design',
+              constraints: const BoxConstraints(
+                minWidth: AppTokens.minTouchTarget,
+                minHeight: AppTokens.minTouchTarget,
               ),
               onPressed: () => unawaited(AppRouter.goToLabelDesigner(context)),
-              icon: const Icon(Icons.design_services_outlined, size: 18),
-              label: const Text('Design'),
+              icon: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+                child: const Icon(
+                  Icons.design_services_outlined,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.only(right: AppTokens.spaceSm),
-              child: TextButton.icon(
+              padding: const EdgeInsets.only(right: AppTokens.spaceXs),
+              child: IconButton(
                 key: const ValueKey<String>('label_open_scale_btn'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(
-                    AppTokens.minTouchTarget,
-                    AppTokens.minTouchTarget,
-                  ),
+                tooltip: 'Scale',
+                constraints: const BoxConstraints(
+                  minWidth: AppTokens.minTouchTarget,
+                  minHeight: AppTokens.minTouchTarget,
                 ),
                 onPressed: () => unawaited(AppRouter.goToScaleLabels(context)),
-                icon: const Icon(Icons.scale_outlined, size: 18),
-                label: const Text('Scale'),
+                icon: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: const Icon(
+                    Icons.scale_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
             ),
           ],
@@ -502,68 +524,108 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
   Widget _buildCopyStepper() {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceMd,
-        vertical: AppTokens.spaceSm,
+        horizontal: AppTokens.spaceMd + 2,
+        vertical: AppTokens.spaceSm + 2,
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         border: Border.all(
           color: AppColors.borderSubtle,
           width: AppTokens.borderWidth,
         ),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+            ),
+            child: const Icon(
+              Icons.copy_all_outlined,
+              size: 19,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: AppTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Copies', style: Theme.of(context).textTheme.titleMedium),
+              children: <Widget>[
+                Text(
+                  'Copies',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                ),
                 Text(
                   'Creates $_copyCount unique SL codes',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                 ),
               ],
             ),
           ),
-          IconButton(
-            key: const ValueKey<String>('label_copies_dec_btn'),
-            tooltip: 'Decrease copies',
-            constraints: const BoxConstraints(
-              minWidth: AppTokens.minTouchTarget,
-              minHeight: AppTokens.minTouchTarget,
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              border: Border.all(color: AppColors.borderSubtle),
             ),
-            icon: const Icon(Icons.remove),
-            onPressed: _copyCount > minCopies
-                ? () => setState(() {
-                      _copyCount -= 1;
-                      _generatedBatch = const <LabelRow>[];
-                    })
-                : null,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceSm),
-            child: Text(
-              '$_copyCount',
-              key: const ValueKey<String>('label_copies_count'),
-              style: Theme.of(context).textTheme.titleLarge,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconButton(
+                  key: const ValueKey<String>('label_copies_dec_btn'),
+                  tooltip: 'Decrease copies',
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: const Icon(Icons.remove_rounded, size: 20),
+                  onPressed: _copyCount > minCopies
+                      ? () => setState(() {
+                            _copyCount -= 1;
+                            _generatedBatch = const <LabelRow>[];
+                          })
+                      : null,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    '$_copyCount',
+                    key: const ValueKey<String>('label_copies_count'),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('label_copies_inc_btn'),
+                  tooltip: 'Increase copies',
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  onPressed: _copyCount < maxCopies
+                      ? () => setState(() {
+                            _copyCount += 1;
+                            _generatedBatch = const <LabelRow>[];
+                          })
+                      : null,
+                ),
+              ],
             ),
-          ),
-          IconButton(
-            key: const ValueKey<String>('label_copies_inc_btn'),
-            tooltip: 'Increase copies',
-            constraints: const BoxConstraints(
-              minWidth: AppTokens.minTouchTarget,
-              minHeight: AppTokens.minTouchTarget,
-            ),
-            icon: const Icon(Icons.add),
-            onPressed: _copyCount < maxCopies
-                ? () => setState(() {
-                      _copyCount += 1;
-                      _generatedBatch = const <LabelRow>[];
-                    })
-                : null,
           ),
         ],
       ),
@@ -850,39 +912,45 @@ class _ModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final background = !enabled
         ? AppColors.surfaceMuted
-        : (selected ? AppColors.primarySoft : AppColors.surface);
+        : (selected ? AppColors.primary : AppColors.surface);
     final borderColor = !enabled
         ? AppColors.borderSubtle
-        : (selected ? AppColors.primary : AppColors.border);
+        : (selected ? AppColors.primary : AppColors.borderSubtle);
     final foreground = !enabled
         ? AppColors.textSecondary
-        : (selected ? AppColors.primary : AppColors.textPrimary);
+        : (selected ? AppColors.textOnAccent : AppColors.primary);
 
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        side: BorderSide(color: borderColor, width: AppTokens.borderWidth),
+    return AnimatedContainer(
+      duration: AppTokens.motionFast,
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        border: Border.all(color: borderColor, width: AppTokens.borderWidth),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceSm),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: foreground,
-                      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceSm),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
                 ),
               ),
             ),

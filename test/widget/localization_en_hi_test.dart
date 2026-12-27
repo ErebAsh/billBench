@@ -104,7 +104,7 @@ void main() {
 
         // Starts in English
         expect(find.text('Today Sale'), findsOneWidget);
-        expect(find.text('New Bill'), findsOneWidget);
+        expect(find.text('Start a New Bill'), findsOneWidget);
 
         // Open Settings and tap हिन्दी -> live switches locale immediately + persists DB
         await tester.tap(
@@ -128,7 +128,7 @@ void main() {
         expect(find.text('आज की बिक्री'), findsOneWidget);
         expect(find.text('कुल बकाया'), findsOneWidget);
         expect(find.text('कम स्टॉक'), findsOneWidget);
-        expect(find.text('नया बिल'), findsOneWidget);
+        expect(find.text('नया बिल शुरू करें'), findsOneWidget);
         expect(find.text('उत्पाद'), findsOneWidget);
 
         // Open Reports -> PinGateView renders in Hindi, then unlocks to Hindi ReportsScreen

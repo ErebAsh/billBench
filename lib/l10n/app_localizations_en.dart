@@ -25,10 +25,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLowStock => 'Low Stock';
 
   @override
-  String get homeNewBill => 'New Bill';
+  String get homeNewBill => 'Start a New Bill';
 
   @override
-  String get homeNewBillSub => 'Scan / Voice';
+  String get homeNewBillSub => 'Quick billing with scan or voice';
 
   @override
   String get homeLabels => 'Labels';
