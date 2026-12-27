@@ -14,6 +14,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/price_tier_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/billing/continuous_voice_bar.dart';
 import 'package:billbench/features/billing/icon_mode_billing_view.dart';
 import 'package:billbench/features/billing/quick_items_bar.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
@@ -60,6 +61,7 @@ class BillingScreen extends ConsumerStatefulWidget {
 
 class _BillingScreenState extends ConsumerState<BillingScreen> {
   late bool _scannerExpanded;
+  bool _handsFreeExpanded = false;
   String? _bannerMessage;
   bool _bannerIsError = false;
   String? _unknownBarcode;
@@ -136,6 +138,23 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             onPressed: () => unawaited(_promptPinAndOpenDrawer(context)),
             icon: const Icon(Icons.point_of_sale_outlined),
           ),
+        IconButton(
+          key: const ValueKey<String>('billing_handsfree_btn'),
+          tooltip: _handsFreeExpanded
+              ? 'Hide Hands-Free VAD'
+              : 'Hands-Free VAD Voice',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          color: _handsFreeExpanded ? AppColors.primary : null,
+          onPressed: () {
+            setState(() {
+              _handsFreeExpanded = !_handsFreeExpanded;
+            });
+          },
+          icon: const Icon(Icons.record_voice_over_outlined),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: TextButton.icon(
@@ -197,6 +216,14 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             onMicPressed: _handleMicPressed,
             onSearchPressed: () => unawaited(_openSearch()),
           ),
+          if (_handsFreeExpanded)
+            ContinuousVoiceBar(
+              onCloseRequested: () {
+                setState(() {
+                  _handsFreeExpanded = false;
+                });
+              },
+            ),
           if (!hidBatch.isEmpty)
             BatchScanBanner(
               totalScans: hidBatch.totalScans,
