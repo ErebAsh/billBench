@@ -6,13 +6,18 @@ import 'dart:convert';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/logging/pii_scrubber.dart';
 
-/// Product areas tracked during the extended V2.0 shop pilot (`Phase 99`).
+/// Product areas tracked during V2.0 and V3.0 shop pilots (`Phase 99`, `Phase 149`).
 enum PilotArea {
   sqlcipherMigration,
   thermalPrintQueue,
   khataReminders,
   voiceBilling,
   lowRamPerformance,
+  lanMultiCounterSync,
+  bleScaleWeighing,
+  continuousVoiceBilling,
+  rbacAndApprovals,
+  accessibilityAaa,
   other,
 }
 
@@ -42,6 +47,15 @@ class PilotTelemetrySample {
     this.thermalPrintSuccessCount = 0,
     this.thermalPrintFallbackCount = 0,
     this.whatsappReminderCount = 0,
+    this.counterCount = 1,
+    this.lanSyncEventsCount = 0,
+    this.lanSyncConflictCount = 0,
+    this.lanSyncMaxLagMs = 0,
+    this.bleScaleReadingsCount = 0,
+    this.bleScaleReconnectsCount = 0,
+    this.continuousVoiceItemsCount = 0,
+    this.continuousVoiceCorrectionsCount = 0,
+    this.schemaVersion = 3,
     String? notes,
     Iterable<String> knownSensitiveValues = const <String>[],
   })  : assert(ramMb >= 256),
@@ -50,6 +64,14 @@ class PilotTelemetrySample {
         assert(thermalPrintSuccessCount >= 0),
         assert(thermalPrintFallbackCount >= 0),
         assert(whatsappReminderCount >= 0),
+        assert(counterCount >= 1),
+        assert(lanSyncEventsCount >= 0),
+        assert(lanSyncConflictCount >= 0),
+        assert(lanSyncMaxLagMs >= 0),
+        assert(bleScaleReadingsCount >= 0),
+        assert(bleScaleReconnectsCount >= 0),
+        assert(continuousVoiceItemsCount >= 0),
+        assert(continuousVoiceCorrectionsCount >= 0),
         notes = notes == null || notes.trim().isEmpty
             ? null
             : PiiScrubber.scrub(
@@ -70,6 +92,17 @@ class PilotTelemetrySample {
       thermalPrintFallbackCount:
           (json['thermalPrintFallbackCount'] as int?) ?? 0,
       whatsappReminderCount: (json['whatsappReminderCount'] as int?) ?? 0,
+      counterCount: (json['counterCount'] as int?) ?? 1,
+      lanSyncEventsCount: (json['lanSyncEventsCount'] as int?) ?? 0,
+      lanSyncConflictCount: (json['lanSyncConflictCount'] as int?) ?? 0,
+      lanSyncMaxLagMs: (json['lanSyncMaxLagMs'] as int?) ?? 0,
+      bleScaleReadingsCount: (json['bleScaleReadingsCount'] as int?) ?? 0,
+      bleScaleReconnectsCount: (json['bleScaleReconnectsCount'] as int?) ?? 0,
+      continuousVoiceItemsCount:
+          (json['continuousVoiceItemsCount'] as int?) ?? 0,
+      continuousVoiceCorrectionsCount:
+          (json['continuousVoiceCorrectionsCount'] as int?) ?? 0,
+      schemaVersion: (json['schemaVersion'] as int?) ?? 3,
       notes: json['notes'] as String?,
     );
   }
@@ -83,6 +116,15 @@ class PilotTelemetrySample {
   final int thermalPrintSuccessCount;
   final int thermalPrintFallbackCount;
   final int whatsappReminderCount;
+  final int counterCount;
+  final int lanSyncEventsCount;
+  final int lanSyncConflictCount;
+  final int lanSyncMaxLagMs;
+  final int bleScaleReadingsCount;
+  final int bleScaleReconnectsCount;
+  final int continuousVoiceItemsCount;
+  final int continuousVoiceCorrectionsCount;
+  final int schemaVersion;
   final String? notes;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -95,6 +137,15 @@ class PilotTelemetrySample {
         'thermalPrintSuccessCount': thermalPrintSuccessCount,
         'thermalPrintFallbackCount': thermalPrintFallbackCount,
         'whatsappReminderCount': whatsappReminderCount,
+        'counterCount': counterCount,
+        'lanSyncEventsCount': lanSyncEventsCount,
+        'lanSyncConflictCount': lanSyncConflictCount,
+        'lanSyncMaxLagMs': lanSyncMaxLagMs,
+        'bleScaleReadingsCount': bleScaleReadingsCount,
+        'bleScaleReconnectsCount': bleScaleReconnectsCount,
+        'continuousVoiceItemsCount': continuousVoiceItemsCount,
+        'continuousVoiceCorrectionsCount': continuousVoiceCorrectionsCount,
+        'schemaVersion': schemaVersion,
         if (notes != null) 'notes': notes,
       };
 }
@@ -245,10 +296,68 @@ class PilotTelemetryReport {
         (int sum, PilotTelemetrySample s) => sum + s.whatsappReminderCount,
       );
 
-  /// Release gate: requires at least one verified pilot sample, 100% SQLCipher
+  int get multiCounterShopCount =>
+      samples.where((PilotTelemetrySample s) => s.counterCount >= 2).length;
+
+  int get totalLanSyncEvents => samples.fold<int>(
+        0,
+        (int sum, PilotTelemetrySample s) => sum + s.lanSyncEventsCount,
+      );
+
+  int get totalLanSyncConflicts => samples.fold<int>(
+        0,
+        (int sum, PilotTelemetrySample s) => sum + s.lanSyncConflictCount,
+      );
+
+  int get maxLanSyncLagMs => samples.fold<int>(
+        0,
+        (int maxLag, PilotTelemetrySample s) =>
+            s.lanSyncMaxLagMs > maxLag ? s.lanSyncMaxLagMs : maxLag,
+      );
+
+  int get totalBleScaleReadings => samples.fold<int>(
+        0,
+        (int sum, PilotTelemetrySample s) => sum + s.bleScaleReadingsCount,
+      );
+
+  int get totalContinuousVoiceItems => samples.fold<int>(
+        0,
+        (int sum, PilotTelemetrySample s) =>
+            sum + s.continuousVoiceItemsCount,
+      );
+
+  int get totalContinuousVoiceCorrections => samples.fold<int>(
+        0,
+        (int sum, PilotTelemetrySample s) =>
+            sum + s.continuousVoiceCorrectionsCount,
+      );
+
+  /// Integer first-pass voice recognition accuracy in basis points (`0..10000`).
+  int get voiceFirstPassAccuracyBps {
+    final total = totalContinuousVoiceItems;
+    if (total <= 0) return 10000;
+    final clean = (total - totalContinuousVoiceCorrections).clamp(0, total);
+    return (clean * 10000) ~/ total;
+  }
+
+  /// V2.0 Release gate: requires at least one verified pilot sample, 100% SQLCipher
   /// migration integrity across samples, and zero open Critical/High issues.
   bool get isReleaseCandidateReady =>
       sampleCount > 0 && allMigrationsPassed && openCriticalOrHighCount == 0;
+
+  /// V3.0 Multi-Store Pilot gate (`Phase 149`): requires `>= 10` pilot shops,
+  /// multi-counter LAN sync coverage, BLE weighing scale activity, continuous voice
+  /// billing telemetry (`>= 90%` first-pass), 100% migration integrity, and
+  /// `0` open Critical/High blockers.
+  bool get isV3MultiStorePilotReady =>
+      sampleCount >= 10 &&
+      multiCounterShopCount >= 1 &&
+      totalLanSyncEvents > 0 &&
+      totalBleScaleReadings > 0 &&
+      totalContinuousVoiceItems > 0 &&
+      voiceFirstPassAccuracyBps >= 9000 &&
+      allMigrationsPassed &&
+      openCriticalOrHighCount == 0;
 
   String toJsonString() => jsonEncode(<String, dynamic>{
         'releaseCandidateVersion': releaseCandidateVersion,
@@ -266,8 +375,19 @@ class PilotTelemetryReport {
         '- Thermal Prints / A4 Fallbacks: $totalPrintSuccesses / $totalPrintFallbacks',
       )
       ..writeln('- WhatsApp Khata Reminders Sent: $totalWhatsappReminders')
+      ..writeln('- Multi-Counter Shops (>=2 counters): $multiCounterShopCount')
+      ..writeln(
+        '- LAN Sync Events / Conflicts / Max Lag: '
+        '$totalLanSyncEvents / $totalLanSyncConflicts / ${maxLanSyncLagMs}ms',
+      )
+      ..writeln('- BLE Scale Weighed Items: $totalBleScaleReadings')
+      ..writeln(
+        '- Continuous Voice Items / First-Pass Accuracy: '
+        '$totalContinuousVoiceItems / ${(voiceFirstPassAccuracyBps / 100).toStringAsFixed(2)}%',
+      )
       ..writeln('- Open Critical/High Blockers: $openCriticalOrHighCount')
-      ..writeln('- GA Release Gate Ready: $isReleaseCandidateReady');
+      ..writeln('- GA Release Gate Ready: $isReleaseCandidateReady')
+      ..writeln('- V3.0 Multi-Store Pilot Ready: $isV3MultiStorePilotReady');
 
     if (issues.isNotEmpty) {
       buffer
