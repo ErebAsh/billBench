@@ -41,6 +41,7 @@ import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/settings/staff_management_screen.dart';
+import 'package:billbench/features/settings/sync_status_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,6 +80,7 @@ abstract final class AppRoutes {
   static const String printerSettings = '/settings/printer';
   static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
   static const String staffManagement = '/settings/staff';
+  static const String syncStatus = '/settings/sync-status';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -298,6 +300,9 @@ abstract final class AppRouter {
   static Future<T?> goToStaffManagement<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.staffManagement);
 
+  static Future<T?> goToSyncStatus<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.syncStatus);
+
   static Future<T?> goToCustomerMirror<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.customerMirror);
 
@@ -486,6 +491,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
       AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),
       AppRoutes.staffManagement => const StaffManagementScreen(),
+      AppRoutes.syncStatus => const SyncStatusScreen(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),

@@ -335,6 +335,15 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_sync_status_tile'),
+                leading: const Icon(Icons.sync_alt_outlined),
+                title: const Text('Multi-Counter Sync & Mesh'),
+                subtitle: const Text('Connected counters, outbox queue & backpressure'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToSyncStatus(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_backup_tile'),
                 leading: const Icon(Icons.lock_outline),
                 title: Text(l10n.settingsEncryptedBackup),
