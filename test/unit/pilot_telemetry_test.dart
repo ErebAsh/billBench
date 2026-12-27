@@ -120,4 +120,125 @@ void main() {
       },
     );
   });
+
+  group('Phase 149 Multi-Store V3.0 10-Shop Field Pilot & Telemetry', () {
+    List<PilotTelemetrySample> build10ShopSamples() => List<PilotTelemetrySample>.generate(
+          10,
+          (int index) {
+            final shopNum = (index + 1).toString().padLeft(2, '0');
+            return PilotTelemetrySample(
+              shopCode: 'SHOP-$shopNum',
+              deviceLabel: index.isEven
+                  ? 'Redmi A3 (3 GB RAM)'
+                  : 'Samsung Galaxy A05 (4 GB RAM)',
+              ramMb: index.isEven ? 3072 : 4096,
+              coldStartMs: 1120 + index * 35,
+              ftsQueryMs: 5 + (index % 4),
+              sqlcipherMigrationOk: true,
+              thermalPrintSuccessCount: 80 + index * 10,
+              thermalPrintFallbackCount: index % 3,
+              whatsappReminderCount: 15 + index * 2,
+              counterCount: index < 4 ? 3 : (index < 7 ? 2 : 1),
+              lanSyncEventsCount: index < 7 ? 420 + index * 55 : 0,
+              lanSyncConflictCount: index == 1 ? 2 : 0,
+              lanSyncMaxLagMs: index < 7 ? 140 + index * 15 : 0,
+              bleScaleReadingsCount: index % 2 == 0 ? 64 + index * 5 : 0,
+              bleScaleReconnectsCount: index == 4 ? 1 : 0,
+              continuousVoiceItemsCount: 110 + index * 8,
+              continuousVoiceCorrectionsCount: 2,
+              schemaVersion: 3,
+              notes:
+                  'Counter ${index + 1} rush-hour check with +91 9811223344 & manager@upi',
+              knownSensitiveValues: const <String>['Verma Kirana'],
+            );
+          },
+        );
+
+    test('validates 10-shop LAN sync, BLE scales, continuous voice, and zero blockers', () {
+      final samples = build10ShopSamples();
+      final criticalLanIssue = PilotFeedbackIssue(
+        id: 'V3-PILOT-101',
+        shopCode: 'SHOP-02',
+        area: PilotArea.lanMultiCounterSync,
+        severity: PilotSeverity.critical,
+        summary: 'Concurrent stock delta replay stall on TLS reconnect',
+      );
+      final bleHighIssue = PilotFeedbackIssue(
+        id: 'V3-PILOT-102',
+        shopCode: 'SHOP-05',
+        area: PilotArea.bleScaleWeighing,
+        severity: PilotSeverity.high,
+        summary: 'Tare drift when BLE weight scale reconnects mid-bill',
+      );
+      final minorVoiceNote = PilotFeedbackIssue(
+        id: 'V3-PILOT-103',
+        shopCode: 'SHOP-08',
+        area: PilotArea.continuousVoiceBilling,
+        severity: PilotSeverity.low,
+        summary: 'Shopkeeper added 3 local nicknames in VoiceVocabularyScreen',
+      );
+
+      final blocked = PilotTelemetryReport(
+        releaseCandidateVersion: '3.0.0-rc.1',
+        samples: samples,
+        issues: <PilotFeedbackIssue>[
+          criticalLanIssue,
+          bleHighIssue,
+          minorVoiceNote,
+        ],
+      );
+      expect(blocked.sampleCount, 10);
+      expect(blocked.multiCounterShopCount, 7);
+      expect(blocked.openCriticalOrHighCount, 2);
+      expect(blocked.isV3MultiStorePilotReady, isFalse);
+
+      final resolved = PilotTelemetryReport(
+        releaseCandidateVersion: '3.0.0-rc.1',
+        samples: samples,
+        issues: <PilotFeedbackIssue>[
+          criticalLanIssue.resolve(
+            'Resolved via HLC idempotent event deduplication & MeshTlsTransport backoff',
+          ),
+          bleHighIssue.resolve(
+            'Resolved via ScaleManager auto-zero stabilization guard',
+          ),
+          minorVoiceNote,
+        ],
+      );
+
+      expect(resolved.openCriticalOrHighCount, 0);
+      expect(resolved.isV3MultiStorePilotReady, isTrue);
+      expect(resolved.totalLanSyncEvents, greaterThan(3000));
+      expect(resolved.totalBleScaleReadings, greaterThan(350));
+      expect(resolved.totalContinuousVoiceItems, greaterThan(1000));
+      expect(resolved.voiceFirstPassAccuracyBps, greaterThanOrEqualTo(9600));
+      expect(resolved.maxLanSyncLagMs, lessThanOrEqualTo(300));
+
+      for (final s in resolved.samples) {
+        expect(s.notes, isNot(contains('9811223344')));
+        expect(s.notes, isNot(contains('manager@upi')));
+      }
+
+      final roundTripped = PilotTelemetryReport.fromJsonString(
+        resolved.toJsonString(),
+      );
+      expect(roundTripped.isV3MultiStorePilotReady, isTrue);
+      expect(roundTripped.multiCounterShopCount, 7);
+      expect(
+        roundTripped.toMarkdownReport(),
+        contains('V3.0 Multi-Store Pilot Ready: true'),
+      );
+    });
+
+    test('rejects V3 gate when fewer than 10 shops or missing BLE/voice coverage', () {
+      final partialReport = PilotTelemetryReport(
+        releaseCandidateVersion: '3.0.0-rc.1',
+        samples: build10ShopSamples().take(9).toList(growable: false),
+        issues: const <PilotFeedbackIssue>[],
+      );
+      expect(partialReport.sampleCount, 9);
+      expect(partialReport.isReleaseCandidateReady, isTrue);
+      expect(partialReport.isV3MultiStorePilotReady, isFalse);
+    });
+  });
 }

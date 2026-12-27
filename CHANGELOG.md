@@ -2,6 +2,15 @@
 
 All notable changes to **BillBench** are documented in this file.
 
+## [3.0.0-rc.1] — 2026-12-27 (Multi-Store Field Pilot — Phase 149)
+
+### Added & Hardened
+- **Multi-Counter Mesh Sync, RBAC & Approvals (Phases 101–110):** Added SQLite v3 RBAC roles (`Owner`, `Manager`, `Cashier`) with manager override & tamper-evident `AuditChainService`, LAN TLS 1.3 peer discovery & `Hlc`/outbox sync engine (`MeshTlsTransport`, `SnapshotBootstrap`, `PairCounterWizard`, `ConflictResolutionScreen`), split/merged carts, parked-cart holds, and shift handover drawer reconciliation.
+- **Hardware Peripherals & Customer Display (Phases 111–118):** Added BLE/USB weighing scale protocol (`ScaleManager`, `BleScaleClient`, `UsbScaleClient`), ESC/POS cash drawer + VFD pole display drivers, virtual hardware simulator & diagnostics screen, WebSocket Customer Mirror secondary display, and drag-and-drop thermal label designer.
+- **Full Accounting, GST Compliance & Ledger Integrity (Phases 119–135):** Added Purchase Orders / GRN / Vendor Payables, Expiry/Batch alerts, Loyalty/DPDP settlement flows, B2B/B2C tax invoices with HSN/SAC & GSTR-1/3B CSV exports, Cash/Bank Daybook, COGS P&L, FY Opening Balance Rollover, and a 1,000+ transaction zero-variance trial-balance invariant suite (`test/unit/trial_balance_test.dart`).
+- **Voice V3 Multi-Lingual NLU & Training (Phases 136–142):** Added hands-free streaming VAD (`VadStreamController`, `ContinuousVoiceBar`), 5-language NLU (`Hindi`, `Marathi`, `Tamil`, `Telugu`, `Hinglish`), Indic Soundex/Metaphone phonetic matcher (`PhoneticMatcher`), PIN-gated spoken Khata lookups, PCM noise suppressor (`AudioDenoiser`), `VoiceVocabularyScreen`, and 520-phrase `>= 96%` regression benchmark (`test/voice/voice_v3_benchmark_test.dart`).
+- **Extreme Scale, Accessibility & Chaos Hardening (Phases 143–149):** Added 100k-bill keyset pagination (`BillsArchiveScreen`), reusable background `IsolateWorkerPool`, WCAG AAA `7:1` contrast & TalkBack ordered traversal (`lib/app/accessibility_semantics.dart`), mid-transaction fault/WAL-corruption chaos suite (`test/integration/fault_injection_test.dart`), deterministic build/SBOM verifier (`tool/reproducible_build_check.dart`), V1→V2→V3 migration matrix (`test/database/migration_matrix_test.dart`), and 10-shop V3.0 multi-store field pilot telemetry gate (`PilotTelemetryReport.isV3MultiStorePilotReady`).
+
 ## [2.0.0] — 2026-12-27 (Production Release — Phase 100)
 
 ### Added & Hardened
