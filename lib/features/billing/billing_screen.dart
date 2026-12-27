@@ -409,17 +409,17 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
   }
 
   Future<void> _promptPinAndOpenDrawer(BuildContext context) async {
-    final controller = TextEditingController();
+    var enteredPin = '';
     final pin = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           title: const Text('Open Cash Drawer'),
           content: TextField(
-            controller: controller,
             obscureText: true,
             keyboardType: TextInputType.number,
             maxLength: 6,
+            onChanged: (String value) => enteredPin = value,
             decoration: const InputDecoration(
               labelText: 'Shopkeeper PIN',
             ),
@@ -431,14 +431,13 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             ),
             FilledButton(
               onPressed: () =>
-                  Navigator.of(dialogContext).pop(controller.text.trim()),
+                  Navigator.of(dialogContext).pop(enteredPin.trim()),
               child: const Text('Open Drawer'),
             ),
           ],
         );
       },
     );
-    controller.dispose();
     if (!mounted || pin == null || pin.isEmpty) return;
     try {
       final result =

@@ -11,6 +11,7 @@ import 'package:billbench/core/logging/app_logger.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/services/hardware/hardware_peripherals_config_store.dart';
 import 'package:billbench/services/hardware/usb_scale_client.dart';
+import 'package:billbench/services/hardware/virtual_peripherals.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Pure 2×20 character-grid formatter for VFD/LCD customer pole displays (`Phase 111`).
@@ -300,6 +301,12 @@ class UsbSerialPoleDisplayTransport implements PoleDisplayTransport {
 
 /// Shared Riverpod transport provider for customer pole display hardware.
 final poleDisplayTransportProvider = Provider<PoleDisplayTransport>((Ref ref) {
+  final simEnabled = ref.watch(
+    simulatorModeProvider.select((SimulatorModeState s) => s.enabled),
+  );
+  if (simEnabled) {
+    return ref.watch(virtualPeripheralsProvider).poleDisplay;
+  }
   return UsbSerialPoleDisplayTransport(ref.watch(usbScaleAdapterProvider));
 });
 

@@ -118,8 +118,8 @@ class ScaleNotifier extends Notifier<ScaleState> {
     _clock = ref.read(scaleClockProvider);
     _userMutatedConfig = false;
 
-    final bleAdapter = ref.read(bleScaleAdapterProvider);
-    final usbAdapter = ref.read(usbScaleAdapterProvider);
+    final bleAdapter = ref.watch(bleScaleAdapterProvider);
+    final usbAdapter = ref.watch(usbScaleAdapterProvider);
 
     _bleClient = BleScaleClient(adapter: bleAdapter, clock: _clock);
     _usbClient = UsbScaleClient(adapter: usbAdapter, clock: _clock);

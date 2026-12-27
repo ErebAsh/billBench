@@ -296,6 +296,16 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_hardware_diagnostics_tile'),
+                leading: const Icon(Icons.build_circle_outlined),
+                title: const Text('Hardware Diagnostics & Simulator'),
+                subtitle: const Text('Scale, thermal print, cash drawer & pole display'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    unawaited(AppRouter.goToHardwareDiagnostics(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_gst_tile'),
                 leading: const Icon(Icons.receipt_long_outlined),
                 title: Text(l10n.gstSettingsTitle),

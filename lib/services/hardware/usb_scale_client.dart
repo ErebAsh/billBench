@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/services/hardware/scale_protocol.dart';
+import 'package:billbench/services/hardware/virtual_peripherals.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -242,10 +243,16 @@ class MethodChannelUsbScaleAdapter implements UsbScaleAdapter {
   }
 }
 
-/// Shared Riverpod provider for the USB-Serial scale adapter (`Phase 108`).
-final usbScaleAdapterProvider = Provider<UsbScaleAdapter>(
-  (Ref ref) => MethodChannelUsbScaleAdapter(),
-);
+/// Shared Riverpod provider for the USB-Serial scale adapter (`Phase 108`, `Phase 112`).
+final usbScaleAdapterProvider = Provider<UsbScaleAdapter>((Ref ref) {
+  final simEnabled = ref.watch(
+    simulatorModeProvider.select((SimulatorModeState s) => s.enabled),
+  );
+  if (simEnabled) {
+    return ref.watch(virtualPeripheralsProvider).usbScale;
+  }
+  return MethodChannelUsbScaleAdapter();
+});
 
 /// Reactive USB-OTG RS-232 digital weighing scale client (`Phase 108`).
 class UsbScaleClient {

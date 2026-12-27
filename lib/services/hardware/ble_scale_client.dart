@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/services/hardware/scale_protocol.dart';
+import 'package:billbench/services/hardware/virtual_peripherals.dart';
 import 'package:billbench/services/printing/bluetooth_printer_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -250,10 +251,16 @@ class MethodChannelBleScaleAdapter implements BleScaleAdapter {
   }
 }
 
-/// Shared Riverpod provider for the BLE scale adapter (`Phase 108`).
-final bleScaleAdapterProvider = Provider<BleScaleAdapter>(
-  (Ref ref) => MethodChannelBleScaleAdapter(),
-);
+/// Shared Riverpod provider for the BLE scale adapter (`Phase 108`, `Phase 112`).
+final bleScaleAdapterProvider = Provider<BleScaleAdapter>((Ref ref) {
+  final simEnabled = ref.watch(
+    simulatorModeProvider.select((SimulatorModeState s) => s.enabled),
+  );
+  if (simEnabled) {
+    return ref.watch(virtualPeripheralsProvider).bleScale;
+  }
+  return MethodChannelBleScaleAdapter();
+});
 
 /// Reactive BLE digital weighing scale client handling GATT notify framing,
 /// `0x2A9D` & UART ASCII parsing, stability debouncing, and tare (`Phase 108`).

@@ -8,6 +8,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/logging/app_logger.dart';
 import 'package:billbench/services/hardware/hardware_peripherals_config_store.dart';
+import 'package:billbench/services/hardware/virtual_peripherals.dart';
 import 'package:billbench/services/printer/raw_socket_printer.dart';
 import 'package:billbench/services/printing/thermal_printer_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,6 +141,12 @@ abstract final class EscPosCashDrawerEncoder {
 
 /// Shared Riverpod transport provider for cash drawer kick commands.
 final cashDrawerTransportProvider = Provider<CashDrawerTransport>((Ref ref) {
+  final simEnabled = ref.watch(
+    simulatorModeProvider.select((SimulatorModeState s) => s.enabled),
+  );
+  if (simEnabled) {
+    return ref.watch(virtualPeripheralsProvider).cashDrawer;
+  }
   final lanConfig = ref.watch(lanPrinterConfigProvider);
   final btTransport = ref.watch(bluetoothThermalTransportProvider);
   return PrinterBackedCashDrawerTransport(

@@ -22,6 +22,7 @@ import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
+import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
@@ -52,6 +53,7 @@ abstract final class AppRoutes {
   static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
   static const String printerSettings = '/settings/printer';
+  static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
   static const String about = '/settings/about';
 }
 
@@ -210,6 +212,9 @@ abstract final class AppRouter {
   static Future<T?> goToPrinterSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.printerSettings);
 
+  static Future<T?> goToHardwareDiagnostics<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.hardwareDiagnostics);
+
   static Future<T?> goToAbout<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.about);
 }
@@ -289,6 +294,7 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
+      AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),
     };
