@@ -26,6 +26,8 @@ import 'package:billbench/features/billing/widgets/scanner_viewport.dart';
 import 'package:billbench/features/billing/widgets/voice_draft_sheet.dart';
 import 'package:billbench/features/settings/counter_mode_store.dart';
 import 'package:billbench/l10n/l10n.dart';
+import 'package:billbench/services/hardware/cash_drawer_service.dart';
+import 'package:billbench/services/hardware/pole_display_service.dart';
 import 'package:billbench/services/scanner/barcode_scanner_service.dart';
 import 'package:billbench/services/scanner/hid_batch_scanner.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
@@ -75,11 +77,43 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final ttsService = ref.read(counterTtsServiceProvider);
     final iconModeEnabled = ref.watch(iconModeEnabledProvider);
     final hidBatch = ref.watch(hidBatchScannerProvider);
+    final drawerConfigured = ref.watch(
+      cashDrawerTransportProvider.select((CashDrawerTransport t) => t.isConfigured),
+    );
+
+    ref.listen<CartState>(cartProvider, (CartState? prev, CartState next) {
+      if (next.isEmpty) {
+        if (prev != null && !prev.isEmpty) {
+          unawaited(ref.read(poleDisplayProvider.notifier).clear());
+        }
+        return;
+      }
+      final latestLine = next.lines.last;
+      unawaited(
+        ref.read(poleDisplayProvider.notifier).showCartLine(
+              itemName: latestLine.nameSnapshot,
+              qtyLabel: QuantityFormatter.format(latestLine.qty, latestLine.unit),
+              lineTotalPaise: latestLine.lineTotalPaise,
+              billTotalPaise: next.totalPaise,
+            ),
+      );
+    });
 
     return AppShell(
       title: context.l10n.navNewBillTitle,
       useScreenPadding: false,
       actions: <Widget>[
+        if (drawerConfigured)
+          IconButton(
+            key: const ValueKey<String>('billing_open_drawer_btn'),
+            tooltip: 'Open Cash Drawer (PIN)',
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            onPressed: () => unawaited(_promptPinAndOpenDrawer(context)),
+            icon: const Icon(Icons.point_of_sale_outlined),
+          ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: TextButton.icon(
@@ -372,6 +406,55 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final step = line.unit == ProductUnit.piece ? 1 : 250;
     final nextQty = line.qty + (step * direction);
     ref.read(cartProvider.notifier).updateLineQty(line.lineId, nextQty);
+  }
+
+  Future<void> _promptPinAndOpenDrawer(BuildContext context) async {
+    final controller = TextEditingController();
+    final pin = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Open Cash Drawer'),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            decoration: const InputDecoration(
+              labelText: 'Shopkeeper PIN',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text('Open Drawer'),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (!mounted || pin == null || pin.isEmpty) return;
+    try {
+      final result =
+          await ref.read(cashDrawerProvider.notifier).openManuallyWithPin(pin);
+      if (!mounted) return;
+      setState(() {
+        _bannerMessage = result.message ?? 'Cash drawer opened.';
+        _bannerIsError = !result.didKick;
+      });
+    } on AppFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _bannerMessage = failure.message;
+        _bannerIsError = true;
+      });
+    }
   }
 }
 

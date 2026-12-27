@@ -17,6 +17,8 @@ import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
+import 'package:billbench/services/hardware/cash_drawer_service.dart';
+import 'package:billbench/services/hardware/pole_display_service.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -506,6 +508,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);
 
       ref.read(cartProvider.notifier).clearCart();
+      unawaited(
+        ref.read(cashDrawerProvider.notifier).kickOnCashCheckout(
+              cashPaise: cashPaise,
+            ),
+      );
+      unawaited(
+        ref.read(poleDisplayProvider.notifier).showCheckoutTotal(
+              totalPaise: saved.bill.totalPaise,
+              cashTenderedPaise: cashPaise,
+            ),
+      );
       unawaited(
         ref.read(counterTtsServiceProvider).speakBillTotal(
               lineCount: saved.items.length,
