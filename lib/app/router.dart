@@ -38,6 +38,7 @@ import 'package:billbench/features/reports/shift_handover_screen.dart';
 import 'package:billbench/features/reports/staff_reports_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
+import 'package:billbench/features/settings/conflict_resolution_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
 import 'package:billbench/features/settings/pair_counter_wizard.dart';
@@ -87,6 +88,7 @@ abstract final class AppRoutes {
   static const String staffManagement = '/settings/staff';
   static const String syncStatus = '/settings/sync-status';
   static const String pairCounter = '/settings/pair-counter';
+  static const String conflictResolution = '/settings/sync-conflicts';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -325,6 +327,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToAbout<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.about);
+
+  static Future<T?> goToConflictResolution<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.conflictResolution);
 }
 
 class _GuardedRouteHost extends ConsumerStatefulWidget {
@@ -516,6 +521,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.staffManagement => const StaffManagementScreen(),
       AppRoutes.syncStatus => const SyncStatusScreen(),
       AppRoutes.pairCounter => const PairCounterWizard(),
+      AppRoutes.conflictResolution => const ConflictResolutionScreen(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:async';
+
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/repositories/reports_repository.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
+import 'package:billbench/features/products/low_stock_screen.dart';
+import 'package:billbench/services/import_export/accounting_export_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,6 +59,26 @@ class _PnlScreenState extends ConsumerState<PnlScreen> {
     });
   }
 
+  Future<void> _openCaExportSheet() async {
+    final active = _activeRange();
+    final reportRange = ReportDateRange(
+      startDate: active.startDate,
+      endDateInclusive: active.endDateInclusive,
+    );
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTokens.radiusLg),
+        ),
+      ),
+      builder: (_) => AccountingExportSheet(range: reportRange),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final range = _activeRange();
@@ -66,6 +91,18 @@ class _PnlScreenState extends ConsumerState<PnlScreen> {
     return AppShell(
       title: 'Profit & Loss + Cashflow',
       useScreenPadding: false,
+      actions: <Widget>[
+        IconButton(
+          key: const ValueKey<String>('pnl_ca_export_btn'),
+          tooltip: 'CA Export (CSV / Tally XML)',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.file_download_outlined),
+          onPressed: () => unawaited(_openCaExportSheet()),
+        ),
+      ],
       body: Column(
         children: <Widget>[
           _PnlFilterHeader(
@@ -678,4 +715,159 @@ class _LineItem extends StatelessWidget {
 String _formatSigned(int paise) {
   if (paise < 0) return '-${PaiseFormatter.format(-paise)}';
   return PaiseFormatter.format(paise);
+}
+
+/// Modal sheet letting Owners/Managers export CA-ready Excel-safe CSV or
+/// Tally XML packs for any [ReportDateRange] (`Phase 133`).
+class AccountingExportSheet extends ConsumerStatefulWidget {
+  const AccountingExportSheet({required this.range, super.key});
+
+  final ReportDateRange range;
+
+  @override
+  ConsumerState<AccountingExportSheet> createState() =>
+      _AccountingExportSheetState();
+}
+
+class _AccountingExportSheetState extends ConsumerState<AccountingExportSheet> {
+  AccountingExportFormat _format = AccountingExportFormat.excelSafeCsv;
+  AccountingExportKind _kind = AccountingExportKind.fullBundle;
+  bool _exporting = false;
+  String? _statusText;
+
+  Future<void> _runExport() async {
+    setState(() {
+      _exporting = true;
+      _statusText = null;
+    });
+    try {
+      final actor = ref.read(effectiveStaffActorProvider);
+      final output = await ref
+          .read(accountingExportServiceProvider)
+          .generateExport(
+            range: widget.range,
+            format: _format,
+            kind: _kind,
+            actor: actor.id > 0 ? actor : null,
+          );
+      await ref.read(lowStockShareProvider)(output.content);
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _statusText =
+            'Exported ${output.filename} (${output.recordCount} records)';
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _exporting = false;
+        _statusText = 'Export failed: $err';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.screenMargin,
+        AppTokens.spaceMd,
+        AppTokens.screenMargin,
+        AppTokens.screenMargin + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        key: const ValueKey<String>('accounting_export_sheet'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'CA-Ready Accounting Export',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          Text(
+            'Period: ${widget.range.startPrefix} to '
+            '${AppDates.formatBusinessDate(widget.range.endDateInclusive)}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          Text(
+            'Format',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            children: AccountingExportFormat.values.map((f) {
+              return ChoiceChip(
+                key: ValueKey<String>('export_fmt_${f.name}'),
+                label: Text(f.label),
+                selected: _format == f,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _format = f),
+              );
+            }).toList(growable: false),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          Text(
+            'Register',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            runSpacing: AppTokens.spaceXs,
+            children: AccountingExportKind.values.map((k) {
+              return ChoiceChip(
+                key: ValueKey<String>('export_kind_${k.name}'),
+                label: Text(k.label),
+                selected: _kind == k,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _kind = k),
+              );
+            }).toList(growable: false),
+          ),
+          if (_statusText != null) ...<Widget>[
+            const SizedBox(height: AppTokens.spaceSm),
+            Text(
+              _statusText!,
+              key: const ValueKey<String>('accounting_export_status'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppTokens.spaceLg),
+          FilledButton.icon(
+            key: const ValueKey<String>('accounting_export_share_btn'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, AppTokens.minTouchTarget),
+            ),
+            onPressed: _exporting ? null : () => unawaited(_runExport()),
+            icon: const Icon(Icons.ios_share_outlined),
+            label: Text(_exporting ? 'Preparing...' : 'Export & Share'),
+          ),
+        ],
+      ),
+    );
+  }
 }

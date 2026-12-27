@@ -353,6 +353,16 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_conflict_resolution_tile'),
+                leading: const Icon(Icons.compare_arrows_outlined),
+                title: const Text('Sync Conflict Resolution'),
+                subtitle: const Text('Review concurrent price & credit limit edits'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    unawaited(AppRouter.goToConflictResolution(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_backup_tile'),
                 leading: const Icon(Icons.lock_outline),
                 title: Text(l10n.settingsEncryptedBackup),
