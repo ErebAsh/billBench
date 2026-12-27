@@ -1,179 +1,734 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/domain/pricing/line_calculator.dart';
 import 'package:billbench/domain/voice/voice_batch_splitter.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 
-/// Sealed command parsed from voice undo/edit utterances on a staged draft.
+/// Staged draft snapshot evaluated by [VoiceCommandParser] before cart commit (`Phase 82`).
+class StagedVoiceDraftSnapshot {
+  const StagedVoiceDraftSnapshot({
+    required this.candidate,
+    required this.qty,
+    this.isBudgetLocked = false,
+    this.lockedBudgetPaise,
+  });
+
+  final VoiceProductCandidate candidate;
+  final int qty;
+  final bool isBudgetLocked;
+  final int? lockedBudgetPaise;
+
+  StagedVoiceDraftSnapshot copyWith({
+    int? qty,
+    bool? isBudgetLocked,
+    int? lockedBudgetPaise,
+  }) {
+    return StagedVoiceDraftSnapshot(
+      candidate: candidate,
+      qty: qty ?? this.qty,
+      isBudgetLocked: isBudgetLocked ?? this.isBudgetLocked,
+      lockedBudgetPaise: lockedBudgetPaise ?? this.lockedBudgetPaise,
+    );
+  }
+}
+
+/// Sealed command parsed from Hindi/Hinglish/English voice undo & edit utterances (`Phase 82`).
 sealed class VoiceDraftCommand {
-  const VoiceDraftCommand();
+  const VoiceDraftCommand({required this.rawUtterance});
+
+  final String rawUtterance;
 }
 
-final class ClearDraftCommand extends VoiceDraftCommand {
-  const ClearDraftCommand();
+/// Removes either a matching staged draft item or the last staged item (`"cheeni hatao"`, `"undo"`).
+final class VoiceRemoveItemCommand extends VoiceDraftCommand {
+  const VoiceRemoveItemCommand({
+    required super.rawUtterance,
+    required this.targetTerm,
+    this.removeLastWhenNoTarget = true,
+  });
+
+  final String targetTerm;
+  final bool removeLastWhenNoTarget;
 }
 
-final class UndoLastDraftCommand extends VoiceDraftCommand {
-  const UndoLastDraftCommand();
+/// Clears all currently staged draft items (`"sab hatao"`, `"clear all"`).
+final class VoiceClearDraftCommand extends VoiceDraftCommand {
+  const VoiceClearDraftCommand({required super.rawUtterance});
 }
 
-final class RemoveDraftItemCommand extends VoiceDraftCommand {
-  const RemoveDraftItemCommand(this.targetQuery);
-  final String targetQuery;
+/// Replaces the quantity or ₹-budget of a matching or latest staged item
+/// (`"do nahi ek kilo"`, `"change sugar to 500 g"`).
+final class VoiceReplaceQuantityCommand extends VoiceDraftCommand {
+  const VoiceReplaceQuantityCommand({
+    required super.rawUtterance,
+    required this.targetTerm,
+    this.quantityExpression,
+    this.budgetExpression,
+  });
+
+  final String targetTerm;
+  final VoiceQuantityExpression? quantityExpression;
+  final VoiceBudgetExpression? budgetExpression;
 }
 
-final class ReplaceDraftQtyCommand extends VoiceDraftCommand {
-  const ReplaceDraftQtyCommand(this.replacementPhrase);
-  final String replacementPhrase;
+/// Adjusts a staged draft item's quantity downward (`"kam karo"`) or upward (`"badhao"`).
+final class VoiceAdjustQuantityCommand extends VoiceDraftCommand {
+  const VoiceAdjustQuantityCommand({
+    required super.rawUtterance,
+    required this.targetTerm,
+    required this.isDecrease,
+    this.deltaQuantityExpression,
+  });
+
+  final String targetTerm;
+  final bool isDecrease;
+  final VoiceQuantityExpression? deltaQuantityExpression;
 }
 
-final class NoVoiceCommand extends VoiceDraftCommand {
-  const NoVoiceCommand();
+/// Outcome of applying a [VoiceDraftCommand] to staged drafts (`Phase 82`).
+class VoiceCommandApplyResult {
+  const VoiceCommandApplyResult({
+    required this.applied,
+    required this.drafts,
+    required this.statusMessage,
+  });
+
+  final bool applied;
+  final List<StagedVoiceDraftSnapshot> drafts;
+  final String statusMessage;
 }
 
-/// Parses and applies draft-level undo/edit commands (*"hatao"*, *"nikalo"*,
-/// *"undo"*, *"do nahi ek kilo cheeni"*) before cart confirmation.
+/// Parses and applies Hindi/Hinglish/English undo & edit commands against
+/// staged voice drafts before checkout commit (`Phase 82`, `V2`).
 abstract final class VoiceCommandParser {
-  static const Set<String> _clearPhrases = <String>{
-    'sab hatao',
-    'sab nikalo',
-    'clear all',
-    'cancel all',
-    'reset draft',
-    'सब हटाओ',
-  };
-
-  static const Set<String> _undoPhrases = <String>{
-    'undo',
-    'last hatao',
-    'pichhla hatao',
-    'pehle wala hatao',
-    'remove last',
-  };
-
   static const Set<String> _removeVerbs = <String>{
     'hatao',
+    'hata',
+    'hatado',
     'nikalo',
+    'nikal',
     'remove',
     'delete',
+    'drop',
     'cancel',
+    'undo',
     'हटाओ',
+    'हटा',
     'निकालो',
+    'निकाल',
+    'कैंसल',
   };
 
-  static VoiceDraftCommand parse(String transcript) {
-    final normalized = VoiceNumberLexicon.normalizeText(transcript)
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    if (normalized.isEmpty) return const NoVoiceCommand();
+  static const Set<String> _clearAllWords = <String>{
+    'sab',
+    'saara',
+    'sara',
+    'all',
+    'everything',
+    'clear',
+    'empty',
+    'सब',
+    'सारा',
+  };
 
-    if (_clearPhrases.contains(normalized)) {
-      return const ClearDraftCommand();
-    }
-    if (_undoPhrases.contains(normalized)) {
-      return const UndoLastDraftCommand();
+  static const Set<String> _undoLastMarkers = <String>{
+    'undo',
+    'last',
+    'pichhla',
+    'pichla',
+    'previous',
+    'पिछला',
+  };
+
+  static const Set<String> _negationPivotWords = <String>{
+    'nahi',
+    'nhi',
+    'nai',
+    'not',
+    'instead',
+    'to',
+    'karo',
+    'kardo',
+    'kijiye',
+    'make',
+    'set',
+    'update',
+    'change',
+    'edit',
+    'नहीं',
+    'करो',
+  };
+
+  static const Set<String> _decreaseWords = <String>{
+    'kam',
+    'ghatao',
+    'ghata',
+    'minus',
+    'reduce',
+    'less',
+    'decrease',
+    'कम',
+    'घटाओ',
+    'घटा',
+  };
+
+  static const Set<String> _increaseWords = <String>{
+    'badhao',
+    'badha',
+    'jodo',
+    'plus',
+    'add',
+    'increase',
+    'more',
+    'बढ़ाओ',
+    'बढ़ा',
+    'जोड़ो',
+  };
+
+  static const Set<String> _commandFillerWords = <String>{
+    'do',
+    'kar',
+    'de',
+    'dena',
+    'please',
+    'pls',
+    'ko',
+    'ka',
+    'ki',
+    'ke',
+    'se',
+    'by',
+    'from',
+    'item',
+    'it',
+    'thoda',
+    'zara',
+    'jara',
+    'कर',
+    'दो',
+    'दे',
+    'को',
+    'का',
+    'की',
+    'से',
+    'थोड़ा',
+  };
+
+  /// Parses [rawUtterance] as a draft undo/edit command, or returns `null` when
+  /// the utterance looks like a normal item-addition phrase.
+  static VoiceDraftCommand? parse(String rawUtterance) {
+    final tokens = VoiceNumberLexicon.tokenize(rawUtterance);
+    if (tokens.isEmpty) return null;
+
+    // 1. Check "clear all" / "sab hatao".
+    final hasClearKeyword = tokens.any(_clearAllWords.contains);
+    final hasRemoveKeyword = tokens.any(_removeVerbs.contains);
+    if ((tokens.contains('clear') && tokens.contains('all')) ||
+        (hasClearKeyword && hasRemoveKeyword) ||
+        (tokens.length == 1 && tokens.first == 'clear')) {
+      return VoiceClearDraftCommand(rawUtterance: rawUtterance);
     }
 
-    // e.g. "do nahi ek kilo cheeni" -> replace with "ek kilo cheeni"
-    final nahiMatch = RegExp(r'^.+\bnahi\s+(.+)$').firstMatch(normalized);
-    if (nahiMatch != null) {
-      final replacement = nahiMatch.group(1)!.trim();
-      if (replacement.isNotEmpty) {
-        return ReplaceDraftQtyCommand(replacement);
+    // 2. Check removal / undo commands ("cheeni hatao", "remove rice", "undo", "pichhla hatao").
+    if (hasRemoveKeyword) {
+      final hasUndoLastMarker = tokens.any(_undoLastMarkers.contains);
+      final target = _extractCleanTerm(
+        tokens,
+        excludedTokens: <String>{
+          ..._removeVerbs,
+          ..._undoLastMarkers,
+          ..._commandFillerWords,
+        },
+      );
+      return VoiceRemoveItemCommand(
+        rawUtterance: rawUtterance,
+        targetTerm: hasUndoLastMarker && target.isEmpty ? '' : target,
+        removeLastWhenNoTarget: target.isEmpty,
+      );
+    }
+
+    // 3. Check relative decrease/increase ("cheeni kam karo", "500 gram kam karo", "reduce rice by 1 kg").
+    final hasDecrease = tokens.any(_decreaseWords.contains);
+    final hasIncrease = tokens.any(_increaseWords.contains);
+    if (hasDecrease || hasIncrease) {
+      // Split at decrease/increase verb if present to extract optional delta qty cleanly.
+      final qtyExpr = VoiceNumberLexicon.extractQuantity(tokens);
+      final excludedIndices = qtyExpr?.consumedTokenIndices ?? const <int>{};
+      final target = _extractCleanTerm(
+        tokens,
+        excludedIndices: excludedIndices,
+        excludedTokens: <String>{
+          ..._decreaseWords,
+          ..._increaseWords,
+          ..._commandFillerWords,
+        },
+      );
+      return VoiceAdjustQuantityCommand(
+        rawUtterance: rawUtterance,
+        targetTerm: target,
+        isDecrease: hasDecrease,
+        deltaQuantityExpression: qtyExpr,
+      );
+    }
+
+    // 4. Check explicit replacement edits ("do nahi ek kilo", "change sugar to 500 g", "make rice 2 kg").
+    final negationIndex = _findReplacementPivotIndex(tokens);
+    if (negationIndex != null) {
+      final hasExplicitEditVerb = tokens.any(
+        (String token) => const <String>{
+          'nahi',
+          'nhi',
+          'nai',
+          'not',
+          'instead',
+          'change',
+          'make',
+          'set',
+          'update',
+          'edit',
+          'karo',
+          'kardo',
+          'kijiye',
+          'नहीं',
+          'करो',
+        }.contains(token),
+      );
+
+      if (hasExplicitEditVerb) {
+        final afterPivot = tokens.sublist(negationIndex + 1);
+        final beforePivot = tokens.sublist(0, negationIndex);
+
+        // Prefer quantity/budget stated AFTER "nahi"/"to"/"change", otherwise scan before pivot.
+        var rhsBudget = VoiceNumberLexicon.extractBudget(afterPivot);
+        var rhsQty = rhsBudget == null
+            ? VoiceNumberLexicon.extractQuantity(afterPivot)
+            : null;
+        var targetTokens = <String>[
+          ...beforePivot,
+        ];
+
+        if (rhsBudget == null && rhsQty == null && afterPivot.isEmpty) {
+          // Handle suffix verb style like "cheeni 500 gram karo" or "rice 2 kg kar do".
+          rhsBudget = VoiceNumberLexicon.extractBudget(beforePivot);
+          rhsQty = rhsBudget == null
+              ? VoiceNumberLexicon.extractQuantity(beforePivot)
+              : null;
+          final consumed = rhsBudget?.consumedTokenIndices ??
+              rhsQty?.consumedTokenIndices ??
+              const <int>{};
+          targetTokens = <String>[
+            for (var i = 0; i < beforePivot.length; i++)
+              if (!consumed.contains(i)) beforePivot[i],
+          ];
+        } else {
+          // Also inspect any remaining non-quantity tokens on RHS (e.g. "do nahi ek kilo cheeni")
+          // while removing any discarded old quantity from LHS (e.g. "do" in "do nahi ek kilo").
+          final oldLhsQty = VoiceNumberLexicon.extractQuantity(beforePivot);
+          final oldLhsBudget = oldLhsQty == null
+              ? VoiceNumberLexicon.extractBudget(beforePivot)
+              : null;
+          final lhsConsumed = oldLhsQty?.consumedTokenIndices ??
+              oldLhsBudget?.consumedTokenIndices ??
+              const <int>{};
+
+          final cleanedBefore = <String>[
+            for (var i = 0; i < beforePivot.length; i++)
+              if (!lhsConsumed.contains(i)) beforePivot[i],
+          ];
+          final rhsConsumed = rhsBudget?.consumedTokenIndices ??
+              rhsQty?.consumedTokenIndices ??
+              const <int>{};
+          final cleanedAfter = <String>[
+            for (var i = 0; i < afterPivot.length; i++)
+              if (!rhsConsumed.contains(i)) afterPivot[i],
+          ];
+          targetTokens = <String>[...cleanedBefore, ...cleanedAfter];
+        }
+
+        if (rhsQty != null || rhsBudget != null) {
+          final target = _extractCleanTerm(
+            targetTokens,
+            excludedTokens: <String>{
+              ..._negationPivotWords,
+              ..._commandFillerWords,
+            },
+          );
+          return VoiceReplaceQuantityCommand(
+            rawUtterance: rawUtterance,
+            targetTerm: target,
+            quantityExpression: rhsQty,
+            budgetExpression: rhsBudget,
+          );
+        }
       }
     }
 
-    final words = normalized.split(' ');
-    if (words.length >= 2) {
-      if (_removeVerbs.contains(words.last)) {
-        final target = words.sublist(0, words.length - 1).join(' ').trim();
-        if (target.isNotEmpty) return RemoveDraftItemCommand(target);
-      }
-      if (_removeVerbs.contains(words.first)) {
-        final target = words.sublist(1).join(' ').trim();
-        if (target.isNotEmpty) return RemoveDraftItemCommand(target);
-      }
-    }
-
-    return const NoVoiceCommand();
+    return null;
   }
 
-  /// Applies [transcript] to [draft] if it represents a draft command.
-  /// Returns a re-indexed unmodifiable list without mutating [draft].
+  /// Applies [command] immutably to [currentDrafts] and returns updated drafts
+  /// plus a clear counter status message.
+  static VoiceCommandApplyResult applyCommand(
+    VoiceDraftCommand command, {
+    required List<StagedVoiceDraftSnapshot> currentDrafts,
+  }) {
+    if (currentDrafts.isEmpty) {
+      return const VoiceCommandApplyResult(
+        applied: false,
+        drafts: <StagedVoiceDraftSnapshot>[],
+        statusMessage: 'No staged draft items to edit.',
+      );
+    }
+
+    switch (command) {
+      case VoiceClearDraftCommand():
+        return VoiceCommandApplyResult(
+          applied: true,
+          drafts: const <StagedVoiceDraftSnapshot>[],
+          statusMessage:
+              'Cleared all ${currentDrafts.length} staged draft item(s).',
+        );
+
+      case VoiceRemoveItemCommand():
+        final index = _findTargetDraftIndex(
+          targetTerm: command.targetTerm,
+          drafts: currentDrafts,
+          fallbackToLast: command.removeLastWhenNoTarget,
+        );
+        if (index == null) {
+          return VoiceCommandApplyResult(
+            applied: false,
+            drafts: currentDrafts,
+            statusMessage:
+                'No staged item matched "${command.targetTerm}".',
+          );
+        }
+        final removed = currentDrafts[index];
+        final updated = List<StagedVoiceDraftSnapshot>.from(currentDrafts)
+          ..removeAt(index);
+        return VoiceCommandApplyResult(
+          applied: true,
+          drafts: List<StagedVoiceDraftSnapshot>.unmodifiable(updated),
+          statusMessage: 'Removed ${removed.candidate.product.name} from draft.',
+        );
+
+      case VoiceReplaceQuantityCommand():
+        final index = _findTargetDraftIndex(
+          targetTerm: command.targetTerm,
+          drafts: currentDrafts,
+          fallbackToLast: command.targetTerm.isEmpty,
+        );
+        if (index == null) {
+          return VoiceCommandApplyResult(
+            applied: false,
+            drafts: currentDrafts,
+            statusMessage:
+                'No staged item matched "${command.targetTerm}".',
+          );
+        }
+
+        final target = currentDrafts[index];
+        final product = target.candidate.product;
+        final productUnit = ProductUnit.fromDbValue(product.unit);
+
+        final int? nextQty;
+        final bool nextBudgetLocked;
+        final int? nextBudgetPaise;
+
+        if (command.budgetExpression != null) {
+          if (productUnit == ProductUnit.piece || product.pricePaise <= 0) {
+            return VoiceCommandApplyResult(
+              applied: false,
+              drafts: currentDrafts,
+              statusMessage:
+                  '₹-budget edit is only supported for loose kg/litre products.',
+            );
+          }
+          final budgetPaise = command.budgetExpression!.budgetPaise;
+          final computed = computeBudgetLine(
+            budgetPaise: budgetPaise,
+            pricePaise: product.pricePaise,
+            unit: productUnit,
+          );
+          if (computed.qty <= 0) {
+            return VoiceCommandApplyResult(
+              applied: false,
+              drafts: currentDrafts,
+              statusMessage: '₹ amount too small for ${product.name}.',
+            );
+          }
+          nextQty = computed.qty;
+          nextBudgetLocked = true;
+          nextBudgetPaise = budgetPaise;
+        } else {
+          final resolved =
+              command.quantityExpression?.resolveForProductUnit(productUnit);
+          if (resolved == null || resolved <= 0) {
+            return VoiceCommandApplyResult(
+              applied: false,
+              drafts: currentDrafts,
+              statusMessage:
+                  'Quantity unit does not match ${product.name} (${productUnit.shortLabel}).',
+            );
+          }
+          nextQty = resolved;
+          nextBudgetLocked = false;
+          nextBudgetPaise = null;
+        }
+
+        final resolvedQty = nextQty;
+        final updated = List<StagedVoiceDraftSnapshot>.from(currentDrafts);
+        updated[index] = StagedVoiceDraftSnapshot(
+          candidate: target.candidate,
+          qty: resolvedQty,
+          isBudgetLocked: nextBudgetLocked,
+          lockedBudgetPaise: nextBudgetPaise,
+        );
+        return VoiceCommandApplyResult(
+          applied: true,
+          drafts: List<StagedVoiceDraftSnapshot>.unmodifiable(updated),
+          statusMessage:
+              'Updated ${product.name} to ${QuantityFormatter.format(resolvedQty, productUnit)}.',
+        );
+
+      case VoiceAdjustQuantityCommand():
+        final index = _findTargetDraftIndex(
+          targetTerm: command.targetTerm,
+          drafts: currentDrafts,
+          fallbackToLast: command.targetTerm.isEmpty,
+        );
+        if (index == null) {
+          return VoiceCommandApplyResult(
+            applied: false,
+            drafts: currentDrafts,
+            statusMessage:
+                'No staged item matched "${command.targetTerm}".',
+          );
+        }
+
+        final target = currentDrafts[index];
+        final product = target.candidate.product;
+        final productUnit = ProductUnit.fromDbValue(product.unit);
+
+        final int delta;
+        if (command.deltaQuantityExpression != null) {
+          final resolved = command.deltaQuantityExpression!
+              .resolveForProductUnit(productUnit);
+          if (resolved == null || resolved <= 0) {
+            return VoiceCommandApplyResult(
+              applied: false,
+              drafts: currentDrafts,
+              statusMessage:
+                  'Adjustment unit does not match ${product.name} (${productUnit.shortLabel}).',
+            );
+          }
+          delta = resolved;
+        } else {
+          delta = _defaultStepFor(target.qty, productUnit, command.isDecrease);
+        }
+
+        final nextQty = command.isDecrease
+            ? target.qty - delta
+            : target.qty + delta;
+        final updated = List<StagedVoiceDraftSnapshot>.from(currentDrafts);
+
+        if (nextQty <= 0) {
+          updated.removeAt(index);
+          return VoiceCommandApplyResult(
+            applied: true,
+            drafts: List<StagedVoiceDraftSnapshot>.unmodifiable(updated),
+            statusMessage: 'Removed ${product.name} from draft.',
+          );
+        }
+
+        updated[index] = StagedVoiceDraftSnapshot(
+          candidate: target.candidate,
+          qty: nextQty,
+        );
+        return VoiceCommandApplyResult(
+          applied: true,
+          drafts: List<StagedVoiceDraftSnapshot>.unmodifiable(updated),
+          statusMessage:
+              'Adjusted ${product.name} to ${QuantityFormatter.format(nextQty, productUnit)}.',
+        );
+    }
+  }
+
+  /// Convenience adapter applying [transcript] directly to parsed [VoiceDraftItem]
+  /// lists, returning an unmodifiable re-indexed list (`Phase 82`).
   static List<VoiceDraftItem> apply(
     List<VoiceDraftItem> draft,
     String transcript, {
     required List<VoiceProductCandidate> candidates,
   }) {
-    final command = parse(transcript);
-    switch (command) {
-      case ClearDraftCommand():
-        return const <VoiceDraftItem>[];
-      case UndoLastDraftCommand():
-        if (draft.isEmpty) return const <VoiceDraftItem>[];
-        return _reindex(draft.sublist(0, draft.length - 1));
-      case RemoveDraftItemCommand(:final targetQuery):
-        final filtered = draft.where((item) {
-          final seg = item.result;
-          if (seg is VoiceParsedSegment) {
-            final name = VoiceNumberLexicon.normalizeText(
-              seg.candidate.product.name,
-            );
-            final spoken = VoiceNumberLexicon.normalizeText(
-              seg.spokenProductTerm,
-            );
-            final aliases = seg.candidate.aliases
-                .map(VoiceNumberLexicon.normalizeText);
-            final matches = name.contains(targetQuery) ||
-                spoken.contains(targetQuery) ||
-                aliases.any((a) => a.contains(targetQuery));
-            return !matches;
-          }
-          return !VoiceNumberLexicon.normalizeText(item.rawSegment)
-              .contains(targetQuery);
-        }).toList();
-        return _reindex(filtered);
-      case ReplaceDraftQtyCommand(:final replacementPhrase):
-        final parsed = VoicePhraseParser.parseSingle(
-          replacementPhrase,
-          candidates: candidates,
+    final cmd = parse(transcript);
+    if (cmd == null) return draft;
+    if (cmd is VoiceClearDraftCommand) return const <VoiceDraftItem>[];
+
+    final snapshots = <StagedVoiceDraftSnapshot>[];
+    for (final item in draft) {
+      final r = item.result;
+      if (r is VoiceParsedSegment) {
+        snapshots.add(
+          StagedVoiceDraftSnapshot(
+            candidate: r.candidate,
+            qty: r.qty,
+            isBudgetLocked: r.isBudgetLocked,
+            lockedBudgetPaise: r.lockedBudgetPaise,
+          ),
         );
-        if (parsed is! VoiceParsedSegment) return draft;
-        final next = List<VoiceDraftItem>.of(draft);
-        final idx = next.indexWhere((item) {
-          final r = item.result;
-          return r is VoiceParsedSegment &&
-              r.candidate.product.id == parsed.candidate.product.id;
-        });
-        if (idx >= 0) {
-          next[idx] = VoiceDraftItem(
-            index: idx,
-            rawSegment: replacementPhrase,
-            result: parsed,
-          );
-        } else {
-          next.add(
-            VoiceDraftItem(
-              index: next.length,
-              rawSegment: replacementPhrase,
-              result: parsed,
-            ),
-          );
-        }
-        return _reindex(next);
-      case NoVoiceCommand():
-        return draft;
+      }
     }
+
+    final result = applyCommand(cmd, currentDrafts: snapshots);
+    if (!result.applied) return draft;
+
+    final out = <VoiceDraftItem>[];
+    for (var i = 0; i < result.drafts.length; i++) {
+      final snap = result.drafts[i];
+      final productUnit = ProductUnit.fromDbValue(snap.candidate.product.unit);
+      out.add(
+        VoiceDraftItem(
+          index: i,
+          rawSegment: snap.candidate.product.name,
+          result: VoiceParsedSegment(
+            rawUtterance: transcript,
+            candidate: snap.candidate,
+            qty: snap.qty,
+            unit: productUnit,
+            matchedTerm: snap.candidate.product.name,
+            spokenProductTerm: snap.candidate.product.name,
+            quantityPhrase: QuantityFormatter.format(snap.qty, productUnit),
+            score: 100,
+            isBudgetLocked: snap.isBudgetLocked,
+            lockedBudgetPaise: snap.lockedBudgetPaise,
+          ),
+        ),
+      );
+    }
+    return List<VoiceDraftItem>.unmodifiable(out);
   }
 
-  static List<VoiceDraftItem> _reindex(List<VoiceDraftItem> items) =>
-      List<VoiceDraftItem>.unmodifiable([
-        for (var i = 0; i < items.length; i++)
-          VoiceDraftItem(
-            index: i,
-            rawSegment: items[i].rawSegment,
-            result: items[i].result,
+  static int _defaultStepFor(
+    int currentQty,
+    ProductUnit unit,
+    bool isDecrease,
+  ) {
+    if (unit == ProductUnit.piece) return 1;
+    if (isDecrease && currentQty <= 250) {
+      return currentQty; // Removing last <=250 g/ml clears item cleanly.
+    }
+    return 250;
+  }
+
+  static int? _findReplacementPivotIndex(List<String> tokens) {
+    // Prefer explicit correction pivots like "nahi" / "instead" / "to" first.
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if (token == 'nahi' ||
+          token == 'nhi' ||
+          token == 'nai' ||
+          token == 'नहीं' ||
+          token == 'instead' ||
+          token == 'to') {
+        return i;
+      }
+    }
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if (token == 'change' ||
+          token == 'make' ||
+          token == 'set' ||
+          token == 'update' ||
+          token == 'karo' ||
+          token == 'kardo' ||
+          token == 'kijiye' ||
+          token == 'करो') {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  static String _extractCleanTerm(
+    List<String> tokens, {
+    Set<int> excludedIndices = const <int>{},
+    required Set<String> excludedTokens,
+  }) {
+    final kept = <String>[];
+    for (var i = 0; i < tokens.length; i++) {
+      if (excludedIndices.contains(i)) continue;
+      final token = tokens[i];
+      if (excludedTokens.contains(token)) continue;
+      kept.add(token);
+    }
+    return kept.join(' ').trim();
+  }
+
+  static int? _findTargetDraftIndex({
+    required String targetTerm,
+    required List<StagedVoiceDraftSnapshot> drafts,
+    required bool fallbackToLast,
+  }) {
+    final normalizedQuery = VoiceNumberLexicon.normalizeText(targetTerm);
+    if (normalizedQuery.isEmpty) {
+      return fallbackToLast ? drafts.length - 1 : null;
+    }
+
+    final queryTokens = normalizedQuery
+        .split(RegExp(r'[\s\-_/]+'))
+        .where((String t) => t.isNotEmpty)
+        .toList(growable: false);
+
+    int? bestIndex;
+    var bestScore = 0;
+
+    for (var i = drafts.length - 1; i >= 0; i--) {
+      final candidate = drafts[i].candidate;
+      final searchTerms = <String>[
+        candidate.product.name,
+        if (candidate.product.localName != null &&
+            candidate.product.localName!.trim().isNotEmpty)
+          candidate.product.localName!,
+        ...candidate.aliases,
+      ];
+
+      for (final raw in searchTerms) {
+        final normalizedTerm = VoiceNumberLexicon.normalizeText(raw);
+        if (normalizedTerm.isEmpty) continue;
+
+        final termTokens = normalizedTerm
+            .split(RegExp(r'[\s\-_/]+'))
+            .where((String t) => t.isNotEmpty)
+            .toList(growable: false);
+
+        var score = 0;
+        if (normalizedTerm == normalizedQuery) {
+          score = 100;
+        } else if (normalizedTerm.startsWith(normalizedQuery) ||
+            normalizedQuery.startsWith(normalizedTerm)) {
+          score = 88;
+        } else if (queryTokens.every(
+          (String q) => termTokens.any(
+            (String t) => t == q || (q.length >= 3 && t.startsWith(q)),
           ),
-      ]);
+        )) {
+          score = 78;
+        } else if (normalizedTerm.contains(normalizedQuery) &&
+            normalizedQuery.length >= 3) {
+          score = 65;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestIndex = i;
+        }
+      }
+    }
+
+    return bestIndex;
+  }
 }
