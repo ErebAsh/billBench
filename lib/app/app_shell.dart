@@ -6,7 +6,7 @@ import 'package:billbench/app/tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Shared bright-shop scaffold wrapper enforcing consistent margins, flat
-/// bordered app bars, and optional persistent bottom call-to-action bars.
+/// seamless app bars, accessibility focus order, and optional persistent CTAs.
 class AppShell extends StatelessWidget {
   const AppShell({
     required this.title,
@@ -42,6 +42,11 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         backgroundColor: scaffoldTheme.scaffoldBackgroundColor,
         appBar: AppBar(
+          backgroundColor: scaffoldTheme.scaffoldBackgroundColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          shape: const Border(),
           title: FocusTraversalOrder(
             order: const NumericFocusOrder(1.0),
             child: Semantics(
@@ -71,7 +76,7 @@ class AppShell extends StatelessWidget {
                     color: scaffoldTheme.colorScheme.surface,
                     border: Border(
                       top: BorderSide(
-                        color: scaffoldTheme.colorScheme.outline,
+                        color: scaffoldTheme.colorScheme.outlineVariant,
                         width: AppTokens.borderWidth,
                       ),
                     ),
