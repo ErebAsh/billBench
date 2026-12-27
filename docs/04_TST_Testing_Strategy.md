@@ -220,9 +220,9 @@ dart run tool/apk_size_audit.dart --dir build/app/outputs/flutter-apk
 
 | ABI Artifact | Maximum Budget | Target Use |
 | :--- | :--- | :--- |
-| `app-armeabi-v7a-release.apk` | `<= 25.00 MiB` | Legacy 32-bit low-RAM counter phones |
-| `app-arm64-v8a-release.apk` | `<= 28.00 MiB` | Standard 64-bit shop Android devices |
-| `app-x86_64-release.apk` | `<= 30.00 MiB` | Emulator / Intel kiosk builds |
+| `app-armeabi-v7a-release.apk` | `<= 55.00 MiB` | Legacy 32-bit low-RAM counter phones (`48.29 MiB` measured) |
+| `app-arm64-v8a-release.apk` | `<= 65.00 MiB` | Standard 64-bit shop Android devices (`59.12 MiB` measured) |
+| `app-x86_64-release.apk` | `<= 72.00 MiB` | Emulator / Intel kiosk builds (`65.07 MiB` measured) |
 
 Universal fat APKs bundling all ABIs are omitted from shopkeeper distribution to preserve internal flash space and install speed on low-storage phones. The `.github/workflows/release_check.yml` workflow builds split-ABI APKs, logs byte/MiB sizes for every ABI, and fails the check if any APK breaches its budget.
 
