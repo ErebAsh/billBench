@@ -206,8 +206,12 @@ class InMemoryMdnsBus {
   }
 
   Future<void> dispose() async {
-    await _announceController.close();
-    await _withdrawController.close();
+    if (!_announceController.isClosed) {
+      unawaited(_announceController.close());
+    }
+    if (!_withdrawController.isClosed) {
+      unawaited(_withdrawController.close());
+    }
   }
 }
 
@@ -269,8 +273,12 @@ class InMemoryMdnsBackend implements MdnsDiscoveryBackend {
     }
     await _announceSub?.cancel();
     await _withdrawSub?.cancel();
-    await _discoveries.close();
-    await _withdrawals.close();
+    if (!_discoveries.isClosed) {
+      unawaited(_discoveries.close());
+    }
+    if (!_withdrawals.isClosed) {
+      unawaited(_withdrawals.close());
+    }
   }
 }
 
@@ -612,7 +620,11 @@ class PeerRegistry {
     await _discoverySub?.cancel();
     await _withdrawSub?.cancel();
     await backend.stop();
-    await _peersController.close();
-    await _eventsController.close();
+    if (!_peersController.isClosed) {
+      unawaited(_peersController.close());
+    }
+    if (!_eventsController.isClosed) {
+      unawaited(_eventsController.close());
+    }
   }
 }
