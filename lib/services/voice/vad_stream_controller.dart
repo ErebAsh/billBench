@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show AppLifecycleState;
 
+import 'package:billbench/services/voice/audio_denoiser.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
@@ -437,6 +438,7 @@ class VadStreamController extends ChangeNotifier {
     VadConfig config = const VadConfig(),
     InMemoryAudioCapture? audioCapture,
     VadSegmentDecoder? decoder,
+    this.denoiser,
   })  : _config = config,
         _detector = VoiceActivityDetector(config: config),
         _audioCapture = audioCapture ?? MethodChannelAudioCapture(),
@@ -446,6 +448,7 @@ class VadStreamController extends ChangeNotifier {
   final VoiceActivityDetector _detector;
   final InMemoryAudioCapture _audioCapture;
   final VadSegmentDecoder _decoder;
+  final AudioDenoiser? denoiser;
 
   final List<VadSpeechSegment> _segments = <VadSpeechSegment>[];
   final StreamController<VadSpeechSegment> _segmentStreamController =
@@ -606,8 +609,11 @@ class VadStreamController extends ChangeNotifier {
       return;
     }
 
-    for (var i = 0; i < chunk.length; i++) {
-      _residualSamples.add(chunk[i]);
+    final cleaned = denoiser != null ? denoiser!.processChunk(chunk) : chunk;
+    if (cleaned.isEmpty) return;
+
+    for (var i = 0; i < cleaned.length; i++) {
+      _residualSamples.add(cleaned[i]);
     }
 
     final frameLen = _config.samplesPerFrame;
@@ -699,6 +705,7 @@ class VadStreamController extends ChangeNotifier {
     _detector.resetBuffers();
     _residualSamples.clear();
     _segmentStartedInDecoder = false;
+    denoiser?.reset();
   }
 
   void clearSegments() {

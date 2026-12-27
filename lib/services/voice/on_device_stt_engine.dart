@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:billbench/services/voice/audio_denoiser.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -223,12 +224,14 @@ class OnDeviceSttEngine implements SpeechEngineDriver {
     this.modelPaths,
     SherpaRecognizerBackend? backend,
     InMemoryAudioCapture? audioCapture,
+    this.denoiser,
   })  : _backend = backend ?? NativeSherpaRecognizerBackend(),
         _audioCapture = audioCapture ?? MethodChannelAudioCapture();
 
   final SherpaModelPaths? modelPaths;
   final SherpaRecognizerBackend _backend;
   final InMemoryAudioCapture _audioCapture;
+  final AudioDenoiser? denoiser;
 
   final List<Float32List> _inMemoryChunks = <Float32List>[];
   StreamSubscription<Float32List>? _pcmSubscription;
@@ -281,10 +284,19 @@ class OnDeviceSttEngine implements SpeechEngineDriver {
         .startPcmStream(sampleRate: sampleRate)
         .listen(
       (Float32List samples) {
+        final processed = denoiser != null
+            ? denoiser!.processChunk(samples)
+            : samples;
+        if (processed.isEmpty) {
+          if (!completer.isCompleted) {
+            completer.complete();
+          }
+          return;
+        }
         // Keep bounded copy strictly in volatile RAM while listening.
-        _inMemoryChunks.add(samples);
+        _inMemoryChunks.add(processed);
         final decoded = _backend.acceptAndDecode(
-          samples,
+          processed,
           sampleRate: sampleRate,
         );
         if (decoded.isNotEmpty) {
@@ -346,5 +358,6 @@ class OnDeviceSttEngine implements SpeechEngineDriver {
       chunk.fillRange(0, chunk.length, 0);
     }
     _inMemoryChunks.clear();
+    denoiser?.reset();
   }
 }
