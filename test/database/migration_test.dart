@@ -609,7 +609,14 @@ void main() {
         final tables = await _readUserTables(v2Db);
         expect(
           tables,
-          containsAll(<String>['suppliers', 'purchase_entries', 'event_log']),
+          containsAll(<String>[
+            'suppliers',
+            'purchase_entries',
+            'event_log',
+            'active_cart_header',
+            'active_cart_lines',
+            'parked_carts',
+          ]),
         );
 
         final indexes = await _readUserIndexes(v2Db);
@@ -621,11 +628,14 @@ void main() {
             'idx_purchase_entries_expiry',
             'idx_event_log_hlc',
             'idx_event_log_entity',
+            'idx_active_cart_lines_order',
+            'idx_parked_carts_created',
           ]),
         );
 
-        // Re-running v4 upgrade step must remain safe and idempotent.
+        // Re-running v4 and v5 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
 
         final product = await v2Db.select(v2Db.products).getSingle();
         expect(product.id, productId);

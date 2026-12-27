@@ -2,14 +2,13 @@
 
 All notable changes to **BillBench** are documented in this file.
 
-## [2.0.0-rc.1] — 2026-12-27 (Extended V2.0 Pilot Candidate — Phase 99)
+## [2.0.0] — 2026-12-27 (Production Release — Phase 100)
 
 ### Added & Hardened
-- **Encryption, Key Hygiene & Session Privacy:** Added Argon2id + HKDF key derivation (`KdfService`), `EncryptedDriftExecutorFactory` SQLCipher / `sqlite3mc` PRAGMA setup, `KeyScope`, `SecureBytes` wiping (`CryptoWipeService`), `LockoutStore` exponential cooldown, `InactivityTimer`, `ScreenPrivacyChannel` (`FLAG_SECURE`), and `LifecyclePrivacyGuard`.
-- **Encrypted Backup v2 & Upgrade Stress Assurance:** Added `BackupCryptoV2`, `BackupEnvelope`, `BackupRestoreService`, weekly `BackupScheduler` + `BackupReminderBanner`, and 2,000-product / 10,000-bill stress tests (`test/integration/upgrade_stress_test.dart`).
-- **Purchase & Supplier Foundation:** Added `PurchaseRepository` atomic stock-in workflows alongside purchase & expiry database tracking.
-- **Release & Security CI Gates (Phases 97–98):** Added `.github/workflows/release_check.yml`, `tool/apk_size_audit.dart` enforcing per-ABI split-APK size budgets (`<= 25 MiB` `armeabi-v7a`, `<= 28 MiB` `arm64-v8a`, `<= 30 MiB` `x86_64`), low-RAM cold-start profiler (`test/integration/cold_start_profile_test.dart`), and `.github/workflows/security_gate.yml` (`tool/license_audit.dart`).
-- **V2.0 Pilot Field Telemetry Tracker (Phase 99):** Added offline PII-scrubbed `PilotTelemetryReport` (`lib/services/telemetry/pilot_telemetry_log.dart`) using `PiiScrubber` and updated pilot tracking & release-gate criteria in `docs/05_RPM_Project_Roadmap_Sprint_Plan.md §9` (physical shop pilot telemetry sign-off required prior to `v2.0.0` GA tag).
+- **Encryption, Key Hygiene & Session Privacy (Phases 56–62, 67–68):** Added Argon2id + HKDF key derivation (`KdfService`), `KeystoreVault`, `EncryptedDriftExecutorFactory` SQLCipher / `sqlite3mc` PRAGMA setup, atomic V1→V2 migration (`SqlCipherMigrationEngine`), `BiometricService`, `KeyScope` / `SecureBytes` zeroization, opt-in `CryptoWipeService`, persistent `LockoutStore`, `InactivityLockController`, `ScreenPrivacyChannel` (`FLAG_SECURE`), and `LifecyclePrivacyGuard`.
+- **Encrypted Backup v2 & Integrity (Phases 63–66, 95–96):** Added `BackupCryptoV2`, `BackupEnvelopeV2`, staged `BackupRestoreService`, weekly `BackupScheduler` + `BackupReminderBanner`, `#`-fragment `BillFragmentHmac` verification, 2,000-product / 10,000-bill stress tests (`test/integration/upgrade_stress_test.dart`), and 10,000-input parser/decoder fuzz suite (`test/unit/parser_fuzz_test.dart`).
+- **Voice V2, LAN Sync & Thermal Peripherals (Phases 82, 87–94):** Added `VoiceCommandParser` draft undo/edit commands, 100-phrase voice regression benchmark (`test/voice/voice_benchmark_test.dart`), `SyncOutboxEntries` + `LanSyncService` idempotent multi-counter sync, `PrintQueueService` + `RawSocketPrinter`, 58/80 mm `EscPosReceiptBuilder`, `HidBatchScanner` + `BatchScanBanner`, `AppHighContrastTheme` + `>= 48 dp` touch-target linter, `TtsVoiceSelector` + l10n parity tests, and `IconModeTour`.
+- **Purchase, Telemetry & Security Gates (Phases 69, 97–99):** Added `PurchaseRepository` atomic stock-in workflows, `apk_size_audit.dart` + `cold_start_profile_test.dart`, `license_audit.dart`, `PilotTelemetryReport`, and `CODEOWNERS` workflow protection.
 
 ## [1.0.0+1] — 2026-12-15
 

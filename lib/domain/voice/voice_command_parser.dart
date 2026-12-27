@@ -3,6 +3,7 @@
 
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
+import 'package:billbench/domain/voice/voice_batch_splitter.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 
@@ -554,6 +555,61 @@ abstract final class VoiceCommandParser {
               'Adjusted ${product.name} to ${QuantityFormatter.format(nextQty, productUnit)}.',
         );
     }
+  }
+
+  /// Convenience adapter applying [transcript] directly to parsed [VoiceDraftItem]
+  /// lists, returning an unmodifiable re-indexed list (`Phase 82`).
+  static List<VoiceDraftItem> apply(
+    List<VoiceDraftItem> draft,
+    String transcript, {
+    required List<VoiceProductCandidate> candidates,
+  }) {
+    final cmd = parse(transcript);
+    if (cmd == null) return draft;
+    if (cmd is VoiceClearDraftCommand) return const <VoiceDraftItem>[];
+
+    final snapshots = <StagedVoiceDraftSnapshot>[];
+    for (final item in draft) {
+      final r = item.result;
+      if (r is VoiceParsedSegment) {
+        snapshots.add(
+          StagedVoiceDraftSnapshot(
+            candidate: r.candidate,
+            qty: r.qty,
+            isBudgetLocked: r.isBudgetLocked,
+            lockedBudgetPaise: r.lockedBudgetPaise,
+          ),
+        );
+      }
+    }
+
+    final result = applyCommand(cmd, currentDrafts: snapshots);
+    if (!result.applied) return draft;
+
+    final out = <VoiceDraftItem>[];
+    for (var i = 0; i < result.drafts.length; i++) {
+      final snap = result.drafts[i];
+      final productUnit = ProductUnit.fromDbValue(snap.candidate.product.unit);
+      out.add(
+        VoiceDraftItem(
+          index: i,
+          rawSegment: snap.candidate.product.name,
+          result: VoiceParsedSegment(
+            rawUtterance: transcript,
+            candidate: snap.candidate,
+            qty: snap.qty,
+            unit: productUnit,
+            matchedTerm: snap.candidate.product.name,
+            spokenProductTerm: snap.candidate.product.name,
+            quantityPhrase: QuantityFormatter.format(snap.qty, productUnit),
+            score: 100,
+            isBudgetLocked: snap.isBudgetLocked,
+            lockedBudgetPaise: snap.lockedBudgetPaise,
+          ),
+        ),
+      );
+    }
+    return List<VoiceDraftItem>.unmodifiable(out);
   }
 
   static int _defaultStepFor(

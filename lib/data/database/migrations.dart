@@ -14,14 +14,15 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V4 HLC/UUIDv7 event_log table.
-  static const int currentSchemaVersion = 4;
+  /// Active production schema version including V5 SQLite cart crash-recovery tables.
+  static const int currentSchemaVersion = 5;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
     2: _upgradeToV2,
     3: _upgradeToV3,
     4: _upgradeToV4,
+    5: _upgradeToV5,
   };
 
   static Future<void> _upgradeToV2(
@@ -108,6 +109,47 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_event_log_hlc', appDb.idxEventLogHlc),
       ('idx_event_log_entity', appDb.idxEventLogEntity),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV5(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('active_cart_header', 'active_cart_lines', 'parked_carts');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('active_cart_header')) {
+      await migrator.createTable(appDb.activeCartHeaders);
+    }
+    if (!tableNames.contains('active_cart_lines')) {
+      await migrator.createTable(appDb.activeCartLines);
+    }
+    if (!tableNames.contains('parked_carts')) {
+      await migrator.createTable(appDb.parkedCartRecords);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_active_cart_lines_order', 'idx_parked_carts_created');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_active_cart_lines_order', appDb.idxActiveCartLinesOrder),
+      ('idx_parked_carts_created', appDb.idxParkedCartsCreated),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
