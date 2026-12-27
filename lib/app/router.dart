@@ -47,6 +47,7 @@ import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/settings/staff_management_screen.dart';
 import 'package:billbench/features/settings/sync_status_screen.dart';
+import 'package:billbench/features/settings/voice_vocabulary_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,6 +92,7 @@ abstract final class AppRoutes {
   static const String syncStatus = '/settings/sync-status';
   static const String pairCounter = '/settings/pair-counter';
   static const String conflictResolution = '/settings/sync-conflicts';
+  static const String voiceVocabulary = '/settings/voice-vocabulary';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -335,6 +337,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToConflictResolution<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.conflictResolution);
+
+  static Future<T?> goToVoiceVocabulary<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.voiceVocabulary);
 }
 
 class _GuardedRouteHost extends ConsumerStatefulWidget {
@@ -528,6 +533,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.syncStatus => const SyncStatusScreen(),
       AppRoutes.pairCounter => const PairCounterWizard(),
       AppRoutes.conflictResolution => const ConflictResolutionScreen(),
+      AppRoutes.voiceVocabulary => const VoiceVocabularyScreen(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),

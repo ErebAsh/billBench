@@ -285,6 +285,17 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 1),
+              ListTile(
+                key: const ValueKey<String>('settings_voice_vocabulary_tile'),
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('Voice Training & Store Vocabulary'),
+                subtitle: const Text(
+                  'Test top 20 product nicknames & live recognition confidence',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToVoiceVocabulary(context)),
+              ),
+              const Divider(height: 1),
               SwitchListTile(
                 key: const ValueKey<String>('settings_high_contrast_aaa_switch'),
                 secondary: const Icon(Icons.contrast_outlined),
