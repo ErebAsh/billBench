@@ -4,6 +4,7 @@
 import 'package:billbench/app/pin_gate_view.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/checkout_screen.dart';
+import 'package:billbench/features/billing/sales_return_screen.dart';
 import 'package:billbench/features/bills/bill_detail_screen.dart';
 import 'package:billbench/features/display/customer_mirror_screen.dart';
 import 'package:billbench/features/home/home_screen.dart';
@@ -48,6 +49,7 @@ abstract final class AppRoutes {
   static const String billing = '/billing';
   static const String checkout = '/checkout';
   static const String billDetail = '/bills/detail';
+  static const String salesReturn = '/bills/return';
   static const String khataList = '/khata';
   static const String customerLedger = '/khata/customer';
   static const String reports = '/reports';
@@ -84,6 +86,13 @@ class StockInArgs {
 /// Typed route arguments for [AppRoutes.billDetail].
 class BillDetailArgs {
   const BillDetailArgs({required this.billId});
+
+  final int billId;
+}
+
+/// Typed route arguments for [AppRoutes.salesReturn].
+class SalesReturnArgs {
+  const SalesReturnArgs({required this.billId});
 
   final int billId;
 }
@@ -186,6 +195,15 @@ abstract final class AppRouter {
   }) =>
       Navigator.of(context).pushNamed<T>(
         AppRoutes.billDetail,
+        arguments: args,
+      );
+
+  static Future<T?> goToSalesReturn<T>(
+    BuildContext context, {
+    required SalesReturnArgs args,
+  }) =>
+      Navigator.of(context).pushNamed<T>(
+        AppRoutes.salesReturn,
         arguments: args,
       );
 
@@ -293,6 +311,10 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.billDetail => () {
           final billArgs = args is BillDetailArgs ? args : null;
           return BillDetailScreen(billId: billArgs?.billId);
+        }(),
+      AppRoutes.salesReturn => () {
+          final returnArgs = args is SalesReturnArgs ? args : null;
+          return SalesReturnScreen(billId: returnArgs?.billId);
         }(),
       AppRoutes.khataList => const KhataListScreen(),
       AppRoutes.customerLedger => () {

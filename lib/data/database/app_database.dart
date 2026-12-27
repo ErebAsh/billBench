@@ -11,6 +11,7 @@ import 'package:billbench/data/database/tables/event_log_table.dart';
 import 'package:billbench/data/database/tables/ledger_tables.dart';
 import 'package:billbench/data/database/tables/pricing_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
+import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,6 +63,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     CustomerPriceLists,
     PromoSchemes,
     PromoSchemeComponents,
+    SalesReturns,
+    SalesReturnItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {

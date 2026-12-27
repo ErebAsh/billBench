@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
@@ -161,6 +162,19 @@ class BillDetailScreen extends ConsumerWidget {
                           _printBillReceipt(context, ref, summary, shop),
                         ),
               ),
+              if (!summary.isCancelled)
+                CounterButton(
+                  key: const ValueKey<String>('bill_return_btn'),
+                  label: 'Return Items',
+                  icon: Icons.assignment_return_outlined,
+                  variant: CounterButtonVariant.secondary,
+                  onPressed: () => unawaited(
+                    AppRouter.goToSalesReturn(
+                      context,
+                      args: SalesReturnArgs(billId: summary.bill.id),
+                    ),
+                  ),
+                ),
             ],
           ),
         ],

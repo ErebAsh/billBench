@@ -10587,6 +10587,1232 @@ class PromoSchemeComponentsCompanion
   }
 }
 
+class $SalesReturnsTable extends SalesReturns
+    with TableInfo<$SalesReturnsTable, SalesReturnRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SalesReturnsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _creditNoteNoMeta = const VerificationMeta(
+    'creditNoteNo',
+  );
+  @override
+  late final GeneratedColumn<String> creditNoteNo = GeneratedColumn<String>(
+    'credit_note_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _originalBillIdMeta = const VerificationMeta(
+    'originalBillId',
+  );
+  @override
+  late final GeneratedColumn<int> originalBillId = GeneratedColumn<int>(
+    'original_bill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _refundMethodMeta = const VerificationMeta(
+    'refundMethod',
+  );
+  @override
+  late final GeneratedColumn<String> refundMethod = GeneratedColumn<String>(
+    'refund_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cashRefundPaiseMeta = const VerificationMeta(
+    'cashRefundPaise',
+  );
+  @override
+  late final GeneratedColumn<int> cashRefundPaise = GeneratedColumn<int>(
+    'cash_refund_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _upiRefundPaiseMeta = const VerificationMeta(
+    'upiRefundPaise',
+  );
+  @override
+  late final GeneratedColumn<int> upiRefundPaise = GeneratedColumn<int>(
+    'upi_refund_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _khataCreditPaiseMeta = const VerificationMeta(
+    'khataCreditPaise',
+  );
+  @override
+  late final GeneratedColumn<int> khataCreditPaise = GeneratedColumn<int>(
+    'khata_credit_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _totalRefundPaiseMeta = const VerificationMeta(
+    'totalRefundPaise',
+  );
+  @override
+  late final GeneratedColumn<int> totalRefundPaise = GeneratedColumn<int>(
+    'total_refund_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    creditNoteNo,
+    originalBillId,
+    customerId,
+    refundMethod,
+    cashRefundPaise,
+    upiRefundPaise,
+    khataCreditPaise,
+    totalRefundPaise,
+    reason,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sales_returns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SalesReturnRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('credit_note_no')) {
+      context.handle(
+        _creditNoteNoMeta,
+        creditNoteNo.isAcceptableOrUnknown(
+          data['credit_note_no']!,
+          _creditNoteNoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_creditNoteNoMeta);
+    }
+    if (data.containsKey('original_bill_id')) {
+      context.handle(
+        _originalBillIdMeta,
+        originalBillId.isAcceptableOrUnknown(
+          data['original_bill_id']!,
+          _originalBillIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalBillIdMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('refund_method')) {
+      context.handle(
+        _refundMethodMeta,
+        refundMethod.isAcceptableOrUnknown(
+          data['refund_method']!,
+          _refundMethodMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_refundMethodMeta);
+    }
+    if (data.containsKey('cash_refund_paise')) {
+      context.handle(
+        _cashRefundPaiseMeta,
+        cashRefundPaise.isAcceptableOrUnknown(
+          data['cash_refund_paise']!,
+          _cashRefundPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upi_refund_paise')) {
+      context.handle(
+        _upiRefundPaiseMeta,
+        upiRefundPaise.isAcceptableOrUnknown(
+          data['upi_refund_paise']!,
+          _upiRefundPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('khata_credit_paise')) {
+      context.handle(
+        _khataCreditPaiseMeta,
+        khataCreditPaise.isAcceptableOrUnknown(
+          data['khata_credit_paise']!,
+          _khataCreditPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_refund_paise')) {
+      context.handle(
+        _totalRefundPaiseMeta,
+        totalRefundPaise.isAcceptableOrUnknown(
+          data['total_refund_paise']!,
+          _totalRefundPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalRefundPaiseMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SalesReturnRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SalesReturnRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      creditNoteNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}credit_note_no'],
+      )!,
+      originalBillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}original_bill_id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      ),
+      refundMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refund_method'],
+      )!,
+      cashRefundPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cash_refund_paise'],
+      )!,
+      upiRefundPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}upi_refund_paise'],
+      )!,
+      khataCreditPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}khata_credit_paise'],
+      )!,
+      totalRefundPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_refund_paise'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SalesReturnsTable createAlias(String alias) {
+    return $SalesReturnsTable(attachedDatabase, alias);
+  }
+}
+
+class SalesReturnRow extends DataClass implements Insertable<SalesReturnRow> {
+  final int id;
+  final String creditNoteNo;
+  final int originalBillId;
+  final int? customerId;
+  final String refundMethod;
+  final int cashRefundPaise;
+  final int upiRefundPaise;
+  final int khataCreditPaise;
+  final int totalRefundPaise;
+  final String? reason;
+  final String createdAt;
+  const SalesReturnRow({
+    required this.id,
+    required this.creditNoteNo,
+    required this.originalBillId,
+    this.customerId,
+    required this.refundMethod,
+    required this.cashRefundPaise,
+    required this.upiRefundPaise,
+    required this.khataCreditPaise,
+    required this.totalRefundPaise,
+    this.reason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['credit_note_no'] = Variable<String>(creditNoteNo);
+    map['original_bill_id'] = Variable<int>(originalBillId);
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<int>(customerId);
+    }
+    map['refund_method'] = Variable<String>(refundMethod);
+    map['cash_refund_paise'] = Variable<int>(cashRefundPaise);
+    map['upi_refund_paise'] = Variable<int>(upiRefundPaise);
+    map['khata_credit_paise'] = Variable<int>(khataCreditPaise);
+    map['total_refund_paise'] = Variable<int>(totalRefundPaise);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  SalesReturnsCompanion toCompanion(bool nullToAbsent) {
+    return SalesReturnsCompanion(
+      id: Value(id),
+      creditNoteNo: Value(creditNoteNo),
+      originalBillId: Value(originalBillId),
+      customerId: customerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerId),
+      refundMethod: Value(refundMethod),
+      cashRefundPaise: Value(cashRefundPaise),
+      upiRefundPaise: Value(upiRefundPaise),
+      khataCreditPaise: Value(khataCreditPaise),
+      totalRefundPaise: Value(totalRefundPaise),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SalesReturnRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SalesReturnRow(
+      id: serializer.fromJson<int>(json['id']),
+      creditNoteNo: serializer.fromJson<String>(json['creditNoteNo']),
+      originalBillId: serializer.fromJson<int>(json['originalBillId']),
+      customerId: serializer.fromJson<int?>(json['customerId']),
+      refundMethod: serializer.fromJson<String>(json['refundMethod']),
+      cashRefundPaise: serializer.fromJson<int>(json['cashRefundPaise']),
+      upiRefundPaise: serializer.fromJson<int>(json['upiRefundPaise']),
+      khataCreditPaise: serializer.fromJson<int>(json['khataCreditPaise']),
+      totalRefundPaise: serializer.fromJson<int>(json['totalRefundPaise']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'creditNoteNo': serializer.toJson<String>(creditNoteNo),
+      'originalBillId': serializer.toJson<int>(originalBillId),
+      'customerId': serializer.toJson<int?>(customerId),
+      'refundMethod': serializer.toJson<String>(refundMethod),
+      'cashRefundPaise': serializer.toJson<int>(cashRefundPaise),
+      'upiRefundPaise': serializer.toJson<int>(upiRefundPaise),
+      'khataCreditPaise': serializer.toJson<int>(khataCreditPaise),
+      'totalRefundPaise': serializer.toJson<int>(totalRefundPaise),
+      'reason': serializer.toJson<String?>(reason),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  SalesReturnRow copyWith({
+    int? id,
+    String? creditNoteNo,
+    int? originalBillId,
+    Value<int?> customerId = const Value.absent(),
+    String? refundMethod,
+    int? cashRefundPaise,
+    int? upiRefundPaise,
+    int? khataCreditPaise,
+    int? totalRefundPaise,
+    Value<String?> reason = const Value.absent(),
+    String? createdAt,
+  }) => SalesReturnRow(
+    id: id ?? this.id,
+    creditNoteNo: creditNoteNo ?? this.creditNoteNo,
+    originalBillId: originalBillId ?? this.originalBillId,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    refundMethod: refundMethod ?? this.refundMethod,
+    cashRefundPaise: cashRefundPaise ?? this.cashRefundPaise,
+    upiRefundPaise: upiRefundPaise ?? this.upiRefundPaise,
+    khataCreditPaise: khataCreditPaise ?? this.khataCreditPaise,
+    totalRefundPaise: totalRefundPaise ?? this.totalRefundPaise,
+    reason: reason.present ? reason.value : this.reason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SalesReturnRow copyWithCompanion(SalesReturnsCompanion data) {
+    return SalesReturnRow(
+      id: data.id.present ? data.id.value : this.id,
+      creditNoteNo: data.creditNoteNo.present
+          ? data.creditNoteNo.value
+          : this.creditNoteNo,
+      originalBillId: data.originalBillId.present
+          ? data.originalBillId.value
+          : this.originalBillId,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      refundMethod: data.refundMethod.present
+          ? data.refundMethod.value
+          : this.refundMethod,
+      cashRefundPaise: data.cashRefundPaise.present
+          ? data.cashRefundPaise.value
+          : this.cashRefundPaise,
+      upiRefundPaise: data.upiRefundPaise.present
+          ? data.upiRefundPaise.value
+          : this.upiRefundPaise,
+      khataCreditPaise: data.khataCreditPaise.present
+          ? data.khataCreditPaise.value
+          : this.khataCreditPaise,
+      totalRefundPaise: data.totalRefundPaise.present
+          ? data.totalRefundPaise.value
+          : this.totalRefundPaise,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SalesReturnRow(')
+          ..write('id: $id, ')
+          ..write('creditNoteNo: $creditNoteNo, ')
+          ..write('originalBillId: $originalBillId, ')
+          ..write('customerId: $customerId, ')
+          ..write('refundMethod: $refundMethod, ')
+          ..write('cashRefundPaise: $cashRefundPaise, ')
+          ..write('upiRefundPaise: $upiRefundPaise, ')
+          ..write('khataCreditPaise: $khataCreditPaise, ')
+          ..write('totalRefundPaise: $totalRefundPaise, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    creditNoteNo,
+    originalBillId,
+    customerId,
+    refundMethod,
+    cashRefundPaise,
+    upiRefundPaise,
+    khataCreditPaise,
+    totalRefundPaise,
+    reason,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SalesReturnRow &&
+          other.id == this.id &&
+          other.creditNoteNo == this.creditNoteNo &&
+          other.originalBillId == this.originalBillId &&
+          other.customerId == this.customerId &&
+          other.refundMethod == this.refundMethod &&
+          other.cashRefundPaise == this.cashRefundPaise &&
+          other.upiRefundPaise == this.upiRefundPaise &&
+          other.khataCreditPaise == this.khataCreditPaise &&
+          other.totalRefundPaise == this.totalRefundPaise &&
+          other.reason == this.reason &&
+          other.createdAt == this.createdAt);
+}
+
+class SalesReturnsCompanion extends UpdateCompanion<SalesReturnRow> {
+  final Value<int> id;
+  final Value<String> creditNoteNo;
+  final Value<int> originalBillId;
+  final Value<int?> customerId;
+  final Value<String> refundMethod;
+  final Value<int> cashRefundPaise;
+  final Value<int> upiRefundPaise;
+  final Value<int> khataCreditPaise;
+  final Value<int> totalRefundPaise;
+  final Value<String?> reason;
+  final Value<String> createdAt;
+  const SalesReturnsCompanion({
+    this.id = const Value.absent(),
+    this.creditNoteNo = const Value.absent(),
+    this.originalBillId = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.refundMethod = const Value.absent(),
+    this.cashRefundPaise = const Value.absent(),
+    this.upiRefundPaise = const Value.absent(),
+    this.khataCreditPaise = const Value.absent(),
+    this.totalRefundPaise = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SalesReturnsCompanion.insert({
+    this.id = const Value.absent(),
+    required String creditNoteNo,
+    required int originalBillId,
+    this.customerId = const Value.absent(),
+    required String refundMethod,
+    this.cashRefundPaise = const Value.absent(),
+    this.upiRefundPaise = const Value.absent(),
+    this.khataCreditPaise = const Value.absent(),
+    required int totalRefundPaise,
+    this.reason = const Value.absent(),
+    required String createdAt,
+  }) : creditNoteNo = Value(creditNoteNo),
+       originalBillId = Value(originalBillId),
+       refundMethod = Value(refundMethod),
+       totalRefundPaise = Value(totalRefundPaise),
+       createdAt = Value(createdAt);
+  static Insertable<SalesReturnRow> custom({
+    Expression<int>? id,
+    Expression<String>? creditNoteNo,
+    Expression<int>? originalBillId,
+    Expression<int>? customerId,
+    Expression<String>? refundMethod,
+    Expression<int>? cashRefundPaise,
+    Expression<int>? upiRefundPaise,
+    Expression<int>? khataCreditPaise,
+    Expression<int>? totalRefundPaise,
+    Expression<String>? reason,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (creditNoteNo != null) 'credit_note_no': creditNoteNo,
+      if (originalBillId != null) 'original_bill_id': originalBillId,
+      if (customerId != null) 'customer_id': customerId,
+      if (refundMethod != null) 'refund_method': refundMethod,
+      if (cashRefundPaise != null) 'cash_refund_paise': cashRefundPaise,
+      if (upiRefundPaise != null) 'upi_refund_paise': upiRefundPaise,
+      if (khataCreditPaise != null) 'khata_credit_paise': khataCreditPaise,
+      if (totalRefundPaise != null) 'total_refund_paise': totalRefundPaise,
+      if (reason != null) 'reason': reason,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SalesReturnsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? creditNoteNo,
+    Value<int>? originalBillId,
+    Value<int?>? customerId,
+    Value<String>? refundMethod,
+    Value<int>? cashRefundPaise,
+    Value<int>? upiRefundPaise,
+    Value<int>? khataCreditPaise,
+    Value<int>? totalRefundPaise,
+    Value<String?>? reason,
+    Value<String>? createdAt,
+  }) {
+    return SalesReturnsCompanion(
+      id: id ?? this.id,
+      creditNoteNo: creditNoteNo ?? this.creditNoteNo,
+      originalBillId: originalBillId ?? this.originalBillId,
+      customerId: customerId ?? this.customerId,
+      refundMethod: refundMethod ?? this.refundMethod,
+      cashRefundPaise: cashRefundPaise ?? this.cashRefundPaise,
+      upiRefundPaise: upiRefundPaise ?? this.upiRefundPaise,
+      khataCreditPaise: khataCreditPaise ?? this.khataCreditPaise,
+      totalRefundPaise: totalRefundPaise ?? this.totalRefundPaise,
+      reason: reason ?? this.reason,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (creditNoteNo.present) {
+      map['credit_note_no'] = Variable<String>(creditNoteNo.value);
+    }
+    if (originalBillId.present) {
+      map['original_bill_id'] = Variable<int>(originalBillId.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (refundMethod.present) {
+      map['refund_method'] = Variable<String>(refundMethod.value);
+    }
+    if (cashRefundPaise.present) {
+      map['cash_refund_paise'] = Variable<int>(cashRefundPaise.value);
+    }
+    if (upiRefundPaise.present) {
+      map['upi_refund_paise'] = Variable<int>(upiRefundPaise.value);
+    }
+    if (khataCreditPaise.present) {
+      map['khata_credit_paise'] = Variable<int>(khataCreditPaise.value);
+    }
+    if (totalRefundPaise.present) {
+      map['total_refund_paise'] = Variable<int>(totalRefundPaise.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SalesReturnsCompanion(')
+          ..write('id: $id, ')
+          ..write('creditNoteNo: $creditNoteNo, ')
+          ..write('originalBillId: $originalBillId, ')
+          ..write('customerId: $customerId, ')
+          ..write('refundMethod: $refundMethod, ')
+          ..write('cashRefundPaise: $cashRefundPaise, ')
+          ..write('upiRefundPaise: $upiRefundPaise, ')
+          ..write('khataCreditPaise: $khataCreditPaise, ')
+          ..write('totalRefundPaise: $totalRefundPaise, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SalesReturnItemsTable extends SalesReturnItems
+    with TableInfo<$SalesReturnItemsTable, SalesReturnItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SalesReturnItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _salesReturnIdMeta = const VerificationMeta(
+    'salesReturnId',
+  );
+  @override
+  late final GeneratedColumn<int> salesReturnId = GeneratedColumn<int>(
+    'sales_return_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sales_returns (id)',
+    ),
+  );
+  static const VerificationMeta _billItemIdMeta = const VerificationMeta(
+    'billItemId',
+  );
+  @override
+  late final GeneratedColumn<int> billItemId = GeneratedColumn<int>(
+    'bill_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bill_items (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _nameSnapshotMeta = const VerificationMeta(
+    'nameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> nameSnapshot = GeneratedColumn<String>(
+    'name_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyReturnedMeta = const VerificationMeta(
+    'qtyReturned',
+  );
+  @override
+  late final GeneratedColumn<int> qtyReturned = GeneratedColumn<int>(
+    'qty_returned',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitPricePaiseMeta = const VerificationMeta(
+    'unitPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitPricePaise = GeneratedColumn<int>(
+    'unit_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refundPaiseMeta = const VerificationMeta(
+    'refundPaise',
+  );
+  @override
+  late final GeneratedColumn<int> refundPaise = GeneratedColumn<int>(
+    'refund_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    salesReturnId,
+    billItemId,
+    productId,
+    nameSnapshot,
+    qtyReturned,
+    unitPricePaise,
+    refundPaise,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sales_return_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SalesReturnItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('sales_return_id')) {
+      context.handle(
+        _salesReturnIdMeta,
+        salesReturnId.isAcceptableOrUnknown(
+          data['sales_return_id']!,
+          _salesReturnIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_salesReturnIdMeta);
+    }
+    if (data.containsKey('bill_item_id')) {
+      context.handle(
+        _billItemIdMeta,
+        billItemId.isAcceptableOrUnknown(
+          data['bill_item_id']!,
+          _billItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_billItemIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name_snapshot')) {
+      context.handle(
+        _nameSnapshotMeta,
+        nameSnapshot.isAcceptableOrUnknown(
+          data['name_snapshot']!,
+          _nameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameSnapshotMeta);
+    }
+    if (data.containsKey('qty_returned')) {
+      context.handle(
+        _qtyReturnedMeta,
+        qtyReturned.isAcceptableOrUnknown(
+          data['qty_returned']!,
+          _qtyReturnedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyReturnedMeta);
+    }
+    if (data.containsKey('unit_price_paise')) {
+      context.handle(
+        _unitPricePaiseMeta,
+        unitPricePaise.isAcceptableOrUnknown(
+          data['unit_price_paise']!,
+          _unitPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitPricePaiseMeta);
+    }
+    if (data.containsKey('refund_paise')) {
+      context.handle(
+        _refundPaiseMeta,
+        refundPaise.isAcceptableOrUnknown(
+          data['refund_paise']!,
+          _refundPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_refundPaiseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SalesReturnItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SalesReturnItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      salesReturnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_return_id'],
+      )!,
+      billItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_item_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      nameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_snapshot'],
+      )!,
+      qtyReturned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty_returned'],
+      )!,
+      unitPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_price_paise'],
+      )!,
+      refundPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refund_paise'],
+      )!,
+    );
+  }
+
+  @override
+  $SalesReturnItemsTable createAlias(String alias) {
+    return $SalesReturnItemsTable(attachedDatabase, alias);
+  }
+}
+
+class SalesReturnItemRow extends DataClass
+    implements Insertable<SalesReturnItemRow> {
+  final int id;
+  final int salesReturnId;
+  final int billItemId;
+  final int productId;
+  final String nameSnapshot;
+  final int qtyReturned;
+  final int unitPricePaise;
+  final int refundPaise;
+  const SalesReturnItemRow({
+    required this.id,
+    required this.salesReturnId,
+    required this.billItemId,
+    required this.productId,
+    required this.nameSnapshot,
+    required this.qtyReturned,
+    required this.unitPricePaise,
+    required this.refundPaise,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['sales_return_id'] = Variable<int>(salesReturnId);
+    map['bill_item_id'] = Variable<int>(billItemId);
+    map['product_id'] = Variable<int>(productId);
+    map['name_snapshot'] = Variable<String>(nameSnapshot);
+    map['qty_returned'] = Variable<int>(qtyReturned);
+    map['unit_price_paise'] = Variable<int>(unitPricePaise);
+    map['refund_paise'] = Variable<int>(refundPaise);
+    return map;
+  }
+
+  SalesReturnItemsCompanion toCompanion(bool nullToAbsent) {
+    return SalesReturnItemsCompanion(
+      id: Value(id),
+      salesReturnId: Value(salesReturnId),
+      billItemId: Value(billItemId),
+      productId: Value(productId),
+      nameSnapshot: Value(nameSnapshot),
+      qtyReturned: Value(qtyReturned),
+      unitPricePaise: Value(unitPricePaise),
+      refundPaise: Value(refundPaise),
+    );
+  }
+
+  factory SalesReturnItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SalesReturnItemRow(
+      id: serializer.fromJson<int>(json['id']),
+      salesReturnId: serializer.fromJson<int>(json['salesReturnId']),
+      billItemId: serializer.fromJson<int>(json['billItemId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      nameSnapshot: serializer.fromJson<String>(json['nameSnapshot']),
+      qtyReturned: serializer.fromJson<int>(json['qtyReturned']),
+      unitPricePaise: serializer.fromJson<int>(json['unitPricePaise']),
+      refundPaise: serializer.fromJson<int>(json['refundPaise']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'salesReturnId': serializer.toJson<int>(salesReturnId),
+      'billItemId': serializer.toJson<int>(billItemId),
+      'productId': serializer.toJson<int>(productId),
+      'nameSnapshot': serializer.toJson<String>(nameSnapshot),
+      'qtyReturned': serializer.toJson<int>(qtyReturned),
+      'unitPricePaise': serializer.toJson<int>(unitPricePaise),
+      'refundPaise': serializer.toJson<int>(refundPaise),
+    };
+  }
+
+  SalesReturnItemRow copyWith({
+    int? id,
+    int? salesReturnId,
+    int? billItemId,
+    int? productId,
+    String? nameSnapshot,
+    int? qtyReturned,
+    int? unitPricePaise,
+    int? refundPaise,
+  }) => SalesReturnItemRow(
+    id: id ?? this.id,
+    salesReturnId: salesReturnId ?? this.salesReturnId,
+    billItemId: billItemId ?? this.billItemId,
+    productId: productId ?? this.productId,
+    nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+    qtyReturned: qtyReturned ?? this.qtyReturned,
+    unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+    refundPaise: refundPaise ?? this.refundPaise,
+  );
+  SalesReturnItemRow copyWithCompanion(SalesReturnItemsCompanion data) {
+    return SalesReturnItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      salesReturnId: data.salesReturnId.present
+          ? data.salesReturnId.value
+          : this.salesReturnId,
+      billItemId: data.billItemId.present
+          ? data.billItemId.value
+          : this.billItemId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      nameSnapshot: data.nameSnapshot.present
+          ? data.nameSnapshot.value
+          : this.nameSnapshot,
+      qtyReturned: data.qtyReturned.present
+          ? data.qtyReturned.value
+          : this.qtyReturned,
+      unitPricePaise: data.unitPricePaise.present
+          ? data.unitPricePaise.value
+          : this.unitPricePaise,
+      refundPaise: data.refundPaise.present
+          ? data.refundPaise.value
+          : this.refundPaise,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SalesReturnItemRow(')
+          ..write('id: $id, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('billItemId: $billItemId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('qtyReturned: $qtyReturned, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('refundPaise: $refundPaise')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    salesReturnId,
+    billItemId,
+    productId,
+    nameSnapshot,
+    qtyReturned,
+    unitPricePaise,
+    refundPaise,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SalesReturnItemRow &&
+          other.id == this.id &&
+          other.salesReturnId == this.salesReturnId &&
+          other.billItemId == this.billItemId &&
+          other.productId == this.productId &&
+          other.nameSnapshot == this.nameSnapshot &&
+          other.qtyReturned == this.qtyReturned &&
+          other.unitPricePaise == this.unitPricePaise &&
+          other.refundPaise == this.refundPaise);
+}
+
+class SalesReturnItemsCompanion extends UpdateCompanion<SalesReturnItemRow> {
+  final Value<int> id;
+  final Value<int> salesReturnId;
+  final Value<int> billItemId;
+  final Value<int> productId;
+  final Value<String> nameSnapshot;
+  final Value<int> qtyReturned;
+  final Value<int> unitPricePaise;
+  final Value<int> refundPaise;
+  const SalesReturnItemsCompanion({
+    this.id = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.billItemId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.nameSnapshot = const Value.absent(),
+    this.qtyReturned = const Value.absent(),
+    this.unitPricePaise = const Value.absent(),
+    this.refundPaise = const Value.absent(),
+  });
+  SalesReturnItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int salesReturnId,
+    required int billItemId,
+    required int productId,
+    required String nameSnapshot,
+    required int qtyReturned,
+    required int unitPricePaise,
+    required int refundPaise,
+  }) : salesReturnId = Value(salesReturnId),
+       billItemId = Value(billItemId),
+       productId = Value(productId),
+       nameSnapshot = Value(nameSnapshot),
+       qtyReturned = Value(qtyReturned),
+       unitPricePaise = Value(unitPricePaise),
+       refundPaise = Value(refundPaise);
+  static Insertable<SalesReturnItemRow> custom({
+    Expression<int>? id,
+    Expression<int>? salesReturnId,
+    Expression<int>? billItemId,
+    Expression<int>? productId,
+    Expression<String>? nameSnapshot,
+    Expression<int>? qtyReturned,
+    Expression<int>? unitPricePaise,
+    Expression<int>? refundPaise,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (salesReturnId != null) 'sales_return_id': salesReturnId,
+      if (billItemId != null) 'bill_item_id': billItemId,
+      if (productId != null) 'product_id': productId,
+      if (nameSnapshot != null) 'name_snapshot': nameSnapshot,
+      if (qtyReturned != null) 'qty_returned': qtyReturned,
+      if (unitPricePaise != null) 'unit_price_paise': unitPricePaise,
+      if (refundPaise != null) 'refund_paise': refundPaise,
+    });
+  }
+
+  SalesReturnItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? salesReturnId,
+    Value<int>? billItemId,
+    Value<int>? productId,
+    Value<String>? nameSnapshot,
+    Value<int>? qtyReturned,
+    Value<int>? unitPricePaise,
+    Value<int>? refundPaise,
+  }) {
+    return SalesReturnItemsCompanion(
+      id: id ?? this.id,
+      salesReturnId: salesReturnId ?? this.salesReturnId,
+      billItemId: billItemId ?? this.billItemId,
+      productId: productId ?? this.productId,
+      nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+      qtyReturned: qtyReturned ?? this.qtyReturned,
+      unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      refundPaise: refundPaise ?? this.refundPaise,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (salesReturnId.present) {
+      map['sales_return_id'] = Variable<int>(salesReturnId.value);
+    }
+    if (billItemId.present) {
+      map['bill_item_id'] = Variable<int>(billItemId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (nameSnapshot.present) {
+      map['name_snapshot'] = Variable<String>(nameSnapshot.value);
+    }
+    if (qtyReturned.present) {
+      map['qty_returned'] = Variable<int>(qtyReturned.value);
+    }
+    if (unitPricePaise.present) {
+      map['unit_price_paise'] = Variable<int>(unitPricePaise.value);
+    }
+    if (refundPaise.present) {
+      map['refund_paise'] = Variable<int>(refundPaise.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SalesReturnItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('billItemId: $billItemId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('qtyReturned: $qtyReturned, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('refundPaise: $refundPaise')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10620,6 +11846,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PromoSchemesTable promoSchemes = $PromoSchemesTable(this);
   late final $PromoSchemeComponentsTable promoSchemeComponents =
       $PromoSchemeComponentsTable(this);
+  late final $SalesReturnsTable salesReturns = $SalesReturnsTable(this);
+  late final $SalesReturnItemsTable salesReturnItems = $SalesReturnItemsTable(
+    this,
+  );
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -10680,6 +11910,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_promo_components_scheme',
     'CREATE INDEX idx_promo_components_scheme ON promo_scheme_components (scheme_id, product_id)',
   );
+  late final Index idxSalesReturnsBill = Index(
+    'idx_sales_returns_bill',
+    'CREATE INDEX idx_sales_returns_bill ON sales_returns (original_bill_id, created_at)',
+  );
+  late final Index idxSalesReturnItemsBillItem = Index(
+    'idx_sales_return_items_bill_item',
+    'CREATE INDEX idx_sales_return_items_bill_item ON sales_return_items (bill_item_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10707,6 +11945,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     customerPriceLists,
     promoSchemes,
     promoSchemeComponents,
+    salesReturns,
+    salesReturnItems,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -10722,6 +11962,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxCustomerPriceListsList,
     idxPromoSchemesActive,
     idxPromoComponentsScheme,
+    idxSalesReturnsBill,
+    idxSalesReturnItemsBillItem,
   ];
 }
 
@@ -11123,6 +12365,26 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$SalesReturnItemsTable, List<SalesReturnItemRow>>
+  _salesReturnItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.salesReturnItems,
+    aliasName: 'products__id__sales_return_items__product_id',
+  );
+
+  $$SalesReturnItemsTableProcessedTableManager get salesReturnItemsRefs {
+    final manager = $$SalesReturnItemsTableTableManager(
+      $_db,
+      $_db.salesReturnItems,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _salesReturnItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -11362,6 +12624,31 @@ class $$ProductsTableFilterComposer
                     $removeJoinBuilderFromRootComposer,
               ),
         );
+    return f(composer);
+  }
+
+  Expression<bool> salesReturnItemsRefs(
+    Expression<bool> Function($$SalesReturnItemsTableFilterComposer f) f,
+  ) {
+    final $$SalesReturnItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -11652,6 +12939,31 @@ class $$ProductsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> salesReturnItemsRefs<T extends Object>(
+    Expression<T> Function($$SalesReturnItemsTableAnnotationComposer a) f,
+  ) {
+    final $$SalesReturnItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -11675,6 +12987,7 @@ class $$ProductsTableTableManager
             bool purchaseEntriesRefs,
             bool priceTierRulesRefs,
             bool promoSchemeComponentsRefs,
+            bool salesReturnItemsRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -11757,6 +13070,7 @@ class $$ProductsTableTableManager
                 purchaseEntriesRefs = false,
                 priceTierRulesRefs = false,
                 promoSchemeComponentsRefs = false,
+                salesReturnItemsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -11768,6 +13082,7 @@ class $$ProductsTableTableManager
                     if (purchaseEntriesRefs) db.purchaseEntries,
                     if (priceTierRulesRefs) db.priceTierRules,
                     if (promoSchemeComponentsRefs) db.promoSchemeComponents,
+                    if (salesReturnItemsRefs) db.salesReturnItems,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -11912,6 +13227,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (salesReturnItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          SalesReturnItemRow,
+                          $SalesReturnItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._salesReturnItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesReturnItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -11940,6 +13275,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool purchaseEntriesRefs,
         bool priceTierRulesRefs,
         bool promoSchemeComponentsRefs,
+        bool salesReturnItemsRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -12336,6 +13672,24 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$SalesReturnsTable, List<SalesReturnRow>>
+  _salesReturnsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.salesReturns,
+    aliasName: 'customers__id__sales_returns__customer_id',
+  );
+
+  $$SalesReturnsTableProcessedTableManager get salesReturnsRefs {
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_salesReturnsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -12463,6 +13817,31 @@ class $$CustomersTableFilterComposer
           }) => $$CustomerPriceListsTableFilterComposer(
             $db: $db,
             $table: $db.customerPriceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> salesReturnsRefs(
+    Expression<bool> Function($$SalesReturnsTableFilterComposer f) f,
+  ) {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12634,6 +14013,31 @@ class $$CustomersTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> salesReturnsRefs<T extends Object>(
+    Expression<T> Function($$SalesReturnsTableAnnotationComposer a) f,
+  ) {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -12654,6 +14058,7 @@ class $$CustomersTableTableManager
             bool paymentsRefs,
             bool khataEntriesRefs,
             bool customerPriceListsRefs,
+            bool salesReturnsRefs,
           })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
@@ -12709,6 +14114,7 @@ class $$CustomersTableTableManager
                 paymentsRefs = false,
                 khataEntriesRefs = false,
                 customerPriceListsRefs = false,
+                salesReturnsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -12717,6 +14123,7 @@ class $$CustomersTableTableManager
                     if (paymentsRefs) db.payments,
                     if (khataEntriesRefs) db.khataEntries,
                     if (customerPriceListsRefs) db.customerPriceLists,
+                    if (salesReturnsRefs) db.salesReturns,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -12801,6 +14208,26 @@ class $$CustomersTableTableManager
                           referencedColumn: 'customer_id',
                           typedResults: items,
                         ),
+                      if (salesReturnsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          SalesReturnRow,
+                          $SalesReturnsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._salesReturnsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesReturnsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -12826,6 +14253,7 @@ typedef $$CustomersTableProcessedTableManager =
         bool paymentsRefs,
         bool khataEntriesRefs,
         bool customerPriceListsRefs,
+        bool salesReturnsRefs,
       })
     >;
 typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
@@ -12956,6 +14384,24 @@ final class $$BillsTableReferences
     ).filter((f) => f.billId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_stockMovementsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SalesReturnsTable, List<SalesReturnRow>>
+  _salesReturnsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.salesReturns,
+    aliasName: 'bills__id__sales_returns__original_bill_id',
+  );
+
+  $$SalesReturnsTableProcessedTableManager get salesReturnsRefs {
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.originalBillId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_salesReturnsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -13144,6 +14590,31 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
           }) => $$StockMovementsTableFilterComposer(
             $db: $db,
             $table: $db.stockMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> salesReturnsRefs(
+    Expression<bool> Function($$SalesReturnsTableFilterComposer f) f,
+  ) {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.originalBillId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13405,6 +14876,31 @@ class $$BillsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> salesReturnsRefs<T extends Object>(
+    Expression<T> Function($$SalesReturnsTableAnnotationComposer a) f,
+  ) {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.originalBillId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BillsTableTableManager
@@ -13427,6 +14923,7 @@ class $$BillsTableTableManager
             bool paymentsRefs,
             bool khataEntriesRefs,
             bool stockMovementsRefs,
+            bool salesReturnsRefs,
           })
         > {
   $$BillsTableTableManager(_$AppDatabase db, $BillsTable table)
@@ -13496,6 +14993,7 @@ class $$BillsTableTableManager
                 paymentsRefs = false,
                 khataEntriesRefs = false,
                 stockMovementsRefs = false,
+                salesReturnsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -13505,6 +15003,7 @@ class $$BillsTableTableManager
                     if (paymentsRefs) db.payments,
                     if (khataEntriesRefs) db.khataEntries,
                     if (stockMovementsRefs) db.stockMovements,
+                    if (salesReturnsRefs) db.salesReturns,
                   ],
                   addJoins:
                       <
@@ -13634,6 +15133,26 @@ class $$BillsTableTableManager
                           referencedColumn: 'bill_id',
                           typedResults: items,
                         ),
+                      if (salesReturnsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          SalesReturnRow,
+                          $SalesReturnsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._salesReturnsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesReturnsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'original_bill_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -13661,6 +15180,7 @@ typedef $$BillsTableProcessedTableManager =
         bool paymentsRefs,
         bool khataEntriesRefs,
         bool stockMovementsRefs,
+        bool salesReturnsRefs,
       })
     >;
 typedef $$LabelsTableCreateCompanionBuilder = LabelsCompanion Function({
@@ -14267,6 +15787,26 @@ final class $$BillItemsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$SalesReturnItemsTable, List<SalesReturnItemRow>>
+  _salesReturnItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.salesReturnItems,
+    aliasName: 'bill_items__id__sales_return_items__bill_item_id',
+  );
+
+  $$SalesReturnItemsTableProcessedTableManager get salesReturnItemsRefs {
+    final manager = $$SalesReturnItemsTableTableManager(
+      $_db,
+      $_db.salesReturnItems,
+    ).filter((f) => f.billItemId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _salesReturnItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BillItemsTableFilterComposer
@@ -14370,6 +15910,31 @@ class $$BillItemsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> salesReturnItemsRefs(
+    Expression<bool> Function($$SalesReturnItemsTableFilterComposer f) f,
+  ) {
+    final $$SalesReturnItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.billItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -14575,6 +16140,31 @@ class $$BillItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> salesReturnItemsRefs<T extends Object>(
+    Expression<T> Function($$SalesReturnItemsTableAnnotationComposer a) f,
+  ) {
+    final $$SalesReturnItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.billItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BillItemsTableTableManager
@@ -14590,7 +16180,12 @@ class $$BillItemsTableTableManager
           $$BillItemsTableUpdateCompanionBuilder,
           (BillItemRow, $$BillItemsTableReferences),
           BillItemRow,
-          PrefetchHooks Function({bool billId, bool productId, bool labelId})
+          PrefetchHooks Function({
+            bool billId,
+            bool productId,
+            bool labelId,
+            bool salesReturnItemsRefs,
+          })
         > {
   $$BillItemsTableTableManager(_$AppDatabase db, $BillItemsTable table)
     : super(
@@ -14652,10 +16247,17 @@ class $$BillItemsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({billId = false, productId = false, labelId = false}) {
+              ({
+                billId = false,
+                productId = false,
+                labelId = false,
+                salesReturnItemsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (salesReturnItemsRefs) db.salesReturnItems,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -14709,7 +16311,28 @@ class $$BillItemsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (salesReturnItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillItemRow,
+                          $BillItemsTable,
+                          SalesReturnItemRow,
+                          $SalesReturnItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillItemsTableReferences
+                              ._salesReturnItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesReturnItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_item_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -14729,7 +16352,12 @@ typedef $$BillItemsTableProcessedTableManager =
       $$BillItemsTableUpdateCompanionBuilder,
       (BillItemRow, $$BillItemsTableReferences),
       BillItemRow,
-      PrefetchHooks Function({bool billId, bool productId, bool labelId})
+      PrefetchHooks Function({
+        bool billId,
+        bool productId,
+        bool labelId,
+        bool salesReturnItemsRefs,
+      })
     >;
 typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
   Value<int> id,
@@ -20544,6 +22172,1196 @@ typedef $$PromoSchemeComponentsTableProcessedTableManager =
       PromoSchemeComponentRow,
       PrefetchHooks Function({bool schemeId, bool productId})
     >;
+typedef $$SalesReturnsTableCreateCompanionBuilder =
+    SalesReturnsCompanion Function({
+      Value<int> id,
+      required String creditNoteNo,
+      required int originalBillId,
+      Value<int?> customerId,
+      required String refundMethod,
+      Value<int> cashRefundPaise,
+      Value<int> upiRefundPaise,
+      Value<int> khataCreditPaise,
+      required int totalRefundPaise,
+      Value<String?> reason,
+      required String createdAt,
+    });
+typedef $$SalesReturnsTableUpdateCompanionBuilder =
+    SalesReturnsCompanion Function({
+      Value<int> id,
+      Value<String> creditNoteNo,
+      Value<int> originalBillId,
+      Value<int?> customerId,
+      Value<String> refundMethod,
+      Value<int> cashRefundPaise,
+      Value<int> upiRefundPaise,
+      Value<int> khataCreditPaise,
+      Value<int> totalRefundPaise,
+      Value<String?> reason,
+      Value<String> createdAt,
+    });
+
+final class $$SalesReturnsTableReferences
+    extends BaseReferences<_$AppDatabase, $SalesReturnsTable, SalesReturnRow> {
+  $$SalesReturnsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BillsTable _originalBillIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('sales_returns__original_bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager get originalBillId {
+    final $_column = $_itemColumn<int>('original_bill_id')!;
+
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_originalBillIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) =>
+      db.customers.createAlias('sales_returns__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager? get customerId {
+    final $_column = $_itemColumn<int>('customer_id');
+    if ($_column == null) return null;
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$SalesReturnItemsTable, List<SalesReturnItemRow>>
+  _salesReturnItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.salesReturnItems,
+    aliasName: 'sales_returns__id__sales_return_items__sales_return_id',
+  );
+
+  $$SalesReturnItemsTableProcessedTableManager get salesReturnItemsRefs {
+    final manager = $$SalesReturnItemsTableTableManager(
+      $_db,
+      $_db.salesReturnItems,
+    ).filter((f) => f.salesReturnId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _salesReturnItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SalesReturnsTableFilterComposer
+    extends Composer<_$AppDatabase, $SalesReturnsTable> {
+  $$SalesReturnsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get creditNoteNo => $composableBuilder(
+    column: $table.creditNoteNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cashRefundPaise => $composableBuilder(
+    column: $table.cashRefundPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get upiRefundPaise => $composableBuilder(
+    column: $table.upiRefundPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get khataCreditPaise => $composableBuilder(
+    column: $table.khataCreditPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalRefundPaise => $composableBuilder(
+    column: $table.totalRefundPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BillsTableFilterComposer get originalBillId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originalBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> salesReturnItemsRefs(
+    Expression<bool> Function($$SalesReturnItemsTableFilterComposer f) f,
+  ) {
+    final $$SalesReturnItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SalesReturnsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SalesReturnsTable> {
+  $$SalesReturnsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get creditNoteNo => $composableBuilder(
+    column: $table.creditNoteNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cashRefundPaise => $composableBuilder(
+    column: $table.cashRefundPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get upiRefundPaise => $composableBuilder(
+    column: $table.upiRefundPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get khataCreditPaise => $composableBuilder(
+    column: $table.khataCreditPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalRefundPaise => $composableBuilder(
+    column: $table.totalRefundPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BillsTableOrderingComposer get originalBillId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originalBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SalesReturnsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SalesReturnsTable> {
+  $$SalesReturnsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get creditNoteNo => $composableBuilder(
+    column: $table.creditNoteNo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get refundMethod => $composableBuilder(
+    column: $table.refundMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cashRefundPaise => $composableBuilder(
+    column: $table.cashRefundPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get upiRefundPaise => $composableBuilder(
+    column: $table.upiRefundPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get khataCreditPaise => $composableBuilder(
+    column: $table.khataCreditPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalRefundPaise => $composableBuilder(
+    column: $table.totalRefundPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$BillsTableAnnotationComposer get originalBillId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originalBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> salesReturnItemsRefs<T extends Object>(
+    Expression<T> Function($$SalesReturnItemsTableAnnotationComposer a) f,
+  ) {
+    final $$SalesReturnItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.salesReturnItems,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SalesReturnsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SalesReturnsTable,
+          SalesReturnRow,
+          $$SalesReturnsTableFilterComposer,
+          $$SalesReturnsTableOrderingComposer,
+          $$SalesReturnsTableAnnotationComposer,
+          $$SalesReturnsTableCreateCompanionBuilder,
+          $$SalesReturnsTableUpdateCompanionBuilder,
+          (SalesReturnRow, $$SalesReturnsTableReferences),
+          SalesReturnRow,
+          PrefetchHooks Function({
+            bool originalBillId,
+            bool customerId,
+            bool salesReturnItemsRefs,
+          })
+        > {
+  $$SalesReturnsTableTableManager(_$AppDatabase db, $SalesReturnsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SalesReturnsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SalesReturnsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SalesReturnsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> creditNoteNo = const Value.absent(),
+                Value<int> originalBillId = const Value.absent(),
+                Value<int?> customerId = const Value.absent(),
+                Value<String> refundMethod = const Value.absent(),
+                Value<int> cashRefundPaise = const Value.absent(),
+                Value<int> upiRefundPaise = const Value.absent(),
+                Value<int> khataCreditPaise = const Value.absent(),
+                Value<int> totalRefundPaise = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => SalesReturnsCompanion(
+                id: id,
+                creditNoteNo: creditNoteNo,
+                originalBillId: originalBillId,
+                customerId: customerId,
+                refundMethod: refundMethod,
+                cashRefundPaise: cashRefundPaise,
+                upiRefundPaise: upiRefundPaise,
+                khataCreditPaise: khataCreditPaise,
+                totalRefundPaise: totalRefundPaise,
+                reason: reason,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String creditNoteNo,
+                required int originalBillId,
+                Value<int?> customerId = const Value.absent(),
+                required String refundMethod,
+                Value<int> cashRefundPaise = const Value.absent(),
+                Value<int> upiRefundPaise = const Value.absent(),
+                Value<int> khataCreditPaise = const Value.absent(),
+                required int totalRefundPaise,
+                Value<String?> reason = const Value.absent(),
+                required String createdAt,
+              }) => SalesReturnsCompanion.insert(
+                id: id,
+                creditNoteNo: creditNoteNo,
+                originalBillId: originalBillId,
+                customerId: customerId,
+                refundMethod: refundMethod,
+                cashRefundPaise: cashRefundPaise,
+                upiRefundPaise: upiRefundPaise,
+                khataCreditPaise: khataCreditPaise,
+                totalRefundPaise: totalRefundPaise,
+                reason: reason,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SalesReturnsTable, SalesReturnRow>(table),
+                  $$SalesReturnsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                originalBillId = false,
+                customerId = false,
+                salesReturnItemsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (salesReturnItemsRefs) db.salesReturnItems,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (originalBillId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.originalBillId,
+                            referencedTable: $$SalesReturnsTableReferences
+                                ._originalBillIdTable(db),
+                            referencedColumn: $$SalesReturnsTableReferences
+                                ._originalBillIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (customerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.customerId,
+                            referencedTable: $$SalesReturnsTableReferences
+                                ._customerIdTable(db),
+                            referencedColumn: $$SalesReturnsTableReferences
+                                ._customerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (salesReturnItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SalesReturnRow,
+                          $SalesReturnsTable,
+                          SalesReturnItemRow,
+                          $SalesReturnItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SalesReturnsTableReferences
+                              ._salesReturnItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SalesReturnsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).salesReturnItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sales_return_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SalesReturnsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SalesReturnsTable,
+      SalesReturnRow,
+      $$SalesReturnsTableFilterComposer,
+      $$SalesReturnsTableOrderingComposer,
+      $$SalesReturnsTableAnnotationComposer,
+      $$SalesReturnsTableCreateCompanionBuilder,
+      $$SalesReturnsTableUpdateCompanionBuilder,
+      (SalesReturnRow, $$SalesReturnsTableReferences),
+      SalesReturnRow,
+      PrefetchHooks Function({
+        bool originalBillId,
+        bool customerId,
+        bool salesReturnItemsRefs,
+      })
+    >;
+typedef $$SalesReturnItemsTableCreateCompanionBuilder =
+    SalesReturnItemsCompanion Function({
+      Value<int> id,
+      required int salesReturnId,
+      required int billItemId,
+      required int productId,
+      required String nameSnapshot,
+      required int qtyReturned,
+      required int unitPricePaise,
+      required int refundPaise,
+    });
+typedef $$SalesReturnItemsTableUpdateCompanionBuilder =
+    SalesReturnItemsCompanion Function({
+      Value<int> id,
+      Value<int> salesReturnId,
+      Value<int> billItemId,
+      Value<int> productId,
+      Value<String> nameSnapshot,
+      Value<int> qtyReturned,
+      Value<int> unitPricePaise,
+      Value<int> refundPaise,
+    });
+
+final class $$SalesReturnItemsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SalesReturnItemsTable,
+          SalesReturnItemRow
+        > {
+  $$SalesReturnItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SalesReturnsTable _salesReturnIdTable(_$AppDatabase db) => db
+      .salesReturns
+      .createAlias('sales_return_items__sales_return_id__sales_returns__id');
+
+  $$SalesReturnsTableProcessedTableManager get salesReturnId {
+    final $_column = $_itemColumn<int>('sales_return_id')!;
+
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_salesReturnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillItemsTable _billItemIdTable(_$AppDatabase db) => db.billItems
+      .createAlias('sales_return_items__bill_item_id__bill_items__id');
+
+  $$BillItemsTableProcessedTableManager get billItemId {
+    final $_column = $_itemColumn<int>('bill_item_id')!;
+
+    final manager = $$BillItemsTableTableManager(
+      $_db,
+      $_db.billItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('sales_return_items__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SalesReturnItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $SalesReturnItemsTable> {
+  $$SalesReturnItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qtyReturned => $composableBuilder(
+    column: $table.qtyReturned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refundPaise => $composableBuilder(
+    column: $table.refundPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SalesReturnsTableFilterComposer get salesReturnId {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableFilterComposer get billItemId {
+    final $$BillItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SalesReturnItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SalesReturnItemsTable> {
+  $$SalesReturnItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qtyReturned => $composableBuilder(
+    column: $table.qtyReturned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refundPaise => $composableBuilder(
+    column: $table.refundPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SalesReturnsTableOrderingComposer get salesReturnId {
+    final $$SalesReturnsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableOrderingComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableOrderingComposer get billItemId {
+    final $$BillItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SalesReturnItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SalesReturnItemsTable> {
+  $$SalesReturnItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qtyReturned => $composableBuilder(
+    column: $table.qtyReturned,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refundPaise => $composableBuilder(
+    column: $table.refundPaise,
+    builder: (column) => column,
+  );
+
+  $$SalesReturnsTableAnnotationComposer get salesReturnId {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableAnnotationComposer get billItemId {
+    final $$BillItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SalesReturnItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SalesReturnItemsTable,
+          SalesReturnItemRow,
+          $$SalesReturnItemsTableFilterComposer,
+          $$SalesReturnItemsTableOrderingComposer,
+          $$SalesReturnItemsTableAnnotationComposer,
+          $$SalesReturnItemsTableCreateCompanionBuilder,
+          $$SalesReturnItemsTableUpdateCompanionBuilder,
+          (SalesReturnItemRow, $$SalesReturnItemsTableReferences),
+          SalesReturnItemRow,
+          PrefetchHooks Function({
+            bool salesReturnId,
+            bool billItemId,
+            bool productId,
+          })
+        > {
+  $$SalesReturnItemsTableTableManager(
+    _$AppDatabase db,
+    $SalesReturnItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SalesReturnItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SalesReturnItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SalesReturnItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> salesReturnId = const Value.absent(),
+                Value<int> billItemId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> nameSnapshot = const Value.absent(),
+                Value<int> qtyReturned = const Value.absent(),
+                Value<int> unitPricePaise = const Value.absent(),
+                Value<int> refundPaise = const Value.absent(),
+              }) => SalesReturnItemsCompanion(
+                id: id,
+                salesReturnId: salesReturnId,
+                billItemId: billItemId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                qtyReturned: qtyReturned,
+                unitPricePaise: unitPricePaise,
+                refundPaise: refundPaise,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int salesReturnId,
+                required int billItemId,
+                required int productId,
+                required String nameSnapshot,
+                required int qtyReturned,
+                required int unitPricePaise,
+                required int refundPaise,
+              }) => SalesReturnItemsCompanion.insert(
+                id: id,
+                salesReturnId: salesReturnId,
+                billItemId: billItemId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                qtyReturned: qtyReturned,
+                unitPricePaise: unitPricePaise,
+                refundPaise: refundPaise,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SalesReturnItemsTable, SalesReturnItemRow>(
+                    table,
+                  ),
+                  $$SalesReturnItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({salesReturnId = false, billItemId = false, productId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (salesReturnId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.salesReturnId,
+                            referencedTable: $$SalesReturnItemsTableReferences
+                                ._salesReturnIdTable(db),
+                            referencedColumn: $$SalesReturnItemsTableReferences
+                                ._salesReturnIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (billItemId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.billItemId,
+                            referencedTable: $$SalesReturnItemsTableReferences
+                                ._billItemIdTable(db),
+                            referencedColumn: $$SalesReturnItemsTableReferences
+                                ._billItemIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$SalesReturnItemsTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$SalesReturnItemsTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SalesReturnItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SalesReturnItemsTable,
+      SalesReturnItemRow,
+      $$SalesReturnItemsTableFilterComposer,
+      $$SalesReturnItemsTableOrderingComposer,
+      $$SalesReturnItemsTableAnnotationComposer,
+      $$SalesReturnItemsTableCreateCompanionBuilder,
+      $$SalesReturnItemsTableUpdateCompanionBuilder,
+      (SalesReturnItemRow, $$SalesReturnItemsTableReferences),
+      SalesReturnItemRow,
+      PrefetchHooks Function({
+        bool salesReturnId,
+        bool billItemId,
+        bool productId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -20592,4 +23410,8 @@ class $AppDatabaseManager {
       $$PromoSchemesTableTableManager(_db, _db.promoSchemes);
   $$PromoSchemeComponentsTableTableManager get promoSchemeComponents =>
       $$PromoSchemeComponentsTableTableManager(_db, _db.promoSchemeComponents);
+  $$SalesReturnsTableTableManager get salesReturns =>
+      $$SalesReturnsTableTableManager(_db, _db.salesReturns);
+  $$SalesReturnItemsTableTableManager get salesReturnItems =>
+      $$SalesReturnItemsTableTableManager(_db, _db.salesReturnItems);
 }

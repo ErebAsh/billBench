@@ -621,6 +621,8 @@ void main() {
             'customer_price_lists',
             'promo_schemes',
             'promo_scheme_components',
+            'sales_returns',
+            'sales_return_items',
           ]),
         );
 
@@ -640,14 +642,17 @@ void main() {
             'idx_customer_price_lists_list',
             'idx_promo_schemes_active',
             'idx_promo_components_scheme',
+            'idx_sales_returns_bill',
+            'idx_sales_return_items_bill_item',
           ]),
         );
 
-        // Re-running v4, v5, v6, and v7 upgrade steps must remain safe and idempotent.
+        // Re-running v4, v5, v6, v7, and v8 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[7]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[8]!(v2Db.createMigrator(), v2Db);
 
         final product = await v2Db.select(v2Db.products).getSingle();
         expect(product.id, productId);

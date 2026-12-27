@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V7 promo scheme tables.
-  static const int currentSchemaVersion = 7;
+  /// Active production schema version including V8 sales returns & credit notes.
+  static const int currentSchemaVersion = 8;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -25,6 +25,7 @@ abstract final class AppDatabaseMigrations {
     5: _upgradeToV5,
     6: _upgradeToV6,
     7: _upgradeToV7,
+    8: _upgradeToV8,
   };
 
   static Future<void> _upgradeToV2(
@@ -232,6 +233,44 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_promo_schemes_active', appDb.idxPromoSchemesActive),
       ('idx_promo_components_scheme', appDb.idxPromoComponentsScheme),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV8(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('sales_returns', 'sales_return_items');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('sales_returns')) {
+      await migrator.createTable(appDb.salesReturns);
+    }
+    if (!tableNames.contains('sales_return_items')) {
+      await migrator.createTable(appDb.salesReturnItems);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_sales_returns_bill', 'idx_sales_return_items_bill_item');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_sales_returns_bill', appDb.idxSalesReturnsBill),
+      ('idx_sales_return_items_bill_item', appDb.idxSalesReturnItemsBillItem),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
