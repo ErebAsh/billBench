@@ -1,0 +1,6666 @@
+{
+  "version": "3.0",
+  "totalPhrases": 520,
+  "cases": [
+    {
+      "id": "HI-001",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "आधा किलो चीनी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-002",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "आधा किलो चावल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-003",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "आधा किलो तूर दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-004",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "आधा किलो आटा चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-005",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "आधा किलो मूंग दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-006",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "डेढ़ किलो चीनी चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HI-007",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "डेढ़ किलो चावल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HI-008",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "डेढ़ किलो तूर दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HI-009",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "डेढ़ किलो आटा देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HI-010",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "डेढ़ किलो मूंग दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HI-011",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "सवा किलो चीनी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HI-012",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "सवा किलो चावल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HI-013",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "सवा किलो तूर दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HI-014",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "सवा किलो आटा चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HI-015",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "सवा किलो मूंग दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HI-016",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "पौना किलो चीनी चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HI-017",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "पौना किलो चावल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HI-018",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "पौना किलो तूर दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HI-019",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "पौना किलो आटा देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HI-020",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "पौना किलो मूंग दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HI-021",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "ढाई किलो चीनी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "HI-022",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "ढाई किलो चावल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "HI-023",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "ढाई किलो तूर दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "HI-024",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "ढाई किलो आटा चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "HI-025",
+      "language": "hi",
+      "category": "fraction",
+      "utterance": "ढाई किलो मूंग दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "HI-026",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "1 किलो चीनी चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-027",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "1 किलो चावल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-028",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "1 किलो तूर दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-029",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "1 किलो आटा देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-030",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "1 किलो मूंग दाल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-031",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "2 किलो चीनी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-032",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "2 किलो चावल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-033",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "2 किलो तूर दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-034",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "2 किलो आटा चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-035",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "2 किलो मूंग दाल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-036",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "दो किलो चीनी चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-037",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "आधा लीटर सरसों तेल देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-038",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "१ लीटर तेल चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HI-039",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "दो लीटर सरसों तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-040",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "५०० ग्राम चीनी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-041",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "२५० ग्राम तूर दाल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "HI-042",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "५०० ग्राम आटा देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HI-043",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "एक दर्जन केला देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "id": "HI-044",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "२ दर्जन केला चाहिए",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "HI-045",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "१ पैकेट चाय पत्ती देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tea Patti",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-046",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "२ पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-047",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "दो पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-048",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "तीन पैकेट हल्दी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Haldi Powder",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-049",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "४ पैकेट बिस्कुट देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "HI-050",
+      "language": "hi",
+      "category": "add_single",
+      "utterance": "पांच पैकेट नमक देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "HI-051",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "आधा किलो चीनी और एक पैकेट नमक देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-052",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "डेढ़ किलो चावल और दो पैकेट चाय पत्ती देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tea Patti",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-053",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "१ किलो तूर दाल और तीन पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1000
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-054",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "२ किलो आटा और एक पैकेट हल्दी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2000
+        },
+        {
+          "productName": "Haldi Powder",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-055",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "आधा किलो मूंग दाल और दो पैकेट बिस्कुट देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-056",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "डेढ़ किलो चीनी और तीन पैकेट नमक देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-057",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "१ किलो चावल और एक पैकेट चाय पत्ती देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1000
+        },
+        {
+          "productName": "Tea Patti",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-058",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "२ किलो तूर दाल और दो पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-059",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "आधा किलो आटा और तीन पैकेट हल्दी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        },
+        {
+          "productName": "Haldi Powder",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-060",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "डेढ़ किलो मूंग दाल और एक पैकेट बिस्कुट देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-061",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "१ किलो चीनी और दो पैकेट नमक देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1000
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-062",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "२ किलो चावल और तीन पैकेट चाय पत्ती देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2000
+        },
+        {
+          "productName": "Tea Patti",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-063",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "आधा किलो तूर दाल और एक पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-064",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "डेढ़ किलो आटा और दो पैकेट हल्दी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        },
+        {
+          "productName": "Haldi Powder",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-065",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "१ किलो मूंग दाल और तीन पैकेट बिस्कुट देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1000
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-066",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "२ किलो चीनी और एक पैकेट नमक देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-067",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "आधा किलो चावल और दो पैकेट चाय पत्ती देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Tea Patti",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-068",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "डेढ़ किलो तूर दाल और तीन पैकेट साबुन देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HI-069",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "१ किलो आटा और एक पैकेट हल्दी देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1000
+        },
+        {
+          "productName": "Haldi Powder",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HI-070",
+      "language": "hi",
+      "category": "add_multi",
+      "utterance": "२ किलो मूंग दाल और दो पैकेट बिस्कुट देना",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2000
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HI-071",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹२० की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-072",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹२० की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-073",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹५० की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-074",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹५० की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-075",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹१०० की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HI-076",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹१०० की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HI-077",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "२० रुपये की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-078",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "२० रुपये की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HI-079",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "५० रुपये की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-080",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "५० रुपये की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-081",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "१०० रुपये की चीनी",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HI-082",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "१०० रुपये की चावल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HI-083",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹५० का तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-084",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹५० का तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-085",
+      "language": "hi",
+      "category": "budget",
+      "utterance": "₹५० का तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HI-086",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "चीनी का भाव क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "HI-087",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "चावल का भाव क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "HI-088",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "तूर दाल का भाव क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Toor Dal"
+    },
+    {
+      "id": "HI-089",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "आटा का भाव क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Whole Wheat Flour"
+    },
+    {
+      "id": "HI-090",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "मूंग दाल का भाव क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Moong Dal"
+    },
+    {
+      "id": "HI-091",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "नमक का रेट क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tata Salt"
+    },
+    {
+      "id": "HI-092",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "चाय पत्ती का रेट क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tea Patti"
+    },
+    {
+      "id": "HI-093",
+      "language": "hi",
+      "category": "price_query",
+      "utterance": "साबुन का रेट क्या है",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Dettol Soap"
+    },
+    {
+      "id": "HI-094",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "रमेश का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "रमेश"
+    },
+    {
+      "id": "HI-095",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "सुरेश का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "सुरेश"
+    },
+    {
+      "id": "HI-096",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "महेश का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "महेश"
+    },
+    {
+      "id": "HI-097",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "मोहन का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "मोहन"
+    },
+    {
+      "id": "HI-098",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "अनिल का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "अनिल"
+    },
+    {
+      "id": "HI-099",
+      "language": "hi",
+      "category": "khata_lookup",
+      "utterance": "राजेश का हिसाब कितना है",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "राजेश"
+    },
+    {
+      "id": "HI-100",
+      "language": "hi",
+      "category": "draft_command",
+      "utterance": "चीनी हटाओ",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HI-101",
+      "language": "hi",
+      "category": "draft_command",
+      "utterance": "चावल निकालो",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HI-102",
+      "language": "hi",
+      "category": "draft_command",
+      "utterance": "तूर दाल हटाओ",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HI-103",
+      "language": "hi",
+      "category": "draft_command",
+      "utterance": "नमक निकालो",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HI-104",
+      "language": "hi",
+      "category": "ambiguous_guard",
+      "utterance": "चीनी देना",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "HI-105",
+      "language": "hi",
+      "category": "ambiguous_guard",
+      "utterance": "आटा चाहिए",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "MR-001",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अर्धा किलो साखर द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-002",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "ardha kilo tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-003",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अर्धा किलो तूर डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-004",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "ardha kilo atta dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-005",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अर्धा किलो मूग डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-006",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "diid kilo sakhar dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "MR-007",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "दीड किलो तांदूळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "MR-008",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "diid kilo tur dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "MR-009",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "दीड किलो गव्हाचे पीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "MR-010",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "diid kilo moong dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "MR-011",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "सव्वा किलो साखर द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "MR-012",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "savva kilo tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "MR-013",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "सव्वा किलो तूर डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "MR-014",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "savva kilo atta dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "MR-015",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "सव्वा किलो मूग डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "MR-016",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "paoon kilo sakhar dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-017",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "पाऊण किलो तांदूळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-018",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "paoon kilo tur dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-019",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "पाऊण किलो गव्हाचे पीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-020",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "paoon kilo moong dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-021",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अडीच किलो साखर द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-022",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "adich kilo tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-023",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अडीच किलो तूर डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-024",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "adich kilo atta dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-025",
+      "language": "mr",
+      "category": "fraction",
+      "utterance": "अडीच किलो मूग डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-026",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "don kilo sakhar dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-027",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "दोन किलो तांदूळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-028",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "don kilo tur dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-029",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "दोन किलो गव्हाचे पीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-030",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "don kilo moong dal dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-031",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "पाच किलो साखर द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-032",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "paach kilo tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-033",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "पाच किलो तूर डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-034",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "paach kilo atta dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-035",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "पाच किलो मूग डाळ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-036",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "दोन डझन केळी द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "MR-037",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "don dazan keli dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "MR-038",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "ardha litre tel dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-039",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "अर्धा लिटर तेल द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-040",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "paoon litre tel dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "MR-041",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "don nag namak dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-042",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-043",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "paach nag sabun dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Dettol Soap",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "MR-044",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "दहा नग बिस्कीट द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "id": "MR-045",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "saha nag haldi dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Haldi Powder",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "id": "MR-046",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "500 gram sakhar dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-047",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "५०० ग्राम साखर द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-048",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "250 gram tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "MR-049",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "sade don kilo tandul dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "MR-050",
+      "language": "mr",
+      "category": "add_single",
+      "utterance": "ardhi litre tel ghya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "MR-051",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "ardha kilo sakhar ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-052",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "दीड किलो तांदूळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-053",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "savva kilo tur dal ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-054",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "पाऊण किलो साखर आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-055",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "ardha kilo tandul ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-056",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "दीड किलो तूर डाळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-057",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "savva kilo sakhar ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-058",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "पाऊण किलो तांदूळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-059",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "ardha kilo tur dal ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-060",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "दीड किलो साखर आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-061",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "savva kilo tandul ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-062",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "पाऊण किलो तूर डाळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-063",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "ardha kilo sakhar ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-064",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "दीड किलो तांदूळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-065",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "savva kilo tur dal ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-066",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "पाऊण किलो साखर आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-067",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "ardha kilo tandul ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-068",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "दीड किलो तूर डाळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-069",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "savva kilo sakhar ani don nag meeth dya",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-070",
+      "language": "mr",
+      "category": "add_multi",
+      "utterance": "पाऊण किलो तांदूळ आणि दोन पॅकेट मीठ द्या",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "MR-071",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "vees rupayacha tel",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-072",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "pannaas rupayacha sakhar",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-073",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "shambhar rupayacha tandul",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "MR-074",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "पन्नास रुपयांचा तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-075",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "वीस रुपयाचे साखर",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-076",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "vees rupayacha tandul",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-077",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "pannaas rupayacha tel",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-078",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "shambhar rupayacha sakhar",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "MR-079",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "पन्नास रुपयांचा तांदूळ",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-080",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "वीस रुपयाचे तेल",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-081",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "vees rupayacha sakhar",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-082",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "pannaas rupayacha tandul",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-083",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "shambhar rupayacha tel",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "MR-084",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "पन्नास रुपयांचा साखर",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "MR-085",
+      "language": "mr",
+      "category": "budget",
+      "utterance": "वीस रुपयाचे तांदूळ",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "MR-086",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "sakhar dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "MR-087",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "साखर दर किती",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "MR-088",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "tandul dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "MR-089",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "तेल दर किती",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Mustard Oil"
+    },
+    {
+      "id": "MR-090",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "meeth dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tata Salt"
+    },
+    {
+      "id": "MR-091",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "tur dal dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Toor Dal"
+    },
+    {
+      "id": "MR-092",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "haldi dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Haldi Powder"
+    },
+    {
+      "id": "MR-093",
+      "language": "mr",
+      "category": "price_query",
+      "utterance": "parle g dar kiti",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Parle-G"
+    },
+    {
+      "id": "MR-094",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Ramesh chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ramesh"
+    },
+    {
+      "id": "MR-095",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Suresh chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "suresh"
+    },
+    {
+      "id": "MR-096",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Ganesh chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ganesh"
+    },
+    {
+      "id": "MR-097",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Mahesh chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "mahesh"
+    },
+    {
+      "id": "MR-098",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Kiran chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "kiran"
+    },
+    {
+      "id": "MR-099",
+      "language": "mr",
+      "category": "khata_lookup",
+      "utterance": "Prakash chi baki kiti aahe",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "prakash"
+    },
+    {
+      "id": "MR-100",
+      "language": "mr",
+      "category": "draft_command",
+      "utterance": "sakhar kadha",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "MR-101",
+      "language": "mr",
+      "category": "draft_command",
+      "utterance": "tandul kadha",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "MR-102",
+      "language": "mr",
+      "category": "draft_command",
+      "utterance": "sagla kadha",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "MR-103",
+      "language": "mr",
+      "category": "draft_command",
+      "utterance": "सगळं काढा",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "MR-104",
+      "language": "mr",
+      "category": "ambiguous_guard",
+      "utterance": "sakhar dya",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "MR-105",
+      "language": "mr",
+      "category": "ambiguous_guard",
+      "utterance": "तांदूळ द्या",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "TA-001",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "அரை கிலோ சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-002",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "arai kilo arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-003",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "அரை கிலோ பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-004",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "arai kilo atta kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-005",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "அரை கிலோ பாசிப்பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-006",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ondrai kilo sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TA-007",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ஒன்றரை கிலோ அரிசி கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TA-008",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ondrai kilo paruppu kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TA-009",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ஒன்றரை கிலோ கோதுமை மாவு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TA-010",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ondrai kilo moong dal kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TA-011",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ரெண்டரை கிலோ சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TA-012",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "rendarai kilo arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TA-013",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ரெண்டரை கிலோ பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TA-014",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "rendarai kilo atta kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TA-015",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "ரெண்டரை கிலோ பாசிப்பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TA-016",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "kaal kilo sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-017",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "கால் கிலோ அரிசி கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-018",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "kaal kilo paruppu kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-019",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "கால் கிலோ கோதுமை மாவு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-020",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "kaal kilo moong dal kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-021",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "முக்கால் கிலோ சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TA-022",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "mukkaal kilo arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TA-023",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "முக்கால் கிலோ பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TA-024",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "mukkaal kilo atta kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TA-025",
+      "language": "ta",
+      "category": "fraction",
+      "utterance": "முக்கால் கிலோ பாசிப்பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TA-026",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "onnu kilo sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-027",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "ஒன்று கிலோ அரிசி கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-028",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "onnu kilo paruppu kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-029",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "ஒன்று கிலோ கோதுமை மாவு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-030",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "onnu kilo moong dal kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-031",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "இரண்டு கிலோ சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-032",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "rendu kilo arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-033",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "இரண்டு கிலோ பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-034",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "rendu kilo atta kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-035",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "இரண்டு கிலோ பாசிப்பருப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-036",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-037",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "rendu packet uppu kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-038",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "oru litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TA-039",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "அரை லிட்டர் நல்லெண்ணெய் கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-040",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "kaal litre nallennai thanga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-041",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "மூன்று பாக்கெட் உப்பு வேண்டும்",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "TA-042",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "naalu packet parle g kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "TA-043",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "anju packet haldi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Haldi Powder",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "TA-044",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "oru dajan vazhaipazham kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "id": "TA-045",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "ரெண்டு டஜன் வாழைப்பழம் கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "TA-046",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "500 gram sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-047",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "௫௦௦ கிராம் சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TA-048",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "250 gram arisi thanga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-049",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "paththu packet biscuit kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "id": "TA-050",
+      "language": "ta",
+      "category": "add_single",
+      "utterance": "aaru bottle nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 6000
+        }
+      ]
+    },
+    {
+      "id": "TA-051",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "arai kilo sakkarai matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-052",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "ஒன்றரை கிலோ அரிசி மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-053",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "rendarai kilo paruppu matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-054",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "கால் கிலோ சர்க்கரை மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-055",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "arai kilo arisi matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-056",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "ஒன்றரை கிலோ பருப்பு மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-057",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "rendarai kilo sakkarai matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-058",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "கால் கிலோ அரிசி மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-059",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "arai kilo paruppu matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-060",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "ஒன்றரை கிலோ சர்க்கரை மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-061",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "rendarai kilo arisi matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-062",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "கால் கிலோ பருப்பு மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-063",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "arai kilo sakkarai matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-064",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "ஒன்றரை கிலோ அரிசி மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-065",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "rendarai kilo paruppu matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-066",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "கால் கிலோ சர்க்கரை மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-067",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "arai kilo arisi matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-068",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "ஒன்றரை கிலோ பருப்பு மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-069",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "rendarai kilo sakkarai matrum kaal litre nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TA-070",
+      "language": "ta",
+      "category": "add_multi",
+      "utterance": "கால் கிலோ அரிசி மற்றும் ௨ பாக்கெட் உப்பு கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TA-071",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "aimbathu roopai sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-072",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "iruvadhu roopai arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-073",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "nooru roopai nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-074",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "ஐம்பது ரூபாய் சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-075",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "நூறு ரூபாய் அரிசி கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-076",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "aimbathu roopai nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-077",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "iruvadhu roopai sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-078",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "nooru roopai arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-079",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "ஐம்பது ரூபாய் நல்லெண்ணெய் கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-080",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "நூறு ரூபாய் சர்க்கரை கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-081",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "aimbathu roopai arisi kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-082",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "iruvadhu roopai nallennai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TA-083",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "nooru roopai sakkarai kudunga",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-084",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "ஐம்பது ரூபாய் அரிசி கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TA-085",
+      "language": "ta",
+      "category": "budget",
+      "utterance": "நூறு ரூபாய் நல்லெண்ணெய் கொடுங்க",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TA-086",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "sakkarai enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "TA-087",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "சர்க்கரை விலை என்ன",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "TA-088",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "arisi enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "TA-089",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "அரிசி விலை என்ன",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "TA-090",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "nallennai enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Mustard Oil"
+    },
+    {
+      "id": "TA-091",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "uppu enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tata Salt"
+    },
+    {
+      "id": "TA-092",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "paruppu enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Toor Dal"
+    },
+    {
+      "id": "TA-093",
+      "language": "ta",
+      "category": "price_query",
+      "utterance": "haldi enna vilai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Haldi Powder"
+    },
+    {
+      "id": "TA-094",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Ramesh kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ramesh"
+    },
+    {
+      "id": "TA-095",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Karthik kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "karthik"
+    },
+    {
+      "id": "TA-096",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Murugan kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "murugan"
+    },
+    {
+      "id": "TA-097",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Suresh kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "suresh"
+    },
+    {
+      "id": "TA-098",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Anand kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "anand"
+    },
+    {
+      "id": "TA-099",
+      "language": "ta",
+      "category": "khata_lookup",
+      "utterance": "Vijay kanakku evvalavu",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "vijay"
+    },
+    {
+      "id": "TA-100",
+      "language": "ta",
+      "category": "draft_command",
+      "utterance": "sakkarai edunga",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "TA-101",
+      "language": "ta",
+      "category": "draft_command",
+      "utterance": "arisi neekku",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "TA-102",
+      "language": "ta",
+      "category": "draft_command",
+      "utterance": "ellam edunga",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "TA-103",
+      "language": "ta",
+      "category": "draft_command",
+      "utterance": "எல்லாம் நீக்கு",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "TA-104",
+      "language": "ta",
+      "category": "ambiguous_guard",
+      "utterance": "சர்க்கரை கொடுங்க",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "TA-105",
+      "language": "ta",
+      "category": "ambiguous_guard",
+      "utterance": "sakkarai kudunga",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "TE-001",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "అర కిలో చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-002",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ara kilo biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-003",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "అర కిలో పప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-004",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ara kilo atta ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-005",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "అర కిలో పెసరపప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-006",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "okatinara kilo chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TE-007",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ఒకటిన్నర కిలో బియ్యం ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TE-008",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "okatinara kilo pappu ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TE-009",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ఒకటిన్నర కిలో గోధుమ పిండి ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TE-010",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "okatinara kilo moong dal ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "TE-011",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "రెండున్నర కిలో చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TE-012",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "rendunnara kilo biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TE-013",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "రెండున్నర కిలో పప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TE-014",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "rendunnara kilo atta ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TE-015",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "రెండున్నర కిలో పెసరపప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2500
+        }
+      ]
+    },
+    {
+      "id": "TE-016",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "paavu kilo chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-017",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "పావు కిలో బియ్యం ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-018",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "paavu kilo pappu ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-019",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "పావు కిలో గోధుమ పిండి ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-020",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "paavu kilo moong dal ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-021",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ముప్పావు కిలో చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TE-022",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "muppaavu kilo biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TE-023",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ముప్పావు కిలో పప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TE-024",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "muppaavu kilo atta ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TE-025",
+      "language": "te",
+      "category": "fraction",
+      "utterance": "ముప్పావు కిలో పెసరపప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "TE-026",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "okati kilo chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-027",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "ఒకటి కిలో బియ్యం ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-028",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "okati kilo pappu ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-029",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "ఒకటి కిలో గోధుమ పిండి ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-030",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "okati kilo moong dal ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-031",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "రెండు కిలో చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-032",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "rendu kilo biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-033",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "రెండు కిలో పప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-034",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "rendu kilo atta ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-035",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "రెండు కిలో పెసరపప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-036",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-037",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "oka litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "TE-038",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "అర లీటరు నూనె ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-039",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "paavu litre nune kavali",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-040",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "moodu packet uppu ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "TE-041",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "naalugu packet parle g ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "TE-042",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "aidu packet haldi ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Haldi Powder",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "id": "TE-043",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "padi packet biscuit ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "id": "TE-044",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "oka dajanu arati ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "id": "TE-045",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "రెండు డజను అరటి ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "TE-046",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "500 gram chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-047",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "౫౦౦ గ్రాము చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "TE-048",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "250 gram biyyam kavali",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-049",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "aaru bottle nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 6000
+        }
+      ]
+    },
+    {
+      "id": "TE-050",
+      "language": "te",
+      "category": "add_single",
+      "utterance": "aidu kilo biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-051",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ara kilo chakkara mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-052",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ఒకటిన్నర కిలో బియ్యం మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-053",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "rendunnara kilo pappu mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-054",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "పావు కిలో చక్కెర మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-055",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ara kilo biyyam mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-056",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ఒకటిన్నర కిలో పప్పు మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-057",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "rendunnara kilo chakkara mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-058",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "పావు కిలో బియ్యం మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-059",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ara kilo pappu mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-060",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ఒకటిన్నర కిలో చక్కెర మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-061",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "rendunnara kilo biyyam mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-062",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "పావు కిలో పప్పు మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-063",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ara kilo chakkara mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-064",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ఒకటిన్నర కిలో బియ్యం మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-065",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "rendunnara kilo pappu mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-066",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "పావు కిలో చక్కెర మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-067",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ara kilo biyyam mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-068",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "ఒకటిన్నర కిలో పప్పు మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-069",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "rendunnara kilo chakkara mariyu paavu litre nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 2500
+        },
+        {
+          "productName": "Mustard Oil",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "TE-070",
+      "language": "te",
+      "category": "add_multi",
+      "utterance": "పావు కిలో బియ్యం మరియు ౨ ప్యాకెట్ ఉప్పు ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TE-071",
+      "language": "te",
+      "category": "budget",
+      "utterance": "yabhai rupayala chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-072",
+      "language": "te",
+      "category": "budget",
+      "utterance": "iravai rupayala biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-073",
+      "language": "te",
+      "category": "budget",
+      "utterance": "nuru rupayala nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-074",
+      "language": "te",
+      "category": "budget",
+      "utterance": "యాభై రూపాయల చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-075",
+      "language": "te",
+      "category": "budget",
+      "utterance": "వంద రూపాయల బియ్యం ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-076",
+      "language": "te",
+      "category": "budget",
+      "utterance": "yabhai rupayala nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-077",
+      "language": "te",
+      "category": "budget",
+      "utterance": "iravai rupayala chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-078",
+      "language": "te",
+      "category": "budget",
+      "utterance": "nuru rupayala biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-079",
+      "language": "te",
+      "category": "budget",
+      "utterance": "యాభై రూపాయల నూనె ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-080",
+      "language": "te",
+      "category": "budget",
+      "utterance": "వంద రూపాయల చక్కెర ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-081",
+      "language": "te",
+      "category": "budget",
+      "utterance": "yabhai rupayala biyyam ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-082",
+      "language": "te",
+      "category": "budget",
+      "utterance": "iravai rupayala nune ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "TE-083",
+      "language": "te",
+      "category": "budget",
+      "utterance": "nuru rupayala chakkara ivvandi",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-084",
+      "language": "te",
+      "category": "budget",
+      "utterance": "యాభై రూపాయల బియ్యం ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "TE-085",
+      "language": "te",
+      "category": "budget",
+      "utterance": "వంద రూపాయల నూనె ఇవ్వండి",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "TE-086",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "chakkara dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "TE-087",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "చక్కెర ధర ఎంత",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "TE-088",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "biyyam dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "TE-089",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "బియ్యం ధర ఎంత",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "TE-090",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "nune dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Mustard Oil"
+    },
+    {
+      "id": "TE-091",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "uppu dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tata Salt"
+    },
+    {
+      "id": "TE-092",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "pappu dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Toor Dal"
+    },
+    {
+      "id": "TE-093",
+      "language": "te",
+      "category": "price_query",
+      "utterance": "haldi dhara entha",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Haldi Powder"
+    },
+    {
+      "id": "TE-094",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Ramesh gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ramesh"
+    },
+    {
+      "id": "TE-095",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Srinivas gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "srinivas"
+    },
+    {
+      "id": "TE-096",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Naresh gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "naresh"
+    },
+    {
+      "id": "TE-097",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Venkat gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "venkat"
+    },
+    {
+      "id": "TE-098",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Prasad gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "prasad"
+    },
+    {
+      "id": "TE-099",
+      "language": "te",
+      "category": "khata_lookup",
+      "utterance": "Ravi gaari khata entha undi",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ravi"
+    },
+    {
+      "id": "TE-100",
+      "language": "te",
+      "category": "draft_command",
+      "utterance": "chakkara teeyandi",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "TE-101",
+      "language": "te",
+      "category": "draft_command",
+      "utterance": "biyyam teeseyi",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "TE-102",
+      "language": "te",
+      "category": "draft_command",
+      "utterance": "anni teeyandi",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "TE-103",
+      "language": "te",
+      "category": "draft_command",
+      "utterance": "అన్నీ తీసేయ్",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "TE-104",
+      "language": "te",
+      "category": "ambiguous_guard",
+      "utterance": "చక్కెర ఇవ్వండి",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "TE-105",
+      "language": "te",
+      "category": "ambiguous_guard",
+      "utterance": "chakkara ivvandi",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "HN-001",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kg cheeni please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-002",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kilo sugar dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-003",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kg basmati rice please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-004",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kilo toor dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-005",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kg atta please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-006",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "half kilo moong dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-007",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kilo cheeni please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-008",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kg sugar dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-009",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kilo basmati rice please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-010",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kg toor dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-011",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kilo atta please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-012",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "aadha kg moong dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-013",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kg cheeni please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-014",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kilo sugar dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-015",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kg basmati rice please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-016",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kilo toor dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-017",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kg atta please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-018",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "dedh kilo moong dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1500
+        }
+      ]
+    },
+    {
+      "id": "HN-019",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kilo cheeni please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-020",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kg sugar dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-021",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kilo basmati rice please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-022",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kg toor dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-023",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kilo atta please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-024",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "sava kg moong dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1250
+        }
+      ]
+    },
+    {
+      "id": "HN-025",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kg cheeni please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-026",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kilo sugar dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-027",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kg basmati rice please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-028",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kilo toor dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-029",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kg atta please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-030",
+      "language": "hinglish",
+      "category": "fraction",
+      "utterance": "pauna kilo moong dal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 750
+        }
+      ]
+    },
+    {
+      "id": "HN-031",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 kg chini please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HN-032",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 kilo tur daal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 2000
+        }
+      ]
+    },
+    {
+      "id": "HN-033",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "half kg basmti rice",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-034",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 litre sarso tel dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HN-035",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 pack biskut please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-036",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 pack parle ji please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Parle-G",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HN-037",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "3 detol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Dettol Soap",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "HN-038",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 pack haldee powder please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Haldi Powder",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-039",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 kg mung dal please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Moong Dal",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HN-040",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "half kg chawal dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-041",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 dozen banana please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "id": "HN-042",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 darjan kela dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Banana",
+          "qty": 24
+        }
+      ]
+    },
+    {
+      "id": "HN-043",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "500 gram shakkar please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-044",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "250 gram toor dhal",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 250
+        }
+      ]
+    },
+    {
+      "id": "HN-045",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 packet tata salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-046",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 pack chai patti please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tea Patti",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "HN-047",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "500 ml mustard oil please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-048",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "1 kg whole wheat flour",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Whole Wheat Flour",
+          "qty": 1000
+        }
+      ]
+    },
+    {
+      "id": "HN-049",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "2 packet namak dena",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-050",
+      "language": "hinglish",
+      "category": "phonetic_noise",
+      "utterance": "half litre sarso oil",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "qty": 500
+        }
+      ]
+    },
+    {
+      "id": "HN-051",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "half kg cheeni aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-052",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "aadha kg sugar aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-053",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "dedh kg basmati rice aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-054",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "sava kg toor dal aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-055",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "pauna kg cheeni aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-056",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "half kg sugar aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-057",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "aadha kg basmati rice aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-058",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "dedh kg toor dal aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 1500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-059",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "sava kg cheeni aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-060",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "pauna kg sugar aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 750
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-061",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "half kg basmati rice aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-062",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "aadha kg toor dal aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-063",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "dedh kg cheeni aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-064",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "sava kg sugar aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1250
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-065",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "pauna kg basmati rice aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 750
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-066",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "half kg toor dal aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 500
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-067",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "aadha kg cheeni aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 500
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-068",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "dedh kg sugar aur 2 packet dettol soap please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "qty": 1500
+        },
+        {
+          "productName": "Dettol Soap",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-069",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "sava kg basmati rice aur 2 packet salt please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Basmati Rice",
+          "qty": 1250
+        },
+        {
+          "productName": "Tata Salt",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-070",
+      "language": "hinglish",
+      "category": "add_multi",
+      "utterance": "pauna kg toor dal aur 2 packet biscuit please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "qty": 750
+        },
+        {
+          "productName": "Parle-G",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "HN-071",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹20 ka sugar please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HN-072",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "35 rupaye ki oil",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 3500
+        }
+      ]
+    },
+    {
+      "id": "HN-073",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹50 ka toor dal please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HN-074",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "100 rupaye ki sugar",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HN-075",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹20 ka oil please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HN-076",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "35 rupaye ki toor dal",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "budgetPaise": 3500
+        }
+      ]
+    },
+    {
+      "id": "HN-077",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹50 ka sugar please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HN-078",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "100 rupaye ki oil",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HN-079",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹20 ka toor dal please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "budgetPaise": 2000
+        }
+      ]
+    },
+    {
+      "id": "HN-080",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "35 rupaye ki sugar",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Sugar",
+          "budgetPaise": 3500
+        }
+      ]
+    },
+    {
+      "id": "HN-081",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "₹50 ka oil please",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Mustard Oil",
+          "budgetPaise": 5000
+        }
+      ]
+    },
+    {
+      "id": "HN-082",
+      "language": "hinglish",
+      "category": "budget",
+      "utterance": "100 rupaye ki toor dal",
+      "expectedIntent": "addItems",
+      "expectedSlots": [
+        {
+          "productName": "Toor Dal",
+          "budgetPaise": 10000
+        }
+      ]
+    },
+    {
+      "id": "HN-083",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "sugar price please",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Sugar"
+    },
+    {
+      "id": "HN-084",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "basmati rice rate",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Basmati Rice"
+    },
+    {
+      "id": "HN-085",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "mustard oil rate please",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Mustard Oil"
+    },
+    {
+      "id": "HN-086",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "tata salt price",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Tata Salt"
+    },
+    {
+      "id": "HN-087",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "toor dal kitne ka hai",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Toor Dal"
+    },
+    {
+      "id": "HN-088",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "haldi powder rate",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Haldi Powder"
+    },
+    {
+      "id": "HN-089",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "dettol soap price",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Dettol Soap"
+    },
+    {
+      "id": "HN-090",
+      "language": "hinglish",
+      "category": "price_query",
+      "utterance": "moong dal bhav",
+      "expectedIntent": "priceQuery",
+      "expectedProduct": "Moong Dal"
+    },
+    {
+      "id": "HN-091",
+      "language": "hinglish",
+      "category": "khata_lookup",
+      "utterance": "Ramesh ka hisab kitna hai",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "ramesh"
+    },
+    {
+      "id": "HN-092",
+      "language": "hinglish",
+      "category": "khata_lookup",
+      "utterance": "Suresh ka hisab kitna hai",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "suresh"
+    },
+    {
+      "id": "HN-093",
+      "language": "hinglish",
+      "category": "khata_lookup",
+      "utterance": "Vikram ka hisab kitna hai",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "vikram"
+    },
+    {
+      "id": "HN-094",
+      "language": "hinglish",
+      "category": "khata_lookup",
+      "utterance": "Deepak ka hisab kitna hai",
+      "expectedIntent": "khataLookup",
+      "expectedCustomer": "deepak"
+    },
+    {
+      "id": "HN-095",
+      "language": "hinglish",
+      "category": "draft_command",
+      "utterance": "sugar hatao",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HN-096",
+      "language": "hinglish",
+      "category": "draft_command",
+      "utterance": "salt remove please",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HN-097",
+      "language": "hinglish",
+      "category": "draft_command",
+      "utterance": "rice nikalo",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "remove"
+    },
+    {
+      "id": "HN-098",
+      "language": "hinglish",
+      "category": "draft_command",
+      "utterance": "clear bill",
+      "expectedIntent": "draftCommand",
+      "expectedCommandType": "clear"
+    },
+    {
+      "id": "HN-099",
+      "language": "hinglish",
+      "category": "ambiguous_guard",
+      "utterance": "sugar please",
+      "expectedIntent": "ambiguous"
+    },
+    {
+      "id": "HN-100",
+      "language": "hinglish",
+      "category": "ambiguous_guard",
+      "utterance": "basmati rice dena",
+      "expectedIntent": "ambiguous"
+    }
+  ]
+}
