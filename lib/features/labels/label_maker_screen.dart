@@ -124,6 +124,23 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
 
         return AppShell(
           title: 'Label Maker',
+          actions: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(right: AppTokens.spaceSm),
+              child: TextButton.icon(
+                key: const ValueKey<String>('label_open_scale_btn'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(
+                    AppTokens.minTouchTarget,
+                    AppTokens.minTouchTarget,
+                  ),
+                ),
+                onPressed: () => unawaited(AppRouter.goToScaleLabels(context)),
+                icon: const Icon(Icons.scale_outlined, size: 18),
+                label: const Text('Scale'),
+              ),
+            ),
+          ],
           bottomCta: CounterButton.primaryCta(
             key: const ValueKey<String>('label_generate_btn'),
             label: effectiveMode == LabelMode.staticPack

@@ -18,6 +18,7 @@ import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/state/parked_carts_notifier.dart';
 import 'package:billbench/features/billing/widgets/batch_scan_banner.dart';
+import 'package:billbench/features/billing/widgets/live_scale_bar.dart';
 import 'package:billbench/features/billing/widgets/parked_carts_sheet.dart';
 import 'package:billbench/features/billing/widgets/product_search_sheet.dart';
 import 'package:billbench/features/billing/widgets/quick_item_sheet.dart';
@@ -209,6 +210,23 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               ),
             )
           else ...<Widget>[
+            LiveScaleBar(
+              onCaptured: (CartLineEntry entry) {
+                if (entry.isNegativeStockWarning) {
+                  setState(() {
+                    _bannerMessage =
+                        'Low stock warning: ${entry.nameSnapshot} stock dropped below zero.';
+                    _bannerIsError = false;
+                  });
+                }
+              },
+              onError: (String message) {
+                setState(() {
+                  _bannerMessage = message;
+                  _bannerIsError = true;
+                });
+              },
+            ),
             QuickItemsBar(
               products: products,
               onProductTap: (ProductRow product) =>
