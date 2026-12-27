@@ -6,7 +6,10 @@ import 'dart:async';
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
+import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/services/printer/print_queue_service.dart';
+import 'package:billbench/services/printer/raw_socket_printer.dart';
 import 'package:billbench/services/printing/bluetooth_printer_manager.dart';
 import 'package:billbench/services/printing/label_printer_service.dart';
 import 'package:billbench/services/printing/printer_config_store.dart';
@@ -37,9 +40,11 @@ class PrinterSettingsScreen extends ConsumerWidget {
             ? null
             : () => unawaited(notifier.printTestLabel(shopName: shopName)),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTokens.screenMargin),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           _ActivePrinterCard(
             config: state.config,
             onUseA4PdfOnly: () => unawaited(notifier.useA4PdfOnly()),
@@ -81,7 +86,12 @@ class PrinterSettingsScreen extends ConsumerWidget {
             onSelectDevice: (BluetoothPrinterDevice device) =>
                 unawaited(notifier.selectPrinter(device)),
           ),
-        ],
+          const SizedBox(height: AppTokens.cardGap),
+          const _LanThermalPrinterCard(),
+          const SizedBox(height: AppTokens.cardGap),
+          const _OfflinePrintQueueCard(),
+          ],
+        ),
       ),
     );
   }
@@ -502,6 +512,247 @@ class _StatusBanner extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LanThermalPrinterCard extends ConsumerStatefulWidget {
+  const _LanThermalPrinterCard();
+
+  @override
+  ConsumerState<_LanThermalPrinterCard> createState() =>
+      _LanThermalPrinterCardState();
+}
+
+class _LanThermalPrinterCardState
+    extends ConsumerState<_LanThermalPrinterCard> {
+  final TextEditingController _hostController = TextEditingController();
+  final TextEditingController _portController = TextEditingController(
+    text: '${LanPrinterConfig.defaultPort}',
+  );
+  String? _feedback;
+  bool _isError = false;
+
+  @override
+  void dispose() {
+    _hostController.dispose();
+    _portController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveEndpoint() async {
+    final port = int.tryParse(_portController.text.trim()) ?? -1;
+    try {
+      await ref.read(lanPrinterConfigProvider.notifier).saveEndpoint(
+            host: _hostController.text,
+            port: port,
+          );
+      if (!mounted) return;
+      setState(() {
+        _feedback =
+            'Saved LAN TCP ${_hostController.text.trim()}:$port printer.';
+        _isError = false;
+      });
+    } on AppFailure catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _feedback = error.message;
+        _isError = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final lan = ref.watch(lanPrinterConfigProvider);
+    if (_hostController.text.isEmpty && lan.host.isNotEmpty) {
+      _hostController.text = lan.host;
+      _portController.text = '${lan.port}';
+    }
+
+    return Container(
+      key: const ValueKey<String>('printer_lan_card'),
+      padding: const EdgeInsets.all(AppTokens.spaceLg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Wi-Fi / LAN Raw Socket Printer (Port 9100)',
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Text(
+            'Send ESC/POS receipts directly to LAN thermal printers over raw TCP socket.',
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  key: const ValueKey<String>('printer_lan_host_input'),
+                  controller: _hostController,
+                  decoration: const InputDecoration(
+                    labelText: 'Printer IP / Host',
+                    hintText: '192.168.1.200',
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppTokens.spaceSm),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey<String>('printer_lan_port_input'),
+                  controller: _portController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Port'),
+                ),
+              ),
+            ],
+          ),
+          if (_feedback != null) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Text(
+              _feedback!,
+              style: textTheme.bodySmall?.copyWith(
+                color: _isError ? AppColors.danger : AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppTokens.spaceMd),
+          CounterButton(
+            key: const ValueKey<String>('printer_lan_save_btn'),
+            label: 'Save LAN Printer',
+            icon: Icons.lan_outlined,
+            variant: CounterButtonVariant.secondary,
+            expand: true,
+            onPressed: () => unawaited(_saveEndpoint()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OfflinePrintQueueCard extends ConsumerWidget {
+  const _OfflinePrintQueueCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final jobs = ref.watch(printQueueNotifierProvider);
+    final notifier = ref.read(printQueueNotifierProvider.notifier);
+    final failedJobs =
+        jobs.where((PrintJob j) => j.status == PrintJobStatus.failed).toList();
+
+    return Container(
+      key: const ValueKey<String>('printer_queue_card'),
+      padding: const EdgeInsets.all(AppTokens.spaceLg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Offline Print Queue (${jobs.length})',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              if (failedJobs.isNotEmpty)
+                CounterButton(
+                  key: const ValueKey<String>('printer_queue_retry_all_btn'),
+                  label: 'Retry All',
+                  variant: CounterButtonVariant.primary,
+                  onPressed: () => unawaited(notifier.retryAllFailed()),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          if (jobs.isEmpty)
+            Text(
+              'No queued or failed thermal print jobs.',
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            )
+          else
+            for (final job in jobs)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.spaceSm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Bill #${job.billNo} • ${job.status.name.toUpperCase()}',
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (job.lastError != null &&
+                              job.status == PrintJobStatus.failed)
+                            Text(
+                              job.lastError!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: AppColors.danger,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (job.status == PrintJobStatus.failed ||
+                        job.status == PrintJobStatus.queued)
+                      CounterButton(
+                        key: ValueKey<String>('printer_queue_retry_${job.id}'),
+                        label: 'Retry',
+                        variant: CounterButtonVariant.tonal,
+                        onPressed: () => unawaited(notifier.retryJob(job.id)),
+                      ),
+                  ],
+                ),
+              ),
+          if (jobs.any((PrintJob j) => j.status == PrintJobStatus.printed)) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            TextButton(
+              key: const ValueKey<String>('printer_queue_clear_btn'),
+              onPressed: () => unawaited(notifier.clearCompleted()),
+              child: const Text('Clear Printed Jobs'),
+            ),
+          ],
         ],
       ),
     );
