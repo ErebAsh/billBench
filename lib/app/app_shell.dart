@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'package:billbench/app/accessibility_semantics.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -35,38 +36,60 @@ class AppShell extends StatelessWidget {
           )
         : body;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(title),
-        actions: actions,
-        leading: leading,
-        automaticallyImplyLeading: automaticallyImplyLeading,
-      ),
-      body: SafeArea(
-        bottom: bottomCta == null,
-        child: content,
-      ),
-      bottomNavigationBar: bottomCta == null
-          ? null
-          : DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(
-                  top: BorderSide(
-                    color: AppColors.borderSubtle,
-                    width: AppTokens.borderWidth,
+    final scaffoldTheme = Theme.of(context);
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Scaffold(
+        backgroundColor: scaffoldTheme.scaffoldBackgroundColor,
+        appBar: AppBar(
+          title: FocusTraversalOrder(
+            order: const NumericFocusOrder(1.0),
+            child: Semantics(
+              header: true,
+              label: title,
+              child: Text(title),
+            ),
+          ),
+          actions: actions,
+          leading: leading,
+          automaticallyImplyLeading: automaticallyImplyLeading,
+        ),
+        body: SafeArea(
+          bottom: bottomCta == null,
+          child: SemanticFocusSection(
+            label: '$title content',
+            order: 2.0,
+            child: content,
+          ),
+        ),
+        bottomNavigationBar: bottomCta == null
+            ? null
+            : FocusTraversalOrder(
+                order: const NumericFocusOrder(3.0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scaffoldTheme.colorScheme.surface,
+                    border: Border(
+                      top: BorderSide(
+                        color: scaffoldTheme.colorScheme.outline,
+                        width: AppTokens.borderWidth,
+                      ),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Semantics(
+                      container: true,
+                      label: '$title primary action',
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppTokens.screenMargin),
+                        child: bottomCta,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.screenMargin),
-                  child: bottomCta,
-                ),
-              ),
-            ),
+      ),
     );
   }
 }

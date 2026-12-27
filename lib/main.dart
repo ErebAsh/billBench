@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:billbench/app/accessibility_semantics.dart';
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/theme.dart';
@@ -97,11 +98,14 @@ class _BillBenchAppState extends ConsumerState<BillBenchApp>
   Widget build(BuildContext context) {
     final isShopConfigured = ref.watch(shopConfiguredProvider);
     final activeLocale = ref.watch(appLocaleProvider);
+    final accessibility = ref.watch(accessibilityModeProvider);
 
     return MaterialApp(
       title: 'BillBench',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: accessibility.highContrastAaaEnabled
+          ? AppAaaTheme.build()
+          : AppTheme.light,
       locale: activeLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
