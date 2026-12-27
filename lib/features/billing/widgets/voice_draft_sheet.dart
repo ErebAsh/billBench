@@ -14,6 +14,7 @@ import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
 import 'package:billbench/domain/voice/voice_batch_splitter.dart';
+import 'package:billbench/domain/voice/voice_command_parser.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
@@ -255,20 +256,144 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     if (clean.isEmpty) {
       setState(() {
         _drafts = const <_StagedDraftEntry>[];
+        _statusMessage = null;
       });
       return;
     }
 
-    final parsedItems = VoiceBatchSplitter.split(
-      clean,
-      candidates: _candidates,
-    );
+    final directCommand = VoiceCommandParser.parse(clean);
+    if (directCommand != null) {
+      _applyCommandToCurrentDrafts(directCommand);
+      return;
+    }
+
+    final segments = VoiceBatchSplitter.splitSegments(clean);
+    final staged = <_StagedDraftEntry>[];
+    String? commandStatus;
+
+    for (var i = 0; i < segments.length; i++) {
+      final seg = segments[i];
+      final cmd = VoiceCommandParser.parse(seg);
+      if (cmd != null) {
+        final result = _executeCommandOnEntries(cmd, staged);
+        staged
+          ..clear()
+          ..addAll(result.entries);
+        commandStatus = result.statusMessage;
+      } else {
+        final parsed = VoiceBatchSplitter.split(seg, candidates: _candidates);
+        staged.addAll(parsed.map(_StagedDraftEntry.fromDraftItem));
+      }
+    }
+
     setState(() {
-      _drafts = parsedItems
-          .map(_StagedDraftEntry.fromDraftItem)
-          .toList(growable: false);
-      _statusMessage = null;
+      _drafts = List<_StagedDraftEntry>.unmodifiable(staged);
+      _statusMessage = commandStatus;
     });
+  }
+
+  void _applyCommandToCurrentDrafts(VoiceDraftCommand command) {
+    final result = _executeCommandOnEntries(command, _drafts);
+    setState(() {
+      _drafts = List<_StagedDraftEntry>.unmodifiable(result.entries);
+      _statusMessage = result.statusMessage;
+    });
+  }
+
+  ({List<_StagedDraftEntry> entries, String statusMessage})
+      _executeCommandOnEntries(
+    VoiceDraftCommand command,
+    List<_StagedDraftEntry> currentEntries,
+  ) {
+    if (command is VoiceClearDraftCommand) {
+      return (
+        entries: const <_StagedDraftEntry>[],
+        statusMessage: currentEntries.isEmpty
+            ? 'No staged draft items to clear.'
+            : 'Cleared all ${currentEntries.length} staged draft item(s).',
+      );
+    }
+
+    // Track confirmable entries alongside their original positions so unresolved
+    // choice/ambiguous entries stay preserved if not cleared.
+    final mapped = <({int index, StagedVoiceDraftSnapshot snapshot})>[];
+    final candidateById = <int, VoiceProductCandidate>{
+      for (final c in _candidates) c.product.id: c,
+    };
+
+    for (var i = 0; i < currentEntries.length; i++) {
+      final entry = currentEntries[i];
+      final product = entry.resolvedProduct;
+      final qty = entry.qty;
+      if (product != null && qty != null && qty > 0) {
+        mapped.add(
+          (
+            index: i,
+            snapshot: StagedVoiceDraftSnapshot(
+              candidate: candidateById[product.id] ??
+                  VoiceProductCandidate(product: product),
+              qty: qty,
+              isBudgetLocked: entry.isBudgetLocked,
+              lockedBudgetPaise: entry.lockedBudgetPaise,
+            ),
+          ),
+        );
+      }
+    }
+
+    if (mapped.isEmpty) {
+      return (
+        entries: currentEntries,
+        statusMessage: 'No resolved draft items to edit.',
+      );
+    }
+
+    final applyResult = VoiceCommandParser.applyCommand(
+      command,
+      currentDrafts: mapped
+          .map((({int index, StagedVoiceDraftSnapshot snapshot}) m) =>
+              m.snapshot)
+          .toList(growable: false),
+    );
+    if (!applyResult.applied) {
+      return (
+        entries: currentEntries,
+        statusMessage: applyResult.statusMessage,
+      );
+    }
+
+    final nextEntries = <_StagedDraftEntry>[];
+    var snapshotIdx = 0;
+    for (var i = 0; i < currentEntries.length; i++) {
+      final entry = currentEntries[i];
+      final wasMapped = entry.resolvedProduct != null &&
+          entry.qty != null &&
+          entry.qty! > 0;
+      if (!wasMapped) {
+        nextEntries.add(entry);
+        continue;
+      }
+
+      if (snapshotIdx < applyResult.drafts.length) {
+        final nextSnap = applyResult.drafts[snapshotIdx];
+        if (nextSnap.candidate.product.id == entry.resolvedProduct!.id) {
+          nextEntries.add(
+            entry.copyWith(
+              qty: nextSnap.qty,
+              isBudgetLocked: nextSnap.isBudgetLocked,
+              lockedBudgetPaise: nextSnap.lockedBudgetPaise,
+            ),
+          );
+          snapshotIdx++;
+        }
+        // Else: this confirmable item was removed by the undo/remove command.
+      }
+    }
+
+    return (
+      entries: nextEntries,
+      statusMessage: applyResult.statusMessage,
+    );
   }
 
   Future<void> _toggleMic() async {
