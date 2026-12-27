@@ -16,6 +16,7 @@ import 'package:billbench/features/billing/icon_mode_billing_view.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/state/parked_carts_notifier.dart';
+import 'package:billbench/features/billing/widgets/batch_scan_banner.dart';
 import 'package:billbench/features/billing/widgets/parked_carts_sheet.dart';
 import 'package:billbench/features/billing/widgets/product_search_sheet.dart';
 import 'package:billbench/features/billing/widgets/quick_item_sheet.dart';
@@ -24,6 +25,7 @@ import 'package:billbench/features/billing/widgets/voice_draft_sheet.dart';
 import 'package:billbench/features/settings/counter_mode_store.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:billbench/services/scanner/barcode_scanner_service.dart';
+import 'package:billbench/services/scanner/hid_batch_scanner.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:billbench/services/voice/tts_config_store.dart';
 import 'package:flutter/material.dart';
@@ -70,6 +72,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final ttsConfig = ref.watch(ttsSettingsProvider);
     final ttsService = ref.read(counterTtsServiceProvider);
     final iconModeEnabled = ref.watch(iconModeEnabledProvider);
+    final hidBatch = ref.watch(hidBatchScannerProvider);
 
     return AppShell(
       title: context.l10n.navNewBillTitle,
@@ -105,8 +108,18 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             ? null
             : () => unawaited(AppRouter.goToCheckout(context)),
       ),
-      body: Column(
-        children: [
+      body: Focus(
+        onKeyEvent: (FocusNode node, KeyEvent event) {
+          // Only intercept physical wedge key bursts when no TextField holds primary focus.
+          final primaryFocus = FocusManager.instance.primaryFocus;
+          if (primaryFocus?.context?.widget is EditableText) {
+            return KeyEventResult.ignored;
+          }
+          ref.read(hidBatchScannerProvider.notifier).handleKeyEvent(event);
+          return KeyEventResult.ignored;
+        },
+        child: Column(
+          children: [
           _TopActionBar(
             heldCount: parkedState.heldCount,
             hasActiveCart: !cart.isEmpty,
@@ -126,6 +139,13 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             onMicPressed: _handleMicPressed,
             onSearchPressed: () => unawaited(_openSearch()),
           ),
+          if (!hidBatch.isEmpty)
+            BatchScanBanner(
+              totalScans: hidBatch.totalScans,
+              distinctBarcodes: hidBatch.distinctBarcodes,
+              onCommit: () => unawaited(_commitHidBatch()),
+              onClear: () => ref.read(hidBatchScannerProvider.notifier).clear(),
+            ),
           if (_bannerMessage != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -227,8 +247,36 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
             ),
           ],
         ],
+        ),
       ),
     );
+  }
+
+  Future<void> _commitHidBatch() async {
+    final batch = ref.read(hidBatchScannerProvider.notifier).drainBatch();
+    final result = await ref.read(cartProvider.notifier).commitHidBatch(batch);
+    if (!mounted) return;
+    if (result.unknownBarcodes.isNotEmpty) {
+      setState(() {
+        _bannerMessage =
+            'Committed ${result.committedScans} scans; unknown barcode: "${result.unknownBarcodes.first}".';
+        _bannerIsError = true;
+        _unknownBarcode = result.unknownBarcodes.first;
+      });
+    } else if (result.rejectedMessages.isNotEmpty) {
+      setState(() {
+        _bannerMessage =
+            'Committed ${result.committedScans} scans (${result.rejectedMessages.first}).';
+        _bannerIsError = true;
+        _unknownBarcode = null;
+      });
+    } else {
+      setState(() {
+        _bannerMessage = 'Committed ${result.committedScans} scanned item(s).';
+        _bannerIsError = false;
+        _unknownBarcode = null;
+      });
+    }
   }
 
   Future<void> _onHoldOrViewPressed(bool isCartEmpty) async {
