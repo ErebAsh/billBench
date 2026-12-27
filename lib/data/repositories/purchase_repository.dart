@@ -5,6 +5,8 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/price_history_table.dart';
+import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/stock_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -412,6 +414,20 @@ class PurchaseRepository {
             : const Value<int?>.absent(),
       ),
     );
+
+    if (input.updateProductCost &&
+        input.costPaise != existingProduct.costPaise) {
+      await PriceHistoryRepository.recordIfChangedInTx(
+        db: db,
+        productId: input.productId,
+        oldPricePaise: existingProduct.pricePaise,
+        newPricePaise: existingProduct.pricePaise,
+        oldCostPaise: existingProduct.costPaise,
+        newCostPaise: input.costPaise,
+        source: PriceChangeSource.purchaseCost,
+        changedAt: createdAt,
+      );
+    }
 
     final movementId = await db.into(db.stockMovements).insert(
           StockMovementsCompanion.insert(

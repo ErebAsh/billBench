@@ -12754,6 +12754,588 @@ class StockWriteoffsCompanion extends UpdateCompanion<StockWriteoffRow> {
   }
 }
 
+class $PriceHistoryTable extends PriceHistory
+    with TableInfo<$PriceHistoryTable, PriceHistoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PriceHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _oldPricePaiseMeta = const VerificationMeta(
+    'oldPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> oldPricePaise = GeneratedColumn<int>(
+    'old_price_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newPricePaiseMeta = const VerificationMeta(
+    'newPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> newPricePaise = GeneratedColumn<int>(
+    'new_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oldCostPaiseMeta = const VerificationMeta(
+    'oldCostPaise',
+  );
+  @override
+  late final GeneratedColumn<int> oldCostPaise = GeneratedColumn<int>(
+    'old_cost_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newCostPaiseMeta = const VerificationMeta(
+    'newCostPaise',
+  );
+  @override
+  late final GeneratedColumn<int> newCostPaise = GeneratedColumn<int>(
+    'new_cost_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _changeSourceMeta = const VerificationMeta(
+    'changeSource',
+  );
+  @override
+  late final GeneratedColumn<String> changeSource = GeneratedColumn<String>(
+    'change_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  @override
+  late final GeneratedColumn<String> changedAt = GeneratedColumn<String>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    oldPricePaise,
+    newPricePaise,
+    oldCostPaise,
+    newCostPaise,
+    changeSource,
+    reason,
+    changedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'price_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceHistoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('old_price_paise')) {
+      context.handle(
+        _oldPricePaiseMeta,
+        oldPricePaise.isAcceptableOrUnknown(
+          data['old_price_paise']!,
+          _oldPricePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_price_paise')) {
+      context.handle(
+        _newPricePaiseMeta,
+        newPricePaise.isAcceptableOrUnknown(
+          data['new_price_paise']!,
+          _newPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_newPricePaiseMeta);
+    }
+    if (data.containsKey('old_cost_paise')) {
+      context.handle(
+        _oldCostPaiseMeta,
+        oldCostPaise.isAcceptableOrUnknown(
+          data['old_cost_paise']!,
+          _oldCostPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_cost_paise')) {
+      context.handle(
+        _newCostPaiseMeta,
+        newCostPaise.isAcceptableOrUnknown(
+          data['new_cost_paise']!,
+          _newCostPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('change_source')) {
+      context.handle(
+        _changeSourceMeta,
+        changeSource.isAcceptableOrUnknown(
+          data['change_source']!,
+          _changeSourceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_changeSourceMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceHistoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceHistoryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      oldPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}old_price_paise'],
+      ),
+      newPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_price_paise'],
+      )!,
+      oldCostPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}old_cost_paise'],
+      ),
+      newCostPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_cost_paise'],
+      ),
+      changeSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}change_source'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}changed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PriceHistoryTable createAlias(String alias) {
+    return $PriceHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class PriceHistoryRow extends DataClass implements Insertable<PriceHistoryRow> {
+  final int id;
+  final int productId;
+  final int? oldPricePaise;
+  final int newPricePaise;
+  final int? oldCostPaise;
+  final int? newCostPaise;
+  final String changeSource;
+  final String? reason;
+  final String changedAt;
+  const PriceHistoryRow({
+    required this.id,
+    required this.productId,
+    this.oldPricePaise,
+    required this.newPricePaise,
+    this.oldCostPaise,
+    this.newCostPaise,
+    required this.changeSource,
+    this.reason,
+    required this.changedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['product_id'] = Variable<int>(productId);
+    if (!nullToAbsent || oldPricePaise != null) {
+      map['old_price_paise'] = Variable<int>(oldPricePaise);
+    }
+    map['new_price_paise'] = Variable<int>(newPricePaise);
+    if (!nullToAbsent || oldCostPaise != null) {
+      map['old_cost_paise'] = Variable<int>(oldCostPaise);
+    }
+    if (!nullToAbsent || newCostPaise != null) {
+      map['new_cost_paise'] = Variable<int>(newCostPaise);
+    }
+    map['change_source'] = Variable<String>(changeSource);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    map['changed_at'] = Variable<String>(changedAt);
+    return map;
+  }
+
+  PriceHistoryCompanion toCompanion(bool nullToAbsent) {
+    return PriceHistoryCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      oldPricePaise: oldPricePaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldPricePaise),
+      newPricePaise: Value(newPricePaise),
+      oldCostPaise: oldCostPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldCostPaise),
+      newCostPaise: newCostPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newCostPaise),
+      changeSource: Value(changeSource),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      changedAt: Value(changedAt),
+    );
+  }
+
+  factory PriceHistoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceHistoryRow(
+      id: serializer.fromJson<int>(json['id']),
+      productId: serializer.fromJson<int>(json['productId']),
+      oldPricePaise: serializer.fromJson<int?>(json['oldPricePaise']),
+      newPricePaise: serializer.fromJson<int>(json['newPricePaise']),
+      oldCostPaise: serializer.fromJson<int?>(json['oldCostPaise']),
+      newCostPaise: serializer.fromJson<int?>(json['newCostPaise']),
+      changeSource: serializer.fromJson<String>(json['changeSource']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      changedAt: serializer.fromJson<String>(json['changedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'productId': serializer.toJson<int>(productId),
+      'oldPricePaise': serializer.toJson<int?>(oldPricePaise),
+      'newPricePaise': serializer.toJson<int>(newPricePaise),
+      'oldCostPaise': serializer.toJson<int?>(oldCostPaise),
+      'newCostPaise': serializer.toJson<int?>(newCostPaise),
+      'changeSource': serializer.toJson<String>(changeSource),
+      'reason': serializer.toJson<String?>(reason),
+      'changedAt': serializer.toJson<String>(changedAt),
+    };
+  }
+
+  PriceHistoryRow copyWith({
+    int? id,
+    int? productId,
+    Value<int?> oldPricePaise = const Value.absent(),
+    int? newPricePaise,
+    Value<int?> oldCostPaise = const Value.absent(),
+    Value<int?> newCostPaise = const Value.absent(),
+    String? changeSource,
+    Value<String?> reason = const Value.absent(),
+    String? changedAt,
+  }) => PriceHistoryRow(
+    id: id ?? this.id,
+    productId: productId ?? this.productId,
+    oldPricePaise: oldPricePaise.present
+        ? oldPricePaise.value
+        : this.oldPricePaise,
+    newPricePaise: newPricePaise ?? this.newPricePaise,
+    oldCostPaise: oldCostPaise.present ? oldCostPaise.value : this.oldCostPaise,
+    newCostPaise: newCostPaise.present ? newCostPaise.value : this.newCostPaise,
+    changeSource: changeSource ?? this.changeSource,
+    reason: reason.present ? reason.value : this.reason,
+    changedAt: changedAt ?? this.changedAt,
+  );
+  PriceHistoryRow copyWithCompanion(PriceHistoryCompanion data) {
+    return PriceHistoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      oldPricePaise: data.oldPricePaise.present
+          ? data.oldPricePaise.value
+          : this.oldPricePaise,
+      newPricePaise: data.newPricePaise.present
+          ? data.newPricePaise.value
+          : this.newPricePaise,
+      oldCostPaise: data.oldCostPaise.present
+          ? data.oldCostPaise.value
+          : this.oldCostPaise,
+      newCostPaise: data.newCostPaise.present
+          ? data.newCostPaise.value
+          : this.newCostPaise,
+      changeSource: data.changeSource.present
+          ? data.changeSource.value
+          : this.changeSource,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceHistoryRow(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('oldPricePaise: $oldPricePaise, ')
+          ..write('newPricePaise: $newPricePaise, ')
+          ..write('oldCostPaise: $oldCostPaise, ')
+          ..write('newCostPaise: $newCostPaise, ')
+          ..write('changeSource: $changeSource, ')
+          ..write('reason: $reason, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    oldPricePaise,
+    newPricePaise,
+    oldCostPaise,
+    newCostPaise,
+    changeSource,
+    reason,
+    changedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceHistoryRow &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.oldPricePaise == this.oldPricePaise &&
+          other.newPricePaise == this.newPricePaise &&
+          other.oldCostPaise == this.oldCostPaise &&
+          other.newCostPaise == this.newCostPaise &&
+          other.changeSource == this.changeSource &&
+          other.reason == this.reason &&
+          other.changedAt == this.changedAt);
+}
+
+class PriceHistoryCompanion extends UpdateCompanion<PriceHistoryRow> {
+  final Value<int> id;
+  final Value<int> productId;
+  final Value<int?> oldPricePaise;
+  final Value<int> newPricePaise;
+  final Value<int?> oldCostPaise;
+  final Value<int?> newCostPaise;
+  final Value<String> changeSource;
+  final Value<String?> reason;
+  final Value<String> changedAt;
+  const PriceHistoryCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.oldPricePaise = const Value.absent(),
+    this.newPricePaise = const Value.absent(),
+    this.oldCostPaise = const Value.absent(),
+    this.newCostPaise = const Value.absent(),
+    this.changeSource = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.changedAt = const Value.absent(),
+  });
+  PriceHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required int productId,
+    this.oldPricePaise = const Value.absent(),
+    required int newPricePaise,
+    this.oldCostPaise = const Value.absent(),
+    this.newCostPaise = const Value.absent(),
+    required String changeSource,
+    this.reason = const Value.absent(),
+    required String changedAt,
+  }) : productId = Value(productId),
+       newPricePaise = Value(newPricePaise),
+       changeSource = Value(changeSource),
+       changedAt = Value(changedAt);
+  static Insertable<PriceHistoryRow> custom({
+    Expression<int>? id,
+    Expression<int>? productId,
+    Expression<int>? oldPricePaise,
+    Expression<int>? newPricePaise,
+    Expression<int>? oldCostPaise,
+    Expression<int>? newCostPaise,
+    Expression<String>? changeSource,
+    Expression<String>? reason,
+    Expression<String>? changedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (oldPricePaise != null) 'old_price_paise': oldPricePaise,
+      if (newPricePaise != null) 'new_price_paise': newPricePaise,
+      if (oldCostPaise != null) 'old_cost_paise': oldCostPaise,
+      if (newCostPaise != null) 'new_cost_paise': newCostPaise,
+      if (changeSource != null) 'change_source': changeSource,
+      if (reason != null) 'reason': reason,
+      if (changedAt != null) 'changed_at': changedAt,
+    });
+  }
+
+  PriceHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<int>? productId,
+    Value<int?>? oldPricePaise,
+    Value<int>? newPricePaise,
+    Value<int?>? oldCostPaise,
+    Value<int?>? newCostPaise,
+    Value<String>? changeSource,
+    Value<String?>? reason,
+    Value<String>? changedAt,
+  }) {
+    return PriceHistoryCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      oldPricePaise: oldPricePaise ?? this.oldPricePaise,
+      newPricePaise: newPricePaise ?? this.newPricePaise,
+      oldCostPaise: oldCostPaise ?? this.oldCostPaise,
+      newCostPaise: newCostPaise ?? this.newCostPaise,
+      changeSource: changeSource ?? this.changeSource,
+      reason: reason ?? this.reason,
+      changedAt: changedAt ?? this.changedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (oldPricePaise.present) {
+      map['old_price_paise'] = Variable<int>(oldPricePaise.value);
+    }
+    if (newPricePaise.present) {
+      map['new_price_paise'] = Variable<int>(newPricePaise.value);
+    }
+    if (oldCostPaise.present) {
+      map['old_cost_paise'] = Variable<int>(oldCostPaise.value);
+    }
+    if (newCostPaise.present) {
+      map['new_cost_paise'] = Variable<int>(newCostPaise.value);
+    }
+    if (changeSource.present) {
+      map['change_source'] = Variable<String>(changeSource.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<String>(changedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('oldPricePaise: $oldPricePaise, ')
+          ..write('newPricePaise: $newPricePaise, ')
+          ..write('oldCostPaise: $oldCostPaise, ')
+          ..write('newCostPaise: $newCostPaise, ')
+          ..write('changeSource: $changeSource, ')
+          ..write('reason: $reason, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12792,6 +13374,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $StockWriteoffsTable stockWriteoffs = $StockWriteoffsTable(this);
+  late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -12868,6 +13451,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_stock_writeoffs_reason',
     'CREATE INDEX idx_stock_writeoffs_reason ON stock_writeoffs (reason_code)',
   );
+  late final Index idxPriceHistoryProductTime = Index(
+    'idx_price_history_product_time',
+    'CREATE INDEX idx_price_history_product_time ON price_history (product_id, changed_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12898,6 +13485,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     salesReturns,
     salesReturnItems,
     stockWriteoffs,
+    priceHistory,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -12917,6 +13505,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxSalesReturnItemsBillItem,
     idxStockWriteoffsProduct,
     idxStockWriteoffsReason,
+    idxPriceHistoryProductTime,
   ];
 }
 
@@ -13356,6 +13945,24 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PriceHistoryTable, List<PriceHistoryRow>>
+  _priceHistoryRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.priceHistory,
+    aliasName: 'products__id__price_history__product_id',
+  );
+
+  $$PriceHistoryTableProcessedTableManager get priceHistoryRefs {
+    final manager = $$PriceHistoryTableTableManager(
+      $_db,
+      $_db.priceHistory,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_priceHistoryRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -13639,6 +14246,31 @@ class $$ProductsTableFilterComposer
           }) => $$StockWriteoffsTableFilterComposer(
             $db: $db,
             $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> priceHistoryRefs(
+    Expression<bool> Function($$PriceHistoryTableFilterComposer f) f,
+  ) {
+    final $$PriceHistoryTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceHistory,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceHistoryTableFilterComposer(
+            $db: $db,
+            $table: $db.priceHistory,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13985,6 +14617,31 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> priceHistoryRefs<T extends Object>(
+    Expression<T> Function($$PriceHistoryTableAnnotationComposer a) f,
+  ) {
+    final $$PriceHistoryTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceHistory,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceHistoryTableAnnotationComposer(
+            $db: $db,
+            $table: $db.priceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -14010,6 +14667,7 @@ class $$ProductsTableTableManager
             bool promoSchemeComponentsRefs,
             bool salesReturnItemsRefs,
             bool stockWriteoffsRefs,
+            bool priceHistoryRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -14094,6 +14752,7 @@ class $$ProductsTableTableManager
                 promoSchemeComponentsRefs = false,
                 salesReturnItemsRefs = false,
                 stockWriteoffsRefs = false,
+                priceHistoryRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -14107,6 +14766,7 @@ class $$ProductsTableTableManager
                     if (promoSchemeComponentsRefs) db.promoSchemeComponents,
                     if (salesReturnItemsRefs) db.salesReturnItems,
                     if (stockWriteoffsRefs) db.stockWriteoffs,
+                    if (priceHistoryRefs) db.priceHistory,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -14291,6 +14951,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (priceHistoryRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          PriceHistoryRow,
+                          $PriceHistoryTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._priceHistoryRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).priceHistoryRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -14321,6 +15001,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool promoSchemeComponentsRefs,
         bool salesReturnItemsRefs,
         bool stockWriteoffsRefs,
+        bool priceHistoryRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -25332,6 +26013,401 @@ typedef $$StockWriteoffsTableProcessedTableManager =
         bool purchaseEntryId,
       })
     >;
+typedef $$PriceHistoryTableCreateCompanionBuilder =
+    PriceHistoryCompanion Function({
+      Value<int> id,
+      required int productId,
+      Value<int?> oldPricePaise,
+      required int newPricePaise,
+      Value<int?> oldCostPaise,
+      Value<int?> newCostPaise,
+      required String changeSource,
+      Value<String?> reason,
+      required String changedAt,
+    });
+typedef $$PriceHistoryTableUpdateCompanionBuilder =
+    PriceHistoryCompanion Function({
+      Value<int> id,
+      Value<int> productId,
+      Value<int?> oldPricePaise,
+      Value<int> newPricePaise,
+      Value<int?> oldCostPaise,
+      Value<int?> newCostPaise,
+      Value<String> changeSource,
+      Value<String?> reason,
+      Value<String> changedAt,
+    });
+
+final class $$PriceHistoryTableReferences
+    extends BaseReferences<_$AppDatabase, $PriceHistoryTable, PriceHistoryRow> {
+  $$PriceHistoryTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('price_history__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PriceHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get oldPricePaise => $composableBuilder(
+    column: $table.oldPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newPricePaise => $composableBuilder(
+    column: $table.newPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get oldCostPaise => $composableBuilder(
+    column: $table.oldCostPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newCostPaise => $composableBuilder(
+    column: $table.newCostPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changeSource => $composableBuilder(
+    column: $table.changeSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get oldPricePaise => $composableBuilder(
+    column: $table.oldPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newPricePaise => $composableBuilder(
+    column: $table.newPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get oldCostPaise => $composableBuilder(
+    column: $table.oldCostPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newCostPaise => $composableBuilder(
+    column: $table.newCostPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changeSource => $composableBuilder(
+    column: $table.changeSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PriceHistoryTable> {
+  $$PriceHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get oldPricePaise => $composableBuilder(
+    column: $table.oldPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newPricePaise => $composableBuilder(
+    column: $table.newPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get oldCostPaise => $composableBuilder(
+    column: $table.oldCostPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newCostPaise => $composableBuilder(
+    column: $table.newCostPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get changeSource => $composableBuilder(
+    column: $table.changeSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PriceHistoryTable,
+          PriceHistoryRow,
+          $$PriceHistoryTableFilterComposer,
+          $$PriceHistoryTableOrderingComposer,
+          $$PriceHistoryTableAnnotationComposer,
+          $$PriceHistoryTableCreateCompanionBuilder,
+          $$PriceHistoryTableUpdateCompanionBuilder,
+          (PriceHistoryRow, $$PriceHistoryTableReferences),
+          PriceHistoryRow,
+          PrefetchHooks Function({bool productId})
+        > {
+  $$PriceHistoryTableTableManager(_$AppDatabase db, $PriceHistoryTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PriceHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PriceHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PriceHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int?> oldPricePaise = const Value.absent(),
+                Value<int> newPricePaise = const Value.absent(),
+                Value<int?> oldCostPaise = const Value.absent(),
+                Value<int?> newCostPaise = const Value.absent(),
+                Value<String> changeSource = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String> changedAt = const Value.absent(),
+              }) => PriceHistoryCompanion(
+                id: id,
+                productId: productId,
+                oldPricePaise: oldPricePaise,
+                newPricePaise: newPricePaise,
+                oldCostPaise: oldCostPaise,
+                newCostPaise: newCostPaise,
+                changeSource: changeSource,
+                reason: reason,
+                changedAt: changedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int productId,
+                Value<int?> oldPricePaise = const Value.absent(),
+                required int newPricePaise,
+                Value<int?> oldCostPaise = const Value.absent(),
+                Value<int?> newCostPaise = const Value.absent(),
+                required String changeSource,
+                Value<String?> reason = const Value.absent(),
+                required String changedAt,
+              }) => PriceHistoryCompanion.insert(
+                id: id,
+                productId: productId,
+                oldPricePaise: oldPricePaise,
+                newPricePaise: newPricePaise,
+                oldCostPaise: oldCostPaise,
+                newCostPaise: newCostPaise,
+                changeSource: changeSource,
+                reason: reason,
+                changedAt: changedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PriceHistoryTable, PriceHistoryRow>(table),
+                  $$PriceHistoryTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$PriceHistoryTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$PriceHistoryTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PriceHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PriceHistoryTable,
+      PriceHistoryRow,
+      $$PriceHistoryTableFilterComposer,
+      $$PriceHistoryTableOrderingComposer,
+      $$PriceHistoryTableAnnotationComposer,
+      $$PriceHistoryTableCreateCompanionBuilder,
+      $$PriceHistoryTableUpdateCompanionBuilder,
+      (PriceHistoryRow, $$PriceHistoryTableReferences),
+      PriceHistoryRow,
+      PrefetchHooks Function({bool productId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -25386,4 +26462,6 @@ class $AppDatabaseManager {
       $$SalesReturnItemsTableTableManager(_db, _db.salesReturnItems);
   $$StockWriteoffsTableTableManager get stockWriteoffs =>
       $$StockWriteoffsTableTableManager(_db, _db.stockWriteoffs);
+  $$PriceHistoryTableTableManager get priceHistory =>
+      $$PriceHistoryTableTableManager(_db, _db.priceHistory);
 }

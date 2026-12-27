@@ -5,6 +5,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -332,6 +333,7 @@ class CatalogCsvService {
               stockQty: row.input.stockQty,
               lowStockQty: row.input.lowStockQty,
               active: row.input.active,
+              priceChangeSource: PriceChangeSource.csvImport,
             ),
           );
         }

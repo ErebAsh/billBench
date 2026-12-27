@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V10 stock write-off tables.
-  static const int currentSchemaVersion = 10;
+  /// Active production schema version including V11 price_history audit table.
+  static const int currentSchemaVersion = 11;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -28,6 +28,7 @@ abstract final class AppDatabaseMigrations {
     8: _upgradeToV8,
     9: _upgradeToV9,
     10: _upgradeToV10,
+    11: _upgradeToV11,
   };
 
   static Future<void> _upgradeToV2(
@@ -328,6 +329,31 @@ abstract final class AppDatabaseMigrations {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
       }
+    }
+  }
+
+  static Future<void> _upgradeToV11(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'price_history';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.priceHistory);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name = 'idx_price_history_product_time';",
+        )
+        .get();
+    if (existingIndexes.isEmpty) {
+      await migrator.createIndex(appDb.idxPriceHistoryProductTime);
     }
   }
 

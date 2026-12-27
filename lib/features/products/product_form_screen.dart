@@ -14,7 +14,9 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/domain/pricing/margin_guard.dart';
 import 'package:billbench/features/billing/widgets/scanner_viewport.dart';
+import 'package:billbench/features/products/price_history_sheet.dart';
 import 'package:billbench/features/products/widgets/alias_editor_sheet.dart';
 import 'package:billbench/features/products/widgets/price_tiers_sheet.dart';
 import 'package:billbench/services/media/local_image_service.dart';
@@ -61,6 +63,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _localNameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _costController = TextEditingController();
   final TextEditingController _barcodeController = TextEditingController();
   final TextEditingController _stockController =
       TextEditingController(text: '0');
@@ -102,6 +105,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     _nameController.dispose();
     _localNameController.dispose();
     _priceController.dispose();
+    _costController.dispose();
     _barcodeController.dispose();
     _stockController.dispose();
     _lowStockController.dispose();
@@ -128,6 +132,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         _localNameController.text = row.localName ?? '';
         _unit = unit;
         _priceController.text = PaiseFormatter.formatPlain(row.pricePaise);
+        _costController.text = row.costPaise == null
+            ? ''
+            : PaiseFormatter.formatPlain(row.costPaise!);
         _barcodeController.text = row.barcode ?? '';
         _stockController.text = _formatEditableQuantity(row.stockQty, unit);
         _lowStockController.text =
@@ -252,25 +259,59 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               const SizedBox(height: AppTokens.spaceSm),
               _buildUnitSelector(),
               const SizedBox(height: AppTokens.spaceMd),
-              TextFormField(
-                key: const ValueKey<String>('product_price_field'),
-                controller: _priceController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: 'Selling Price (₹ per ${_unit.shortLabel}) *',
-                  hintText: 'e.g. 44.00',
-                  prefixText: '₹ ',
-                ),
-                validator: (String? value) {
-                  final parsed = PaiseFormatter.parseInput(value ?? '');
-                  if (parsed == null || parsed < 0) {
-                    return 'Enter a valid non-negative rupee amount.';
-                  }
-                  return null;
-                },
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey<String>('product_price_field'),
+                      controller: _priceController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: 'Sell Price (₹/${_unit.shortLabel}) *',
+                        hintText: 'e.g. 44.00',
+                        prefixText: '₹ ',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? value) {
+                        final parsed = PaiseFormatter.parseInput(value ?? '');
+                        if (parsed == null || parsed < 0) {
+                          return 'Enter a valid non-negative rupee amount.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey<String>('product_cost_field'),
+                      controller: _costController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: 'Cost (₹/${_unit.shortLabel}, Opt.)',
+                        hintText: 'e.g. 38.00',
+                        prefixText: '₹ ',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? value) {
+                        final trimmed = (value ?? '').trim();
+                        if (trimmed.isEmpty) return null;
+                        final parsed = PaiseFormatter.parseInput(trimmed);
+                        if (parsed == null || parsed < 0) {
+                          return 'Enter a valid non-negative cost amount.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
               ),
+              ..._buildMarginGuardBannerSection(context),
               const SizedBox(height: AppTokens.spaceMd),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,6 +401,31 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                     _priceController.text.trim(),
                                   ) ??
                                   0,
+                            ),
+                          ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                CounterButton(
+                  key: const ValueKey<String>('product_form_price_history_btn'),
+                  label: 'Price History',
+                  icon: Icons.history,
+                  variant: CounterButtonVariant.secondary,
+                  expand: true,
+                  onPressed: _isSaving
+                      ? null
+                      : () => unawaited(
+                            showPriceHistorySheet(
+                              context,
+                              productId: widget.productId!,
+                              productName: _nameController.text.trim().isEmpty
+                                  ? 'Item'
+                                  : _nameController.text.trim(),
+                              unit: _unit,
+                              currentPricePaise: PaiseFormatter.parseInput(
+                                    _priceController.text.trim(),
+                                  ) ??
+                                  0,
+                              currentCostPaise: _parseOptionalCostPaise(),
                             ),
                           ),
                 ),
@@ -652,6 +718,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final pricePaise = PaiseFormatter.parseInput(_priceController.text);
+    final costPaise = _parseOptionalCostPaise();
     final stockQty = QuantityFormatter.parseToBaseUnit(
       _stockController.text,
       unit: _unit,
@@ -664,6 +731,17 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     if (pricePaise == null || stockQty == null || lowStockQty == null) {
       setState(() => _errorMessage = 'Please check numeric inputs and try again.');
       return;
+    }
+
+    String? priceChangeReason;
+    final marginEval = MarginGuard.evaluate(
+      sellingPaise: pricePaise,
+      costPaise: costPaise,
+    );
+    if (marginEval.isBelowCost) {
+      final decision = await _confirmBelowCostSave(marginEval);
+      if (!mounted || !decision.confirmed) return;
+      priceChangeReason = decision.reason;
     }
 
     setState(() {
@@ -681,11 +759,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           localName: _localNameController.text,
           unit: _unit,
           pricePaise: pricePaise,
+          costPaise: costPaise,
+          clearCostPaise: _isEditMode && costPaise == null,
           barcode: _barcodeController.text,
           stockQty: stockQty,
           lowStockQty: lowStockQty,
           imagePath: _imagePath,
           active: _active,
+          priceChangeReason: priceChangeReason,
         ),
       );
 
@@ -735,6 +816,170 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         AppRoutes.productForm,
         arguments: ProductFormArgs(productId: existingProductId),
       ),
+    );
+  }
+
+  int? _parseOptionalCostPaise() {
+    final trimmed = _costController.text.trim();
+    if (trimmed.isEmpty) return null;
+    return PaiseFormatter.parseInput(trimmed);
+  }
+
+  List<Widget> _buildMarginGuardBannerSection(BuildContext context) {
+    final sellingPaise = PaiseFormatter.parseInput(_priceController.text);
+    final costPaise = _parseOptionalCostPaise();
+    if (sellingPaise == null || costPaise == null) {
+      return const <Widget>[];
+    }
+
+    final eval = MarginGuard.evaluate(
+      sellingPaise: sellingPaise,
+      costPaise: costPaise,
+    );
+    final (Color bg, Color border, Color fg, IconData icon) = switch (
+      eval.status
+    ) {
+      MarginStatus.belowCost => (
+          AppColors.dangerSoft,
+          AppColors.dangerBorder,
+          AppColors.danger,
+          Icons.warning_amber_rounded,
+        ),
+      MarginStatus.zeroMargin => (
+          AppColors.warningSoft,
+          AppColors.warningBorder,
+          AppColors.warning,
+          Icons.info_outline,
+        ),
+      MarginStatus.healthy || MarginStatus.unknownCost => (
+          AppColors.primarySoft,
+          AppColors.primaryBorder,
+          AppColors.primary,
+          Icons.trending_up,
+        ),
+    };
+
+    return <Widget>[
+      const SizedBox(height: AppTokens.spaceSm),
+      Container(
+        key: const ValueKey<String>('product_margin_guard_banner'),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.spaceMd,
+          vertical: AppTokens.spaceSm,
+        ),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+          border: Border.all(color: border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: fg),
+            const SizedBox(width: AppTokens.spaceSm),
+            Expanded(
+              child: Text(
+                eval.formatBannerMessage(),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Future<({bool confirmed, String? reason})> _confirmBelowCostSave(
+    MarginEvaluation eval,
+  ) async {
+    final result = await showDialog<({bool confirmed, String? reason})>(
+      context: context,
+      builder: (_) => _BelowCostConfirmDialog(eval: eval),
+    );
+    return result ?? (confirmed: false, reason: null);
+  }
+}
+
+class _BelowCostConfirmDialog extends StatefulWidget {
+  const _BelowCostConfirmDialog({required this.eval});
+
+  final MarginEvaluation eval;
+
+  @override
+  State<_BelowCostConfirmDialog> createState() =>
+      _BelowCostConfirmDialogState();
+}
+
+class _BelowCostConfirmDialogState extends State<_BelowCostConfirmDialog> {
+  final TextEditingController _reasonController = TextEditingController();
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const ValueKey<String>('below_cost_confirm_dialog'),
+      title: const Text('Selling Below Cost'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.eval.formatBannerMessage(),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextField(
+              key: const ValueKey<String>('below_cost_reason_field'),
+              controller: _reasonController,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(
+                labelText: 'Reason (Optional)',
+                hintText: 'e.g. Clearance, Near Expiry',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey<String>('below_cost_cancel_btn'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(
+              AppTokens.minTouchTarget,
+              AppTokens.minTouchTarget,
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(
+            (confirmed: false, reason: null),
+          ),
+          child: const Text('Adjust Price'),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('below_cost_confirm_save_btn'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.danger,
+            minimumSize: const Size(
+              AppTokens.minTouchTarget,
+              AppTokens.minTouchTarget,
+            ),
+          ),
+          onPressed: () => Navigator.of(context).pop(
+            (confirmed: true, reason: _reasonController.text.trim()),
+          ),
+          child: const Text('Save Below Cost'),
+        ),
+      ],
     );
   }
 }

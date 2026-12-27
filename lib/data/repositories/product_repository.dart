@@ -6,6 +6,8 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/price_history_table.dart';
+import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,6 +50,8 @@ class ProductUpsertInput {
     this.lowStockQty = 0,
     this.imagePath,
     this.active = true,
+    this.priceChangeSource,
+    this.priceChangeReason,
   });
 
   final int? id;
@@ -62,6 +66,8 @@ class ProductUpsertInput {
   final int lowStockQty;
   final String? imagePath;
   final bool active;
+  final PriceChangeSource? priceChangeSource;
+  final String? priceChangeReason;
 }
 
 /// Repository managing `products` and `product_aliases` (`REQ-F2`, `REQ-F3`, `REQ-U1`).
@@ -198,6 +204,7 @@ class ProductRepository {
         }
 
         if (input.id == null) {
+          final nowIso = clock.nowIsoTimestamp();
           final openingStock = input.stockQty ?? 0;
           final createdId = await db.into(db.products).insert(
                 ProductsCompanion.insert(
@@ -214,13 +221,25 @@ class ProductRepository {
                 ),
               );
 
+          await PriceHistoryRepository.recordIfChangedInTx(
+            db: db,
+            productId: createdId,
+            oldPricePaise: null,
+            newPricePaise: input.pricePaise,
+            oldCostPaise: null,
+            newCostPaise: input.costPaise,
+            source: input.priceChangeSource ?? PriceChangeSource.catalogCreate,
+            reason: input.priceChangeReason,
+            changedAt: nowIso,
+          );
+
           if (openingStock > 0) {
             await db.into(db.stockMovements).insert(
                   StockMovementsCompanion.insert(
                     productId: createdId,
                     qtyChange: openingStock,
                     reason: 'opening',
-                    createdAt: clock.nowIsoTimestamp(),
+                    createdAt: nowIso,
                   ),
                 );
           }
@@ -233,6 +252,7 @@ class ProductRepository {
           throw StorageFailure('Product #${input.id} was not found.');
         }
 
+        final nowIso = clock.nowIsoTimestamp();
         final nextStock = input.stockQty ?? existing.stockQty;
         final stockDelta = nextStock - existing.stockQty;
         final nextCostPaise = input.clearCostPaise
@@ -256,13 +276,25 @@ class ProductRepository {
           ),
         );
 
+        await PriceHistoryRepository.recordIfChangedInTx(
+          db: db,
+          productId: existing.id,
+          oldPricePaise: existing.pricePaise,
+          newPricePaise: input.pricePaise,
+          oldCostPaise: existing.costPaise,
+          newCostPaise: nextCostPaise,
+          source: input.priceChangeSource ?? PriceChangeSource.catalogEdit,
+          reason: input.priceChangeReason,
+          changedAt: nowIso,
+        );
+
         if (stockDelta != 0) {
           await db.into(db.stockMovements).insert(
                 StockMovementsCompanion.insert(
                   productId: existing.id,
                   qtyChange: stockDelta,
                   reason: 'adjustment',
-                  createdAt: clock.nowIsoTimestamp(),
+                  createdAt: nowIso,
                 ),
               );
         }
