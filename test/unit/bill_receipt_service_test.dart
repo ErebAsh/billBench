@@ -17,6 +17,8 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
     customerId: 1,
     subtotalPaise: 9300,
     discountPaise: 300,
+    miscChargesPaise: 0,
+    roundOffPaise: 0,
     totalPaise: 9000,
     status: 'final',
   );
@@ -28,6 +30,8 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
           customerId: 1,
           subtotalPaise: 9300,
           discountPaise: 300,
+          miscChargesPaise: 0,
+          roundOffPaise: 0,
           totalPaise: 9000,
           status: 'cancelled',
         )

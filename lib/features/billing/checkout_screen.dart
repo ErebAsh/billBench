@@ -13,6 +13,7 @@ import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
+import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
@@ -59,14 +60,18 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final TextEditingController _discountController = TextEditingController();
+  final TextEditingController _miscController = TextEditingController();
   final TextEditingController _cashController = TextEditingController();
   final TextEditingController _upiController = TextEditingController();
   final TextEditingController _khataController = TextEditingController();
 
   CheckoutPaymentMode _mode = CheckoutPaymentMode.cash;
+  RoundOffMode _roundOffMode = RoundOffMode.none;
+  String? _miscChargeLabel;
   int? _selectedCustomerId;
   bool _isSaving = false;
   String? _discountError;
+  String? _miscError;
   String? _errorMessage;
 
   @override
@@ -83,6 +88,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   void dispose() {
     _discountController.dispose();
+    _miscController.dispose();
     _cashController.dispose();
     _upiController.dispose();
     _khataController.dispose();
@@ -132,16 +138,92 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return (discountPaise: parsed, error: null);
   }
 
+  ({int miscPaise, String? error}) _evaluateMiscCharge() {
+    final parsed = _parseOptionalAmount(_miscController.text);
+    if (parsed == null || parsed < 0) {
+      return (miscPaise: 0, error: 'Enter a valid carry-bag / misc amount.');
+    }
+    return (miscPaise: parsed, error: null);
+  }
+
+  RoundOffQuote _computeSummaryQuote(
+    int subtotalPaise,
+    int discountPaise,
+    int miscPaise,
+  ) {
+    return RoundOffCalculator.compute(
+      subtotalPaise: subtotalPaise,
+      discountPaise: discountPaise,
+      miscChargesPaise: miscPaise,
+      miscChargeLabel: _miscChargeLabel,
+      mode: _roundOffMode,
+    );
+  }
+
   void _onDiscountChanged(int subtotalPaise) {
     final eval = _evaluateDiscount(subtotalPaise);
+    final miscEval = _evaluateMiscCharge();
     setState(() {
       _discountError = eval.error;
       _errorMessage = null;
       if (eval.error == null) {
         ref.read(cartProvider.notifier).setDiscountPaise(eval.discountPaise);
-        final nextTotal = subtotalPaise - eval.discountPaise;
+        final quote = _computeSummaryQuote(
+          subtotalPaise,
+          eval.discountPaise,
+          miscEval.error == null ? miscEval.miscPaise : 0,
+        );
         if (_mode != CheckoutPaymentMode.split) {
-          _applySingleTenderPrefill(_mode, nextTotal);
+          _applySingleTenderPrefill(_mode, quote.totalPaise);
+        }
+      }
+    });
+  }
+
+  void _onMiscChargeChanged(int subtotalPaise, {String? customLabel}) {
+    final discountEval = _evaluateDiscount(subtotalPaise);
+    final miscEval = _evaluateMiscCharge();
+    setState(() {
+      _miscError = miscEval.error;
+      _miscChargeLabel = customLabel ??
+          (miscEval.miscPaise > 0 ? 'Carry Bag / Misc' : null);
+      _errorMessage = null;
+      if (discountEval.error == null && miscEval.error == null) {
+        final quote = _computeSummaryQuote(
+          subtotalPaise,
+          discountEval.discountPaise,
+          miscEval.miscPaise,
+        );
+        if (_mode != CheckoutPaymentMode.split) {
+          _applySingleTenderPrefill(_mode, quote.totalPaise);
+        }
+      }
+    });
+  }
+
+  void _selectCarryBagPreset(CarryBagPreset preset, int subtotalPaise) {
+    _miscController.text =
+        preset.chargePaise == 0 ? '' : PaiseFormatter.formatPlain(preset.chargePaise);
+    _onMiscChargeChanged(
+      subtotalPaise,
+      customLabel: preset.chargePaise == 0 ? null : preset.label,
+    );
+  }
+
+  void _toggleRoundOff(bool enabled, int subtotalPaise) {
+    final discountEval = _evaluateDiscount(subtotalPaise);
+    final miscEval = _evaluateMiscCharge();
+    setState(() {
+      _roundOffMode = enabled ? RoundOffMode.nearestRupee : RoundOffMode.none;
+      _errorMessage = null;
+      if (discountEval.error == null && miscEval.error == null) {
+        final quote = _computeSummaryQuote(
+          subtotalPaise,
+          discountEval.discountPaise,
+          miscEval.miscPaise,
+        );
+        if (_mode != CheckoutPaymentMode.split) {
+          _applySingleTenderPrefill(_mode, quote.totalPaise);
         }
       }
     });
@@ -216,9 +298,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
 
     final discountEval = _evaluateDiscount(cart.subtotalPaise);
+    final miscEval = _evaluateMiscCharge();
     final activeDiscountPaise =
         discountEval.error == null ? discountEval.discountPaise : cart.discountPaise;
-    final billTotalPaise = cart.subtotalPaise - activeDiscountPaise;
+    final activeMiscPaise = miscEval.error == null ? miscEval.miscPaise : 0;
+    final summaryQuote = _computeSummaryQuote(
+      cart.subtotalPaise,
+      activeDiscountPaise,
+      activeMiscPaise,
+    );
+    final billTotalPaise = summaryQuote.totalPaise;
 
     final cashPaise = _parseOptionalAmount(_cashController.text) ?? 0;
     final upiPaise = _parseOptionalAmount(_upiController.text) ?? 0;
@@ -280,15 +369,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ),
           Expanded(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppTokens.screenMargin),
-              children: [
-                _SummaryCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _SummaryCard(
                   lineCount: cart.lineCount,
                   subtotalPaise: cart.subtotalPaise,
                   discountController: _discountController,
                   discountError: _discountError ?? discountEval.error,
                   billTotalPaise: billTotalPaise,
+                  miscChargesPaise: activeMiscPaise,
+                  miscChargeLabel: _miscChargeLabel,
+                  roundOffPaise: summaryQuote.roundOffPaise,
                   onDiscountChanged: (_) =>
                       _onDiscountChanged(cart.subtotalPaise),
                 ),
@@ -326,6 +420,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   onChanged: _onTenderFieldChanged,
                 ),
                 const SizedBox(height: AppTokens.cardGap),
+                _AdjustmentsCard(
+                  miscController: _miscController,
+                  miscError: _miscError ?? miscEval.error,
+                  activeMiscPaise: activeMiscPaise,
+                  roundOffMode: _roundOffMode,
+                  roundOffPaise: summaryQuote.roundOffPaise,
+                  onMiscChanged: (_) => _onMiscChargeChanged(cart.subtotalPaise),
+                  onPresetSelected: (CarryBagPreset p) =>
+                      _selectCarryBagPreset(p, cart.subtotalPaise),
+                  onRoundOffToggled: (bool enabled) =>
+                      _toggleRoundOff(enabled, cart.subtotalPaise),
+                ),
+                const SizedBox(height: AppTokens.cardGap),
                 _CustomerSection(
                   customers: customers,
                   topRegularCustomers: topRegularCustomers,
@@ -353,7 +460,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   onCreateCustomer: () =>
                       unawaited(_showCreateCustomerDialog()),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -426,6 +534,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
+    final miscEval = _evaluateMiscCharge();
+    if (miscEval.error != null) {
+      setState(() {
+        _miscError = miscEval.error;
+        _errorMessage = miscEval.error;
+      });
+      return;
+    }
+
     final cashPaise = _parseOptionalAmount(_cashController.text);
     final upiPaise = _parseOptionalAmount(_upiController.text);
     final khataPaise = _parseOptionalAmount(_khataController.text);
@@ -436,7 +553,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
-    final billTotalPaise = cart.subtotalPaise - discountEval.discountPaise;
+    final quote = _computeSummaryQuote(
+      cart.subtotalPaise,
+      discountEval.discountPaise,
+      miscEval.miscPaise,
+    );
+    final billTotalPaise = quote.totalPaise;
     if (cashPaise + upiPaise + khataPaise != billTotalPaise) {
       setState(() {
         _errorMessage =
@@ -515,6 +637,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       final draft = CheckoutDraft(
         lines: cart.lines.map((CartLineEntry e) => e.toCartLine()).toList(),
         discountPaise: discountEval.discountPaise,
+        miscChargesPaise: quote.miscChargesPaise,
+        miscChargeLabel: quote.miscChargeLabel,
+        roundOffPaise: quote.roundOffPaise,
         cashPaise: cashPaise,
         upiPaise: upiPaise,
         khataPaise: khataPaise,
@@ -571,6 +696,9 @@ class _SummaryCard extends StatelessWidget {
     required this.discountController,
     required this.discountError,
     required this.billTotalPaise,
+    required this.miscChargesPaise,
+    required this.miscChargeLabel,
+    required this.roundOffPaise,
     required this.onDiscountChanged,
   });
 
@@ -579,6 +707,9 @@ class _SummaryCard extends StatelessWidget {
   final TextEditingController discountController;
   final String? discountError;
   final int billTotalPaise;
+  final int miscChargesPaise;
+  final String? miscChargeLabel;
+  final int roundOffPaise;
   final ValueChanged<String> onDiscountChanged;
 
   @override
@@ -628,6 +759,48 @@ class _SummaryCard extends StatelessWidget {
             ),
             onChanged: onDiscountChanged,
           ),
+          if (miscChargesPaise > 0) ...[
+            const SizedBox(height: AppTokens.spaceXs),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    miscChargeLabel ?? 'Carry Bag / Misc',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                Text(
+                  PaiseFormatter.format(miscChargesPaise),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (roundOffPaise != 0) ...[
+            const SizedBox(height: AppTokens.spaceXs),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Round-Off',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                Text(
+                  RoundOffCalculator.formatSignedPaise(roundOffPaise),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppTokens.spaceMd),
           const Divider(height: 1, color: AppColors.borderSubtle),
           const SizedBox(height: AppTokens.spaceSm),
@@ -648,6 +821,111 @@ class _SummaryCard extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: AppColors.primary,
                 ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdjustmentsCard extends StatelessWidget {
+  const _AdjustmentsCard({
+    required this.miscController,
+    required this.miscError,
+    required this.activeMiscPaise,
+    required this.roundOffMode,
+    required this.roundOffPaise,
+    required this.onMiscChanged,
+    required this.onPresetSelected,
+    required this.onRoundOffToggled,
+  });
+
+  final TextEditingController miscController;
+  final String? miscError;
+  final int activeMiscPaise;
+  final RoundOffMode roundOffMode;
+  final int roundOffPaise;
+  final ValueChanged<String> onMiscChanged;
+  final ValueChanged<CarryBagPreset> onPresetSelected;
+  final ValueChanged<bool> onRoundOffToggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Carry-Bag & Round-Off',
+            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            runSpacing: AppTokens.spaceXs,
+            children: [
+              for (final preset in RoundOffCalculator.defaultCarryBagPresets)
+                ChoiceChip(
+                  key: ValueKey<String>('checkout_bag_preset_${preset.id}'),
+                  label: Text(preset.label),
+                  selected: activeMiscPaise == preset.chargePaise,
+                  onSelected: (_) => onPresetSelected(preset),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          TextField(
+            key: const ValueKey<String>('checkout_misc_charge_field'),
+            controller: miscController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Carry-Bag / Misc Charge (₹)',
+              hintText: '0.00',
+              errorText: miscError,
+            ),
+            onChanged: onMiscChanged,
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Nearest-₹ Round-Off',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      roundOffMode == RoundOffMode.none
+                          ? 'Off (exact paise billing)'
+                          : 'Delta: ${RoundOffCalculator.formatSignedPaise(roundOffPaise)}',
+                      key: const ValueKey<String>('checkout_round_off_text'),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: const ValueKey<String>('checkout_round_off_switch'),
+                value: roundOffMode == RoundOffMode.nearestRupee,
+                onChanged: onRoundOffToggled,
               ),
             ],
           ),

@@ -647,12 +647,24 @@ void main() {
           ]),
         );
 
-        // Re-running v4, v5, v6, v7, and v8 upgrade steps must remain safe and idempotent.
+        // Re-running v4, v5, v6, v7, v8, and v9 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[7]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[8]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[9]!(v2Db.createMigrator(), v2Db);
+
+        final billCols =
+            await v2Db.customSelect('PRAGMA table_info(bills);').get();
+        expect(
+          billCols.map((row) => row.read<String>('name')),
+          containsAll(<String>[
+            'misc_charges_paise',
+            'misc_charge_label',
+            'round_off_paise',
+          ]),
+        );
 
         final product = await v2Db.select(v2Db.products).getSingle();
         expect(product.id, productId);

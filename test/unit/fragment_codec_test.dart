@@ -34,6 +34,8 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
       customerId: 1,
       subtotalPaise: subtotal,
       discountPaise: 200,
+      miscChargesPaise: 0,
+      roundOffPaise: 0,
       totalPaise: subtotal - 200,
       status: 'final',
     ),

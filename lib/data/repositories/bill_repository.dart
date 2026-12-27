@@ -9,6 +9,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,9 @@ class CheckoutDraft {
     required this.upiPaise,
     required this.khataPaise,
     this.customerId,
+    this.miscChargesPaise = 0,
+    this.miscChargeLabel,
+    this.roundOffPaise = 0,
   });
 
   final List<CartLine> lines;
@@ -47,6 +51,9 @@ class CheckoutDraft {
   final int upiPaise;
   final int khataPaise;
   final int? customerId;
+  final int miscChargesPaise;
+  final String? miscChargeLabel;
+  final int roundOffPaise;
 }
 
 /// Restored product stock entry returned after atomic bill cancellation (`T10`).
@@ -145,7 +152,12 @@ class BillRepository {
     CheckoutDraft draft, {
     @visibleForTesting Future<void> Function(int billId)? onBeforeCommit,
   }) async {
-    final totals = computeBillTotals(draft.lines, draft.discountPaise);
+    final totals = computeBillTotals(
+      draft.lines,
+      draft.discountPaise,
+      miscChargesPaise: draft.miscChargesPaise,
+      roundOffPaise: draft.roundOffPaise,
+    );
     final split = validateSplitTender(
       totalPaise: totals.totalPaise,
       cashPaise: draft.cashPaise,
@@ -217,6 +229,7 @@ class BillRepository {
         }
       }
 
+      final cleanMiscLabel = draft.miscChargeLabel?.trim();
       final pendingBillNo = '__pending_$nonce';
       final billId = await db.into(db.bills).insert(
             BillsCompanion.insert(
@@ -225,6 +238,13 @@ class BillRepository {
               customerId: Value<int?>(split.customerId),
               subtotalPaise: totals.subtotalPaise,
               discountPaise: Value<int>(totals.discountPaise),
+              miscChargesPaise: Value<int>(totals.miscChargesPaise),
+              miscChargeLabel: Value<String?>(
+                (cleanMiscLabel == null || cleanMiscLabel.isEmpty)
+                    ? null
+                    : cleanMiscLabel,
+              ),
+              roundOffPaise: Value<int>(totals.roundOffPaise),
               totalPaise: totals.totalPaise,
               status: const Value<String>('final'),
             ),
@@ -320,6 +340,8 @@ class BillRepository {
           if (split.customerId != null) 'customerId': split.customerId,
           'subtotalPaise': totals.subtotalPaise,
           'discountPaise': totals.discountPaise,
+          'miscChargesPaise': totals.miscChargesPaise,
+          'roundOffPaise': totals.roundOffPaise,
           'totalPaise': totals.totalPaise,
           'cashPaise': split.cashPaise,
           'upiPaise': split.upiPaise,
@@ -335,6 +357,26 @@ class BillRepository {
       final saved = await _loadBillDetailInContext(billId);
       return saved!;
     });
+  }
+
+  /// Summarizes coin round-off variance and carry-bag / misc charges across
+  /// finalized bills (`Phase 118`).
+  Future<RoundOffLedgerSummary> loadRoundOffSummary() async {
+    final rows = await db.select(db.bills).get();
+    return RoundOffCalculator.summarizeLedger(
+      <RoundOffLedgerEntry>[
+        for (final row in rows)
+          RoundOffLedgerEntry(
+            billId: row.id,
+            subtotalPaise: row.subtotalPaise,
+            discountPaise: row.discountPaise,
+            miscChargesPaise: row.miscChargesPaise,
+            roundOffPaise: row.roundOffPaise,
+            totalPaise: row.totalPaise,
+            isCancelled: row.status == 'cancelled',
+          ),
+      ],
+    );
   }
 
   /// PIN-gates and atomically cancels a finalized bill (`ADD §7.2`, `T10`).

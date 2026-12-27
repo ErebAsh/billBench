@@ -19,12 +19,22 @@ class Bills extends Table {
   IntColumn get subtotalPaise => integer().named('subtotal_paise')();
   IntColumn get discountPaise =>
       integer().named('discount_paise').withDefault(const Constant(0))();
+  IntColumn get miscChargesPaise => integer()
+      .named('misc_charges_paise')
+      .withDefault(const Constant(0))();
+  TextColumn get miscChargeLabel =>
+      text().named('misc_charge_label').nullable()();
+  IntColumn get roundOffPaise => integer()
+      .named('round_off_paise')
+      .withDefault(const Constant(0))();
   IntColumn get totalPaise => integer().named('total_paise')();
   TextColumn get status => text().withDefault(const Constant('final'))();
 
   @override
   List<String> get customConstraints => const <String>[
         "CHECK (status IN ('final','cancelled'))",
+        'CHECK (misc_charges_paise >= 0)',
+        'CHECK (round_off_paise >= -99 AND round_off_paise <= 99)',
       ];
 }
 

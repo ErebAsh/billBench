@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V8 sales returns & credit notes.
-  static const int currentSchemaVersion = 8;
+  /// Active production schema version including V9 bill round-off & misc charges.
+  static const int currentSchemaVersion = 9;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -26,6 +26,7 @@ abstract final class AppDatabaseMigrations {
     6: _upgradeToV6,
     7: _upgradeToV7,
     8: _upgradeToV8,
+    9: _upgradeToV9,
   };
 
   static Future<void> _upgradeToV2(
@@ -275,6 +276,25 @@ abstract final class AppDatabaseMigrations {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
       }
+    }
+  }
+
+  static Future<void> _upgradeToV9(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final columns = await db.customSelect('PRAGMA table_info(bills);').get();
+    final colNames =
+        columns.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!colNames.contains('misc_charges_paise')) {
+      await migrator.addColumn(appDb.bills, appDb.bills.miscChargesPaise);
+    }
+    if (!colNames.contains('misc_charge_label')) {
+      await migrator.addColumn(appDb.bills, appDb.bills.miscChargeLabel);
+    }
+    if (!colNames.contains('round_off_paise')) {
+      await migrator.addColumn(appDb.bills, appDb.bills.roundOffPaise);
     }
   }
 

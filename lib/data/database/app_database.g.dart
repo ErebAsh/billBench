@@ -1829,6 +1829,41 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _miscChargesPaiseMeta = const VerificationMeta(
+    'miscChargesPaise',
+  );
+  @override
+  late final GeneratedColumn<int> miscChargesPaise = GeneratedColumn<int>(
+    'misc_charges_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _miscChargeLabelMeta = const VerificationMeta(
+    'miscChargeLabel',
+  );
+  @override
+  late final GeneratedColumn<String> miscChargeLabel = GeneratedColumn<String>(
+    'misc_charge_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roundOffPaiseMeta = const VerificationMeta(
+    'roundOffPaise',
+  );
+  @override
+  late final GeneratedColumn<int> roundOffPaise = GeneratedColumn<int>(
+    'round_off_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _totalPaiseMeta = const VerificationMeta(
     'totalPaise',
   );
@@ -1858,6 +1893,9 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
     customerId,
     subtotalPaise,
     discountPaise,
+    miscChargesPaise,
+    miscChargeLabel,
+    roundOffPaise,
     totalPaise,
     status,
   ];
@@ -1918,6 +1956,33 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
         ),
       );
     }
+    if (data.containsKey('misc_charges_paise')) {
+      context.handle(
+        _miscChargesPaiseMeta,
+        miscChargesPaise.isAcceptableOrUnknown(
+          data['misc_charges_paise']!,
+          _miscChargesPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('misc_charge_label')) {
+      context.handle(
+        _miscChargeLabelMeta,
+        miscChargeLabel.isAcceptableOrUnknown(
+          data['misc_charge_label']!,
+          _miscChargeLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('round_off_paise')) {
+      context.handle(
+        _roundOffPaiseMeta,
+        roundOffPaise.isAcceptableOrUnknown(
+          data['round_off_paise']!,
+          _roundOffPaiseMeta,
+        ),
+      );
+    }
     if (data.containsKey('total_paise')) {
       context.handle(
         _totalPaiseMeta,
@@ -1965,6 +2030,18 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
         DriftSqlType.int,
         data['${effectivePrefix}discount_paise'],
       )!,
+      miscChargesPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}misc_charges_paise'],
+      )!,
+      miscChargeLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}misc_charge_label'],
+      ),
+      roundOffPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}round_off_paise'],
+      )!,
       totalPaise: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}total_paise'],
@@ -1989,6 +2066,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
   final int? customerId;
   final int subtotalPaise;
   final int discountPaise;
+  final int miscChargesPaise;
+  final String? miscChargeLabel;
+  final int roundOffPaise;
   final int totalPaise;
   final String status;
   const BillRow({
@@ -1998,6 +2078,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     this.customerId,
     required this.subtotalPaise,
     required this.discountPaise,
+    required this.miscChargesPaise,
+    this.miscChargeLabel,
+    required this.roundOffPaise,
     required this.totalPaise,
     required this.status,
   });
@@ -2012,6 +2095,11 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     }
     map['subtotal_paise'] = Variable<int>(subtotalPaise);
     map['discount_paise'] = Variable<int>(discountPaise);
+    map['misc_charges_paise'] = Variable<int>(miscChargesPaise);
+    if (!nullToAbsent || miscChargeLabel != null) {
+      map['misc_charge_label'] = Variable<String>(miscChargeLabel);
+    }
+    map['round_off_paise'] = Variable<int>(roundOffPaise);
     map['total_paise'] = Variable<int>(totalPaise);
     map['status'] = Variable<String>(status);
     return map;
@@ -2027,6 +2115,11 @@ class BillRow extends DataClass implements Insertable<BillRow> {
           : Value(customerId),
       subtotalPaise: Value(subtotalPaise),
       discountPaise: Value(discountPaise),
+      miscChargesPaise: Value(miscChargesPaise),
+      miscChargeLabel: miscChargeLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(miscChargeLabel),
+      roundOffPaise: Value(roundOffPaise),
       totalPaise: Value(totalPaise),
       status: Value(status),
     );
@@ -2044,6 +2137,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       customerId: serializer.fromJson<int?>(json['customerId']),
       subtotalPaise: serializer.fromJson<int>(json['subtotalPaise']),
       discountPaise: serializer.fromJson<int>(json['discountPaise']),
+      miscChargesPaise: serializer.fromJson<int>(json['miscChargesPaise']),
+      miscChargeLabel: serializer.fromJson<String?>(json['miscChargeLabel']),
+      roundOffPaise: serializer.fromJson<int>(json['roundOffPaise']),
       totalPaise: serializer.fromJson<int>(json['totalPaise']),
       status: serializer.fromJson<String>(json['status']),
     );
@@ -2058,6 +2154,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       'customerId': serializer.toJson<int?>(customerId),
       'subtotalPaise': serializer.toJson<int>(subtotalPaise),
       'discountPaise': serializer.toJson<int>(discountPaise),
+      'miscChargesPaise': serializer.toJson<int>(miscChargesPaise),
+      'miscChargeLabel': serializer.toJson<String?>(miscChargeLabel),
+      'roundOffPaise': serializer.toJson<int>(roundOffPaise),
       'totalPaise': serializer.toJson<int>(totalPaise),
       'status': serializer.toJson<String>(status),
     };
@@ -2070,6 +2169,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     Value<int?> customerId = const Value.absent(),
     int? subtotalPaise,
     int? discountPaise,
+    int? miscChargesPaise,
+    Value<String?> miscChargeLabel = const Value.absent(),
+    int? roundOffPaise,
     int? totalPaise,
     String? status,
   }) => BillRow(
@@ -2079,6 +2181,11 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     customerId: customerId.present ? customerId.value : this.customerId,
     subtotalPaise: subtotalPaise ?? this.subtotalPaise,
     discountPaise: discountPaise ?? this.discountPaise,
+    miscChargesPaise: miscChargesPaise ?? this.miscChargesPaise,
+    miscChargeLabel: miscChargeLabel.present
+        ? miscChargeLabel.value
+        : this.miscChargeLabel,
+    roundOffPaise: roundOffPaise ?? this.roundOffPaise,
     totalPaise: totalPaise ?? this.totalPaise,
     status: status ?? this.status,
   );
@@ -2096,6 +2203,15 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       discountPaise: data.discountPaise.present
           ? data.discountPaise.value
           : this.discountPaise,
+      miscChargesPaise: data.miscChargesPaise.present
+          ? data.miscChargesPaise.value
+          : this.miscChargesPaise,
+      miscChargeLabel: data.miscChargeLabel.present
+          ? data.miscChargeLabel.value
+          : this.miscChargeLabel,
+      roundOffPaise: data.roundOffPaise.present
+          ? data.roundOffPaise.value
+          : this.roundOffPaise,
       totalPaise: data.totalPaise.present
           ? data.totalPaise.value
           : this.totalPaise,
@@ -2112,6 +2228,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
           ..write('customerId: $customerId, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('discountPaise: $discountPaise, ')
+          ..write('miscChargesPaise: $miscChargesPaise, ')
+          ..write('miscChargeLabel: $miscChargeLabel, ')
+          ..write('roundOffPaise: $roundOffPaise, ')
           ..write('totalPaise: $totalPaise, ')
           ..write('status: $status')
           ..write(')'))
@@ -2126,6 +2245,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     customerId,
     subtotalPaise,
     discountPaise,
+    miscChargesPaise,
+    miscChargeLabel,
+    roundOffPaise,
     totalPaise,
     status,
   );
@@ -2139,6 +2261,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
           other.customerId == this.customerId &&
           other.subtotalPaise == this.subtotalPaise &&
           other.discountPaise == this.discountPaise &&
+          other.miscChargesPaise == this.miscChargesPaise &&
+          other.miscChargeLabel == this.miscChargeLabel &&
+          other.roundOffPaise == this.roundOffPaise &&
           other.totalPaise == this.totalPaise &&
           other.status == this.status);
 }
@@ -2150,6 +2275,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
   final Value<int?> customerId;
   final Value<int> subtotalPaise;
   final Value<int> discountPaise;
+  final Value<int> miscChargesPaise;
+  final Value<String?> miscChargeLabel;
+  final Value<int> roundOffPaise;
   final Value<int> totalPaise;
   final Value<String> status;
   const BillsCompanion({
@@ -2159,6 +2287,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     this.customerId = const Value.absent(),
     this.subtotalPaise = const Value.absent(),
     this.discountPaise = const Value.absent(),
+    this.miscChargesPaise = const Value.absent(),
+    this.miscChargeLabel = const Value.absent(),
+    this.roundOffPaise = const Value.absent(),
     this.totalPaise = const Value.absent(),
     this.status = const Value.absent(),
   });
@@ -2169,6 +2300,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     this.customerId = const Value.absent(),
     required int subtotalPaise,
     this.discountPaise = const Value.absent(),
+    this.miscChargesPaise = const Value.absent(),
+    this.miscChargeLabel = const Value.absent(),
+    this.roundOffPaise = const Value.absent(),
     required int totalPaise,
     this.status = const Value.absent(),
   }) : billNo = Value(billNo),
@@ -2182,6 +2316,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     Expression<int>? customerId,
     Expression<int>? subtotalPaise,
     Expression<int>? discountPaise,
+    Expression<int>? miscChargesPaise,
+    Expression<String>? miscChargeLabel,
+    Expression<int>? roundOffPaise,
     Expression<int>? totalPaise,
     Expression<String>? status,
   }) {
@@ -2192,6 +2329,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
       if (customerId != null) 'customer_id': customerId,
       if (subtotalPaise != null) 'subtotal_paise': subtotalPaise,
       if (discountPaise != null) 'discount_paise': discountPaise,
+      if (miscChargesPaise != null) 'misc_charges_paise': miscChargesPaise,
+      if (miscChargeLabel != null) 'misc_charge_label': miscChargeLabel,
+      if (roundOffPaise != null) 'round_off_paise': roundOffPaise,
       if (totalPaise != null) 'total_paise': totalPaise,
       if (status != null) 'status': status,
     });
@@ -2204,6 +2344,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     Value<int?>? customerId,
     Value<int>? subtotalPaise,
     Value<int>? discountPaise,
+    Value<int>? miscChargesPaise,
+    Value<String?>? miscChargeLabel,
+    Value<int>? roundOffPaise,
     Value<int>? totalPaise,
     Value<String>? status,
   }) {
@@ -2214,6 +2357,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
       customerId: customerId ?? this.customerId,
       subtotalPaise: subtotalPaise ?? this.subtotalPaise,
       discountPaise: discountPaise ?? this.discountPaise,
+      miscChargesPaise: miscChargesPaise ?? this.miscChargesPaise,
+      miscChargeLabel: miscChargeLabel ?? this.miscChargeLabel,
+      roundOffPaise: roundOffPaise ?? this.roundOffPaise,
       totalPaise: totalPaise ?? this.totalPaise,
       status: status ?? this.status,
     );
@@ -2240,6 +2386,15 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     if (discountPaise.present) {
       map['discount_paise'] = Variable<int>(discountPaise.value);
     }
+    if (miscChargesPaise.present) {
+      map['misc_charges_paise'] = Variable<int>(miscChargesPaise.value);
+    }
+    if (miscChargeLabel.present) {
+      map['misc_charge_label'] = Variable<String>(miscChargeLabel.value);
+    }
+    if (roundOffPaise.present) {
+      map['round_off_paise'] = Variable<int>(roundOffPaise.value);
+    }
     if (totalPaise.present) {
       map['total_paise'] = Variable<int>(totalPaise.value);
     }
@@ -2258,6 +2413,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
           ..write('customerId: $customerId, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('discountPaise: $discountPaise, ')
+          ..write('miscChargesPaise: $miscChargesPaise, ')
+          ..write('miscChargeLabel: $miscChargeLabel, ')
+          ..write('roundOffPaise: $roundOffPaise, ')
           ..write('totalPaise: $totalPaise, ')
           ..write('status: $status')
           ..write(')'))
@@ -14263,6 +14421,9 @@ typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
   Value<int?> customerId,
   required int subtotalPaise,
   Value<int> discountPaise,
+  Value<int> miscChargesPaise,
+  Value<String?> miscChargeLabel,
+  Value<int> roundOffPaise,
   required int totalPaise,
   Value<String> status,
 });
@@ -14273,6 +14434,9 @@ typedef $$BillsTableUpdateCompanionBuilder = BillsCompanion Function({
   Value<int?> customerId,
   Value<int> subtotalPaise,
   Value<int> discountPaise,
+  Value<int> miscChargesPaise,
+  Value<String?> miscChargeLabel,
+  Value<int> roundOffPaise,
   Value<int> totalPaise,
   Value<String> status,
 });
@@ -14438,6 +14602,21 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
 
   ColumnFilters<int> get discountPaise => $composableBuilder(
     column: $table.discountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get miscChargesPaise => $composableBuilder(
+    column: $table.miscChargesPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get miscChargeLabel => $composableBuilder(
+    column: $table.miscChargeLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14659,6 +14838,21 @@ class $$BillsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get miscChargesPaise => $composableBuilder(
+    column: $table.miscChargesPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get miscChargeLabel => $composableBuilder(
+    column: $table.miscChargeLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalPaise => $composableBuilder(
     column: $table.totalPaise,
     builder: (column) => ColumnOrderings(column),
@@ -14718,6 +14912,21 @@ class $$BillsTableAnnotationComposer
 
   GeneratedColumn<int> get discountPaise => $composableBuilder(
     column: $table.discountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get miscChargesPaise => $composableBuilder(
+    column: $table.miscChargesPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get miscChargeLabel => $composableBuilder(
+    column: $table.miscChargeLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get roundOffPaise => $composableBuilder(
+    column: $table.roundOffPaise,
     builder: (column) => column,
   );
 
@@ -14945,6 +15154,9 @@ class $$BillsTableTableManager
                 Value<int?> customerId = const Value.absent(),
                 Value<int> subtotalPaise = const Value.absent(),
                 Value<int> discountPaise = const Value.absent(),
+                Value<int> miscChargesPaise = const Value.absent(),
+                Value<String?> miscChargeLabel = const Value.absent(),
+                Value<int> roundOffPaise = const Value.absent(),
                 Value<int> totalPaise = const Value.absent(),
                 Value<String> status = const Value.absent(),
               }) => BillsCompanion(
@@ -14954,6 +15166,9 @@ class $$BillsTableTableManager
                 customerId: customerId,
                 subtotalPaise: subtotalPaise,
                 discountPaise: discountPaise,
+                miscChargesPaise: miscChargesPaise,
+                miscChargeLabel: miscChargeLabel,
+                roundOffPaise: roundOffPaise,
                 totalPaise: totalPaise,
                 status: status,
               ),
@@ -14965,6 +15180,9 @@ class $$BillsTableTableManager
                 Value<int?> customerId = const Value.absent(),
                 required int subtotalPaise,
                 Value<int> discountPaise = const Value.absent(),
+                Value<int> miscChargesPaise = const Value.absent(),
+                Value<String?> miscChargeLabel = const Value.absent(),
+                Value<int> roundOffPaise = const Value.absent(),
                 required int totalPaise,
                 Value<String> status = const Value.absent(),
               }) => BillsCompanion.insert(
@@ -14974,6 +15192,9 @@ class $$BillsTableTableManager
                 customerId: customerId,
                 subtotalPaise: subtotalPaise,
                 discountPaise: discountPaise,
+                miscChargesPaise: miscChargesPaise,
+                miscChargeLabel: miscChargeLabel,
+                roundOffPaise: roundOffPaise,
                 totalPaise: totalPaise,
                 status: status,
               ),

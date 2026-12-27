@@ -46,16 +46,20 @@ class CartLine {
   }
 }
 
-/// Calculated subtotal, discount, and net payable total in whole paise.
+/// Calculated subtotal, discount, optional misc/round-off, and net payable total in whole paise.
 class BillTotals {
   const BillTotals({
     required this.subtotalPaise,
     required this.discountPaise,
     required this.totalPaise,
+    this.miscChargesPaise = 0,
+    this.roundOffPaise = 0,
   });
 
   final int subtotalPaise;
   final int discountPaise;
+  final int miscChargesPaise;
+  final int roundOffPaise;
   final int totalPaise;
 }
 
@@ -76,11 +80,14 @@ class SplitTenderValidation {
   final int? customerId;
 }
 
-/// Computes [BillTotals] from [lines] and [discountPaise], enforcing
-/// `0 <= discountPaise <= subtotalPaise` (`T8`) and `totalPaise >= 0`.
+/// Computes [BillTotals] from [lines], [discountPaise], optional [miscChargesPaise],
+/// and optional signed [roundOffPaise], enforcing `0 <= discountPaise <= subtotalPaise` (`T8`)
+/// and exact conservation `subtotal - discount + misc + roundOff == total >= 0`.
 BillTotals computeBillTotals(
   List<CartLine> lines,
   int discountPaise, {
+  int miscChargesPaise = 0,
+  int roundOffPaise = 0,
   bool allowEmptyCart = false,
 }) {
   if (!allowEmptyCart && lines.isEmpty) {
@@ -88,6 +95,12 @@ BillTotals computeBillTotals(
   }
   if (discountPaise < 0) {
     throw const ValidationFailure('Discount cannot be negative.');
+  }
+  if (miscChargesPaise < 0) {
+    throw const ValidationFailure('Misc charges cannot be negative.');
+  }
+  if (roundOffPaise < -99 || roundOffPaise > 99) {
+    throw const ValidationFailure('Round-off must stay within -99..+99 paise.');
   }
 
   var subtotal = 0;
@@ -99,10 +112,17 @@ BillTotals computeBillTotals(
     throw const ValidationFailure('Discount cannot exceed bill subtotal.');
   }
 
+  final total = subtotal - discountPaise + miscChargesPaise + roundOffPaise;
+  if (total < 0) {
+    throw const ValidationFailure('Bill total cannot be negative.');
+  }
+
   return BillTotals(
     subtotalPaise: subtotal,
     discountPaise: discountPaise,
-    totalPaise: subtotal - discountPaise,
+    miscChargesPaise: miscChargesPaise,
+    roundOffPaise: roundOffPaise,
+    totalPaise: total,
   );
 }
 

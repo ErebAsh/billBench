@@ -13,6 +13,7 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/bills/widgets/scan_bill_qr_sheet.dart';
 import 'package:billbench/services/printing/bill_receipt_service.dart';
 import 'package:billbench/services/printing/thermal_printer_service.dart';
@@ -511,6 +512,20 @@ class _TotalsAndPaymentCard extends StatelessWidget {
             _SummaryRow(
               label: 'Discount',
               value: '-${PaiseFormatter.format(bill.discountPaise)}',
+            ),
+          ],
+          if (bill.miscChargesPaise > 0) ...[
+            const SizedBox(height: AppTokens.spaceXs),
+            _SummaryRow(
+              label: bill.miscChargeLabel ?? 'Carry Bag / Misc',
+              value: PaiseFormatter.format(bill.miscChargesPaise),
+            ),
+          ],
+          if (bill.roundOffPaise != 0) ...[
+            const SizedBox(height: AppTokens.spaceXs),
+            _SummaryRow(
+              label: 'Round-Off',
+              value: RoundOffCalculator.formatSignedPaise(bill.roundOffPaise),
             ),
           ],
           const SizedBox(height: AppTokens.spaceSm),
