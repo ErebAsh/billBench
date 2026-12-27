@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V16 shop expenses & petty cash.
-  static const int currentSchemaVersion = 16;
+  /// Active production schema version including V17 vendor payable ledger.
+  static const int currentSchemaVersion = 17;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -34,6 +34,7 @@ abstract final class AppDatabaseMigrations {
     14: _upgradeToV14,
     15: _upgradeToV15,
     16: _upgradeToV16,
+    17: _upgradeToV17,
   };
 
   static Future<void> _upgradeToV2(
@@ -501,6 +502,38 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_shop_expenses_date_status', appDb.idxShopExpensesDateStatus),
       ('idx_shop_expenses_closing', appDb.idxShopExpensesClosing),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV17(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'vendor_ledger_entries';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.vendorLedgerEntries);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_vendor_ledger_supplier_date', 'idx_vendor_ledger_type_date');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_vendor_ledger_supplier_date', appDb.idxVendorLedgerSupplierDate),
+      ('idx_vendor_ledger_type_date', appDb.idxVendorLedgerTypeDate),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);

@@ -114,3 +114,100 @@ class StockWriteoffs extends Table {
         'CHECK (net_loss_paise >= 0)',
       ];
 }
+
+/// Ledger entry category for wholesaler payable aging & payments (`Phase 130`).
+enum VendorLedgerEntryType {
+  purchaseCredit('purchase_credit', 'Credit Purchase', true),
+  payment('payment', 'Supplier Payment', false),
+  returnCredit('return_credit', 'Return Credit', false),
+  adjustment('adjustment', 'Balance Adjustment', true);
+
+  const VendorLedgerEntryType(
+    this.dbValue,
+    this.displayLabel,
+    this.increasesPayableByDefault,
+  );
+
+  final String dbValue;
+  final String displayLabel;
+  final bool increasesPayableByDefault;
+
+  static VendorLedgerEntryType fromDbValue(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    for (final value in values) {
+      if (value.dbValue == normalized) return value;
+    }
+    return VendorLedgerEntryType.purchaseCredit;
+  }
+}
+
+/// Settlement payment mode for wholesaler repayments (`Phase 130`).
+enum VendorPaymentMethod {
+  cash('cash', 'Cash'),
+  upi('upi', 'UPI'),
+  bankTransfer('bank_transfer', 'Bank Transfer');
+
+  const VendorPaymentMethod(this.dbValue, this.displayLabel);
+
+  final String dbValue;
+  final String displayLabel;
+
+  static VendorPaymentMethod fromDbValue(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    for (final value in values) {
+      if (value.dbValue == normalized) return value;
+    }
+    return VendorPaymentMethod.cash;
+  }
+}
+
+/// Append-only wholesaler payable ledger tracking credit invoices (`+`),
+/// repayments (`-`), supplier return credits (`-`), and FIFO aging (`Phase 130`).
+@DataClassName('VendorLedgerEntryRow')
+@TableIndex(
+  name: 'idx_vendor_ledger_supplier_date',
+  columns: {#supplierId, #entryDate},
+)
+@TableIndex(
+  name: 'idx_vendor_ledger_type_date',
+  columns: {#entryType, #entryDate},
+)
+class VendorLedgerEntries extends Table {
+  @override
+  String get tableName => 'vendor_ledger_entries';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get voucherNo => text().named('voucher_no').unique()();
+  IntColumn get supplierId =>
+      integer().named('supplier_id').references(Suppliers, #id)();
+  TextColumn get entryType => text().named('entry_type')();
+
+  /// Signed integer paise (`> 0` increases payable due, `< 0` reduces payable due).
+  IntColumn get signedAmountPaise => integer().named('signed_amount_paise')();
+  TextColumn get paymentMethod => text().named('payment_method').nullable()();
+  IntColumn get purchaseEntryId => integer()
+      .named('purchase_entry_id')
+      .nullable()
+      .references(PurchaseEntries, #id)();
+  IntColumn get writeoffId => integer()
+      .named('writeoff_id')
+      .nullable()
+      .references(StockWriteoffs, #id)();
+  TextColumn get invoiceRef => text().named('invoice_ref').nullable()();
+
+  /// Calendar date (`YYYY-MM-DD`) of invoice/payment used for 7/15/30-day aging.
+  TextColumn get entryDate => text().named('entry_date')();
+  TextColumn get dueDate => text().named('due_date').nullable()();
+  TextColumn get note => text().nullable()();
+  IntColumn get staffId => integer().named('staff_id').nullable()();
+  TextColumn get staffNameSnapshot =>
+      text().named('staff_name_snapshot').nullable()();
+  TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  List<String> get customConstraints => const <String>[
+        "CHECK (entry_type IN ('purchase_credit','payment','return_credit','adjustment'))",
+        "CHECK (payment_method IS NULL OR payment_method IN ('cash','upi','bank_transfer'))",
+        'CHECK (signed_amount_paise != 0)',
+      ];
+}

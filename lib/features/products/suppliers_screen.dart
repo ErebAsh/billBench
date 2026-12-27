@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
@@ -96,6 +97,16 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     return AppShell(
       title: l10n.navSuppliersTitle,
       actions: <Widget>[
+        IconButton(
+          key: const ValueKey<String>('suppliers_vendor_ledger_btn'),
+          tooltip: 'Payables & Aging',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.account_balance_outlined, color: AppColors.primary),
+          onPressed: () => unawaited(AppRouter.goToVendorLedger(context)),
+        ),
         IconButton(
           key: const ValueKey<String>('suppliers_add_btn'),
           tooltip: l10n.supplierAddNewBtn,

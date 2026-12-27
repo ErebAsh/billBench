@@ -26,6 +26,7 @@ import 'package:billbench/features/products/products_screen.dart';
 import 'package:billbench/features/products/schemes_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
+import 'package:billbench/features/products/vendor_ledger_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/audit_log_screen.dart';
 import 'package:billbench/features/reports/expenses_screen.dart';
@@ -52,6 +53,7 @@ abstract final class AppRoutes {
   static const String productForm = '/products/form';
   static const String stockIn = '/products/stock-in';
   static const String suppliers = '/products/suppliers';
+  static const String vendorLedger = '/products/vendor-ledger';
   static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
   static const String schemes = '/products/schemes';
@@ -140,6 +142,7 @@ abstract final class AppRouter {
     AppRoutes.auditLog,
     AppRoutes.staffReports,
     AppRoutes.expenses,
+    AppRoutes.vendorLedger,
     AppRoutes.backupRestore,
   };
 
@@ -195,6 +198,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToSuppliers<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.suppliers);
+
+  static Future<T?> goToVendorLedger<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.vendorLedger);
 
   static Future<T?> goToLowStock<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.lowStock);
@@ -397,6 +403,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.auditLog ||
       AppRoutes.staffReports ||
       AppRoutes.expenses ||
+      AppRoutes.vendorLedger ||
       AppRoutes.backupRestore =>
         StaffAction.exportReports,
       _ => null,
@@ -418,6 +425,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.auditLog => 'Security Audit Log',
         AppRoutes.staffReports => 'Staff Performance Reports',
         AppRoutes.expenses => 'Shop Expenses',
+        AppRoutes.vendorLedger => 'Vendor Payables',
         AppRoutes.backupRestore => 'Backup Restore',
         _ => 'Protected Section',
       };
@@ -441,6 +449,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         }(),
       AppRoutes.expiryAlerts => const ExpiryAlertsScreen(),
       AppRoutes.suppliers => const SuppliersScreen(),
+      AppRoutes.vendorLedger => const VendorLedgerScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.schemes => const SchemesScreen(),
       AppRoutes.writeoff => () {

@@ -8,6 +8,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/stock_repository.dart';
+import 'package:billbench/data/repositories/vendor_ledger_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,6 +59,9 @@ class PurchaseInput {
     this.supplierId,
     this.expiryDate,
     this.updateProductCost = true,
+    this.onCredit = false,
+    this.dueDate,
+    this.invoiceRef,
   });
 
   final int productId;
@@ -70,6 +74,11 @@ class PurchaseInput {
 
   /// When `true`, also updates `products.cost_paise` to [costPaise].
   final bool updateProductCost;
+
+  /// When `true`, posts `qty * costPaise` atomically into `vendor_ledger_entries`.
+  final bool onCredit;
+  final String? dueDate;
+  final String? invoiceRef;
 }
 
 /// Atomic persistence output returned by [PurchaseRepository.recordPurchase].
@@ -173,6 +182,11 @@ class PurchaseRepository {
     if (input.costPaise < 0) {
       throw const ValidationFailure(
         'Purchase cost cannot be negative.',
+      );
+    }
+    if (input.onCredit && input.supplierId == null) {
+      throw const ValidationFailure(
+        'Select a supplier before recording a credit purchase.',
       );
     }
     // normalizedExpiry already validated if non-null.
@@ -437,6 +451,20 @@ class PurchaseRepository {
             createdAt: createdAt,
           ),
         );
+
+    final lineTotalPaise = input.qty * input.costPaise;
+    if (input.onCredit && supplierId != null && lineTotalPaise > 0) {
+      await VendorLedgerRepository(db: db, clock: clock)
+          .recordCreditPurchaseInTx(
+        supplierId: supplierId,
+        amountPaise: lineTotalPaise,
+        entryDate: AppDates.formatBusinessDate(clock.now()),
+        dueDate: input.dueDate,
+        invoiceRef: input.invoiceRef,
+        purchaseEntryId: purchaseId,
+        note: 'Stock-in ${existingProduct.name} × ${input.qty}',
+      );
+    }
 
     final entryRow = await (db.select(db.purchaseEntries)
           ..where(($PurchaseEntriesTable t) => t.id.equals(purchaseId)))
