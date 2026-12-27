@@ -7960,6 +7960,1342 @@ class ParkedCartRecordsCompanion extends UpdateCompanion<ParkedCartDbRow> {
   }
 }
 
+class $PriceListsTable extends PriceLists
+    with TableInfo<$PriceListsTable, PriceListRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PriceListsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tierTypeMeta = const VerificationMeta(
+    'tierType',
+  );
+  @override
+  late final GeneratedColumn<String> tierType = GeneratedColumn<String>(
+    'tier_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    name,
+    tierType,
+    isDefault,
+    active,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'price_lists';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceListRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('tier_type')) {
+      context.handle(
+        _tierTypeMeta,
+        tierType.isAcceptableOrUnknown(data['tier_type']!, _tierTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tierTypeMeta);
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceListRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceListRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      tierType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier_type'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PriceListsTable createAlias(String alias) {
+    return $PriceListsTable(attachedDatabase, alias);
+  }
+}
+
+class PriceListRow extends DataClass implements Insertable<PriceListRow> {
+  final int id;
+  final String code;
+  final String name;
+  final String tierType;
+  final bool isDefault;
+  final bool active;
+  final String createdAt;
+  const PriceListRow({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.tierType,
+    required this.isDefault,
+    required this.active,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['tier_type'] = Variable<String>(tierType);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['active'] = Variable<bool>(active);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  PriceListsCompanion toCompanion(bool nullToAbsent) {
+    return PriceListsCompanion(
+      id: Value(id),
+      code: Value(code),
+      name: Value(name),
+      tierType: Value(tierType),
+      isDefault: Value(isDefault),
+      active: Value(active),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PriceListRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceListRow(
+      id: serializer.fromJson<int>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      tierType: serializer.fromJson<String>(json['tierType']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      active: serializer.fromJson<bool>(json['active']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'tierType': serializer.toJson<String>(tierType),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'active': serializer.toJson<bool>(active),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  PriceListRow copyWith({
+    int? id,
+    String? code,
+    String? name,
+    String? tierType,
+    bool? isDefault,
+    bool? active,
+    String? createdAt,
+  }) => PriceListRow(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    name: name ?? this.name,
+    tierType: tierType ?? this.tierType,
+    isDefault: isDefault ?? this.isDefault,
+    active: active ?? this.active,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PriceListRow copyWithCompanion(PriceListsCompanion data) {
+    return PriceListRow(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      tierType: data.tierType.present ? data.tierType.value : this.tierType,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      active: data.active.present ? data.active.value : this.active,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceListRow(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('tierType: $tierType, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, code, name, tierType, isDefault, active, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceListRow &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.tierType == this.tierType &&
+          other.isDefault == this.isDefault &&
+          other.active == this.active &&
+          other.createdAt == this.createdAt);
+}
+
+class PriceListsCompanion extends UpdateCompanion<PriceListRow> {
+  final Value<int> id;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> tierType;
+  final Value<bool> isDefault;
+  final Value<bool> active;
+  final Value<String> createdAt;
+  const PriceListsCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.tierType = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.active = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PriceListsCompanion.insert({
+    this.id = const Value.absent(),
+    required String code,
+    required String name,
+    required String tierType,
+    this.isDefault = const Value.absent(),
+    this.active = const Value.absent(),
+    required String createdAt,
+  }) : code = Value(code),
+       name = Value(name),
+       tierType = Value(tierType),
+       createdAt = Value(createdAt);
+  static Insertable<PriceListRow> custom({
+    Expression<int>? id,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? tierType,
+    Expression<bool>? isDefault,
+    Expression<bool>? active,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (tierType != null) 'tier_type': tierType,
+      if (isDefault != null) 'is_default': isDefault,
+      if (active != null) 'active': active,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PriceListsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? code,
+    Value<String>? name,
+    Value<String>? tierType,
+    Value<bool>? isDefault,
+    Value<bool>? active,
+    Value<String>? createdAt,
+  }) {
+    return PriceListsCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      tierType: tierType ?? this.tierType,
+      isDefault: isDefault ?? this.isDefault,
+      active: active ?? this.active,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (tierType.present) {
+      map['tier_type'] = Variable<String>(tierType.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceListsCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('tierType: $tierType, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PriceTierRulesTable extends PriceTierRules
+    with TableInfo<$PriceTierRulesTable, PriceTierRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PriceTierRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _priceListIdMeta = const VerificationMeta(
+    'priceListId',
+  );
+  @override
+  late final GeneratedColumn<int> priceListId = GeneratedColumn<int>(
+    'price_list_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES price_lists (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _minQtyMeta = const VerificationMeta('minQty');
+  @override
+  late final GeneratedColumn<int> minQty = GeneratedColumn<int>(
+    'min_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitPricePaiseMeta = const VerificationMeta(
+    'unitPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitPricePaise = GeneratedColumn<int>(
+    'unit_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  @override
+  late final GeneratedColumn<String> validFrom = GeneratedColumn<String>(
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validToMeta = const VerificationMeta(
+    'validTo',
+  );
+  @override
+  late final GeneratedColumn<String> validTo = GeneratedColumn<String>(
+    'valid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    priceListId,
+    productId,
+    minQty,
+    unitPricePaise,
+    priority,
+    validFrom,
+    validTo,
+    active,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'price_tier_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceTierRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('price_list_id')) {
+      context.handle(
+        _priceListIdMeta,
+        priceListId.isAcceptableOrUnknown(
+          data['price_list_id']!,
+          _priceListIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_priceListIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('min_qty')) {
+      context.handle(
+        _minQtyMeta,
+        minQty.isAcceptableOrUnknown(data['min_qty']!, _minQtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minQtyMeta);
+    }
+    if (data.containsKey('unit_price_paise')) {
+      context.handle(
+        _unitPricePaiseMeta,
+        unitPricePaise.isAcceptableOrUnknown(
+          data['unit_price_paise']!,
+          _unitPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitPricePaiseMeta);
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    }
+    if (data.containsKey('valid_to')) {
+      context.handle(
+        _validToMeta,
+        validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {priceListId, productId, minQty},
+  ];
+  @override
+  PriceTierRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceTierRuleRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      priceListId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_list_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      minQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_qty'],
+      )!,
+      unitPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_price_paise'],
+      )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valid_from'],
+      ),
+      validTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valid_to'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PriceTierRulesTable createAlias(String alias) {
+    return $PriceTierRulesTable(attachedDatabase, alias);
+  }
+}
+
+class PriceTierRuleRow extends DataClass
+    implements Insertable<PriceTierRuleRow> {
+  final int id;
+  final int priceListId;
+  final int productId;
+
+  /// Inclusive minimum quantity in base units (`piece`, `g`, or `ml`).
+  final int minQty;
+
+  /// Effective rate per base unit (`piece`, `kg`, or `litre`) in integer paise.
+  final int unitPricePaise;
+  final int priority;
+  final String? validFrom;
+  final String? validTo;
+  final bool active;
+  final String updatedAt;
+  const PriceTierRuleRow({
+    required this.id,
+    required this.priceListId,
+    required this.productId,
+    required this.minQty,
+    required this.unitPricePaise,
+    required this.priority,
+    this.validFrom,
+    this.validTo,
+    required this.active,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['price_list_id'] = Variable<int>(priceListId);
+    map['product_id'] = Variable<int>(productId);
+    map['min_qty'] = Variable<int>(minQty);
+    map['unit_price_paise'] = Variable<int>(unitPricePaise);
+    map['priority'] = Variable<int>(priority);
+    if (!nullToAbsent || validFrom != null) {
+      map['valid_from'] = Variable<String>(validFrom);
+    }
+    if (!nullToAbsent || validTo != null) {
+      map['valid_to'] = Variable<String>(validTo);
+    }
+    map['active'] = Variable<bool>(active);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  PriceTierRulesCompanion toCompanion(bool nullToAbsent) {
+    return PriceTierRulesCompanion(
+      id: Value(id),
+      priceListId: Value(priceListId),
+      productId: Value(productId),
+      minQty: Value(minQty),
+      unitPricePaise: Value(unitPricePaise),
+      priority: Value(priority),
+      validFrom: validFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validFrom),
+      validTo: validTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validTo),
+      active: Value(active),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PriceTierRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceTierRuleRow(
+      id: serializer.fromJson<int>(json['id']),
+      priceListId: serializer.fromJson<int>(json['priceListId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      minQty: serializer.fromJson<int>(json['minQty']),
+      unitPricePaise: serializer.fromJson<int>(json['unitPricePaise']),
+      priority: serializer.fromJson<int>(json['priority']),
+      validFrom: serializer.fromJson<String?>(json['validFrom']),
+      validTo: serializer.fromJson<String?>(json['validTo']),
+      active: serializer.fromJson<bool>(json['active']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'priceListId': serializer.toJson<int>(priceListId),
+      'productId': serializer.toJson<int>(productId),
+      'minQty': serializer.toJson<int>(minQty),
+      'unitPricePaise': serializer.toJson<int>(unitPricePaise),
+      'priority': serializer.toJson<int>(priority),
+      'validFrom': serializer.toJson<String?>(validFrom),
+      'validTo': serializer.toJson<String?>(validTo),
+      'active': serializer.toJson<bool>(active),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  PriceTierRuleRow copyWith({
+    int? id,
+    int? priceListId,
+    int? productId,
+    int? minQty,
+    int? unitPricePaise,
+    int? priority,
+    Value<String?> validFrom = const Value.absent(),
+    Value<String?> validTo = const Value.absent(),
+    bool? active,
+    String? updatedAt,
+  }) => PriceTierRuleRow(
+    id: id ?? this.id,
+    priceListId: priceListId ?? this.priceListId,
+    productId: productId ?? this.productId,
+    minQty: minQty ?? this.minQty,
+    unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+    priority: priority ?? this.priority,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    validTo: validTo.present ? validTo.value : this.validTo,
+    active: active ?? this.active,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PriceTierRuleRow copyWithCompanion(PriceTierRulesCompanion data) {
+    return PriceTierRuleRow(
+      id: data.id.present ? data.id.value : this.id,
+      priceListId: data.priceListId.present
+          ? data.priceListId.value
+          : this.priceListId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      minQty: data.minQty.present ? data.minQty.value : this.minQty,
+      unitPricePaise: data.unitPricePaise.present
+          ? data.unitPricePaise.value
+          : this.unitPricePaise,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      validTo: data.validTo.present ? data.validTo.value : this.validTo,
+      active: data.active.present ? data.active.value : this.active,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceTierRuleRow(')
+          ..write('id: $id, ')
+          ..write('priceListId: $priceListId, ')
+          ..write('productId: $productId, ')
+          ..write('minQty: $minQty, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('priority: $priority, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    priceListId,
+    productId,
+    minQty,
+    unitPricePaise,
+    priority,
+    validFrom,
+    validTo,
+    active,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceTierRuleRow &&
+          other.id == this.id &&
+          other.priceListId == this.priceListId &&
+          other.productId == this.productId &&
+          other.minQty == this.minQty &&
+          other.unitPricePaise == this.unitPricePaise &&
+          other.priority == this.priority &&
+          other.validFrom == this.validFrom &&
+          other.validTo == this.validTo &&
+          other.active == this.active &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PriceTierRulesCompanion extends UpdateCompanion<PriceTierRuleRow> {
+  final Value<int> id;
+  final Value<int> priceListId;
+  final Value<int> productId;
+  final Value<int> minQty;
+  final Value<int> unitPricePaise;
+  final Value<int> priority;
+  final Value<String?> validFrom;
+  final Value<String?> validTo;
+  final Value<bool> active;
+  final Value<String> updatedAt;
+  const PriceTierRulesCompanion({
+    this.id = const Value.absent(),
+    this.priceListId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.minQty = const Value.absent(),
+    this.unitPricePaise = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.active = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PriceTierRulesCompanion.insert({
+    this.id = const Value.absent(),
+    required int priceListId,
+    required int productId,
+    required int minQty,
+    required int unitPricePaise,
+    this.priority = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.active = const Value.absent(),
+    required String updatedAt,
+  }) : priceListId = Value(priceListId),
+       productId = Value(productId),
+       minQty = Value(minQty),
+       unitPricePaise = Value(unitPricePaise),
+       updatedAt = Value(updatedAt);
+  static Insertable<PriceTierRuleRow> custom({
+    Expression<int>? id,
+    Expression<int>? priceListId,
+    Expression<int>? productId,
+    Expression<int>? minQty,
+    Expression<int>? unitPricePaise,
+    Expression<int>? priority,
+    Expression<String>? validFrom,
+    Expression<String>? validTo,
+    Expression<bool>? active,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (priceListId != null) 'price_list_id': priceListId,
+      if (productId != null) 'product_id': productId,
+      if (minQty != null) 'min_qty': minQty,
+      if (unitPricePaise != null) 'unit_price_paise': unitPricePaise,
+      if (priority != null) 'priority': priority,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (validTo != null) 'valid_to': validTo,
+      if (active != null) 'active': active,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PriceTierRulesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? priceListId,
+    Value<int>? productId,
+    Value<int>? minQty,
+    Value<int>? unitPricePaise,
+    Value<int>? priority,
+    Value<String?>? validFrom,
+    Value<String?>? validTo,
+    Value<bool>? active,
+    Value<String>? updatedAt,
+  }) {
+    return PriceTierRulesCompanion(
+      id: id ?? this.id,
+      priceListId: priceListId ?? this.priceListId,
+      productId: productId ?? this.productId,
+      minQty: minQty ?? this.minQty,
+      unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      priority: priority ?? this.priority,
+      validFrom: validFrom ?? this.validFrom,
+      validTo: validTo ?? this.validTo,
+      active: active ?? this.active,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (priceListId.present) {
+      map['price_list_id'] = Variable<int>(priceListId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (minQty.present) {
+      map['min_qty'] = Variable<int>(minQty.value);
+    }
+    if (unitPricePaise.present) {
+      map['unit_price_paise'] = Variable<int>(unitPricePaise.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<String>(validFrom.value);
+    }
+    if (validTo.present) {
+      map['valid_to'] = Variable<String>(validTo.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceTierRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('priceListId: $priceListId, ')
+          ..write('productId: $productId, ')
+          ..write('minQty: $minQty, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('priority: $priority, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('active: $active, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CustomerPriceListsTable extends CustomerPriceLists
+    with TableInfo<$CustomerPriceListsTable, CustomerPriceListRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomerPriceListsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _priceListIdMeta = const VerificationMeta(
+    'priceListId',
+  );
+  @override
+  late final GeneratedColumn<int> priceListId = GeneratedColumn<int>(
+    'price_list_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES price_lists (id)',
+    ),
+  );
+  static const VerificationMeta _assignedAtMeta = const VerificationMeta(
+    'assignedAt',
+  );
+  @override
+  late final GeneratedColumn<String> assignedAt = GeneratedColumn<String>(
+    'assigned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [customerId, priceListId, assignedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'customer_price_lists';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CustomerPriceListRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('price_list_id')) {
+      context.handle(
+        _priceListIdMeta,
+        priceListId.isAcceptableOrUnknown(
+          data['price_list_id']!,
+          _priceListIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_priceListIdMeta);
+    }
+    if (data.containsKey('assigned_at')) {
+      context.handle(
+        _assignedAtMeta,
+        assignedAt.isAcceptableOrUnknown(data['assigned_at']!, _assignedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assignedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {customerId};
+  @override
+  CustomerPriceListRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomerPriceListRow(
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      priceListId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_list_id'],
+      )!,
+      assignedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CustomerPriceListsTable createAlias(String alias) {
+    return $CustomerPriceListsTable(attachedDatabase, alias);
+  }
+}
+
+class CustomerPriceListRow extends DataClass
+    implements Insertable<CustomerPriceListRow> {
+  final int customerId;
+  final int priceListId;
+  final String assignedAt;
+  const CustomerPriceListRow({
+    required this.customerId,
+    required this.priceListId,
+    required this.assignedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['customer_id'] = Variable<int>(customerId);
+    map['price_list_id'] = Variable<int>(priceListId);
+    map['assigned_at'] = Variable<String>(assignedAt);
+    return map;
+  }
+
+  CustomerPriceListsCompanion toCompanion(bool nullToAbsent) {
+    return CustomerPriceListsCompanion(
+      customerId: Value(customerId),
+      priceListId: Value(priceListId),
+      assignedAt: Value(assignedAt),
+    );
+  }
+
+  factory CustomerPriceListRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomerPriceListRow(
+      customerId: serializer.fromJson<int>(json['customerId']),
+      priceListId: serializer.fromJson<int>(json['priceListId']),
+      assignedAt: serializer.fromJson<String>(json['assignedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'customerId': serializer.toJson<int>(customerId),
+      'priceListId': serializer.toJson<int>(priceListId),
+      'assignedAt': serializer.toJson<String>(assignedAt),
+    };
+  }
+
+  CustomerPriceListRow copyWith({
+    int? customerId,
+    int? priceListId,
+    String? assignedAt,
+  }) => CustomerPriceListRow(
+    customerId: customerId ?? this.customerId,
+    priceListId: priceListId ?? this.priceListId,
+    assignedAt: assignedAt ?? this.assignedAt,
+  );
+  CustomerPriceListRow copyWithCompanion(CustomerPriceListsCompanion data) {
+    return CustomerPriceListRow(
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      priceListId: data.priceListId.present
+          ? data.priceListId.value
+          : this.priceListId,
+      assignedAt: data.assignedAt.present
+          ? data.assignedAt.value
+          : this.assignedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomerPriceListRow(')
+          ..write('customerId: $customerId, ')
+          ..write('priceListId: $priceListId, ')
+          ..write('assignedAt: $assignedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(customerId, priceListId, assignedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomerPriceListRow &&
+          other.customerId == this.customerId &&
+          other.priceListId == this.priceListId &&
+          other.assignedAt == this.assignedAt);
+}
+
+class CustomerPriceListsCompanion
+    extends UpdateCompanion<CustomerPriceListRow> {
+  final Value<int> customerId;
+  final Value<int> priceListId;
+  final Value<String> assignedAt;
+  const CustomerPriceListsCompanion({
+    this.customerId = const Value.absent(),
+    this.priceListId = const Value.absent(),
+    this.assignedAt = const Value.absent(),
+  });
+  CustomerPriceListsCompanion.insert({
+    this.customerId = const Value.absent(),
+    required int priceListId,
+    required String assignedAt,
+  }) : priceListId = Value(priceListId),
+       assignedAt = Value(assignedAt);
+  static Insertable<CustomerPriceListRow> custom({
+    Expression<int>? customerId,
+    Expression<int>? priceListId,
+    Expression<String>? assignedAt,
+  }) {
+    return RawValuesInsertable({
+      if (customerId != null) 'customer_id': customerId,
+      if (priceListId != null) 'price_list_id': priceListId,
+      if (assignedAt != null) 'assigned_at': assignedAt,
+    });
+  }
+
+  CustomerPriceListsCompanion copyWith({
+    Value<int>? customerId,
+    Value<int>? priceListId,
+    Value<String>? assignedAt,
+  }) {
+    return CustomerPriceListsCompanion(
+      customerId: customerId ?? this.customerId,
+      priceListId: priceListId ?? this.priceListId,
+      assignedAt: assignedAt ?? this.assignedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (priceListId.present) {
+      map['price_list_id'] = Variable<int>(priceListId.value);
+    }
+    if (assignedAt.present) {
+      map['assigned_at'] = Variable<String>(assignedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomerPriceListsCompanion(')
+          ..write('customerId: $customerId, ')
+          ..write('priceListId: $priceListId, ')
+          ..write('assignedAt: $assignedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7986,6 +9322,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ParkedCartRecordsTable parkedCartRecords =
       $ParkedCartRecordsTable(this);
+  late final $PriceListsTable priceLists = $PriceListsTable(this);
+  late final $PriceTierRulesTable priceTierRules = $PriceTierRulesTable(this);
+  late final $CustomerPriceListsTable customerPriceLists =
+      $CustomerPriceListsTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -8026,6 +9366,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_parked_carts_created',
     'CREATE INDEX idx_parked_carts_created ON parked_carts (created_at)',
   );
+  late final Index idxPriceListsActive = Index(
+    'idx_price_lists_active',
+    'CREATE INDEX idx_price_lists_active ON price_lists (active, tier_type)',
+  );
+  late final Index idxPriceTierRulesLookup = Index(
+    'idx_price_tier_rules_lookup',
+    'CREATE INDEX idx_price_tier_rules_lookup ON price_tier_rules (product_id, price_list_id, min_qty)',
+  );
+  late final Index idxCustomerPriceListsList = Index(
+    'idx_customer_price_lists_list',
+    'CREATE INDEX idx_customer_price_lists_list ON customer_price_lists (price_list_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8048,6 +9400,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activeCartHeaders,
     activeCartLines,
     parkedCartRecords,
+    priceLists,
+    priceTierRules,
+    customerPriceLists,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -8058,6 +9413,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxEventLogEntity,
     idxActiveCartLinesOrder,
     idxParkedCartsCreated,
+    idxPriceListsActive,
+    idxPriceTierRulesLookup,
+    idxCustomerPriceListsList,
   ];
 }
 
@@ -8416,6 +9774,24 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PriceTierRulesTable, List<PriceTierRuleRow>>
+  _priceTierRulesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.priceTierRules,
+    aliasName: 'products__id__price_tier_rules__product_id',
+  );
+
+  $$PriceTierRulesTableProcessedTableManager get priceTierRulesRefs {
+    final manager = $$PriceTierRulesTableTableManager(
+      $_db,
+      $_db.priceTierRules,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_priceTierRulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -8598,6 +9974,31 @@ class $$ProductsTableFilterComposer
           }) => $$PurchaseEntriesTableFilterComposer(
             $db: $db,
             $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> priceTierRulesRefs(
+    Expression<bool> Function($$PriceTierRulesTableFilterComposer f) f,
+  ) {
+    final $$PriceTierRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceTierRules,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceTierRulesTableFilterComposer(
+            $db: $db,
+            $table: $db.priceTierRules,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8843,6 +10244,31 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> priceTierRulesRefs<T extends Object>(
+    Expression<T> Function($$PriceTierRulesTableAnnotationComposer a) f,
+  ) {
+    final $$PriceTierRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceTierRules,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceTierRulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.priceTierRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -8864,6 +10290,7 @@ class $$ProductsTableTableManager
             bool billItemsRefs,
             bool stockMovementsRefs,
             bool purchaseEntriesRefs,
+            bool priceTierRulesRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -8944,6 +10371,7 @@ class $$ProductsTableTableManager
                 billItemsRefs = false,
                 stockMovementsRefs = false,
                 purchaseEntriesRefs = false,
+                priceTierRulesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8953,6 +10381,7 @@ class $$ProductsTableTableManager
                     if (billItemsRefs) db.billItems,
                     if (stockMovementsRefs) db.stockMovements,
                     if (purchaseEntriesRefs) db.purchaseEntries,
+                    if (priceTierRulesRefs) db.priceTierRules,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -9057,6 +10486,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (priceTierRulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          PriceTierRuleRow,
+                          $PriceTierRulesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._priceTierRulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).priceTierRulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9083,6 +10532,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool billItemsRefs,
         bool stockMovementsRefs,
         bool purchaseEntriesRefs,
+        bool priceTierRulesRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -9455,6 +10905,30 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $CustomerPriceListsTable,
+    List<CustomerPriceListRow>
+  >
+  _customerPriceListsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.customerPriceLists,
+        aliasName: 'customers__id__customer_price_lists__customer_id',
+      );
+
+  $$CustomerPriceListsTableProcessedTableManager get customerPriceListsRefs {
+    final manager = $$CustomerPriceListsTableTableManager(
+      $_db,
+      $_db.customerPriceLists,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _customerPriceListsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -9557,6 +11031,31 @@ class $$CustomersTableFilterComposer
           }) => $$KhataEntriesTableFilterComposer(
             $db: $db,
             $table: $db.khataEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerPriceListsRefs(
+    Expression<bool> Function($$CustomerPriceListsTableFilterComposer f) f,
+  ) {
+    final $$CustomerPriceListsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerPriceLists,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomerPriceListsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerPriceLists,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9702,6 +11201,32 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> customerPriceListsRefs<T extends Object>(
+    Expression<T> Function($$CustomerPriceListsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerPriceListsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.customerPriceLists,
+          getReferencedColumn: (t) => t.customerId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CustomerPriceListsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.customerPriceLists,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -9721,6 +11246,7 @@ class $$CustomersTableTableManager
             bool billsRefs,
             bool paymentsRefs,
             bool khataEntriesRefs,
+            bool customerPriceListsRefs,
           })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
@@ -9775,6 +11301,7 @@ class $$CustomersTableTableManager
                 billsRefs = false,
                 paymentsRefs = false,
                 khataEntriesRefs = false,
+                customerPriceListsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -9782,6 +11309,7 @@ class $$CustomersTableTableManager
                     if (billsRefs) db.bills,
                     if (paymentsRefs) db.payments,
                     if (khataEntriesRefs) db.khataEntries,
+                    if (customerPriceListsRefs) db.customerPriceLists,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -9846,6 +11374,26 @@ class $$CustomersTableTableManager
                           referencedColumn: 'customer_id',
                           typedResults: items,
                         ),
+                      if (customerPriceListsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          CustomerPriceListRow,
+                          $CustomerPriceListsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._customerPriceListsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).customerPriceListsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9870,6 +11418,7 @@ typedef $$CustomersTableProcessedTableManager =
         bool billsRefs,
         bool paymentsRefs,
         bool khataEntriesRefs,
+        bool customerPriceListsRefs,
       })
     >;
 typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
@@ -15333,6 +16882,1313 @@ typedef $$ParkedCartRecordsTableProcessedTableManager =
       ParkedCartDbRow,
       PrefetchHooks Function()
     >;
+typedef $$PriceListsTableCreateCompanionBuilder = PriceListsCompanion Function({
+  Value<int> id,
+  required String code,
+  required String name,
+  required String tierType,
+  Value<bool> isDefault,
+  Value<bool> active,
+  required String createdAt,
+});
+typedef $$PriceListsTableUpdateCompanionBuilder = PriceListsCompanion Function({
+  Value<int> id,
+  Value<String> code,
+  Value<String> name,
+  Value<String> tierType,
+  Value<bool> isDefault,
+  Value<bool> active,
+  Value<String> createdAt,
+});
+
+final class $$PriceListsTableReferences
+    extends BaseReferences<_$AppDatabase, $PriceListsTable, PriceListRow> {
+  $$PriceListsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$PriceTierRulesTable, List<PriceTierRuleRow>>
+  _priceTierRulesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.priceTierRules,
+    aliasName: 'price_lists__id__price_tier_rules__price_list_id',
+  );
+
+  $$PriceTierRulesTableProcessedTableManager get priceTierRulesRefs {
+    final manager = $$PriceTierRulesTableTableManager(
+      $_db,
+      $_db.priceTierRules,
+    ).filter((f) => f.priceListId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_priceTierRulesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CustomerPriceListsTable,
+    List<CustomerPriceListRow>
+  >
+  _customerPriceListsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.customerPriceLists,
+        aliasName: 'price_lists__id__customer_price_lists__price_list_id',
+      );
+
+  $$CustomerPriceListsTableProcessedTableManager get customerPriceListsRefs {
+    final manager = $$CustomerPriceListsTableTableManager(
+      $_db,
+      $_db.customerPriceLists,
+    ).filter((f) => f.priceListId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _customerPriceListsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PriceListsTableFilterComposer
+    extends Composer<_$AppDatabase, $PriceListsTable> {
+  $$PriceListsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tierType => $composableBuilder(
+    column: $table.tierType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> priceTierRulesRefs(
+    Expression<bool> Function($$PriceTierRulesTableFilterComposer f) f,
+  ) {
+    final $$PriceTierRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceTierRules,
+      getReferencedColumn: (t) => t.priceListId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceTierRulesTableFilterComposer(
+            $db: $db,
+            $table: $db.priceTierRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> customerPriceListsRefs(
+    Expression<bool> Function($$CustomerPriceListsTableFilterComposer f) f,
+  ) {
+    final $$CustomerPriceListsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.customerPriceLists,
+      getReferencedColumn: (t) => t.priceListId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomerPriceListsTableFilterComposer(
+            $db: $db,
+            $table: $db.customerPriceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PriceListsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PriceListsTable> {
+  $$PriceListsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tierType => $composableBuilder(
+    column: $table.tierType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PriceListsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PriceListsTable> {
+  $$PriceListsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get tierType =>
+      $composableBuilder(column: $table.tierType, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> priceTierRulesRefs<T extends Object>(
+    Expression<T> Function($$PriceTierRulesTableAnnotationComposer a) f,
+  ) {
+    final $$PriceTierRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.priceTierRules,
+      getReferencedColumn: (t) => t.priceListId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceTierRulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.priceTierRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> customerPriceListsRefs<T extends Object>(
+    Expression<T> Function($$CustomerPriceListsTableAnnotationComposer a) f,
+  ) {
+    final $$CustomerPriceListsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.customerPriceLists,
+          getReferencedColumn: (t) => t.priceListId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CustomerPriceListsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.customerPriceLists,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$PriceListsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PriceListsTable,
+          PriceListRow,
+          $$PriceListsTableFilterComposer,
+          $$PriceListsTableOrderingComposer,
+          $$PriceListsTableAnnotationComposer,
+          $$PriceListsTableCreateCompanionBuilder,
+          $$PriceListsTableUpdateCompanionBuilder,
+          (PriceListRow, $$PriceListsTableReferences),
+          PriceListRow,
+          PrefetchHooks Function({
+            bool priceTierRulesRefs,
+            bool customerPriceListsRefs,
+          })
+        > {
+  $$PriceListsTableTableManager(_$AppDatabase db, $PriceListsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PriceListsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PriceListsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PriceListsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> tierType = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => PriceListsCompanion(
+                id: id,
+                code: code,
+                name: name,
+                tierType: tierType,
+                isDefault: isDefault,
+                active: active,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String code,
+                required String name,
+                required String tierType,
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                required String createdAt,
+              }) => PriceListsCompanion.insert(
+                id: id,
+                code: code,
+                name: name,
+                tierType: tierType,
+                isDefault: isDefault,
+                active: active,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PriceListsTable, PriceListRow>(table),
+                  $$PriceListsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({priceTierRulesRefs = false, customerPriceListsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (priceTierRulesRefs) db.priceTierRules,
+                    if (customerPriceListsRefs) db.customerPriceLists,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (priceTierRulesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PriceListRow,
+                          $PriceListsTable,
+                          PriceTierRuleRow,
+                          $PriceTierRulesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PriceListsTableReferences
+                              ._priceTierRulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PriceListsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).priceTierRulesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'price_list_id',
+                          typedResults: items,
+                        ),
+                      if (customerPriceListsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PriceListRow,
+                          $PriceListsTable,
+                          CustomerPriceListRow,
+                          $CustomerPriceListsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PriceListsTableReferences
+                              ._customerPriceListsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PriceListsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).customerPriceListsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'price_list_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PriceListsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PriceListsTable,
+      PriceListRow,
+      $$PriceListsTableFilterComposer,
+      $$PriceListsTableOrderingComposer,
+      $$PriceListsTableAnnotationComposer,
+      $$PriceListsTableCreateCompanionBuilder,
+      $$PriceListsTableUpdateCompanionBuilder,
+      (PriceListRow, $$PriceListsTableReferences),
+      PriceListRow,
+      PrefetchHooks Function({
+        bool priceTierRulesRefs,
+        bool customerPriceListsRefs,
+      })
+    >;
+typedef $$PriceTierRulesTableCreateCompanionBuilder =
+    PriceTierRulesCompanion Function({
+      Value<int> id,
+      required int priceListId,
+      required int productId,
+      required int minQty,
+      required int unitPricePaise,
+      Value<int> priority,
+      Value<String?> validFrom,
+      Value<String?> validTo,
+      Value<bool> active,
+      required String updatedAt,
+    });
+typedef $$PriceTierRulesTableUpdateCompanionBuilder =
+    PriceTierRulesCompanion Function({
+      Value<int> id,
+      Value<int> priceListId,
+      Value<int> productId,
+      Value<int> minQty,
+      Value<int> unitPricePaise,
+      Value<int> priority,
+      Value<String?> validFrom,
+      Value<String?> validTo,
+      Value<bool> active,
+      Value<String> updatedAt,
+    });
+
+final class $$PriceTierRulesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PriceTierRulesTable, PriceTierRuleRow> {
+  $$PriceTierRulesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PriceListsTable _priceListIdTable(_$AppDatabase db) => db.priceLists
+      .createAlias('price_tier_rules__price_list_id__price_lists__id');
+
+  $$PriceListsTableProcessedTableManager get priceListId {
+    final $_column = $_itemColumn<int>('price_list_id')!;
+
+    final manager = $$PriceListsTableTableManager(
+      $_db,
+      $_db.priceLists,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_priceListIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('price_tier_rules__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PriceTierRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $PriceTierRulesTable> {
+  $$PriceTierRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minQty => $composableBuilder(
+    column: $table.minQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PriceListsTableFilterComposer get priceListId {
+    final $$PriceListsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableFilterComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceTierRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PriceTierRulesTable> {
+  $$PriceTierRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minQty => $composableBuilder(
+    column: $table.minQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PriceListsTableOrderingComposer get priceListId {
+    final $$PriceListsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableOrderingComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceTierRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PriceTierRulesTable> {
+  $$PriceTierRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get minQty =>
+      $composableBuilder(column: $table.minQty, builder: (column) => column);
+
+  GeneratedColumn<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<String> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<String> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$PriceListsTableAnnotationComposer get priceListId {
+    final $$PriceListsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PriceTierRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PriceTierRulesTable,
+          PriceTierRuleRow,
+          $$PriceTierRulesTableFilterComposer,
+          $$PriceTierRulesTableOrderingComposer,
+          $$PriceTierRulesTableAnnotationComposer,
+          $$PriceTierRulesTableCreateCompanionBuilder,
+          $$PriceTierRulesTableUpdateCompanionBuilder,
+          (PriceTierRuleRow, $$PriceTierRulesTableReferences),
+          PriceTierRuleRow,
+          PrefetchHooks Function({bool priceListId, bool productId})
+        > {
+  $$PriceTierRulesTableTableManager(
+    _$AppDatabase db,
+    $PriceTierRulesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PriceTierRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PriceTierRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PriceTierRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> priceListId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int> minQty = const Value.absent(),
+                Value<int> unitPricePaise = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> validTo = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => PriceTierRulesCompanion(
+                id: id,
+                priceListId: priceListId,
+                productId: productId,
+                minQty: minQty,
+                unitPricePaise: unitPricePaise,
+                priority: priority,
+                validFrom: validFrom,
+                validTo: validTo,
+                active: active,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int priceListId,
+                required int productId,
+                required int minQty,
+                required int unitPricePaise,
+                Value<int> priority = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> validTo = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                required String updatedAt,
+              }) => PriceTierRulesCompanion.insert(
+                id: id,
+                priceListId: priceListId,
+                productId: productId,
+                minQty: minQty,
+                unitPricePaise: unitPricePaise,
+                priority: priority,
+                validFrom: validFrom,
+                validTo: validTo,
+                active: active,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PriceTierRulesTable, PriceTierRuleRow>(table),
+                  $$PriceTierRulesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({priceListId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (priceListId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.priceListId,
+                        referencedTable: $$PriceTierRulesTableReferences
+                            ._priceListIdTable(db),
+                        referencedColumn: $$PriceTierRulesTableReferences
+                            ._priceListIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$PriceTierRulesTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$PriceTierRulesTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PriceTierRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PriceTierRulesTable,
+      PriceTierRuleRow,
+      $$PriceTierRulesTableFilterComposer,
+      $$PriceTierRulesTableOrderingComposer,
+      $$PriceTierRulesTableAnnotationComposer,
+      $$PriceTierRulesTableCreateCompanionBuilder,
+      $$PriceTierRulesTableUpdateCompanionBuilder,
+      (PriceTierRuleRow, $$PriceTierRulesTableReferences),
+      PriceTierRuleRow,
+      PrefetchHooks Function({bool priceListId, bool productId})
+    >;
+typedef $$CustomerPriceListsTableCreateCompanionBuilder =
+    CustomerPriceListsCompanion Function({
+      Value<int> customerId,
+      required int priceListId,
+      required String assignedAt,
+    });
+typedef $$CustomerPriceListsTableUpdateCompanionBuilder =
+    CustomerPriceListsCompanion Function({
+      Value<int> customerId,
+      Value<int> priceListId,
+      Value<String> assignedAt,
+    });
+
+final class $$CustomerPriceListsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CustomerPriceListsTable,
+          CustomerPriceListRow
+        > {
+  $$CustomerPriceListsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) => db.customers
+      .createAlias('customer_price_lists__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PriceListsTable _priceListIdTable(_$AppDatabase db) => db.priceLists
+      .createAlias('customer_price_lists__price_list_id__price_lists__id');
+
+  $$PriceListsTableProcessedTableManager get priceListId {
+    final $_column = $_itemColumn<int>('price_list_id')!;
+
+    final manager = $$PriceListsTableTableManager(
+      $_db,
+      $_db.priceLists,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_priceListIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CustomerPriceListsTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomerPriceListsTable> {
+  $$CustomerPriceListsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get assignedAt => $composableBuilder(
+    column: $table.assignedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PriceListsTableFilterComposer get priceListId {
+    final $$PriceListsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableFilterComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CustomerPriceListsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomerPriceListsTable> {
+  $$CustomerPriceListsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get assignedAt => $composableBuilder(
+    column: $table.assignedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PriceListsTableOrderingComposer get priceListId {
+    final $$PriceListsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableOrderingComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CustomerPriceListsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomerPriceListsTable> {
+  $$CustomerPriceListsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get assignedAt => $composableBuilder(
+    column: $table.assignedAt,
+    builder: (column) => column,
+  );
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PriceListsTableAnnotationComposer get priceListId {
+    final $$PriceListsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.priceListId,
+      referencedTable: $db.priceLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PriceListsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.priceLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CustomerPriceListsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomerPriceListsTable,
+          CustomerPriceListRow,
+          $$CustomerPriceListsTableFilterComposer,
+          $$CustomerPriceListsTableOrderingComposer,
+          $$CustomerPriceListsTableAnnotationComposer,
+          $$CustomerPriceListsTableCreateCompanionBuilder,
+          $$CustomerPriceListsTableUpdateCompanionBuilder,
+          (CustomerPriceListRow, $$CustomerPriceListsTableReferences),
+          CustomerPriceListRow,
+          PrefetchHooks Function({bool customerId, bool priceListId})
+        > {
+  $$CustomerPriceListsTableTableManager(
+    _$AppDatabase db,
+    $CustomerPriceListsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomerPriceListsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomerPriceListsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomerPriceListsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> customerId = const Value.absent(),
+                Value<int> priceListId = const Value.absent(),
+                Value<String> assignedAt = const Value.absent(),
+              }) => CustomerPriceListsCompanion(
+                customerId: customerId,
+                priceListId: priceListId,
+                assignedAt: assignedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> customerId = const Value.absent(),
+                required int priceListId,
+                required String assignedAt,
+              }) => CustomerPriceListsCompanion.insert(
+                customerId: customerId,
+                priceListId: priceListId,
+                assignedAt: assignedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CustomerPriceListsTable, CustomerPriceListRow>(
+                    table,
+                  ),
+                  $$CustomerPriceListsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({customerId = false, priceListId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (customerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.customerId,
+                        referencedTable: $$CustomerPriceListsTableReferences
+                            ._customerIdTable(db),
+                        referencedColumn: $$CustomerPriceListsTableReferences
+                            ._customerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (priceListId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.priceListId,
+                        referencedTable: $$CustomerPriceListsTableReferences
+                            ._priceListIdTable(db),
+                        referencedColumn: $$CustomerPriceListsTableReferences
+                            ._priceListIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CustomerPriceListsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomerPriceListsTable,
+      CustomerPriceListRow,
+      $$CustomerPriceListsTableFilterComposer,
+      $$CustomerPriceListsTableOrderingComposer,
+      $$CustomerPriceListsTableAnnotationComposer,
+      $$CustomerPriceListsTableCreateCompanionBuilder,
+      $$CustomerPriceListsTableUpdateCompanionBuilder,
+      (CustomerPriceListRow, $$CustomerPriceListsTableReferences),
+      CustomerPriceListRow,
+      PrefetchHooks Function({bool customerId, bool priceListId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15371,4 +18227,10 @@ class $AppDatabaseManager {
       $$ActiveCartLinesTableTableManager(_db, _db.activeCartLines);
   $$ParkedCartRecordsTableTableManager get parkedCartRecords =>
       $$ParkedCartRecordsTableTableManager(_db, _db.parkedCartRecords);
+  $$PriceListsTableTableManager get priceLists =>
+      $$PriceListsTableTableManager(_db, _db.priceLists);
+  $$PriceTierRulesTableTableManager get priceTierRules =>
+      $$PriceTierRulesTableTableManager(_db, _db.priceTierRules);
+  $$CustomerPriceListsTableTableManager get customerPriceLists =>
+      $$CustomerPriceListsTableTableManager(_db, _db.customerPriceLists);
 }

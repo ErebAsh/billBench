@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V5 SQLite cart crash-recovery tables.
-  static const int currentSchemaVersion = 5;
+  /// Active production schema version including V6 tiered pricing tables.
+  static const int currentSchemaVersion = 6;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -23,6 +23,7 @@ abstract final class AppDatabaseMigrations {
     3: _upgradeToV3,
     4: _upgradeToV4,
     5: _upgradeToV5,
+    6: _upgradeToV6,
   };
 
   static Future<void> _upgradeToV2(
@@ -150,6 +151,48 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_active_cart_lines_order', appDb.idxActiveCartLinesOrder),
       ('idx_parked_carts_created', appDb.idxParkedCartsCreated),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV6(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('price_lists', 'price_tier_rules', 'customer_price_lists');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('price_lists')) {
+      await migrator.createTable(appDb.priceLists);
+    }
+    if (!tableNames.contains('price_tier_rules')) {
+      await migrator.createTable(appDb.priceTierRules);
+    }
+    if (!tableNames.contains('customer_price_lists')) {
+      await migrator.createTable(appDb.customerPriceLists);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_price_lists_active', 'idx_price_tier_rules_lookup', 'idx_customer_price_lists_list');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_price_lists_active', appDb.idxPriceListsActive),
+      ('idx_price_tier_rules_lookup', appDb.idxPriceTierRulesLookup),
+      ('idx_customer_price_lists_list', appDb.idxCustomerPriceListsList),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);

@@ -3,15 +3,18 @@
 
 import 'dart:async';
 
+import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/cart_recovery_repository.dart';
 import 'package:billbench/data/repositories/label_repository.dart';
 import 'package:billbench/data/repositories/parked_cart_store.dart';
+import 'package:billbench/data/repositories/price_tier_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/domain/barcodes/barcode_parser.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:billbench/domain/pricing/tier_resolver.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +43,8 @@ class CartNotifier extends Notifier<CartState> {
   int _lineSequence = 0;
   bool _mutatedLocally = false;
   Future<void> _persistChain = Future<void>.value();
+  Map<int, List<PriceSlabRule>> _rulesByProduct =
+      const <int, List<PriceSlabRule>>{};
 
   /// Resolves once all queued SQLite cart crash-recovery writes complete (`Phase 84`).
   Future<void> get pendingPersistence => _persistChain;
@@ -47,6 +52,23 @@ class CartNotifier extends Notifier<CartState> {
   @override
   CartState build() {
     _mutatedLocally = false;
+    _rulesByProduct = const <int, List<PriceSlabRule>>{};
+    ref.listen<AsyncValue<Map<int, List<PriceSlabRule>>>>(
+      activePriceRulesMapProvider,
+      (_, AsyncValue<Map<int, List<PriceSlabRule>>> next) {
+        final data = next.asData?.value;
+        if (data == null) return;
+        _rulesByProduct = data;
+        if (ref.mounted && state.lines.isNotEmpty) {
+          final repriced = _applyTierResolution(
+            state.lines,
+            activePriceListId: state.activePriceListId,
+          );
+          _setCartLinesWithoutMutatingTimestamp(repriced);
+        }
+      },
+      fireImmediately: true,
+    );
     unawaited(restoreActiveCart());
     return CartState();
   }
@@ -56,6 +78,8 @@ class CartNotifier extends Notifier<CartState> {
   ParkedCartStore get _parkedStore => ref.read(parkedCartStoreProvider);
   CartRecoveryRepository get _recoveryRepo =>
       ref.read(cartRecoveryRepositoryProvider);
+  PriceTierRepository get _priceTierRepo =>
+      ref.read(priceTierRepositoryProvider);
 
   /// Restores any SQLite-persisted active cart left after an unexpected OS kill
   /// unless the merchant already mutated the cart or [force] is `true`.
@@ -228,6 +252,7 @@ class CartNotifier extends Notifier<CartState> {
         unitPricePaise: product.pricePaise,
         qty: increment,
         availableStockQty: product.stockQty,
+        baseRetailPricePaise: product.pricePaise,
       ),
     );
     return workingLines;
@@ -350,7 +375,8 @@ class CartNotifier extends Notifier<CartState> {
     _enqueuePersist(next);
   }
 
-  /// Binds or clears the selected customer for Khata / receipt context.
+  /// Binds or clears the selected customer for Khata / receipt context and
+  /// applies any customer-specific price tier asynchronously.
   void selectCustomer(int? customerId, {String? customerName}) {
     if (customerId != null && customerId <= 0) {
       throw const ValidationFailure('Customer ID must be positive.');
@@ -359,9 +385,65 @@ class CartNotifier extends Notifier<CartState> {
     final next = state.copyWith(
       selectedCustomerId: customerId,
       selectedCustomerName: customerId == null ? null : customerName,
+      activePriceListId: customerId == null ? null : state.activePriceListId,
+      activePriceListName:
+          customerId == null ? null : state.activePriceListName,
     );
     state = next;
     _enqueuePersist(next);
+    if (customerId != null) {
+      unawaited(_syncCustomerPriceList(customerId));
+    } else if (state.lines.isNotEmpty) {
+      _updateLines(_applyTierResolution(state.lines, activePriceListId: null));
+    }
+  }
+
+  /// Switches the active counter price list (e.g. `Retail` vs `Wholesale`) and
+  /// reprices all editable cart lines atomically while leaving `SL` and budget
+  /// locks untouched (`Phase 115`).
+  Future<void> setActivePriceList(
+    int? priceListId, {
+    String? priceListName,
+  }) async {
+    try {
+      _rulesByProduct = await _priceTierRepo.loadAllActiveRulesByProduct();
+    } on Object {
+      // Keep cached rules if DB lookup fails in minimal mock harnesses.
+    }
+    if (!ref.mounted) return;
+    _mutatedLocally = true;
+    final repriced = _applyTierResolution(
+      state.lines,
+      activePriceListId: priceListId,
+    );
+    final nextSubtotal = computeBillTotals(
+      <CartLine>[for (final line in repriced) line.toCartLine()],
+      0,
+      allowEmptyCart: true,
+    ).subtotalPaise;
+    final clampedDiscount =
+        state.discountPaise > nextSubtotal ? nextSubtotal : state.discountPaise;
+    final next = state.copyWith(
+      lines: repriced,
+      discountPaise: clampedDiscount,
+      activePriceListId: priceListId,
+      activePriceListName: priceListId == null ? null : priceListName,
+    );
+    state = next;
+    _enqueuePersist(next);
+  }
+
+  Future<void> _syncCustomerPriceList(int customerId) async {
+    try {
+      final assigned = await _priceTierRepo.getCustomerPriceList(customerId);
+      if (!ref.mounted || state.selectedCustomerId != customerId) return;
+      await setActivePriceList(
+        assigned?.id,
+        priceListName: assigned?.name,
+      );
+    } on Object {
+      // Ignore if DB was torn down or price tables are unavailable.
+    }
   }
 
   /// Replaces active cart state (e.g., when resuming a held cart in Phase 28).
@@ -457,6 +539,7 @@ class CartNotifier extends Notifier<CartState> {
         final merged = line.copyWith(
           qty: line.qty + increment,
           unitPricePaise: product.pricePaise,
+          baseRetailPricePaise: product.pricePaise,
           availableStockQty: product.stockQty,
         );
         updated[i] = merged;
@@ -473,6 +556,7 @@ class CartNotifier extends Notifier<CartState> {
       unitPricePaise: product.pricePaise,
       qty: increment,
       availableStockQty: product.stockQty,
+      baseRetailPricePaise: product.pricePaise,
     );
     updated.add(entry);
     _updateLines(updated);
@@ -480,8 +564,12 @@ class CartNotifier extends Notifier<CartState> {
   }
 
   void _updateLines(List<CartLineEntry> nextLines) {
+    final repricedLines = _applyTierResolution(
+      nextLines,
+      activePriceListId: state.activePriceListId,
+    );
     final nextSubtotal = computeBillTotals(
-      <CartLine>[for (final line in nextLines) line.toCartLine()],
+      <CartLine>[for (final line in repricedLines) line.toCartLine()],
       0,
       allowEmptyCart: true,
     ).subtotalPaise;
@@ -490,11 +578,78 @@ class CartNotifier extends Notifier<CartState> {
         : state.discountPaise;
     _mutatedLocally = true;
     final next = state.copyWith(
-      lines: nextLines,
+      lines: repricedLines,
       discountPaise: clampedDiscount,
     );
     state = next;
     _enqueuePersist(next);
+  }
+
+  void _setCartLinesWithoutMutatingTimestamp(List<CartLineEntry> repriced) {
+    final nextSubtotal = computeBillTotals(
+      <CartLine>[for (final line in repriced) line.toCartLine()],
+      0,
+      allowEmptyCart: true,
+    ).subtotalPaise;
+    final clampedDiscount = state.discountPaise > nextSubtotal
+        ? nextSubtotal
+        : state.discountPaise;
+    state = state.copyWith(
+      lines: repriced,
+      discountPaise: clampedDiscount,
+    );
+  }
+
+  List<CartLineEntry> _applyTierResolution(
+    List<CartLineEntry> inputLines, {
+    required int? activePriceListId,
+  }) {
+    if (inputLines.isEmpty) return inputLines;
+    if (_rulesByProduct.isEmpty && activePriceListId == null) {
+      var hasPreviouslyDiscounted = false;
+      for (final line in inputLines) {
+        if (line.baseRetailPricePaise != null &&
+            line.unitPricePaise != line.baseRetailPricePaise) {
+          hasPreviouslyDiscounted = true;
+          break;
+        }
+      }
+      if (!hasPreviouslyDiscounted) return inputLines;
+    }
+
+    final clock = ref.read(appClockProvider);
+    final tierInputs = <CartTierItemInput>[
+      for (final line in inputLines)
+        CartTierItemInput(
+          lineId: line.lineId,
+          productId: line.productId,
+          unit: line.unit,
+          baseRetailPricePaise: line.effectiveBaseRetailPricePaise,
+          qty: line.qty,
+          isLockedSnapshot: !line.isQuantityEditable,
+          lockedTotalPaise: line.lockedLineTotalPaise,
+        ),
+    ];
+
+    final resolved = TierResolver.resolveCart(
+      items: tierInputs,
+      rulesByProductId: _rulesByProduct,
+      at: clock.now(),
+      activePriceListId: activePriceListId,
+    );
+
+    return <CartLineEntry>[
+      for (final line in inputLines)
+        () {
+          final r = resolved.linesById[line.lineId];
+          if (r == null || r.isLockedSnapshot) return line;
+          return line.copyWith(
+            unitPricePaise: r.effectiveUnitPricePaise,
+            baseRetailPricePaise: r.baseRetailUnitPricePaise,
+            appliedTierLabel: r.appliedRule?.priceListName,
+          );
+        }(),
+    ];
   }
 
   Future<List<ParkedCart>> _listParkedCartsSafe() async {

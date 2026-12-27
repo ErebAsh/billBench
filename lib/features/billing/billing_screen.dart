@@ -11,6 +11,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/price_tier_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/features/billing/icon_mode_billing_view.dart';
@@ -79,6 +80,9 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final ttsService = ref.read(counterTtsServiceProvider);
     final iconModeEnabled = ref.watch(iconModeEnabledProvider);
     final hidBatch = ref.watch(hidBatchScannerProvider);
+    final priceLists =
+        ref.watch(activePriceListsProvider).asData?.value ??
+            const <PriceListRow>[];
     final drawerConfigured = ref.watch(
       cashDrawerTransportProvider.select((CashDrawerTransport t) => t.isConfigured),
     );
@@ -112,6 +116,15 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       title: context.l10n.navNewBillTitle,
       useScreenPadding: false,
       actions: <Widget>[
+        if (priceLists.length > 1)
+          TextButton.icon(
+            key: const ValueKey<String>('billing_price_tier_btn'),
+            onPressed: () => unawaited(
+              _openPriceListPicker(context, priceLists, cart.activePriceListId),
+            ),
+            icon: const Icon(Icons.layers_outlined, size: 18),
+            label: Text(cart.activePriceListName ?? 'Retail'),
+          ),
         if (drawerConfigured)
           IconButton(
             key: const ValueKey<String>('billing_open_drawer_btn'),
@@ -464,6 +477,54 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       });
     }
   }
+
+  Future<void> _openPriceListPicker(
+    BuildContext context,
+    List<PriceListRow> priceLists,
+    int? activeListId,
+  ) async {
+    final picked = await showModalBottomSheet<PriceListRow?>(
+      context: context,
+      useSafeArea: true,
+      builder: (BuildContext ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.screenMargin),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Counter Price List',
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                for (final list in priceLists)
+                  ListTile(
+                    key: ValueKey<String>('billing_price_list_${list.code}'),
+                    minTileHeight: AppTokens.minTouchTarget,
+                    leading: Icon(
+                      list.id == activeListId ||
+                              (activeListId == null && list.isDefault)
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                    ),
+                    title: Text(list.name),
+                    subtitle: Text(list.tierType.toUpperCase()),
+                    onTap: () => Navigator.of(ctx).pop(list),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted || picked == null) return;
+    await ref.read(cartProvider.notifier).setActivePriceList(
+          picked.isDefault ? null : picked.id,
+          priceListName: picked.isDefault ? null : picked.name,
+        );
+  }
 }
 
 class _TopActionBar extends StatelessWidget {
@@ -638,6 +699,12 @@ class _CartLineTile extends StatelessWidget {
                         if (line.isBudgetLocked)
                           const _Badge(
                             label: '₹ Budget',
+                            background: AppColors.primarySoft,
+                            foreground: AppColors.primary,
+                          ),
+                        if (line.appliedTierLabel != null)
+                          _Badge(
+                            label: line.appliedTierLabel!,
                             background: AppColors.primarySoft,
                             foreground: AppColors.primary,
                           ),

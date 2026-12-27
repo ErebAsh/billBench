@@ -19,6 +19,8 @@ class CartLineEntry {
     this.isBudgetLocked = false,
     this.lockedLineTotalPaise,
     this.availableStockQty,
+    this.baseRetailPricePaise,
+    this.appliedTierLabel,
   });
 
   factory CartLineEntry.fromParkedItem(
@@ -50,6 +52,13 @@ class CartLineEntry {
   final bool isBudgetLocked;
   final int? lockedLineTotalPaise;
   final int? availableStockQty;
+
+  /// Original catalog retail unit price preserved across wholesale/slab repricing.
+  final int? baseRetailPricePaise;
+  final String? appliedTierLabel;
+
+  int get effectiveBaseRetailPricePaise =>
+      baseRetailPricePaise ?? unitPricePaise;
 
   bool get isWeighedLabel => labelId != null;
 
@@ -88,6 +97,8 @@ class CartLineEntry {
     bool? isBudgetLocked,
     Object? lockedLineTotalPaise = _sentinel,
     Object? availableStockQty = _sentinel,
+    Object? baseRetailPricePaise = _sentinel,
+    Object? appliedTierLabel = _sentinel,
   }) {
     return CartLineEntry(
       lineId: lineId ?? this.lineId,
@@ -104,6 +115,12 @@ class CartLineEntry {
       availableStockQty: availableStockQty == _sentinel
           ? this.availableStockQty
           : availableStockQty as int?,
+      baseRetailPricePaise: baseRetailPricePaise == _sentinel
+          ? this.baseRetailPricePaise
+          : baseRetailPricePaise as int?,
+      appliedTierLabel: appliedTierLabel == _sentinel
+          ? this.appliedTierLabel
+          : appliedTierLabel as String?,
     );
   }
 
@@ -144,12 +161,16 @@ class CartState {
     this.discountPaise = 0,
     this.selectedCustomerId,
     this.selectedCustomerName,
+    this.activePriceListId,
+    this.activePriceListName,
   }) : lines = List<CartLineEntry>.unmodifiable(lines);
 
   final List<CartLineEntry> lines;
   final int discountPaise;
   final int? selectedCustomerId;
   final String? selectedCustomerName;
+  final int? activePriceListId;
+  final String? activePriceListName;
 
   bool get isEmpty => lines.isEmpty;
 
@@ -212,6 +233,8 @@ class CartState {
     int? discountPaise,
     Object? selectedCustomerId = _sentinel,
     Object? selectedCustomerName = _sentinel,
+    Object? activePriceListId = _sentinel,
+    Object? activePriceListName = _sentinel,
   }) {
     return CartState(
       lines: lines ?? this.lines,
@@ -222,6 +245,12 @@ class CartState {
       selectedCustomerName: selectedCustomerName == _sentinel
           ? this.selectedCustomerName
           : selectedCustomerName as String?,
+      activePriceListId: activePriceListId == _sentinel
+          ? this.activePriceListId
+          : activePriceListId as int?,
+      activePriceListName: activePriceListName == _sentinel
+          ? this.activePriceListName
+          : activePriceListName as String?,
     );
   }
 

@@ -16,6 +16,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/features/billing/widgets/scanner_viewport.dart';
 import 'package:billbench/features/products/widgets/alias_editor_sheet.dart';
+import 'package:billbench/features/products/widgets/price_tiers_sheet.dart';
 import 'package:billbench/services/media/local_image_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -338,6 +339,30 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               const SizedBox(height: AppTokens.spaceLg),
               _buildAliasesSection(aliases),
               if (_isEditMode) ...[
+                const SizedBox(height: AppTokens.spaceMd),
+                CounterButton(
+                  key: const ValueKey<String>('product_form_price_tiers_btn'),
+                  label: 'Wholesale & Quantity Price Tiers',
+                  icon: Icons.layers_outlined,
+                  variant: CounterButtonVariant.secondary,
+                  expand: true,
+                  onPressed: _isSaving
+                      ? null
+                      : () => unawaited(
+                            showPriceTiersSheet(
+                              context,
+                              productId: widget.productId!,
+                              productName: _nameController.text.trim().isEmpty
+                                  ? 'Item'
+                                  : _nameController.text.trim(),
+                              unit: _unit,
+                              retailPricePaise: PaiseFormatter.parseInput(
+                                    _priceController.text.trim(),
+                                  ) ??
+                                  0,
+                            ),
+                          ),
+                ),
                 const SizedBox(height: AppTokens.spaceLg),
                 CounterButton(
                   key: const ValueKey<String>('product_form_toggle_active_btn'),
