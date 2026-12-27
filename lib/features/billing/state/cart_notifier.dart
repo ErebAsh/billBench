@@ -21,6 +21,19 @@ final cartProvider = NotifierProvider<CartNotifier, CartState>(
   CartNotifier.new,
 );
 
+/// Atomic outcome returned by [CartNotifier.commitHidBatch] (`Phase 90`).
+class HidBatchCommitResult {
+  const HidBatchCommitResult({
+    required this.committedScans,
+    required this.unknownBarcodes,
+    required this.rejectedMessages,
+  });
+
+  final int committedScans;
+  final List<String> unknownBarcodes;
+  final List<String> rejectedMessages;
+}
+
 /// Manages active bill cart lines, `SP`/`SL`/EAN barcode scans (`T3`, `T4`, `T5`),
 /// discount bounds (`T8`), and non-blocking negative-stock warnings (`F13`).
 class CartNotifier extends Notifier<CartState> {
@@ -73,6 +86,152 @@ class CartNotifier extends Notifier<CartState> {
         ProductUnit.piece => 1,
         ProductUnit.kg || ProductUnit.litre => 1000,
       };
+
+  /// Commits aggregated HID barcode counts atomically (`Phase 90`): all valid
+  /// barcodes resolve and stage in memory before a single immutable cart update.
+  Future<HidBatchCommitResult> commitHidBatch(
+    Map<String, int> aggregatedCounts,
+  ) async {
+    if (aggregatedCounts.isEmpty) {
+      return const HidBatchCommitResult(
+        committedScans: 0,
+        unknownBarcodes: <String>[],
+        rejectedMessages: <String>[],
+      );
+    }
+
+    var workingLines = List<CartLineEntry>.from(state.lines);
+    final parkedCarts = await _listParkedCartsSafe();
+    final parkedLabelIds = <int>{
+      for (final p in parkedCarts) ...p.activeLabelIds,
+    };
+
+    var committedScans = 0;
+    final unknownBarcodes = <String>[];
+    final rejectedMessages = <String>[];
+
+    for (final entry in aggregatedCounts.entries) {
+      final rawCode = entry.key.trim();
+      final scanCount = entry.value;
+      if (rawCode.isEmpty || scanCount <= 0) continue;
+
+      final ParsedBarcode parsed;
+      try {
+        parsed = BarcodeParser.parse(rawCode);
+      } on AppFailure catch (error) {
+        rejectedMessages.add(error.message);
+        continue;
+      }
+
+      switch (parsed) {
+        case WeighedLabelBarcode(:final labelId, :final code):
+          if (scanCount > 1) {
+            rejectedMessages.add('Weighed label $code can only be scanned once.');
+            continue;
+          }
+          final detail = await _labelRepo.getDetailByCode(code);
+          if (detail == null) {
+            unknownBarcodes.add(code);
+            continue;
+          }
+          if (!detail.product.active) {
+            rejectedMessages.add('${detail.product.name} is inactive.');
+            continue;
+          }
+          if (detail.isSold ||
+              parkedLabelIds.contains(labelId) ||
+              workingLines.any((CartLineEntry l) => l.labelId == labelId)) {
+            rejectedMessages.add('Label $code is already locked or sold.');
+            continue;
+          }
+          workingLines.add(
+            CartLineEntry(
+              lineId: _nextLineId('sl_$labelId'),
+              productId: detail.product.id,
+              nameSnapshot: detail.product.name,
+              unit: ProductUnit.fromDbValue(detail.product.unit),
+              unitPricePaise: detail.product.pricePaise,
+              qty: detail.label.qty,
+              labelId: labelId,
+              lockedLineTotalPaise: detail.label.pricePaise,
+              availableStockQty: detail.product.stockQty,
+            ),
+          );
+          committedScans += 1;
+
+        case ShopPackBarcode(:final productId, :final code):
+          final product = await _productRepo.getById(productId);
+          if (product == null || !product.active) {
+            unknownBarcodes.add(code);
+            continue;
+          }
+          workingLines = _mergeScannedProductBatch(
+            workingLines,
+            product: product,
+            scanCount: scanCount,
+          );
+          committedScans += scanCount;
+
+        case ManufacturerBarcode(:final code):
+          final product = await _productRepo.findByBarcode(
+            code,
+            activeOnly: true,
+          );
+          if (product == null) {
+            unknownBarcodes.add(code);
+            continue;
+          }
+          workingLines = _mergeScannedProductBatch(
+            workingLines,
+            product: product,
+            scanCount: scanCount,
+          );
+          committedScans += scanCount;
+      }
+    }
+
+    if (committedScans > 0) {
+      _updateLines(workingLines);
+    }
+
+    return HidBatchCommitResult(
+      committedScans: committedScans,
+      unknownBarcodes: List<String>.unmodifiable(unknownBarcodes),
+      rejectedMessages: List<String>.unmodifiable(rejectedMessages),
+    );
+  }
+
+  List<CartLineEntry> _mergeScannedProductBatch(
+    List<CartLineEntry> workingLines, {
+    required ProductRow product,
+    required int scanCount,
+  }) {
+    final unit = ProductUnit.fromDbValue(product.unit);
+    final increment = defaultScanQtyForUnit(unit) * scanCount;
+    for (var i = 0; i < workingLines.length; i++) {
+      final line = workingLines[i];
+      if (line.productId == product.id && line.isQuantityEditable) {
+        workingLines[i] = line.copyWith(
+          qty: line.qty + increment,
+          unitPricePaise: product.pricePaise,
+          availableStockQty: product.stockQty,
+        );
+        return workingLines;
+      }
+    }
+    workingLines.add(
+      CartLineEntry(
+        lineId: _nextLineId('prod_${product.id}'),
+        productId: product.id,
+        nameSnapshot: product.name,
+        unit: unit,
+        unitPricePaise: product.pricePaise,
+        qty: increment,
+        availableStockQty: product.stockQty,
+      ),
+    );
+    return workingLines;
+  }
 
   /// Resolves a scanned or typed barcode into an immutable cart mutation (`T3`, `T4`, `T5`).
   Future<BarcodeScanOutcome> handleScannedBarcode(String raw) async {
