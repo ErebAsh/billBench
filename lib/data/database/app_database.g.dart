@@ -13336,6 +13336,780 @@ class PriceHistoryCompanion extends UpdateCompanion<PriceHistoryRow> {
   }
 }
 
+class $StaffProfilesTable extends StaffProfiles
+    with TableInfo<$StaffProfilesTable, StaffProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StaffProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinHashMeta = const VerificationMeta(
+    'pinHash',
+  );
+  @override
+  late final GeneratedColumn<String> pinHash = GeneratedColumn<String>(
+    'pin_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maxDiscountBpsMeta = const VerificationMeta(
+    'maxDiscountBps',
+  );
+  @override
+  late final GeneratedColumn<int> maxDiscountBps = GeneratedColumn<int>(
+    'max_discount_bps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _canVoidBillMeta = const VerificationMeta(
+    'canVoidBill',
+  );
+  @override
+  late final GeneratedColumn<bool> canVoidBill = GeneratedColumn<bool>(
+    'can_void_bill',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_void_bill" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _canViewKhataMeta = const VerificationMeta(
+    'canViewKhata',
+  );
+  @override
+  late final GeneratedColumn<bool> canViewKhata = GeneratedColumn<bool>(
+    'can_view_khata',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_view_khata" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _canViewCostMeta = const VerificationMeta(
+    'canViewCost',
+  );
+  @override
+  late final GeneratedColumn<bool> canViewCost = GeneratedColumn<bool>(
+    'can_view_cost',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_view_cost" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _canManageStaffMeta = const VerificationMeta(
+    'canManageStaff',
+  );
+  @override
+  late final GeneratedColumn<bool> canManageStaff = GeneratedColumn<bool>(
+    'can_manage_staff',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_manage_staff" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _canEditPricesMeta = const VerificationMeta(
+    'canEditPrices',
+  );
+  @override
+  late final GeneratedColumn<bool> canEditPrices = GeneratedColumn<bool>(
+    'can_edit_prices',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_edit_prices" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    role,
+    pinHash,
+    maxDiscountBps,
+    canVoidBill,
+    canViewKhata,
+    canViewCost,
+    canManageStaff,
+    canEditPrices,
+    active,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'staff_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StaffProfileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('pin_hash')) {
+      context.handle(
+        _pinHashMeta,
+        pinHash.isAcceptableOrUnknown(data['pin_hash']!, _pinHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinHashMeta);
+    }
+    if (data.containsKey('max_discount_bps')) {
+      context.handle(
+        _maxDiscountBpsMeta,
+        maxDiscountBps.isAcceptableOrUnknown(
+          data['max_discount_bps']!,
+          _maxDiscountBpsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_maxDiscountBpsMeta);
+    }
+    if (data.containsKey('can_void_bill')) {
+      context.handle(
+        _canVoidBillMeta,
+        canVoidBill.isAcceptableOrUnknown(
+          data['can_void_bill']!,
+          _canVoidBillMeta,
+        ),
+      );
+    }
+    if (data.containsKey('can_view_khata')) {
+      context.handle(
+        _canViewKhataMeta,
+        canViewKhata.isAcceptableOrUnknown(
+          data['can_view_khata']!,
+          _canViewKhataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('can_view_cost')) {
+      context.handle(
+        _canViewCostMeta,
+        canViewCost.isAcceptableOrUnknown(
+          data['can_view_cost']!,
+          _canViewCostMeta,
+        ),
+      );
+    }
+    if (data.containsKey('can_manage_staff')) {
+      context.handle(
+        _canManageStaffMeta,
+        canManageStaff.isAcceptableOrUnknown(
+          data['can_manage_staff']!,
+          _canManageStaffMeta,
+        ),
+      );
+    }
+    if (data.containsKey('can_edit_prices')) {
+      context.handle(
+        _canEditPricesMeta,
+        canEditPrices.isAcceptableOrUnknown(
+          data['can_edit_prices']!,
+          _canEditPricesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StaffProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StaffProfileRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      pinHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pin_hash'],
+      )!,
+      maxDiscountBps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_discount_bps'],
+      )!,
+      canVoidBill: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_void_bill'],
+      )!,
+      canViewKhata: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_view_khata'],
+      )!,
+      canViewCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_view_cost'],
+      )!,
+      canManageStaff: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_manage_staff'],
+      )!,
+      canEditPrices: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_edit_prices'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StaffProfilesTable createAlias(String alias) {
+    return $StaffProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class StaffProfileRow extends DataClass implements Insertable<StaffProfileRow> {
+  final int id;
+  final String name;
+  final String role;
+  final String pinHash;
+
+  /// Maximum bill discount allowed without manager override (`0..10000` bps).
+  final int maxDiscountBps;
+  final bool canVoidBill;
+  final bool canViewKhata;
+  final bool canViewCost;
+  final bool canManageStaff;
+  final bool canEditPrices;
+  final bool active;
+  final String createdAt;
+  final String updatedAt;
+  const StaffProfileRow({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.pinHash,
+    required this.maxDiscountBps,
+    required this.canVoidBill,
+    required this.canViewKhata,
+    required this.canViewCost,
+    required this.canManageStaff,
+    required this.canEditPrices,
+    required this.active,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['role'] = Variable<String>(role);
+    map['pin_hash'] = Variable<String>(pinHash);
+    map['max_discount_bps'] = Variable<int>(maxDiscountBps);
+    map['can_void_bill'] = Variable<bool>(canVoidBill);
+    map['can_view_khata'] = Variable<bool>(canViewKhata);
+    map['can_view_cost'] = Variable<bool>(canViewCost);
+    map['can_manage_staff'] = Variable<bool>(canManageStaff);
+    map['can_edit_prices'] = Variable<bool>(canEditPrices);
+    map['active'] = Variable<bool>(active);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  StaffProfilesCompanion toCompanion(bool nullToAbsent) {
+    return StaffProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      role: Value(role),
+      pinHash: Value(pinHash),
+      maxDiscountBps: Value(maxDiscountBps),
+      canVoidBill: Value(canVoidBill),
+      canViewKhata: Value(canViewKhata),
+      canViewCost: Value(canViewCost),
+      canManageStaff: Value(canManageStaff),
+      canEditPrices: Value(canEditPrices),
+      active: Value(active),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StaffProfileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StaffProfileRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      role: serializer.fromJson<String>(json['role']),
+      pinHash: serializer.fromJson<String>(json['pinHash']),
+      maxDiscountBps: serializer.fromJson<int>(json['maxDiscountBps']),
+      canVoidBill: serializer.fromJson<bool>(json['canVoidBill']),
+      canViewKhata: serializer.fromJson<bool>(json['canViewKhata']),
+      canViewCost: serializer.fromJson<bool>(json['canViewCost']),
+      canManageStaff: serializer.fromJson<bool>(json['canManageStaff']),
+      canEditPrices: serializer.fromJson<bool>(json['canEditPrices']),
+      active: serializer.fromJson<bool>(json['active']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'role': serializer.toJson<String>(role),
+      'pinHash': serializer.toJson<String>(pinHash),
+      'maxDiscountBps': serializer.toJson<int>(maxDiscountBps),
+      'canVoidBill': serializer.toJson<bool>(canVoidBill),
+      'canViewKhata': serializer.toJson<bool>(canViewKhata),
+      'canViewCost': serializer.toJson<bool>(canViewCost),
+      'canManageStaff': serializer.toJson<bool>(canManageStaff),
+      'canEditPrices': serializer.toJson<bool>(canEditPrices),
+      'active': serializer.toJson<bool>(active),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  StaffProfileRow copyWith({
+    int? id,
+    String? name,
+    String? role,
+    String? pinHash,
+    int? maxDiscountBps,
+    bool? canVoidBill,
+    bool? canViewKhata,
+    bool? canViewCost,
+    bool? canManageStaff,
+    bool? canEditPrices,
+    bool? active,
+    String? createdAt,
+    String? updatedAt,
+  }) => StaffProfileRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    role: role ?? this.role,
+    pinHash: pinHash ?? this.pinHash,
+    maxDiscountBps: maxDiscountBps ?? this.maxDiscountBps,
+    canVoidBill: canVoidBill ?? this.canVoidBill,
+    canViewKhata: canViewKhata ?? this.canViewKhata,
+    canViewCost: canViewCost ?? this.canViewCost,
+    canManageStaff: canManageStaff ?? this.canManageStaff,
+    canEditPrices: canEditPrices ?? this.canEditPrices,
+    active: active ?? this.active,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StaffProfileRow copyWithCompanion(StaffProfilesCompanion data) {
+    return StaffProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      role: data.role.present ? data.role.value : this.role,
+      pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
+      maxDiscountBps: data.maxDiscountBps.present
+          ? data.maxDiscountBps.value
+          : this.maxDiscountBps,
+      canVoidBill: data.canVoidBill.present
+          ? data.canVoidBill.value
+          : this.canVoidBill,
+      canViewKhata: data.canViewKhata.present
+          ? data.canViewKhata.value
+          : this.canViewKhata,
+      canViewCost: data.canViewCost.present
+          ? data.canViewCost.value
+          : this.canViewCost,
+      canManageStaff: data.canManageStaff.present
+          ? data.canManageStaff.value
+          : this.canManageStaff,
+      canEditPrices: data.canEditPrices.present
+          ? data.canEditPrices.value
+          : this.canEditPrices,
+      active: data.active.present ? data.active.value : this.active,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StaffProfileRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('maxDiscountBps: $maxDiscountBps, ')
+          ..write('canVoidBill: $canVoidBill, ')
+          ..write('canViewKhata: $canViewKhata, ')
+          ..write('canViewCost: $canViewCost, ')
+          ..write('canManageStaff: $canManageStaff, ')
+          ..write('canEditPrices: $canEditPrices, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    role,
+    pinHash,
+    maxDiscountBps,
+    canVoidBill,
+    canViewKhata,
+    canViewCost,
+    canManageStaff,
+    canEditPrices,
+    active,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StaffProfileRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.role == this.role &&
+          other.pinHash == this.pinHash &&
+          other.maxDiscountBps == this.maxDiscountBps &&
+          other.canVoidBill == this.canVoidBill &&
+          other.canViewKhata == this.canViewKhata &&
+          other.canViewCost == this.canViewCost &&
+          other.canManageStaff == this.canManageStaff &&
+          other.canEditPrices == this.canEditPrices &&
+          other.active == this.active &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StaffProfilesCompanion extends UpdateCompanion<StaffProfileRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> role;
+  final Value<String> pinHash;
+  final Value<int> maxDiscountBps;
+  final Value<bool> canVoidBill;
+  final Value<bool> canViewKhata;
+  final Value<bool> canViewCost;
+  final Value<bool> canManageStaff;
+  final Value<bool> canEditPrices;
+  final Value<bool> active;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const StaffProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.role = const Value.absent(),
+    this.pinHash = const Value.absent(),
+    this.maxDiscountBps = const Value.absent(),
+    this.canVoidBill = const Value.absent(),
+    this.canViewKhata = const Value.absent(),
+    this.canViewCost = const Value.absent(),
+    this.canManageStaff = const Value.absent(),
+    this.canEditPrices = const Value.absent(),
+    this.active = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StaffProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String role,
+    required String pinHash,
+    required int maxDiscountBps,
+    this.canVoidBill = const Value.absent(),
+    this.canViewKhata = const Value.absent(),
+    this.canViewCost = const Value.absent(),
+    this.canManageStaff = const Value.absent(),
+    this.canEditPrices = const Value.absent(),
+    this.active = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : name = Value(name),
+       role = Value(role),
+       pinHash = Value(pinHash),
+       maxDiscountBps = Value(maxDiscountBps),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<StaffProfileRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? role,
+    Expression<String>? pinHash,
+    Expression<int>? maxDiscountBps,
+    Expression<bool>? canVoidBill,
+    Expression<bool>? canViewKhata,
+    Expression<bool>? canViewCost,
+    Expression<bool>? canManageStaff,
+    Expression<bool>? canEditPrices,
+    Expression<bool>? active,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (role != null) 'role': role,
+      if (pinHash != null) 'pin_hash': pinHash,
+      if (maxDiscountBps != null) 'max_discount_bps': maxDiscountBps,
+      if (canVoidBill != null) 'can_void_bill': canVoidBill,
+      if (canViewKhata != null) 'can_view_khata': canViewKhata,
+      if (canViewCost != null) 'can_view_cost': canViewCost,
+      if (canManageStaff != null) 'can_manage_staff': canManageStaff,
+      if (canEditPrices != null) 'can_edit_prices': canEditPrices,
+      if (active != null) 'active': active,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StaffProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? role,
+    Value<String>? pinHash,
+    Value<int>? maxDiscountBps,
+    Value<bool>? canVoidBill,
+    Value<bool>? canViewKhata,
+    Value<bool>? canViewCost,
+    Value<bool>? canManageStaff,
+    Value<bool>? canEditPrices,
+    Value<bool>? active,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return StaffProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      pinHash: pinHash ?? this.pinHash,
+      maxDiscountBps: maxDiscountBps ?? this.maxDiscountBps,
+      canVoidBill: canVoidBill ?? this.canVoidBill,
+      canViewKhata: canViewKhata ?? this.canViewKhata,
+      canViewCost: canViewCost ?? this.canViewCost,
+      canManageStaff: canManageStaff ?? this.canManageStaff,
+      canEditPrices: canEditPrices ?? this.canEditPrices,
+      active: active ?? this.active,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (pinHash.present) {
+      map['pin_hash'] = Variable<String>(pinHash.value);
+    }
+    if (maxDiscountBps.present) {
+      map['max_discount_bps'] = Variable<int>(maxDiscountBps.value);
+    }
+    if (canVoidBill.present) {
+      map['can_void_bill'] = Variable<bool>(canVoidBill.value);
+    }
+    if (canViewKhata.present) {
+      map['can_view_khata'] = Variable<bool>(canViewKhata.value);
+    }
+    if (canViewCost.present) {
+      map['can_view_cost'] = Variable<bool>(canViewCost.value);
+    }
+    if (canManageStaff.present) {
+      map['can_manage_staff'] = Variable<bool>(canManageStaff.value);
+    }
+    if (canEditPrices.present) {
+      map['can_edit_prices'] = Variable<bool>(canEditPrices.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StaffProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('pinHash: $pinHash, ')
+          ..write('maxDiscountBps: $maxDiscountBps, ')
+          ..write('canVoidBill: $canVoidBill, ')
+          ..write('canViewKhata: $canViewKhata, ')
+          ..write('canViewCost: $canViewCost, ')
+          ..write('canManageStaff: $canManageStaff, ')
+          ..write('canEditPrices: $canEditPrices, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13375,6 +14149,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $StockWriteoffsTable stockWriteoffs = $StockWriteoffsTable(this);
   late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
+  late final $StaffProfilesTable staffProfiles = $StaffProfilesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -13455,6 +14230,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_price_history_product_time',
     'CREATE INDEX idx_price_history_product_time ON price_history (product_id, changed_at)',
   );
+  late final Index idxStaffProfilesRoleActive = Index(
+    'idx_staff_profiles_role_active',
+    'CREATE INDEX idx_staff_profiles_role_active ON staff_profiles (active, role)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13486,6 +14265,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     salesReturnItems,
     stockWriteoffs,
     priceHistory,
+    staffProfiles,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -13506,6 +14286,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStockWriteoffsProduct,
     idxStockWriteoffsReason,
     idxPriceHistoryProductTime,
+    idxStaffProfilesRoleActive,
   ];
 }
 
@@ -26408,6 +27189,373 @@ typedef $$PriceHistoryTableProcessedTableManager =
       PriceHistoryRow,
       PrefetchHooks Function({bool productId})
     >;
+typedef $$StaffProfilesTableCreateCompanionBuilder =
+    StaffProfilesCompanion Function({
+      Value<int> id,
+      required String name,
+      required String role,
+      required String pinHash,
+      required int maxDiscountBps,
+      Value<bool> canVoidBill,
+      Value<bool> canViewKhata,
+      Value<bool> canViewCost,
+      Value<bool> canManageStaff,
+      Value<bool> canEditPrices,
+      Value<bool> active,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$StaffProfilesTableUpdateCompanionBuilder =
+    StaffProfilesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> role,
+      Value<String> pinHash,
+      Value<int> maxDiscountBps,
+      Value<bool> canVoidBill,
+      Value<bool> canViewKhata,
+      Value<bool> canViewCost,
+      Value<bool> canManageStaff,
+      Value<bool> canEditPrices,
+      Value<bool> active,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+class $$StaffProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $StaffProfilesTable> {
+  $$StaffProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxDiscountBps => $composableBuilder(
+    column: $table.maxDiscountBps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canVoidBill => $composableBuilder(
+    column: $table.canVoidBill,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canViewKhata => $composableBuilder(
+    column: $table.canViewKhata,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canViewCost => $composableBuilder(
+    column: $table.canViewCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canManageStaff => $composableBuilder(
+    column: $table.canManageStaff,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canEditPrices => $composableBuilder(
+    column: $table.canEditPrices,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StaffProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StaffProfilesTable> {
+  $$StaffProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinHash => $composableBuilder(
+    column: $table.pinHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxDiscountBps => $composableBuilder(
+    column: $table.maxDiscountBps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canVoidBill => $composableBuilder(
+    column: $table.canVoidBill,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canViewKhata => $composableBuilder(
+    column: $table.canViewKhata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canViewCost => $composableBuilder(
+    column: $table.canViewCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canManageStaff => $composableBuilder(
+    column: $table.canManageStaff,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canEditPrices => $composableBuilder(
+    column: $table.canEditPrices,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StaffProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StaffProfilesTable> {
+  $$StaffProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get pinHash =>
+      $composableBuilder(column: $table.pinHash, builder: (column) => column);
+
+  GeneratedColumn<int> get maxDiscountBps => $composableBuilder(
+    column: $table.maxDiscountBps,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get canVoidBill => $composableBuilder(
+    column: $table.canVoidBill,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get canViewKhata => $composableBuilder(
+    column: $table.canViewKhata,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get canViewCost => $composableBuilder(
+    column: $table.canViewCost,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get canManageStaff => $composableBuilder(
+    column: $table.canManageStaff,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get canEditPrices => $composableBuilder(
+    column: $table.canEditPrices,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StaffProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StaffProfilesTable,
+          StaffProfileRow,
+          $$StaffProfilesTableFilterComposer,
+          $$StaffProfilesTableOrderingComposer,
+          $$StaffProfilesTableAnnotationComposer,
+          $$StaffProfilesTableCreateCompanionBuilder,
+          $$StaffProfilesTableUpdateCompanionBuilder,
+          (
+            StaffProfileRow,
+            BaseReferences<_$AppDatabase, $StaffProfilesTable, StaffProfileRow>,
+          ),
+          StaffProfileRow,
+          PrefetchHooks Function()
+        > {
+  $$StaffProfilesTableTableManager(_$AppDatabase db, $StaffProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StaffProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StaffProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StaffProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> pinHash = const Value.absent(),
+                Value<int> maxDiscountBps = const Value.absent(),
+                Value<bool> canVoidBill = const Value.absent(),
+                Value<bool> canViewKhata = const Value.absent(),
+                Value<bool> canViewCost = const Value.absent(),
+                Value<bool> canManageStaff = const Value.absent(),
+                Value<bool> canEditPrices = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => StaffProfilesCompanion(
+                id: id,
+                name: name,
+                role: role,
+                pinHash: pinHash,
+                maxDiscountBps: maxDiscountBps,
+                canVoidBill: canVoidBill,
+                canViewKhata: canViewKhata,
+                canViewCost: canViewCost,
+                canManageStaff: canManageStaff,
+                canEditPrices: canEditPrices,
+                active: active,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String role,
+                required String pinHash,
+                required int maxDiscountBps,
+                Value<bool> canVoidBill = const Value.absent(),
+                Value<bool> canViewKhata = const Value.absent(),
+                Value<bool> canViewCost = const Value.absent(),
+                Value<bool> canManageStaff = const Value.absent(),
+                Value<bool> canEditPrices = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => StaffProfilesCompanion.insert(
+                id: id,
+                name: name,
+                role: role,
+                pinHash: pinHash,
+                maxDiscountBps: maxDiscountBps,
+                canVoidBill: canVoidBill,
+                canViewKhata: canViewKhata,
+                canViewCost: canViewCost,
+                canManageStaff: canManageStaff,
+                canEditPrices: canEditPrices,
+                active: active,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StaffProfilesTable, StaffProfileRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $StaffProfilesTable,
+                    StaffProfileRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StaffProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StaffProfilesTable,
+      StaffProfileRow,
+      $$StaffProfilesTableFilterComposer,
+      $$StaffProfilesTableOrderingComposer,
+      $$StaffProfilesTableAnnotationComposer,
+      $$StaffProfilesTableCreateCompanionBuilder,
+      $$StaffProfilesTableUpdateCompanionBuilder,
+      (
+        StaffProfileRow,
+        BaseReferences<_$AppDatabase, $StaffProfilesTable, StaffProfileRow>,
+      ),
+      StaffProfileRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26464,4 +27612,6 @@ class $AppDatabaseManager {
       $$StockWriteoffsTableTableManager(_db, _db.stockWriteoffs);
   $$PriceHistoryTableTableManager get priceHistory =>
       $$PriceHistoryTableTableManager(_db, _db.priceHistory);
+  $$StaffProfilesTableTableManager get staffProfiles =>
+      $$StaffProfilesTableTableManager(_db, _db.staffProfiles);
 }

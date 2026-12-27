@@ -13,6 +13,8 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/bills/widgets/scan_bill_qr_sheet.dart';
 import 'package:billbench/services/printing/bill_receipt_service.dart';
@@ -313,6 +315,37 @@ class BillDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     SavedBillSummary summary,
   ) async {
+    final actor = ref.read(effectiveStaffActorProvider);
+    final rbac = RbacPolicy.canPerform(actor, StaffAction.voidBill);
+    if (!rbac.allowed) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            key: const ValueKey<String>('bill_void_rbac_denied_dialog'),
+            title: const Text('Role Permission Required'),
+            content: Text(
+              rbac.denialReason ??
+                  'Your current role cannot cancel finalized bills.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(
+                    AppTokens.minTouchTarget,
+                    AppTokens.minTouchTarget,
+                  ),
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
     final repo = ref.read(billRepositoryProvider);
     final result = await showDialog<CancellationSummary>(
       context: context,

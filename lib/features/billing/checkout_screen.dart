@@ -12,6 +12,8 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
@@ -134,6 +136,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         error:
             'Discount cannot exceed subtotal (${PaiseFormatter.format(subtotalPaise)}).',
       );
+    }
+    final actor = ref.read(effectiveStaffActorProvider);
+    final rbac = RbacPolicy.evaluateDiscount(
+      actor: actor,
+      subtotalPaise: subtotalPaise,
+      discountPaise: parsed,
+    );
+    if (!rbac.allowed) {
+      return (discountPaise: parsed, error: rbac.denialReason);
     }
     return (discountPaise: parsed, error: null);
   }

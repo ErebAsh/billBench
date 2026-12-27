@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V11 price_history audit table.
-  static const int currentSchemaVersion = 11;
+  /// Active production schema version including V12 staff RBAC tables.
+  static const int currentSchemaVersion = 12;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -29,6 +29,7 @@ abstract final class AppDatabaseMigrations {
     9: _upgradeToV9,
     10: _upgradeToV10,
     11: _upgradeToV11,
+    12: _upgradeToV12,
   };
 
   static Future<void> _upgradeToV2(
@@ -354,6 +355,31 @@ abstract final class AppDatabaseMigrations {
         .get();
     if (existingIndexes.isEmpty) {
       await migrator.createIndex(appDb.idxPriceHistoryProductTime);
+    }
+  }
+
+  static Future<void> _upgradeToV12(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'staff_profiles';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.staffProfiles);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name = 'idx_staff_profiles_role_active';",
+        )
+        .get();
+    if (existingIndexes.isEmpty) {
+      await migrator.createIndex(appDb.idxStaffProfilesRoleActive);
     }
   }
 

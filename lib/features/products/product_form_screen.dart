@@ -14,6 +14,8 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/pricing/margin_guard.dart';
 import 'package:billbench/features/billing/widgets/scanner_viewport.dart';
 import 'package:billbench/features/products/price_history_sheet.dart';
@@ -187,6 +189,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       );
     }
 
+    final staffActor = ref.watch(effectiveStaffActorProvider);
+    final canViewCost =
+        RbacPolicy.canPerform(staffActor, StaffAction.viewCost).allowed;
+    final canEditPrices =
+        RbacPolicy.canPerform(staffActor, StaffAction.editPrices).allowed;
+
     final aliases = _isEditMode
         ? (ref.watch(_formAliasesProvider(widget.productId!)).asData?.value ??
                 const <ProductAliasRow>[])
@@ -266,6 +274,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     child: TextFormField(
                       key: const ValueKey<String>('product_price_field'),
                       controller: _priceController,
+                      readOnly: _isEditMode && !canEditPrices,
+                      enabled: !_isEditMode || canEditPrices,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.next,
@@ -273,6 +283,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                         labelText: 'Sell Price (₹/${_unit.shortLabel}) *',
                         hintText: 'e.g. 44.00',
                         prefixText: '₹ ',
+                        helperText: (_isEditMode && !canEditPrices)
+                            ? 'Locked (${staffActor.role.displayLabel})'
+                            : null,
                       ),
                       onChanged: (_) => setState(() {}),
                       validator: (String? value) {
@@ -285,33 +298,60 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     ),
                   ),
                   const SizedBox(width: AppTokens.spaceSm),
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('product_cost_field'),
-                      controller: _costController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Cost (₹/${_unit.shortLabel}, Opt.)',
-                        hintText: 'e.g. 38.00',
-                        prefixText: '₹ ',
+                  if (canViewCost)
+                    Expanded(
+                      child: TextFormField(
+                        key: const ValueKey<String>('product_cost_field'),
+                        controller: _costController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          labelText: 'Cost (₹/${_unit.shortLabel}, Opt.)',
+                          hintText: 'e.g. 38.00',
+                          prefixText: '₹ ',
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        validator: (String? value) {
+                          final trimmed = (value ?? '').trim();
+                          if (trimmed.isEmpty) return null;
+                          final parsed = PaiseFormatter.parseInput(trimmed);
+                          if (parsed == null || parsed < 0) {
+                            return 'Enter a valid non-negative cost amount.';
+                          }
+                          return null;
+                        },
                       ),
-                      onChanged: (_) => setState(() {}),
-                      validator: (String? value) {
-                        final trimmed = (value ?? '').trim();
-                        if (trimmed.isEmpty) return null;
-                        final parsed = PaiseFormatter.parseInput(trimmed);
-                        if (parsed == null || parsed < 0) {
-                          return 'Enter a valid non-negative cost amount.';
-                        }
-                        return null;
-                      },
+                    )
+                  else
+                    Expanded(
+                      child: Container(
+                        key: const ValueKey<String>(
+                          'product_cost_hidden_notice',
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.spaceSm,
+                          vertical: AppTokens.spaceMd,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radiusSm,
+                          ),
+                          border: Border.all(color: AppColors.borderSubtle),
+                        ),
+                        child: Text(
+                          'Cost hidden (${staffActor.role.displayLabel})',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
-              ..._buildMarginGuardBannerSection(context),
+              if (canViewCost) ..._buildMarginGuardBannerSection(context),
               const SizedBox(height: AppTokens.spaceMd),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -717,8 +757,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Future<void> _handleSave() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final staffActor = ref.read(effectiveStaffActorProvider);
+    final canViewCost =
+        RbacPolicy.canPerform(staffActor, StaffAction.viewCost).allowed;
     final pricePaise = PaiseFormatter.parseInput(_priceController.text);
-    final costPaise = _parseOptionalCostPaise();
+    final costPaise = canViewCost ? _parseOptionalCostPaise() : null;
     final stockQty = QuantityFormatter.parseToBaseUnit(
       _stockController.text,
       unit: _unit,
@@ -734,14 +777,16 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     }
 
     String? priceChangeReason;
-    final marginEval = MarginGuard.evaluate(
-      sellingPaise: pricePaise,
-      costPaise: costPaise,
-    );
-    if (marginEval.isBelowCost) {
-      final decision = await _confirmBelowCostSave(marginEval);
-      if (!mounted || !decision.confirmed) return;
-      priceChangeReason = decision.reason;
+    if (canViewCost) {
+      final marginEval = MarginGuard.evaluate(
+        sellingPaise: pricePaise,
+        costPaise: costPaise,
+      );
+      if (marginEval.isBelowCost) {
+        final decision = await _confirmBelowCostSave(marginEval);
+        if (!mounted || !decision.confirmed) return;
+        priceChangeReason = decision.reason;
+      }
     }
 
     setState(() {
@@ -760,7 +805,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           unit: _unit,
           pricePaise: pricePaise,
           costPaise: costPaise,
-          clearCostPaise: _isEditMode && costPaise == null,
+          clearCostPaise: _isEditMode && canViewCost && costPaise == null,
           barcode: _barcodeController.text,
           stockQty: stockQty,
           lowStockQty: lowStockQty,

@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/app/pin_gate_view.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/checkout_screen.dart';
 import 'package:billbench/features/billing/sales_return_screen.dart';
@@ -29,6 +31,7 @@ import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
+import 'package:billbench/features/settings/staff_management_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +64,7 @@ abstract final class AppRoutes {
   static const String backupRestore = '/settings/backup';
   static const String printerSettings = '/settings/printer';
   static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
+  static const String staffManagement = '/settings/staff';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -258,6 +262,9 @@ abstract final class AppRouter {
   static Future<T?> goToHardwareDiagnostics<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.hardwareDiagnostics);
 
+  static Future<T?> goToStaffManagement<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.staffManagement);
+
   static Future<T?> goToCustomerMirror<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.customerMirror);
 
@@ -281,6 +288,13 @@ class _GuardedRouteHost extends ConsumerWidget {
     }
 
     final resolved = _resolveScreen(requestedRoute, settings.arguments);
+    final rbacDenial = _checkRouteRbac(ref, requestedRoute);
+    if (rbacDenial != null) {
+      return _RbacDeniedRouteScreen(
+        reason: rbacDenial,
+        onSwitchStaff: () => AppRouter.goToStaffManagement(context),
+      );
+    }
     if (AppRouter.requiresPin(requestedRoute)) {
       return PinGateView(
         destinationLabel: _pinDestinationLabel(requestedRoute),
@@ -289,6 +303,21 @@ class _GuardedRouteHost extends ConsumerWidget {
     }
 
     return resolved;
+  }
+
+  String? _checkRouteRbac(WidgetRef ref, String? routeName) {
+    final actor = ref.watch(effectiveStaffActorProvider);
+    final StaffAction? requiredAction = switch (routeName) {
+      AppRoutes.khataList || AppRoutes.customerLedger => StaffAction.viewKhata,
+      AppRoutes.reports ||
+      AppRoutes.gstrSummary ||
+      AppRoutes.backupRestore =>
+        StaffAction.exportReports,
+      _ => null,
+    };
+    if (requiredAction == null) return null;
+    final decision = RbacPolicy.canPerform(actor, requiredAction);
+    return decision.allowed ? null : decision.denialReason;
   }
 
   String _pinDestinationLabel(String? routeName) => switch (routeName) {
@@ -350,6 +379,7 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.backupRestore => const BackupSettingsScreen(),
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
       AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),
+      AppRoutes.staffManagement => const StaffManagementScreen(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),
@@ -357,4 +387,49 @@ class _GuardedRouteHost extends ConsumerWidget {
   }
 
   Widget _buildSetupScreen() => const SetupScreen();
+}
+
+class _RbacDeniedRouteScreen extends StatelessWidget {
+  const _RbacDeniedRouteScreen({
+    required this.reason,
+    required this.onSwitchStaff,
+  });
+
+  final String reason;
+  final VoidCallback onSwitchStaff;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey<String>('rbac_route_denied_view'),
+      appBar: AppBar(title: const Text('Access Restricted')),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Icon(Icons.lock_person_outlined, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                reason,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                key: const ValueKey<String>('rbac_denied_switch_staff_btn'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                onPressed: onSwitchStaff,
+                icon: const Icon(Icons.swap_horiz),
+                label: const Text('Switch Staff Profile'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -326,6 +326,15 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_staff_tile'),
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Staff & Roles (RBAC)'),
+                subtitle: const Text('Cashier PINs, discount caps & permissions'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToStaffManagement(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_backup_tile'),
                 leading: const Icon(Icons.lock_outline),
                 title: Text(l10n.settingsEncryptedBackup),
