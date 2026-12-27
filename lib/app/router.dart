@@ -29,6 +29,7 @@ import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/products/vendor_ledger_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/audit_log_screen.dart';
+import 'package:billbench/features/reports/cash_bank_book_screen.dart';
 import 'package:billbench/features/reports/expenses_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
@@ -74,6 +75,7 @@ abstract final class AppRoutes {
   static const String auditLog = '/reports/audit-log';
   static const String staffReports = '/reports/staff-performance';
   static const String expenses = '/reports/expenses';
+  static const String cashBankBook = '/reports/cash-bank-book';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
@@ -144,6 +146,7 @@ abstract final class AppRouter {
     AppRoutes.auditLog,
     AppRoutes.staffReports,
     AppRoutes.expenses,
+    AppRoutes.cashBankBook,
     AppRoutes.vendorLedger,
     AppRoutes.backupRestore,
   };
@@ -282,6 +285,9 @@ abstract final class AppRouter {
   static Future<T?> goToExpenses<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.expenses);
 
+  static Future<T?> goToCashBankBook<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.cashBankBook);
+
   static Future<T?> goToSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.settings);
 
@@ -408,6 +414,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.auditLog ||
       AppRoutes.staffReports ||
       AppRoutes.expenses ||
+      AppRoutes.cashBankBook ||
       AppRoutes.vendorLedger ||
       AppRoutes.backupRestore =>
         StaffAction.exportReports,
@@ -430,6 +437,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.auditLog => 'Security Audit Log',
         AppRoutes.staffReports => 'Staff Performance Reports',
         AppRoutes.expenses => 'Shop Expenses',
+        AppRoutes.cashBankBook => 'Cash & Bank Book',
         AppRoutes.vendorLedger => 'Vendor Payables',
         AppRoutes.backupRestore => 'Backup Restore',
         _ => 'Protected Section',
@@ -485,6 +493,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.auditLog => const AuditLogScreen(),
       AppRoutes.staffReports => const StaffReportsScreen(),
       AppRoutes.expenses => const ExpensesScreen(),
+      AppRoutes.cashBankBook => const CashBankBookScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),

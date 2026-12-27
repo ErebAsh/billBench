@@ -5,7 +5,11 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/expense_tables.dart';
+import 'package:billbench/data/database/tables/purchase_tables.dart';
+import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
+import 'package:billbench/domain/accounting/ledger_engine.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
 import 'package:billbench/domain/reports/staff_metrics.dart';
 import 'package:billbench/domain/tax/gst_calculator.dart';
@@ -32,6 +36,13 @@ final staffPerformanceProvider =
     StreamProvider.autoDispose.family<StaffPerformanceSummary, ReportDateRange>(
   (Ref ref, ReportDateRange range) =>
       ref.watch(reportsRepositoryProvider).watchStaffPerformance(range),
+);
+
+/// Reactive double-entry Cash, Bank/UPI, Receivables & Payables reconciliation book.
+final cashBankBookProvider =
+    StreamProvider.autoDispose.family<LedgerBookSummary, ReportDateRange>(
+  (Ref ref, ReportDateRange range) =>
+      ref.watch(reportsRepositoryProvider).watchCashBankBook(range),
 );
 
 /// Built-in calendar filter presets for [ReportsScreen] (`F16`).
@@ -528,6 +539,207 @@ class ReportsRepository {
       shifts: shiftInputs,
       referenceNow: clock.now(),
       sortBy: sortBy,
+    );
+  }
+
+  /// Watches balanced double-entry postings for Cash, Bank/UPI, Khata, and
+  /// Payables reactively over [range] (`Phase 131`).
+  Stream<LedgerBookSummary> watchCashBankBook(ReportDateRange range) {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: <TableInfo<Table, Object?>>{
+            db.bills,
+            db.payments,
+            db.khataEntries,
+            db.salesReturns,
+            db.shopExpenses,
+            db.vendorLedgerEntries,
+            db.dayClosings,
+            db.suppliers,
+            db.customers,
+          },
+        )
+        .watch()
+        .asyncMap((_) => fetchCashBankBook(range));
+  }
+
+  /// Builds balanced integer-paise double-entry journal postings and trial
+  /// balance across bills, repayments, returns, expenses, and vendor ledger
+  /// within [range] (`Phase 131`).
+  Future<LedgerBookSummary> fetchCashBankBook(ReportDateRange range) async {
+    final start = range.startPrefix;
+    final end = range.endExclusivePrefix;
+    final tsVars = <Variable<Object>>[
+      Variable.withString(start),
+      Variable.withString(end),
+    ];
+
+    final saleRows = await db
+        .customSelect(
+          'SELECT b.id AS id, b.bill_no AS bill_no, b.created_at AS created_at, '
+          'b.total_paise AS total_paise, c.name AS customer_name, '
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'upi'), 0) AS upi_paise, "
+          'COALESCE((SELECT SUM(k.amount_paise) FROM khata_entries k '
+          'WHERE k.bill_id = b.id AND k.amount_paise > 0), 0) AS khata_paise '
+          'FROM bills b '
+          'LEFT JOIN customers c ON c.id = b.customer_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ? "
+          'ORDER BY b.created_at DESC, b.id DESC;',
+          variables: tsVars,
+        )
+        .get();
+
+    final sales = saleRows
+        .map(
+          (QueryRow r) => LedgerSaleInput(
+            billId: r.read<int>('id'),
+            billNo: r.read<String>('bill_no'),
+            createdAtIso: r.read<String>('created_at'),
+            totalPaise: r.read<int>('total_paise'),
+            cashPaise: r.read<int>('cash_paise'),
+            upiPaise: r.read<int>('upi_paise'),
+            khataPaise: r.read<int>('khata_paise'),
+            customerName: r.readNullable<String>('customer_name'),
+          ),
+        )
+        .toList(growable: false);
+
+    final repayRows = await db
+        .customSelect(
+          'SELECT p.id AS id, p.paid_at AS paid_at, p.method AS method, '
+          'p.amount_paise AS amount_paise, c.name AS customer_name '
+          'FROM payments p '
+          'LEFT JOIN customers c ON c.id = p.customer_id '
+          'WHERE p.bill_id IS NULL AND p.paid_at >= ? AND p.paid_at < ? '
+          'ORDER BY p.paid_at DESC, p.id DESC;',
+          variables: tsVars,
+        )
+        .get();
+
+    final repays = repayRows
+        .map(
+          (QueryRow r) => LedgerKhataRepaymentInput(
+            paymentId: r.read<int>('id'),
+            paidAtIso: r.read<String>('paid_at'),
+            method: r.read<String>('method'),
+            amountPaise: r.read<int>('amount_paise'),
+            customerName: r.readNullable<String>('customer_name'),
+          ),
+        )
+        .toList(growable: false);
+
+    final returnRows = await db
+        .customSelect(
+          'SELECT id, credit_note_no, created_at, refund_method, '
+          'cash_refund_paise, upi_refund_paise, khata_credit_paise, total_refund_paise '
+          'FROM sales_returns '
+          'WHERE created_at >= ? AND created_at < ? '
+          'ORDER BY created_at DESC, id DESC;',
+          variables: tsVars,
+        )
+        .get();
+
+    final salesReturns = returnRows
+        .map(
+          (QueryRow r) => LedgerSalesReturnInput(
+            returnId: r.read<int>('id'),
+            creditNoteNo: r.read<String>('credit_note_no'),
+            createdAtIso: r.read<String>('created_at'),
+            refundMethod: ReturnRefundMethod.fromDbValue(
+              r.read<String>('refund_method'),
+            ),
+            cashRefundPaise: r.read<int>('cash_refund_paise'),
+            upiRefundPaise: r.read<int>('upi_refund_paise'),
+            khataCreditPaise: r.read<int>('khata_credit_paise'),
+            totalRefundPaise: r.read<int>('total_refund_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final expenseRows = await db
+        .customSelect(
+          'SELECT id, expense_no, business_date, category, payment_mode, amount_paise, paid_to '
+          'FROM shop_expenses '
+          "WHERE status = 'posted' AND business_date >= ? AND business_date < ? "
+          'ORDER BY business_date DESC, id DESC;',
+          variables: tsVars,
+        )
+        .get();
+
+    final expenses = expenseRows
+        .map(
+          (QueryRow r) => LedgerExpenseInput(
+            expenseId: r.read<int>('id'),
+            expenseNo: r.read<String>('expense_no'),
+            entryTimestamp: '${r.read<String>('business_date')}T23:59:00',
+            category: ExpenseCategory.fromDbValue(r.read<String>('category')),
+            paymentMode: ExpensePaymentMode.fromDbValue(
+              r.read<String>('payment_mode'),
+            ),
+            amountPaise: r.read<int>('amount_paise'),
+            paidTo: r.readNullable<String>('paid_to'),
+          ),
+        )
+        .toList(growable: false);
+
+    final vendorRows = await db
+        .customSelect(
+          'SELECT v.id AS id, v.voucher_no AS voucher_no, s.name AS supplier_name, '
+          'v.entry_type AS entry_type, v.signed_amount_paise AS signed_amount_paise, '
+          'v.payment_method AS payment_method, v.invoice_ref AS invoice_ref, '
+          'v.entry_date AS entry_date '
+          'FROM vendor_ledger_entries v '
+          'INNER JOIN suppliers s ON s.id = v.supplier_id '
+          'WHERE v.entry_date >= ? AND v.entry_date < ? '
+          'ORDER BY v.entry_date DESC, v.id DESC;',
+          variables: tsVars,
+        )
+        .get();
+
+    final vendorEntries = vendorRows
+        .map((QueryRow r) {
+          final rawPay = r.readNullable<String>('payment_method');
+          return LedgerVendorEntryInput(
+            entryId: r.read<int>('id'),
+            voucherNo: r.read<String>('voucher_no'),
+            supplierName: r.read<String>('supplier_name'),
+            entryType: VendorLedgerEntryType.fromDbValue(
+              r.read<String>('entry_type'),
+            ),
+            signedAmountPaise: r.read<int>('signed_amount_paise'),
+            paymentMethod: rawPay == null
+                ? null
+                : VendorPaymentMethod.fromDbValue(rawPay),
+            invoiceRef: r.readNullable<String>('invoice_ref'),
+            entryDateIso: '${r.read<String>('entry_date')}T23:59:00',
+          );
+        })
+        .toList(growable: false);
+
+    final latestClosing = await (db.select(db.dayClosings)
+          ..where(
+            ($DayClosingsTable t) =>
+                t.businessDate.isBiggerOrEqualValue(start) &
+                t.businessDate.isSmallerThanValue(end),
+          )
+          ..orderBy(<OrderingTerm Function($DayClosingsTable)>[
+            ($DayClosingsTable t) => OrderingTerm.desc(t.businessDate),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+
+    return LedgerEngine.buildBook(
+      sales: sales,
+      khataRepayments: repays,
+      salesReturns: salesReturns,
+      expenses: expenses,
+      vendorEntries: vendorEntries,
+      latestClosingCountedCashPaise: latestClosing?.countedCashPaise,
+      latestClosingDate: latestClosing?.businessDate,
     );
   }
 }

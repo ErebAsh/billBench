@@ -443,17 +443,45 @@ class _ReportsBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppTokens.spaceXs),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            key: const ValueKey<String>('reports_expenses_btn'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, AppTokens.minTouchTarget),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('reports_expenses_btn'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: () => AppRouter.goToExpenses(context),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Expenses',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
-            onPressed: () => AppRouter.goToExpenses(context),
-            icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
-            label: const Text('Expenses & Petty Cash Book'),
-          ),
+            const SizedBox(width: AppTokens.spaceXs),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('reports_cash_bank_btn'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: () => AppRouter.goToCashBankBook(context),
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: const Text(
+                  'Cash/Bank Book',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppTokens.cardGap),
         _SectionCard(
