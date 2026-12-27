@@ -133,49 +133,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               });
             },
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.screenMargin,
-              AppTokens.spaceXs,
-              AppTokens.screenMargin,
-              0,
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const ValueKey<String>('reports_shift_handover_btn'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppTokens.minTouchTarget),
-                    ),
-                    onPressed: () => AppRouter.goToShiftHandover(context),
-                    icon: const Icon(Icons.published_with_changes_outlined),
-                    label: const Text(
-                      'Cash Shifts',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppTokens.spaceSm),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const ValueKey<String>('reports_audit_log_btn'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppTokens.minTouchTarget),
-                    ),
-                    onPressed: () => AppRouter.goToAuditLog(context),
-                    icon: const Icon(Icons.policy_outlined),
-                    label: const Text(
-                      'Security Audit',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           Expanded(
             child: reportAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -426,6 +383,64 @@ class _ReportsBody extends StatelessWidget {
                     );
                   }),
                 ),
+        ),
+        const SizedBox(height: AppTokens.cardGap),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('reports_shift_handover_btn'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: () => AppRouter.goToShiftHandover(context),
+                icon: const Icon(
+                  Icons.published_with_changes_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Shifts',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppTokens.spaceXs),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('reports_staff_reports_btn'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: () => AppRouter.goToStaffReports(context),
+                icon: const Icon(Icons.badge_outlined, size: 18),
+                label: const Text(
+                  'Staff',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppTokens.spaceXs),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('reports_audit_log_btn'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                onPressed: () => AppRouter.goToAuditLog(context),
+                icon: const Icon(Icons.policy_outlined, size: 18),
+                label: const Text(
+                  'Audit',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppTokens.cardGap),
         _SectionCard(

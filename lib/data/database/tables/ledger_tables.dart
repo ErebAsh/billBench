@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 /// Finalized or cancelled customer bills.
 @DataClassName('BillRow')
 @TableIndex(name: 'idx_bills_date', columns: {#createdAt})
+@TableIndex(name: 'idx_bills_staff_date', columns: {#staffId, #createdAt})
 class Bills extends Table {
   @override
   String get tableName => 'bills';
@@ -16,6 +17,7 @@ class Bills extends Table {
   TextColumn get createdAt => text().named('created_at')();
   IntColumn get customerId =>
       integer().named('customer_id').nullable().references(Customers, #id)();
+  IntColumn get staffId => integer().named('staff_id').nullable()();
   IntColumn get subtotalPaise => integer().named('subtotal_paise')();
   IntColumn get discountPaise =>
       integer().named('discount_paise').withDefault(const Constant(0))();

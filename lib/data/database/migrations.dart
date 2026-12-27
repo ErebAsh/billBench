@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V14 tamper-evident audit log.
-  static const int currentSchemaVersion = 14;
+  /// Active production schema version including V15 bill staff attribution.
+  static const int currentSchemaVersion = 15;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -32,6 +32,7 @@ abstract final class AppDatabaseMigrations {
     12: _upgradeToV12,
     13: _upgradeToV13,
     14: _upgradeToV14,
+    15: _upgradeToV15,
   };
 
   static Future<void> _upgradeToV2(
@@ -448,6 +449,29 @@ abstract final class AppDatabaseMigrations {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
       }
+    }
+  }
+
+  static Future<void> _upgradeToV15(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final columns = await db.customSelect('PRAGMA table_info(bills);').get();
+    final hasStaffId =
+        columns.any((QueryRow row) => row.read<String>('name') == 'staff_id');
+    if (!hasStaffId) {
+      await migrator.addColumn(appDb.bills, appDb.bills.staffId);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name = 'idx_bills_staff_date';",
+        )
+        .get();
+    if (existingIndexes.isEmpty) {
+      await migrator.createIndex(appDb.idxBillsStaffDate);
     }
   }
 

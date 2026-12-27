@@ -657,10 +657,11 @@ void main() {
             'idx_cash_shifts_staff',
             'idx_audit_log_type_time',
             'idx_audit_log_actor_time',
+            'idx_bills_staff_date',
           ]),
         );
 
-        // Re-running v4..v14 upgrade steps must remain safe and idempotent.
+        // Re-running v4..v15 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
@@ -672,6 +673,7 @@ void main() {
         await AppDatabaseMigrations.steps[12]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[13]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[14]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[15]!(v2Db.createMigrator(), v2Db);
 
         final billCols =
             await v2Db.customSelect('PRAGMA table_info(bills);').get();
@@ -681,6 +683,7 @@ void main() {
             'misc_charges_paise',
             'misc_charge_label',
             'round_off_paise',
+            'staff_id',
           ]),
         );
 

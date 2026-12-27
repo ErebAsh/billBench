@@ -44,6 +44,7 @@ class CheckoutDraft {
     required this.upiPaise,
     required this.khataPaise,
     this.customerId,
+    this.staffId,
     this.miscChargesPaise = 0,
     this.miscChargeLabel,
     this.roundOffPaise = 0,
@@ -56,6 +57,7 @@ class CheckoutDraft {
   final int upiPaise;
   final int khataPaise;
   final int? customerId;
+  final int? staffId;
   final int miscChargesPaise;
   final String? miscChargeLabel;
   final int roundOffPaise;
@@ -244,6 +246,7 @@ class BillRepository {
               billNo: pendingBillNo,
               createdAt: createdAt,
               customerId: Value<int?>(split.customerId),
+              staffId: Value<int?>(draft.staffId),
               subtotalPaise: totals.subtotalPaise,
               discountPaise: Value<int>(totals.discountPaise),
               miscChargesPaise: Value<int>(totals.miscChargesPaise),
@@ -346,6 +349,7 @@ class BillRepository {
           'billId': billId,
           'billNo': billNo,
           if (split.customerId != null) 'customerId': split.customerId,
+          if (draft.staffId != null) 'staffId': draft.staffId,
           'subtotalPaise': totals.subtotalPaise,
           'discountPaise': totals.discountPaise,
           'miscChargesPaise': totals.miscChargesPaise,

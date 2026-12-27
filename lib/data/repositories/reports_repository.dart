@@ -5,7 +5,9 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
+import 'package:billbench/domain/reports/staff_metrics.dart';
 import 'package:billbench/domain/tax/gst_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,13 @@ final salesReportProvider =
     StreamProvider.autoDispose.family<SalesReportSummary, ReportDateRange>(
   (Ref ref, ReportDateRange range) =>
       ref.watch(reportsRepositoryProvider).watchSummary(range),
+);
+
+/// Reactive per-staff performance & shift variance stream keyed by [ReportDateRange].
+final staffPerformanceProvider =
+    StreamProvider.autoDispose.family<StaffPerformanceSummary, ReportDateRange>(
+  (Ref ref, ReportDateRange range) =>
+      ref.watch(reportsRepositoryProvider).watchStaffPerformance(range),
 );
 
 /// Built-in calendar filter presets for [ReportsScreen] (`F16`).
@@ -377,5 +386,148 @@ class ReportsRepository {
           ),
         )
         .toList(growable: false);
+  }
+
+  /// Watches per-cashier sales, basket size, bills/hr, and cash-drawer variance
+  /// reactively across bills, payments, khata, staff profiles, and shifts (`Phase 127`).
+  Stream<StaffPerformanceSummary> watchStaffPerformance(
+    ReportDateRange range, {
+    StaffMetricsSortBy sortBy = StaffMetricsSortBy.salesDesc,
+  }) {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: <TableInfo<Table, Object?>>{
+            db.bills,
+            db.payments,
+            db.khataEntries,
+            db.staffProfiles,
+            db.cashShifts,
+          },
+        )
+        .watch()
+        .asyncMap((_) => fetchStaffPerformance(range, sortBy: sortBy));
+  }
+
+  /// Queries SQLite for staff profiles, date-filtered bills with tender splits,
+  /// and overlapping cash-drawer shifts, aggregating purely in integer paise (`Phase 127`).
+  Future<StaffPerformanceSummary> fetchStaffPerformance(
+    ReportDateRange range, {
+    StaffMetricsSortBy sortBy = StaffMetricsSortBy.salesDesc,
+  }) async {
+    final start = range.startPrefix;
+    final end = range.endExclusivePrefix;
+
+    final staffRows = await (db.select(db.staffProfiles)
+          ..orderBy(<OrderingTerm Function($StaffProfilesTable)>[
+            ($StaffProfilesTable t) => OrderingTerm.desc(t.active),
+            ($StaffProfilesTable t) => OrderingTerm.asc(t.name),
+          ]))
+        .get();
+
+    final staffInputs = staffRows
+        .map(
+          (StaffProfileRow s) => StaffMemberInput(
+            id: s.id,
+            name: s.name,
+            role: StaffRole.fromDbValue(s.role),
+            active: s.active,
+          ),
+        )
+        .toList(growable: false);
+
+    final billRows = await db
+        .customSelect(
+          'SELECT b.id AS id, '
+          'b.staff_id AS staff_id, '
+          'b.created_at AS created_at, '
+          'b.status AS status, '
+          'b.total_paise AS total_paise, '
+          'b.discount_paise AS discount_paise, '
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'upi'), 0) AS upi_paise, "
+          'COALESCE((SELECT SUM(k.amount_paise) FROM khata_entries k '
+          'WHERE k.bill_id = b.id AND k.amount_paise > 0), 0) AS khata_paise '
+          'FROM bills b '
+          'WHERE b.created_at >= ? AND b.created_at < ? '
+          'ORDER BY b.created_at DESC, b.id DESC;',
+          variables: <Variable<Object>>[
+            Variable.withString(start),
+            Variable.withString(end),
+          ],
+        )
+        .get();
+
+    final billInputs = billRows
+        .map(
+          (QueryRow r) => StaffBillMetricInput(
+            billId: r.read<int>('id'),
+            staffId: r.readNullable<int>('staff_id'),
+            createdAtIso: r.read<String>('created_at'),
+            status: r.read<String>('status'),
+            totalPaise: r.read<int>('total_paise'),
+            discountPaise: r.read<int>('discount_paise'),
+            cashPaise: r.read<int>('cash_paise'),
+            upiPaise: r.read<int>('upi_paise'),
+            khataPaise: r.read<int>('khata_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final shiftRows = await db
+        .customSelect(
+          'SELECT s.id AS id, '
+          's.shift_no AS shift_no, '
+          's.staff_id AS staff_id, '
+          's.staff_name_snapshot AS staff_name_snapshot, '
+          's.status AS status, '
+          's.opened_at AS opened_at, '
+          's.closed_at AS closed_at, '
+          's.opening_cash_paise AS opening_cash_paise, '
+          's.cash_out_paise AS cash_out_paise, '
+          's.expected_cash_paise AS expected_cash_paise, '
+          's.counted_cash_paise AS counted_cash_paise, '
+          's.variance_paise AS variance_paise, '
+          's.handover_to_name_snapshot AS handover_to_name_snapshot '
+          'FROM cash_shifts s '
+          'WHERE s.opened_at < ? AND (s.closed_at IS NULL OR s.closed_at >= ?) '
+          'ORDER BY s.opened_at DESC, s.id DESC;',
+          variables: <Variable<Object>>[
+            Variable.withString(end),
+            Variable.withString(start),
+          ],
+        )
+        .get();
+
+    final shiftInputs = shiftRows
+        .map(
+          (QueryRow r) => StaffShiftMetricInput(
+            shiftId: r.read<int>('id'),
+            shiftNo: r.read<String>('shift_no'),
+            staffId: r.readNullable<int>('staff_id'),
+            staffNameSnapshot: r.read<String>('staff_name_snapshot'),
+            status: ShiftStatus.fromDbValue(r.read<String>('status')),
+            openedAtIso: r.read<String>('opened_at'),
+            closedAtIso: r.readNullable<String>('closed_at'),
+            openingCashPaise: r.read<int>('opening_cash_paise'),
+            cashOutPaise: r.read<int>('cash_out_paise'),
+            expectedCashPaise: r.readNullable<int>('expected_cash_paise'),
+            countedCashPaise: r.readNullable<int>('counted_cash_paise'),
+            variancePaise: r.readNullable<int>('variance_paise'),
+            handoverToNameSnapshot:
+                r.readNullable<String>('handover_to_name_snapshot'),
+          ),
+        )
+        .toList(growable: false);
+
+    return StaffMetricsCalculator.compute(
+      staff: staffInputs,
+      bills: billInputs,
+      shifts: shiftInputs,
+      referenceNow: clock.now(),
+      sortBy: sortBy,
+    );
   }
 }

@@ -744,6 +744,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
 
     try {
+      final activeStaff = ref.read(effectiveStaffActorProvider);
       final draft = CheckoutDraft(
         lines: cart.lines.map((CartLineEntry e) => e.toCartLine()).toList(),
         discountPaise: discountEval.discountPaise,
@@ -754,6 +755,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         upiPaise: upiPaise,
         khataPaise: khataPaise,
         customerId: _selectedCustomerId,
+        staffId: activeStaff.id > 0 ? activeStaff.id : null,
         overrideAuditPayload: _hasMatchingOverride(
           cart.subtotalPaise,
           discountEval.discountPaise,

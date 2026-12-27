@@ -1806,6 +1806,17 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
       'REFERENCES customers (id)',
     ),
   );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _subtotalPaiseMeta = const VerificationMeta(
     'subtotalPaise',
   );
@@ -1891,6 +1902,7 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
     billNo,
     createdAt,
     customerId,
+    staffId,
     subtotalPaise,
     discountPaise,
     miscChargesPaise,
@@ -1934,6 +1946,12 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
       context.handle(
         _customerIdMeta,
         customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
       );
     }
     if (data.containsKey('subtotal_paise')) {
@@ -2022,6 +2040,10 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, BillRow> {
         DriftSqlType.int,
         data['${effectivePrefix}customer_id'],
       ),
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      ),
       subtotalPaise: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}subtotal_paise'],
@@ -2064,6 +2086,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
   final String billNo;
   final String createdAt;
   final int? customerId;
+  final int? staffId;
   final int subtotalPaise;
   final int discountPaise;
   final int miscChargesPaise;
@@ -2076,6 +2099,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     required this.billNo,
     required this.createdAt,
     this.customerId,
+    this.staffId,
     required this.subtotalPaise,
     required this.discountPaise,
     required this.miscChargesPaise,
@@ -2092,6 +2116,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     map['created_at'] = Variable<String>(createdAt);
     if (!nullToAbsent || customerId != null) {
       map['customer_id'] = Variable<int>(customerId);
+    }
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<int>(staffId);
     }
     map['subtotal_paise'] = Variable<int>(subtotalPaise);
     map['discount_paise'] = Variable<int>(discountPaise);
@@ -2113,6 +2140,9 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       customerId: customerId == null && nullToAbsent
           ? const Value.absent()
           : Value(customerId),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
       subtotalPaise: Value(subtotalPaise),
       discountPaise: Value(discountPaise),
       miscChargesPaise: Value(miscChargesPaise),
@@ -2135,6 +2165,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       billNo: serializer.fromJson<String>(json['billNo']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       customerId: serializer.fromJson<int?>(json['customerId']),
+      staffId: serializer.fromJson<int?>(json['staffId']),
       subtotalPaise: serializer.fromJson<int>(json['subtotalPaise']),
       discountPaise: serializer.fromJson<int>(json['discountPaise']),
       miscChargesPaise: serializer.fromJson<int>(json['miscChargesPaise']),
@@ -2152,6 +2183,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       'billNo': serializer.toJson<String>(billNo),
       'createdAt': serializer.toJson<String>(createdAt),
       'customerId': serializer.toJson<int?>(customerId),
+      'staffId': serializer.toJson<int?>(staffId),
       'subtotalPaise': serializer.toJson<int>(subtotalPaise),
       'discountPaise': serializer.toJson<int>(discountPaise),
       'miscChargesPaise': serializer.toJson<int>(miscChargesPaise),
@@ -2167,6 +2199,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     String? billNo,
     String? createdAt,
     Value<int?> customerId = const Value.absent(),
+    Value<int?> staffId = const Value.absent(),
     int? subtotalPaise,
     int? discountPaise,
     int? miscChargesPaise,
@@ -2179,6 +2212,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     billNo: billNo ?? this.billNo,
     createdAt: createdAt ?? this.createdAt,
     customerId: customerId.present ? customerId.value : this.customerId,
+    staffId: staffId.present ? staffId.value : this.staffId,
     subtotalPaise: subtotalPaise ?? this.subtotalPaise,
     discountPaise: discountPaise ?? this.discountPaise,
     miscChargesPaise: miscChargesPaise ?? this.miscChargesPaise,
@@ -2197,6 +2231,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
       customerId: data.customerId.present
           ? data.customerId.value
           : this.customerId,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
       subtotalPaise: data.subtotalPaise.present
           ? data.subtotalPaise.value
           : this.subtotalPaise,
@@ -2226,6 +2261,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
           ..write('billNo: $billNo, ')
           ..write('createdAt: $createdAt, ')
           ..write('customerId: $customerId, ')
+          ..write('staffId: $staffId, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('discountPaise: $discountPaise, ')
           ..write('miscChargesPaise: $miscChargesPaise, ')
@@ -2243,6 +2279,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
     billNo,
     createdAt,
     customerId,
+    staffId,
     subtotalPaise,
     discountPaise,
     miscChargesPaise,
@@ -2259,6 +2296,7 @@ class BillRow extends DataClass implements Insertable<BillRow> {
           other.billNo == this.billNo &&
           other.createdAt == this.createdAt &&
           other.customerId == this.customerId &&
+          other.staffId == this.staffId &&
           other.subtotalPaise == this.subtotalPaise &&
           other.discountPaise == this.discountPaise &&
           other.miscChargesPaise == this.miscChargesPaise &&
@@ -2273,6 +2311,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
   final Value<String> billNo;
   final Value<String> createdAt;
   final Value<int?> customerId;
+  final Value<int?> staffId;
   final Value<int> subtotalPaise;
   final Value<int> discountPaise;
   final Value<int> miscChargesPaise;
@@ -2285,6 +2324,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     this.billNo = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.customerId = const Value.absent(),
+    this.staffId = const Value.absent(),
     this.subtotalPaise = const Value.absent(),
     this.discountPaise = const Value.absent(),
     this.miscChargesPaise = const Value.absent(),
@@ -2298,6 +2338,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     required String billNo,
     required String createdAt,
     this.customerId = const Value.absent(),
+    this.staffId = const Value.absent(),
     required int subtotalPaise,
     this.discountPaise = const Value.absent(),
     this.miscChargesPaise = const Value.absent(),
@@ -2314,6 +2355,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     Expression<String>? billNo,
     Expression<String>? createdAt,
     Expression<int>? customerId,
+    Expression<int>? staffId,
     Expression<int>? subtotalPaise,
     Expression<int>? discountPaise,
     Expression<int>? miscChargesPaise,
@@ -2327,6 +2369,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
       if (billNo != null) 'bill_no': billNo,
       if (createdAt != null) 'created_at': createdAt,
       if (customerId != null) 'customer_id': customerId,
+      if (staffId != null) 'staff_id': staffId,
       if (subtotalPaise != null) 'subtotal_paise': subtotalPaise,
       if (discountPaise != null) 'discount_paise': discountPaise,
       if (miscChargesPaise != null) 'misc_charges_paise': miscChargesPaise,
@@ -2342,6 +2385,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     Value<String>? billNo,
     Value<String>? createdAt,
     Value<int?>? customerId,
+    Value<int?>? staffId,
     Value<int>? subtotalPaise,
     Value<int>? discountPaise,
     Value<int>? miscChargesPaise,
@@ -2355,6 +2399,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
       billNo: billNo ?? this.billNo,
       createdAt: createdAt ?? this.createdAt,
       customerId: customerId ?? this.customerId,
+      staffId: staffId ?? this.staffId,
       subtotalPaise: subtotalPaise ?? this.subtotalPaise,
       discountPaise: discountPaise ?? this.discountPaise,
       miscChargesPaise: miscChargesPaise ?? this.miscChargesPaise,
@@ -2379,6 +2424,9 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
     }
     if (customerId.present) {
       map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
     }
     if (subtotalPaise.present) {
       map['subtotal_paise'] = Variable<int>(subtotalPaise.value);
@@ -2411,6 +2459,7 @@ class BillsCompanion extends UpdateCompanion<BillRow> {
           ..write('billNo: $billNo, ')
           ..write('createdAt: $createdAt, ')
           ..write('customerId: $customerId, ')
+          ..write('staffId: $staffId, ')
           ..write('subtotalPaise: $subtotalPaise, ')
           ..write('discountPaise: $discountPaise, ')
           ..write('miscChargesPaise: $miscChargesPaise, ')
@@ -15995,6 +16044,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_bills_date',
     'CREATE INDEX idx_bills_date ON bills (created_at)',
   );
+  late final Index idxBillsStaffDate = Index(
+    'idx_bills_staff_date',
+    'CREATE INDEX idx_bills_staff_date ON bills (staff_id, created_at)',
+  );
   late final Index idxKhataCustomer = Index(
     'idx_khata_customer',
     'CREATE INDEX idx_khata_customer ON khata_entries (customer_id)',
@@ -16123,6 +16176,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     securityAuditLog,
     idxProductsActiveName,
     idxBillsDate,
+    idxBillsStaffDate,
     idxKhataCustomer,
     idxPurchaseEntriesProduct,
     idxPurchaseEntriesSupplier,
@@ -18627,6 +18681,7 @@ typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
   required String billNo,
   required String createdAt,
   Value<int?> customerId,
+  Value<int?> staffId,
   required int subtotalPaise,
   Value<int> discountPaise,
   Value<int> miscChargesPaise,
@@ -18640,6 +18695,7 @@ typedef $$BillsTableUpdateCompanionBuilder = BillsCompanion Function({
   Value<String> billNo,
   Value<String> createdAt,
   Value<int?> customerId,
+  Value<int?> staffId,
   Value<int> subtotalPaise,
   Value<int> discountPaise,
   Value<int> miscChargesPaise,
@@ -18800,6 +18856,11 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
 
   ColumnFilters<String> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffId => $composableBuilder(
+    column: $table.staffId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19036,6 +19097,11 @@ class $$BillsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get subtotalPaise => $composableBuilder(
     column: $table.subtotalPaise,
     builder: (column) => ColumnOrderings(column),
@@ -19112,6 +19178,9 @@ class $$BillsTableAnnotationComposer
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
 
   GeneratedColumn<int> get subtotalPaise => $composableBuilder(
     column: $table.subtotalPaise,
@@ -19360,6 +19429,7 @@ class $$BillsTableTableManager
                 Value<String> billNo = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<int?> customerId = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
                 Value<int> subtotalPaise = const Value.absent(),
                 Value<int> discountPaise = const Value.absent(),
                 Value<int> miscChargesPaise = const Value.absent(),
@@ -19372,6 +19442,7 @@ class $$BillsTableTableManager
                 billNo: billNo,
                 createdAt: createdAt,
                 customerId: customerId,
+                staffId: staffId,
                 subtotalPaise: subtotalPaise,
                 discountPaise: discountPaise,
                 miscChargesPaise: miscChargesPaise,
@@ -19386,6 +19457,7 @@ class $$BillsTableTableManager
                 required String billNo,
                 required String createdAt,
                 Value<int?> customerId = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
                 required int subtotalPaise,
                 Value<int> discountPaise = const Value.absent(),
                 Value<int> miscChargesPaise = const Value.absent(),
@@ -19398,6 +19470,7 @@ class $$BillsTableTableManager
                 billNo: billNo,
                 createdAt: createdAt,
                 customerId: customerId,
+                staffId: staffId,
                 subtotalPaise: subtotalPaise,
                 discountPaise: discountPaise,
                 miscChargesPaise: miscChargesPaise,
