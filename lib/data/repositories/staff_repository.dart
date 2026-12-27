@@ -5,6 +5,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
@@ -222,10 +223,22 @@ class StaffRepository {
     StaffActor? actingActor,
   }) async {
     if (actingActor != null) {
-      RbacPolicy.assertCanAssignRole(
-        actor: actingActor,
-        targetRole: input.role,
-      );
+      try {
+        RbacPolicy.assertCanAssignRole(
+          actor: actingActor,
+          targetRole: input.role,
+        );
+      } on AuthFailure catch (err) {
+        await _logBlockedStaffMutation(
+          actingActor: actingActor,
+          targetStaffId: input.id,
+          targetName: input.name.trim(),
+          attemptedRole: input.role,
+          attemptedDiscountBps: input.resolvedMaxDiscountBps,
+          reason: err.message,
+        );
+        rethrow;
+      }
     }
 
     final cleanName = input.name.trim();
@@ -255,7 +268,8 @@ class StaffRepository {
 
     final nowIso = clock.nowIsoTimestamp();
 
-    return db.transaction<StaffProfileRow>(() async {
+    try {
+      return await db.transaction<StaffProfileRow>(() async {
       if (input.id == null) {
         final createdId = await db.into(db.staffProfiles).insert(
               StaffProfilesCompanion.insert(
@@ -341,6 +355,46 @@ class StaffRepository {
 
       return (await getById(existing.id))!;
     });
+    } on ValidationFailure catch (err) {
+      await _logBlockedStaffMutation(
+        actingActor: actingActor,
+        targetStaffId: input.id,
+        targetName: cleanName,
+        attemptedRole: input.role,
+        attemptedDiscountBps: capBps,
+        reason: err.message,
+      );
+      rethrow;
+    }
+  }
+
+  Future<void> _logBlockedStaffMutation({
+    StaffActor? actingActor,
+    required int? targetStaffId,
+    required String targetName,
+    required StaffRole attemptedRole,
+    required int attemptedDiscountBps,
+    required String reason,
+  }) {
+    final actorLabel = actingActor == null
+        ? 'Unauthenticated caller'
+        : '${actingActor.name} (${actingActor.role.displayLabel})';
+    return AuditChainService(db: db, clock: clock).appendEvent(
+      eventType: SecurityAuditEventType.staffRoleChange,
+      severity: AuditSeverity.high,
+      actor: actingActor,
+      entityType: 'staff',
+      entityId: targetStaffId,
+      summary:
+          'Blocked privilege escalation by $actorLabel targeting "$targetName" (${attemptedRole.displayLabel}).',
+      payload: <String, Object?>{
+        'blocked': true,
+        'targetName': targetName,
+        'attemptedRole': attemptedRole.dbValue,
+        'attemptedMaxDiscountBps': attemptedDiscountBps,
+        'reason': reason,
+      },
+    );
   }
 
   /// Verifies [pin] against active profile [staffId] in constant time.

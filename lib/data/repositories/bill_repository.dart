@@ -6,6 +6,8 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/audit_log_table.dart';
+import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
@@ -152,6 +154,102 @@ class BillRepository {
   EventLogRepository get _eventLog =>
       eventLogRepository ?? EventLogRepository(db: db, clock: clock);
 
+  Future<void> _enforceCheckoutRbac({
+    required StaffRepository activeStaffRepo,
+    required CheckoutDraft draft,
+    required int subtotalPaise,
+    required int discountPaise,
+  }) async {
+    StaffActor? cashierActor;
+    if (draft.staffId != null) {
+      final row = await activeStaffRepo.getById(draft.staffId!);
+      if (row == null || !row.active) {
+        await AuditChainService(db: db, clock: clock).recordPinFailure(
+          contextLabel: 'checkout.inactive_staff#${draft.staffId}',
+        );
+        throw const AuthFailure(
+          'Active staff profile is required to finalize billing.',
+        );
+      }
+      cashierActor = StaffRepository.toActor(row);
+    }
+
+    final overridePayload = draft.overrideAuditPayload;
+    if (overridePayload != null) {
+      final approverStaffId = overridePayload['approverStaffId'] as int?;
+      final claimedRole = overridePayload['approverRole'] as String?;
+      if (claimedRole == StaffRole.cashier.dbValue) {
+        await AuditChainService(db: db, clock: clock).recordPinFailure(
+          actor: cashierActor,
+          contextLabel: 'checkout.forged_cashier_override',
+        );
+        throw const AuthFailure(
+          'Cashier accounts cannot authorize supervisor overrides.',
+        );
+      }
+      if (approverStaffId != null && approverStaffId > 0) {
+        final approverRow = await activeStaffRepo.getById(approverStaffId);
+        final approver = approverRow == null
+            ? null
+            : StaffRepository.toActor(approverRow);
+        if (approver == null ||
+            !approver.active ||
+            approver.role == StaffRole.cashier) {
+          await AuditChainService(db: db, clock: clock).recordPinFailure(
+            actor: cashierActor,
+            contextLabel: 'checkout.invalid_approver#$approverStaffId',
+          );
+          throw const AuthFailure(
+            'Override approver is missing, inactive, or lacks supervisor role.',
+          );
+        }
+        final approverDiscountDecision = RbacPolicy.evaluateDiscount(
+          actor: approver,
+          subtotalPaise: subtotalPaise,
+          discountPaise: discountPaise,
+        );
+        if (!approverDiscountDecision.allowed) {
+          await AuditChainService(db: db, clock: clock).recordPinFailure(
+            actor: approver,
+            contextLabel: 'checkout.approver_cap_exceeded#${approver.id}',
+          );
+          throw AuthFailure(
+            approverDiscountDecision.denialReason ??
+                'Override approver discount cap exceeded.',
+          );
+        }
+      }
+      return;
+    }
+
+    if (cashierActor != null && discountPaise > 0) {
+      final decision = RbacPolicy.evaluateDiscount(
+        actor: cashierActor,
+        subtotalPaise: subtotalPaise,
+        discountPaise: discountPaise,
+      );
+      if (!decision.allowed) {
+        await AuditChainService(db: db, clock: clock).appendEvent(
+          eventType: SecurityAuditEventType.discountOverride,
+          severity: AuditSeverity.high,
+          actor: cashierActor,
+          entityType: 'checkout',
+          summary:
+              'Blocked unapproved discount ($discountPaise / $subtotalPaise paise) by ${cashierActor.name}.',
+          payload: <String, Object?>{
+            'blocked': true,
+            'subtotalPaise': subtotalPaise,
+            'discountPaise': discountPaise,
+            'reason': decision.denialReason ?? 'Discount cap exceeded.',
+          },
+        );
+        throw AuthFailure(
+          decision.denialReason ?? 'Discount exceeds staff permission limit.',
+        );
+      }
+    }
+  }
+
   /// Formats canonical human-readable bill number (`BB-1001`, `BB-1002`, ...).
   static String formatBillNumber(int billId) => 'BB-${1000 + billId}';
 
@@ -178,6 +276,15 @@ class BillRepository {
 
     final createdAt = clock.nowIsoTimestamp();
     final nonce = clock.now().microsecondsSinceEpoch;
+    final activeStaffRepo =
+        staffRepository ?? StaffRepository(db: db, clock: clock);
+
+    await _enforceCheckoutRbac(
+      activeStaffRepo: activeStaffRepo,
+      draft: draft,
+      subtotalPaise: totals.subtotalPaise,
+      discountPaise: totals.discountPaise,
+    );
 
     return db.transaction<SavedBillSummary>(() async {
       CustomerRow? customer;

@@ -10,6 +10,7 @@ import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -207,6 +208,16 @@ class _ManagerOverrideDialogState extends ConsumerState<ManagerOverrideDialog> {
 
       if (!mounted) return;
       if (candidate == null) {
+        try {
+          await ref.read(auditChainServiceProvider).recordPinFailure(
+                actor: widget.request.requestedBy,
+                contextLabel:
+                    'manager_override.${widget.request.action.name}',
+              );
+        } catch (_) {
+          // Best-effort audit logging if test harness omits DB overrides.
+        }
+        if (!mounted) return;
         setState(() {
           _verifying = false;
           _error = 'Incorrect Manager or Owner PIN.';
@@ -219,6 +230,16 @@ class _ManagerOverrideDialogState extends ConsumerState<ManagerOverrideDialog> {
         request: widget.request,
       );
       if (!decision.allowed) {
+        try {
+          await ref.read(auditChainServiceProvider).recordPinFailure(
+                actor: candidate,
+                contextLabel:
+                    'manager_override_denied.${widget.request.action.name}',
+              );
+        } catch (_) {
+          // Best-effort audit logging if test harness omits DB overrides.
+        }
+        if (!mounted) return;
         setState(() {
           _verifying = false;
           _pinController.clear();

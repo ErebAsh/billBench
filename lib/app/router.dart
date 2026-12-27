@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:async';
+
 import 'package:billbench/app/pin_gate_view.dart';
+import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/checkout_screen.dart';
 import 'package:billbench/features/billing/sales_return_screen.dart';
@@ -289,26 +293,52 @@ abstract final class AppRouter {
       Navigator.of(context).pushNamed<T>(AppRoutes.about);
 }
 
-class _GuardedRouteHost extends ConsumerWidget {
+class _GuardedRouteHost extends ConsumerStatefulWidget {
   const _GuardedRouteHost({required this.settings});
 
   final RouteSettings settings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_GuardedRouteHost> createState() => _GuardedRouteHostState();
+}
+
+class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
+  String? _lastLoggedDenialKey;
+
+  @override
+  Widget build(BuildContext context) {
     final isShopConfigured = ref.watch(shopConfiguredProvider);
-    final requestedRoute = settings.name;
+    final requestedRoute = widget.settings.name;
 
     // First-run guard: force Setup until `shop` profile exists.
     if (!isShopConfigured && requestedRoute != AppRoutes.setup) {
       return _buildSetupScreen();
     }
 
-    final resolved = _resolveScreen(requestedRoute, settings.arguments);
-    final rbacDenial = _checkRouteRbac(ref, requestedRoute);
-    if (rbacDenial != null) {
+    final resolved = _resolveScreen(requestedRoute, widget.settings.arguments);
+    final actor = ref.watch(effectiveStaffActorProvider);
+    final denial = _checkRouteRbac(actor, requestedRoute);
+    if (denial != null) {
+      final denialKey =
+          '${actor.id}:$requestedRoute:${denial.action.name}';
+      if (_lastLoggedDenialKey != denialKey) {
+        _lastLoggedDenialKey = denialKey;
+        final routeLabel = requestedRoute ?? '<unknown>';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(
+            _recordRouteAccessDenied(
+              ref: ref,
+              actor: actor,
+              routeName: routeLabel,
+              requiredAction: denial.action,
+              reason: denial.reason,
+            ),
+          );
+        });
+      }
       return _RbacDeniedRouteScreen(
-        reason: rbacDenial,
+        reason: denial.reason,
         onSwitchStaff: () => AppRouter.goToStaffManagement(context),
       );
     }
@@ -322,10 +352,40 @@ class _GuardedRouteHost extends ConsumerWidget {
     return resolved;
   }
 
-  String? _checkRouteRbac(WidgetRef ref, String? routeName) {
-    final actor = ref.watch(effectiveStaffActorProvider);
+  Future<void> _recordRouteAccessDenied({
+    required WidgetRef ref,
+    required StaffActor actor,
+    required String routeName,
+    required StaffAction requiredAction,
+    required String reason,
+  }) async {
+    try {
+      await ref.read(auditChainServiceProvider).appendEvent(
+            eventType: SecurityAuditEventType.pinFailure,
+            severity: AuditSeverity.high,
+            actor: actor,
+            entityType: 'route',
+            summary:
+                'Blocked unauthorized route $routeName for ${actor.name} (${actor.role.displayLabel}).',
+            payload: <String, Object?>{
+              'blocked': true,
+              'route': routeName,
+              'requiredAction': requiredAction.name,
+              'reason': reason,
+            },
+          );
+    } catch (_) {
+      // Safe no-op when router tests intentionally omit SQLite DB wiring.
+    }
+  }
+
+  ({StaffAction action, String reason})? _checkRouteRbac(
+    StaffActor actor,
+    String? routeName,
+  ) {
     final StaffAction? requiredAction = switch (routeName) {
       AppRoutes.khataList || AppRoutes.customerLedger => StaffAction.viewKhata,
+      AppRoutes.gstSettings => StaffAction.editPrices,
       AppRoutes.reports ||
       AppRoutes.gstrSummary ||
       AppRoutes.auditLog ||
@@ -336,7 +396,11 @@ class _GuardedRouteHost extends ConsumerWidget {
     };
     if (requiredAction == null) return null;
     final decision = RbacPolicy.canPerform(actor, requiredAction);
-    return decision.allowed ? null : decision.denialReason;
+    if (decision.allowed) return null;
+    return (
+      action: requiredAction,
+      reason: decision.denialReason ?? 'Access denied for $routeName.',
+    );
   }
 
   String _pinDestinationLabel(String? routeName) => switch (routeName) {

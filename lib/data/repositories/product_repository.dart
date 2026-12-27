@@ -6,9 +6,11 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,7 +171,10 @@ class ProductRepository {
   ///
   /// Throws [DuplicateBarcodeFailure] if [input.barcode] already belongs to a
   /// different product row, and keeps `stock_movements` reconciled on stock changes.
-  Future<ProductRow> upsertProduct(ProductUpsertInput input) async {
+  Future<ProductRow> upsertProduct(
+    ProductUpsertInput input, {
+    StaffActor? actingActor,
+  }) async {
     final cleanName = input.name.trim();
     if (cleanName.isEmpty) {
       throw const ValidationFailure('Product name is required.');
@@ -185,6 +190,42 @@ class ProductRepository {
     }
     if (input.lowStockQty < 0) {
       throw const ValidationFailure('Low-stock threshold cannot be negative.');
+    }
+
+    if (actingActor != null) {
+      final editDecision =
+          RbacPolicy.canPerform(actingActor, StaffAction.editPrices);
+      if (!editDecision.allowed) {
+        await _logBlockedPriceTamper(
+          actingActor: actingActor,
+          productId: input.id,
+          productName: cleanName,
+          attemptedPricePaise: input.pricePaise,
+          attemptedCostPaise: input.costPaise,
+          reason: editDecision.denialReason ?? 'Missing editPrices permission.',
+        );
+        throw AuthFailure(
+          editDecision.denialReason ?? 'Not authorized to edit catalog prices.',
+        );
+      }
+      if (input.costPaise != null || input.clearCostPaise) {
+        final costDecision =
+            RbacPolicy.canPerform(actingActor, StaffAction.viewCost);
+        if (!costDecision.allowed) {
+          await _logBlockedPriceTamper(
+            actingActor: actingActor,
+            productId: input.id,
+            productName: cleanName,
+            attemptedPricePaise: input.pricePaise,
+            attemptedCostPaise: input.costPaise,
+            reason:
+                costDecision.denialReason ?? 'Missing viewCost permission.',
+          );
+          throw AuthFailure(
+            costDecision.denialReason ?? 'Not authorized to edit product cost.',
+          );
+        }
+      }
     }
 
     final cleanLocalName = ShopRepository.normalizeOptionalText(input.localName);
@@ -296,6 +337,7 @@ class ProductRepository {
             newPricePaise: input.pricePaise,
             oldCostPaise: existing.costPaise,
             newCostPaise: nextCostPaise,
+            actor: actingActor,
             source: (input.priceChangeSource ?? PriceChangeSource.catalogEdit)
                 .dbValue,
             reason: input.priceChangeReason,
@@ -334,6 +376,32 @@ class ProductRepository {
       }
       throw StorageFailure('Failed to save product.', cause: error);
     }
+  }
+
+  Future<void> _logBlockedPriceTamper({
+    required StaffActor actingActor,
+    required int? productId,
+    required String productName,
+    required int attemptedPricePaise,
+    required int? attemptedCostPaise,
+    required String reason,
+  }) {
+    return AuditChainService(db: db, clock: clock).appendEvent(
+      eventType: SecurityAuditEventType.priceEdit,
+      severity: AuditSeverity.high,
+      actor: actingActor,
+      entityType: 'product',
+      entityId: productId,
+      summary:
+          'Blocked unauthorized catalog price edit for "$productName" by ${actingActor.name}.',
+      payload: <String, Object?>{
+        'blocked': true,
+        'productName': productName,
+        'attemptedPricePaise': attemptedPricePaise,
+        'attemptedCostPaise': ?attemptedCostPaise,
+        'reason': reason,
+      },
+    );
   }
 
   /// Soft-deactivates product [id] so historical bills remain intact (`REQ-F2`).
