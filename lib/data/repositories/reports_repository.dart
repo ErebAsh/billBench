@@ -11,6 +11,7 @@ import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/accounting/ledger_engine.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
+import 'package:billbench/domain/reports/pnl_calculator.dart';
 import 'package:billbench/domain/reports/staff_metrics.dart';
 import 'package:billbench/domain/tax/gst_calculator.dart';
 import 'package:drift/drift.dart';
@@ -43,6 +44,34 @@ final cashBankBookProvider =
     StreamProvider.autoDispose.family<LedgerBookSummary, ReportDateRange>(
   (Ref ref, ReportDateRange range) =>
       ref.watch(reportsRepositoryProvider).watchCashBankBook(range),
+);
+
+/// Query key pairing date range & grouping granularity for [pnlReportProvider].
+class PnlReportQuery {
+  const PnlReportQuery({
+    required this.range,
+    this.granularity = PnlPeriodGranularity.daily,
+  });
+
+  final PnlDateRange range;
+  final PnlPeriodGranularity granularity;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PnlReportQuery &&
+          range == other.range &&
+          granularity == other.granularity;
+
+  @override
+  int get hashCode => Object.hash(range, granularity);
+}
+
+/// Reactive Daily/Weekly/Monthly P&L + Cashflow report stream (`Phase 132`).
+final pnlReportProvider =
+    StreamProvider.autoDispose.family<PnlSummary, PnlReportQuery>(
+  (Ref ref, PnlReportQuery query) =>
+      ref.watch(reportsRepositoryProvider).watchPnlSummary(query),
 );
 
 /// Built-in calendar filter presets for [ReportsScreen] (`F16`).
@@ -740,6 +769,237 @@ class ReportsRepository {
       vendorEntries: vendorEntries,
       latestClosingCountedCashPaise: latestClosing?.countedCashPaise,
       latestClosingDate: latestClosing?.businessDate,
+    );
+  }
+
+  /// Watches integer-paise P&L & Cashflow reactively over [query] (`Phase 132`).
+  Stream<PnlSummary> watchPnlSummary(PnlReportQuery query) {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: <TableInfo<Table, Object?>>{
+            db.bills,
+            db.billItems,
+            db.products,
+            db.payments,
+            db.khataEntries,
+            db.salesReturns,
+            db.salesReturnItems,
+            db.shopExpenses,
+            db.vendorLedgerEntries,
+            db.stockWriteoffs,
+          },
+        )
+        .watch()
+        .asyncMap((_) => fetchPnlSummary(query));
+  }
+
+  /// Fetches SQLite sales, discounts, returns, line COGS, returned COGS,
+  /// operating expenses, vendor payments, and write-offs strictly in paise (`Phase 132`).
+  Future<PnlSummary> fetchPnlSummary(PnlReportQuery query) async {
+    final start = query.range.startPrefix;
+    final end = query.range.endExclusivePrefix;
+    final tsVars = <Variable<Object>>[
+      Variable.withString(start),
+      Variable.withString(end),
+    ];
+
+    final saleRows = await db
+        .customSelect(
+          'SELECT b.id AS id, b.created_at AS created_at, '
+          'b.subtotal_paise AS subtotal_paise, b.discount_paise AS discount_paise, '
+          'b.misc_charges_paise AS misc_charges_paise, b.round_off_paise AS round_off_paise, '
+          'b.total_paise AS total_paise, '
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'upi'), 0) AS upi_paise, "
+          'COALESCE((SELECT SUM(k.amount_paise) FROM khata_entries k '
+          'WHERE k.bill_id = b.id AND k.amount_paise > 0), 0) AS khata_paise '
+          'FROM bills b '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ?;",
+          variables: tsVars,
+        )
+        .get();
+
+    final sales = saleRows
+        .map(
+          (QueryRow r) => PnlSaleBillInput(
+            billId: r.read<int>('id'),
+            createdAtIso: r.read<String>('created_at'),
+            subtotalPaise: r.read<int>('subtotal_paise'),
+            discountPaise: r.read<int>('discount_paise'),
+            miscChargesPaise: r.read<int>('misc_charges_paise'),
+            roundOffPaise: r.read<int>('round_off_paise'),
+            totalPaise: r.read<int>('total_paise'),
+            cashPaise: r.read<int>('cash_paise'),
+            upiPaise: r.read<int>('upi_paise'),
+            khataPaise: r.read<int>('khata_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final soldLineRows = await db
+        .customSelect(
+          'SELECT b.created_at AS created_at, bi.product_id AS product_id, '
+          "COALESCE(p.unit, 'piece') AS unit, bi.qty AS qty, "
+          'bi.line_total_paise AS line_total_paise, p.cost_paise AS cost_paise '
+          'FROM bill_items bi '
+          'INNER JOIN bills b ON b.id = bi.bill_id '
+          'LEFT JOIN products p ON p.id = bi.product_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ?;",
+          variables: tsVars,
+        )
+        .get();
+
+    final soldLines = soldLineRows
+        .map(
+          (QueryRow r) => PnlSoldLineCostInput(
+            createdAtIso: r.read<String>('created_at'),
+            productId: r.read<int>('product_id'),
+            unit: ProductUnit.fromDbValue(r.read<String>('unit')),
+            qty: r.read<int>('qty'),
+            lineTotalPaise: r.read<int>('line_total_paise'),
+            unitCostPaise: r.readNullable<int>('cost_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final returnRows = await db
+        .customSelect(
+          'SELECT created_at, total_refund_paise, cash_refund_paise, '
+          'upi_refund_paise, khata_credit_paise '
+          'FROM sales_returns '
+          'WHERE created_at >= ? AND created_at < ?;',
+          variables: tsVars,
+        )
+        .get();
+
+    final salesReturns = returnRows
+        .map(
+          (QueryRow r) => PnlSalesReturnInput(
+            createdAtIso: r.read<String>('created_at'),
+            totalRefundPaise: r.read<int>('total_refund_paise'),
+            cashRefundPaise: r.read<int>('cash_refund_paise'),
+            upiRefundPaise: r.read<int>('upi_refund_paise'),
+            khataCreditPaise: r.read<int>('khata_credit_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final returnLineRows = await db
+        .customSelect(
+          'SELECT sr.created_at AS created_at, sri.qty_returned AS qty_returned, '
+          "COALESCE(p.unit, 'piece') AS unit, p.cost_paise AS cost_paise "
+          'FROM sales_return_items sri '
+          'INNER JOIN sales_returns sr ON sr.id = sri.sales_return_id '
+          'LEFT JOIN products p ON p.id = sri.product_id '
+          'WHERE sr.created_at >= ? AND sr.created_at < ?;',
+          variables: tsVars,
+        )
+        .get();
+
+    final returnedLines = returnLineRows
+        .map(
+          (QueryRow r) => PnlReturnedLineCostInput(
+            createdAtIso: r.read<String>('created_at'),
+            unit: ProductUnit.fromDbValue(r.read<String>('unit')),
+            qtyReturned: r.read<int>('qty_returned'),
+            unitCostPaise: r.readNullable<int>('cost_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final repayRows = await db
+        .customSelect(
+          'SELECT paid_at, method, amount_paise '
+          'FROM payments '
+          'WHERE bill_id IS NULL AND paid_at >= ? AND paid_at < ?;',
+          variables: tsVars,
+        )
+        .get();
+
+    final khataRepayments = repayRows
+        .map(
+          (QueryRow r) => PnlKhataRepaymentInput(
+            paidAtIso: r.read<String>('paid_at'),
+            method: r.read<String>('method'),
+            amountPaise: r.read<int>('amount_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final expenseRows = await db
+        .customSelect(
+          'SELECT business_date, category, payment_mode, amount_paise '
+          'FROM shop_expenses '
+          "WHERE status = 'posted' AND business_date >= ? AND business_date < ?;",
+          variables: tsVars,
+        )
+        .get();
+
+    final expenses = expenseRows
+        .map(
+          (QueryRow r) => PnlExpenseInput(
+            businessDate: r.read<String>('business_date'),
+            category: ExpenseCategory.fromDbValue(r.read<String>('category')),
+            paymentMode: ExpensePaymentMode.fromDbValue(
+              r.read<String>('payment_mode'),
+            ),
+            amountPaise: r.read<int>('amount_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final vendorPayRows = await db
+        .customSelect(
+          'SELECT entry_date, payment_method, ABS(signed_amount_paise) AS pay_paise '
+          'FROM vendor_ledger_entries '
+          "WHERE entry_type = 'payment' AND entry_date >= ? AND entry_date < ?;",
+          variables: tsVars,
+        )
+        .get();
+
+    final vendorPayments = vendorPayRows
+        .map(
+          (QueryRow r) => PnlVendorPaymentInput(
+            entryDate: r.read<String>('entry_date'),
+            paymentMethod: VendorPaymentMethod.fromDbValue(
+              r.readNullable<String>('payment_method') ?? 'cash',
+            ),
+            amountPaise: r.read<int>('pay_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final writeoffRows = await db
+        .customSelect(
+          'SELECT created_at, net_loss_paise '
+          'FROM stock_writeoffs '
+          'WHERE created_at >= ? AND created_at < ?;',
+          variables: tsVars,
+        )
+        .get();
+
+    final writeoffs = writeoffRows
+        .map(
+          (QueryRow r) => PnlWriteoffInput(
+            createdAtIso: r.read<String>('created_at'),
+            netLossPaise: r.read<int>('net_loss_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    return PnlCalculator.compute(
+      granularity: query.granularity,
+      sales: sales,
+      soldLines: soldLines,
+      salesReturns: salesReturns,
+      returnedLines: returnedLines,
+      khataRepayments: khataRepayments,
+      expenses: expenses,
+      vendorPayments: vendorPayments,
+      writeoffs: writeoffs,
     );
   }
 }

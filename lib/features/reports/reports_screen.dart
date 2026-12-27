@@ -483,6 +483,19 @@ class _ReportsBody extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppTokens.spaceXs),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            key: const ValueKey<String>('reports_pnl_btn'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AppTokens.minTouchTarget),
+            ),
+            onPressed: () => AppRouter.goToPnl(context),
+            icon: const Icon(Icons.assessment_outlined, size: 18),
+            label: const Text('Profit & Loss + Cashflow'),
+          ),
+        ),
         const SizedBox(height: AppTokens.cardGap),
         _SectionCard(
           title: l10n.reportsBillsInPeriod,

@@ -1,0 +1,681 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/pin_session_provider.dart';
+import 'package:billbench/app/tokens.dart';
+import 'package:billbench/core/money/paise_formatter.dart';
+import 'package:billbench/core/time/clock.dart';
+import 'package:billbench/data/repositories/reports_repository.dart';
+import 'package:billbench/domain/reports/pnl_calculator.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// PIN & RBAC protected Daily, Weekly & Monthly P&L + Cashflow screen (`Phase 132`).
+class PnlScreen extends ConsumerStatefulWidget {
+  const PnlScreen({super.key});
+
+  @override
+  ConsumerState<PnlScreen> createState() => _PnlScreenState();
+}
+
+class _PnlScreenState extends ConsumerState<PnlScreen> {
+  PnlDatePreset _preset = PnlDatePreset.last7Days;
+  PnlDateRange? _customRange;
+  PnlPeriodGranularity _granularity = PnlPeriodGranularity.daily;
+
+  PnlDateRange _activeRange() {
+    final now = ref.read(appClockProvider).now();
+    if (_preset == PnlDatePreset.custom && _customRange != null) {
+      return _customRange!;
+    }
+    return PnlDateRange.forPreset(_preset, now);
+  }
+
+  Future<void> _pickCustomRange() async {
+    final now = ref.read(appClockProvider).now();
+    final current = _activeRange();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year, now.month, now.day),
+      initialDateRange: DateTimeRange(
+        start: current.startDate,
+        end: current.endDateInclusive,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _preset = PnlDatePreset.custom;
+      _customRange = PnlDateRange(
+        startDate: picked.start,
+        endDateInclusive: picked.end,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final range = _activeRange();
+    final summaryAsync = ref.watch(
+      pnlReportProvider(
+        PnlReportQuery(range: range, granularity: _granularity),
+      ),
+    );
+
+    return AppShell(
+      title: 'Profit & Loss + Cashflow',
+      useScreenPadding: false,
+      body: Column(
+        children: <Widget>[
+          _PnlFilterHeader(
+            preset: _preset,
+            range: range,
+            granularity: _granularity,
+            onSelectPreset: (PnlDatePreset next) {
+              if (next == PnlDatePreset.custom) {
+                _pickCustomRange();
+                return;
+              }
+              setState(() => _preset = next);
+            },
+            onSelectGranularity: (PnlPeriodGranularity next) {
+              setState(() => _granularity = next);
+            },
+          ),
+          Expanded(
+            child: summaryAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (Object err, StackTrace _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.screenMargin),
+                  child: Text(
+                    'Unable to calculate P&L: $err',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.danger),
+                  ),
+                ),
+              ),
+              data: (PnlSummary summary) {
+                final stmt = summary.statement;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppTokens.screenMargin),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _HeadlineProfitCard(statement: stmt),
+                      if (stmt.uncostedRevenuePaise > 0) ...<Widget>[
+                        const SizedBox(height: AppTokens.spaceSm),
+                        _UncostedWarningBanner(
+                          uncostedRevenuePaise: stmt.uncostedRevenuePaise,
+                        ),
+                      ],
+                      const SizedBox(height: AppTokens.spaceMd),
+                      _IncomeStatementCard(statement: stmt),
+                      const SizedBox(height: AppTokens.spaceMd),
+                      _CashflowCard(cashflow: stmt.cashflow),
+                      if (stmt.expensesByCategory.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: AppTokens.spaceMd),
+                        _ExpenseCategoryBreakdownCard(statement: stmt),
+                      ],
+                      const SizedBox(height: AppTokens.spaceMd),
+                      Text(
+                        '${summary.granularity.label} Breakdown (${summary.periods.length})',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: AppTokens.spaceSm),
+                      if (summary.periods.isEmpty)
+                        Card(
+                          key: const ValueKey<String>('pnl_empty_card'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppTokens.spaceLg),
+                            child: Text(
+                              'No sales, expenses, or cashflow activity recorded in this window.',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(color: AppColors.textSecondary),
+                            ),
+                          ),
+                        )
+                      else
+                        for (final bucket in summary.periods)
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppTokens.spaceSm),
+                            child: _PeriodPnlCard(bucket: bucket),
+                          ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PnlFilterHeader extends StatelessWidget {
+  const _PnlFilterHeader({
+    required this.preset,
+    required this.range,
+    required this.granularity,
+    required this.onSelectPreset,
+    required this.onSelectGranularity,
+  });
+
+  final PnlDatePreset preset;
+  final PnlDateRange range;
+  final PnlPeriodGranularity granularity;
+  final ValueChanged<PnlDatePreset> onSelectPreset;
+  final ValueChanged<PnlPeriodGranularity> onSelectGranularity;
+
+  @override
+  Widget build(BuildContext context) {
+    final caption = range.startDate == range.endDateInclusive
+        ? AppDates.formatDisplayDate(range.startDate)
+        : '${AppDates.formatDisplayDate(range.startDate)} – '
+            '${AppDates.formatDisplayDate(range.endDateInclusive)}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.screenMargin,
+        AppTokens.spaceSm,
+        AppTokens.screenMargin,
+        AppTokens.spaceSm,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(color: AppColors.borderSubtle),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            runSpacing: AppTokens.spaceXs,
+            children: PnlDatePreset.values.map((p) {
+              return ChoiceChip(
+                key: ValueKey<String>('pnl_preset_${p.name}'),
+                label: Text(p.label),
+                selected: preset == p,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => onSelectPreset(p),
+              );
+            }).toList(growable: false),
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Wrap(
+            spacing: AppTokens.spaceXs,
+            runSpacing: AppTokens.spaceXs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              for (final g in PnlPeriodGranularity.values)
+                ChoiceChip(
+                  key: ValueKey<String>('pnl_granularity_${g.name}'),
+                  label: Text(g.label),
+                  selected: granularity == g,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) => onSelectGranularity(g),
+                ),
+              Text(
+                caption,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeadlineProfitCard extends StatelessWidget {
+  const _HeadlineProfitCard({required this.statement});
+
+  final PnlStatement statement;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final profitable = statement.netProfitPaise >= 0;
+    final profitColor = profitable ? AppColors.primary : AppColors.danger;
+
+    return Card(
+      key: const ValueKey<String>('pnl_headline_card'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
+        child: Wrap(
+          spacing: AppTokens.spaceMd,
+          runSpacing: AppTokens.spaceSm,
+          children: <Widget>[
+            _MetricBox(
+              key: const ValueKey<String>('pnl_kpi_net_profit'),
+              label: 'Net Profit / (Loss)',
+              value: _formatSigned(statement.netProfitPaise),
+              subtitle: 'Net Margin ${statement.formatNetMarginPercent()}',
+              valueColor: profitColor,
+            ),
+            _MetricBox(
+              key: const ValueKey<String>('pnl_kpi_gross_margin'),
+              label: 'Gross Profit',
+              value: _formatSigned(statement.grossProfitPaise),
+              subtitle: 'Gross Margin ${statement.formatGrossMarginPercent()}',
+              valueColor: statement.grossProfitPaise >= 0
+                  ? AppColors.primary
+                  : AppColors.danger,
+            ),
+            _MetricBox(
+              key: const ValueKey<String>('pnl_kpi_net_cashflow'),
+              label: 'Net Cashflow',
+              value: _formatSigned(statement.cashflow.netCashflowPaise),
+              subtitle:
+                  'Cash ${_formatSigned(statement.cashflow.netCashDrawerFlowPaise)} • '
+                  'Bank ${_formatSigned(statement.cashflow.netBankUpiFlowPaise)}',
+              valueColor: statement.cashflow.netCashflowPaise >= 0
+                  ? AppColors.primary
+                  : AppColors.warning,
+            ),
+            Text(
+              '${statement.billCount} Final Bills • '
+              'Net Revenue ${PaiseFormatter.format(statement.netRevenuePaise)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricBox extends StatelessWidget {
+  const _MetricBox({
+    required this.label,
+    required this.value,
+    required this.subtitle,
+    this.valueColor,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final String subtitle;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 136),
+      padding: const EdgeInsets.all(AppTokens.spaceSm),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? AppColors.textPrimary,
+            ),
+          ),
+          Text(
+            subtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UncostedWarningBanner extends StatelessWidget {
+  const _UncostedWarningBanner({required this.uncostedRevenuePaise});
+
+  final int uncostedRevenuePaise;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('pnl_uncosted_banner'),
+      padding: const EdgeInsets.all(AppTokens.spaceSm),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        border: Border.all(color: AppColors.warningBorder),
+      ),
+      child: Text(
+        '${PaiseFormatter.format(uncostedRevenuePaise)} in sales come from items without purchase cost; set Cost Price in Products for exact COGS.',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.warning,
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+    );
+  }
+}
+
+class _IncomeStatementCard extends StatelessWidget {
+  const _IncomeStatementCard({required this.statement});
+
+  final PnlStatement statement;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = statement;
+    return Card(
+      key: const ValueKey<String>('pnl_income_statement_card'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Income Statement (P&L)',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            _LineItem(
+              label: 'Gross Sales Subtotal',
+              value: PaiseFormatter.format(s.grossSubtotalPaise),
+            ),
+            if (s.miscChargesPaise > 0)
+              _LineItem(
+                label: 'Carry-Bag / Misc Charges',
+                value: '+${PaiseFormatter.format(s.miscChargesPaise)}',
+              ),
+            if (s.roundOffPaise != 0)
+              _LineItem(
+                label: 'Bill Round-Off',
+                value: _formatSigned(s.roundOffPaise),
+              ),
+            _LineItem(
+              label: 'Discounts Granted',
+              value: '-${PaiseFormatter.format(s.discountsPaise)}',
+              valueColor: AppColors.warning,
+            ),
+            _LineItem(
+              label: 'Sales Returns (Credit Notes)',
+              value: '-${PaiseFormatter.format(s.salesReturnsPaise)}',
+              valueColor: AppColors.danger,
+            ),
+            const Divider(height: AppTokens.spaceMd),
+            _LineItem(
+              label: 'Net Revenue',
+              value: _formatSigned(s.netRevenuePaise),
+              bold: true,
+            ),
+            _LineItem(
+              label: 'Cost of Goods Sold (Net of Returns)',
+              value: '-${PaiseFormatter.format(s.netCogsPaise)}',
+            ),
+            _LineItem(
+              label: 'Gross Margin (${s.formatGrossMarginPercent()})',
+              value: _formatSigned(s.grossProfitPaise),
+              bold: true,
+              valueColor:
+                  s.grossProfitPaise >= 0 ? AppColors.primary : AppColors.danger,
+            ),
+            const Divider(height: AppTokens.spaceMd),
+            _LineItem(
+              label: 'Operating Expenses',
+              value: '-${PaiseFormatter.format(s.operatingExpensesPaise)}',
+              valueColor: AppColors.danger,
+            ),
+            if (s.writeoffLossPaise > 0)
+              _LineItem(
+                label: 'Stock Write-Off / Wastage',
+                value: '-${PaiseFormatter.format(s.writeoffLossPaise)}',
+                valueColor: AppColors.danger,
+              ),
+            const Divider(height: AppTokens.spaceMd),
+            _LineItem(
+              label: 'Net Profit (${s.formatNetMarginPercent()})',
+              value: _formatSigned(s.netProfitPaise),
+              bold: true,
+              valueColor:
+                  s.netProfitPaise >= 0 ? AppColors.primary : AppColors.danger,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CashflowCard extends StatelessWidget {
+  const _CashflowCard({required this.cashflow});
+
+  final PnlCashflowSummary cashflow;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = cashflow;
+    return Card(
+      key: const ValueKey<String>('pnl_cashflow_card'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Cashflow Summary',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            _LineItem(
+              label: 'Cash & UPI Sales Inflows',
+              value:
+                  '+${PaiseFormatter.format(c.cashSalesInflowPaise + c.upiSalesInflowPaise)}',
+              valueColor: AppColors.primary,
+            ),
+            _LineItem(
+              label: 'Khata Repayments Collected',
+              value:
+                  '+${PaiseFormatter.format(c.khataRepaymentsCashPaise + c.khataRepaymentsUpiPaise)}',
+              valueColor: AppColors.primary,
+            ),
+            _LineItem(
+              label: 'Cash & UPI Return Refunds',
+              value:
+                  '-${PaiseFormatter.format(c.cashRefundsOutflowPaise + c.upiRefundsOutflowPaise)}',
+              valueColor: AppColors.danger,
+            ),
+            _LineItem(
+              label: 'Operating Expense Outflows',
+              value:
+                  '-${PaiseFormatter.format(c.cashExpensesOutflowPaise + c.bankExpensesOutflowPaise)}',
+              valueColor: AppColors.danger,
+            ),
+            _LineItem(
+              label: 'Supplier Payments Outflows',
+              value:
+                  '-${PaiseFormatter.format(c.vendorCashPaymentsPaise + c.vendorBankUpiPaymentsPaise)}',
+              valueColor: AppColors.danger,
+            ),
+            const Divider(height: AppTokens.spaceMd),
+            _LineItem(
+              label: 'Net Operating Cashflow',
+              value: _formatSigned(c.netCashflowPaise),
+              bold: true,
+              valueColor:
+                  c.netCashflowPaise >= 0 ? AppColors.primary : AppColors.warning,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExpenseCategoryBreakdownCard extends StatelessWidget {
+  const _ExpenseCategoryBreakdownCard({required this.statement});
+
+  final PnlStatement statement;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Expenses by Category',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: AppTokens.spaceXs),
+            Wrap(
+              spacing: AppTokens.spaceXs,
+              runSpacing: AppTokens.spaceXs,
+              children: statement.expensesByCategory.entries.map((entry) {
+                return Chip(
+                  label: Text(
+                    '${entry.key.displayLabel}: ${PaiseFormatter.format(entry.value)}',
+                  ),
+                  backgroundColor: AppColors.surfaceMuted,
+                  side: const BorderSide(color: AppColors.borderSubtle),
+                );
+              }).toList(growable: false),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PeriodPnlCard extends StatelessWidget {
+  const _PeriodPnlCard({required this.bucket});
+
+  final PnlPeriodBucket bucket;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = bucket.statement;
+    final theme = Theme.of(context);
+    final profitColor =
+        s.netProfitPaise >= 0 ? AppColors.primary : AppColors.danger;
+
+    return Card(
+      key: ValueKey<String>('pnl_period_card_${bucket.periodKey}'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Wrap(
+              spacing: AppTokens.spaceSm,
+              runSpacing: 2,
+              alignment: WrapAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  bucket.label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'Net ${_formatSigned(s.netProfitPaise)}',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: profitColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Rev ${PaiseFormatter.format(s.netRevenuePaise)} • '
+              'COGS ${PaiseFormatter.format(s.netCogsPaise)} • '
+              'Exp ${PaiseFormatter.format(s.totalExpensesAndLossesPaise)} • '
+              'Cashflow ${_formatSigned(s.cashflow.netCashflowPaise)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LineItem extends StatelessWidget {
+  const _LineItem({
+    required this.label,
+    required this.value,
+    this.bold = false,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final bool bold;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          Text(
+            value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              color: valueColor ?? AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatSigned(int paise) {
+  if (paise < 0) return '-${PaiseFormatter.format(-paise)}';
+  return PaiseFormatter.format(paise);
+}
