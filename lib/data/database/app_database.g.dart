@@ -9296,6 +9296,1297 @@ class CustomerPriceListsCompanion
   }
 }
 
+class $PromoSchemesTable extends PromoSchemes
+    with TableInfo<$PromoSchemesTable, PromoSchemeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PromoSchemesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schemeTypeMeta = const VerificationMeta(
+    'schemeType',
+  );
+  @override
+  late final GeneratedColumn<String> schemeType = GeneratedColumn<String>(
+    'scheme_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _discountBpsMeta = const VerificationMeta(
+    'discountBps',
+  );
+  @override
+  late final GeneratedColumn<int> discountBps = GeneratedColumn<int>(
+    'discount_bps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _flatDiscountPaiseMeta = const VerificationMeta(
+    'flatDiscountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> flatDiscountPaise = GeneratedColumn<int>(
+    'flat_discount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _bundlePricePaiseMeta = const VerificationMeta(
+    'bundlePricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> bundlePricePaise = GeneratedColumn<int>(
+    'bundle_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _minBillPaiseMeta = const VerificationMeta(
+    'minBillPaise',
+  );
+  @override
+  late final GeneratedColumn<int> minBillPaise = GeneratedColumn<int>(
+    'min_bill_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _isStackableMeta = const VerificationMeta(
+    'isStackable',
+  );
+  @override
+  late final GeneratedColumn<bool> isStackable = GeneratedColumn<bool>(
+    'is_stackable',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_stackable" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _maxApplicationsPerBillMeta =
+      const VerificationMeta('maxApplicationsPerBill');
+  @override
+  late final GeneratedColumn<int> maxApplicationsPerBill = GeneratedColumn<int>(
+    'max_applications_per_bill',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  @override
+  late final GeneratedColumn<String> validFrom = GeneratedColumn<String>(
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validToMeta = const VerificationMeta(
+    'validTo',
+  );
+  @override
+  late final GeneratedColumn<String> validTo = GeneratedColumn<String>(
+    'valid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    name,
+    schemeType,
+    discountBps,
+    flatDiscountPaise,
+    bundlePricePaise,
+    minBillPaise,
+    priority,
+    isStackable,
+    maxApplicationsPerBill,
+    validFrom,
+    validTo,
+    active,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'promo_schemes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PromoSchemeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('scheme_type')) {
+      context.handle(
+        _schemeTypeMeta,
+        schemeType.isAcceptableOrUnknown(data['scheme_type']!, _schemeTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_schemeTypeMeta);
+    }
+    if (data.containsKey('discount_bps')) {
+      context.handle(
+        _discountBpsMeta,
+        discountBps.isAcceptableOrUnknown(
+          data['discount_bps']!,
+          _discountBpsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('flat_discount_paise')) {
+      context.handle(
+        _flatDiscountPaiseMeta,
+        flatDiscountPaise.isAcceptableOrUnknown(
+          data['flat_discount_paise']!,
+          _flatDiscountPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('bundle_price_paise')) {
+      context.handle(
+        _bundlePricePaiseMeta,
+        bundlePricePaise.isAcceptableOrUnknown(
+          data['bundle_price_paise']!,
+          _bundlePricePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_bill_paise')) {
+      context.handle(
+        _minBillPaiseMeta,
+        minBillPaise.isAcceptableOrUnknown(
+          data['min_bill_paise']!,
+          _minBillPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('is_stackable')) {
+      context.handle(
+        _isStackableMeta,
+        isStackable.isAcceptableOrUnknown(
+          data['is_stackable']!,
+          _isStackableMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_applications_per_bill')) {
+      context.handle(
+        _maxApplicationsPerBillMeta,
+        maxApplicationsPerBill.isAcceptableOrUnknown(
+          data['max_applications_per_bill']!,
+          _maxApplicationsPerBillMeta,
+        ),
+      );
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    }
+    if (data.containsKey('valid_to')) {
+      context.handle(
+        _validToMeta,
+        validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PromoSchemeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PromoSchemeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      schemeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheme_type'],
+      )!,
+      discountBps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_bps'],
+      )!,
+      flatDiscountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}flat_discount_paise'],
+      )!,
+      bundlePricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bundle_price_paise'],
+      )!,
+      minBillPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_bill_paise'],
+      )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      isStackable: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_stackable'],
+      )!,
+      maxApplicationsPerBill: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_applications_per_bill'],
+      ),
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valid_from'],
+      ),
+      validTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valid_to'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PromoSchemesTable createAlias(String alias) {
+    return $PromoSchemesTable(attachedDatabase, alias);
+  }
+}
+
+class PromoSchemeRow extends DataClass implements Insertable<PromoSchemeRow> {
+  final int id;
+  final String code;
+  final String name;
+  final String schemeType;
+
+  /// Discount percentage in integer basis points (`0..10000`; `1000` = `10.00%`).
+  final int discountBps;
+
+  /// Flat bill/festival discount in whole paise.
+  final int flatDiscountPaise;
+
+  /// Fixed total bundle price in whole paise for `combo` packs.
+  final int bundlePricePaise;
+
+  /// Minimum bill/eligible subtotal in whole paise for bill-level schemes.
+  final int minBillPaise;
+  final int priority;
+  final bool isStackable;
+  final int? maxApplicationsPerBill;
+  final String? validFrom;
+  final String? validTo;
+  final bool active;
+  final String createdAt;
+  final String updatedAt;
+  const PromoSchemeRow({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.schemeType,
+    required this.discountBps,
+    required this.flatDiscountPaise,
+    required this.bundlePricePaise,
+    required this.minBillPaise,
+    required this.priority,
+    required this.isStackable,
+    this.maxApplicationsPerBill,
+    this.validFrom,
+    this.validTo,
+    required this.active,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['scheme_type'] = Variable<String>(schemeType);
+    map['discount_bps'] = Variable<int>(discountBps);
+    map['flat_discount_paise'] = Variable<int>(flatDiscountPaise);
+    map['bundle_price_paise'] = Variable<int>(bundlePricePaise);
+    map['min_bill_paise'] = Variable<int>(minBillPaise);
+    map['priority'] = Variable<int>(priority);
+    map['is_stackable'] = Variable<bool>(isStackable);
+    if (!nullToAbsent || maxApplicationsPerBill != null) {
+      map['max_applications_per_bill'] = Variable<int>(maxApplicationsPerBill);
+    }
+    if (!nullToAbsent || validFrom != null) {
+      map['valid_from'] = Variable<String>(validFrom);
+    }
+    if (!nullToAbsent || validTo != null) {
+      map['valid_to'] = Variable<String>(validTo);
+    }
+    map['active'] = Variable<bool>(active);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  PromoSchemesCompanion toCompanion(bool nullToAbsent) {
+    return PromoSchemesCompanion(
+      id: Value(id),
+      code: Value(code),
+      name: Value(name),
+      schemeType: Value(schemeType),
+      discountBps: Value(discountBps),
+      flatDiscountPaise: Value(flatDiscountPaise),
+      bundlePricePaise: Value(bundlePricePaise),
+      minBillPaise: Value(minBillPaise),
+      priority: Value(priority),
+      isStackable: Value(isStackable),
+      maxApplicationsPerBill: maxApplicationsPerBill == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxApplicationsPerBill),
+      validFrom: validFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validFrom),
+      validTo: validTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validTo),
+      active: Value(active),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PromoSchemeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PromoSchemeRow(
+      id: serializer.fromJson<int>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      schemeType: serializer.fromJson<String>(json['schemeType']),
+      discountBps: serializer.fromJson<int>(json['discountBps']),
+      flatDiscountPaise: serializer.fromJson<int>(json['flatDiscountPaise']),
+      bundlePricePaise: serializer.fromJson<int>(json['bundlePricePaise']),
+      minBillPaise: serializer.fromJson<int>(json['minBillPaise']),
+      priority: serializer.fromJson<int>(json['priority']),
+      isStackable: serializer.fromJson<bool>(json['isStackable']),
+      maxApplicationsPerBill: serializer.fromJson<int?>(
+        json['maxApplicationsPerBill'],
+      ),
+      validFrom: serializer.fromJson<String?>(json['validFrom']),
+      validTo: serializer.fromJson<String?>(json['validTo']),
+      active: serializer.fromJson<bool>(json['active']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'schemeType': serializer.toJson<String>(schemeType),
+      'discountBps': serializer.toJson<int>(discountBps),
+      'flatDiscountPaise': serializer.toJson<int>(flatDiscountPaise),
+      'bundlePricePaise': serializer.toJson<int>(bundlePricePaise),
+      'minBillPaise': serializer.toJson<int>(minBillPaise),
+      'priority': serializer.toJson<int>(priority),
+      'isStackable': serializer.toJson<bool>(isStackable),
+      'maxApplicationsPerBill': serializer.toJson<int?>(maxApplicationsPerBill),
+      'validFrom': serializer.toJson<String?>(validFrom),
+      'validTo': serializer.toJson<String?>(validTo),
+      'active': serializer.toJson<bool>(active),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  PromoSchemeRow copyWith({
+    int? id,
+    String? code,
+    String? name,
+    String? schemeType,
+    int? discountBps,
+    int? flatDiscountPaise,
+    int? bundlePricePaise,
+    int? minBillPaise,
+    int? priority,
+    bool? isStackable,
+    Value<int?> maxApplicationsPerBill = const Value.absent(),
+    Value<String?> validFrom = const Value.absent(),
+    Value<String?> validTo = const Value.absent(),
+    bool? active,
+    String? createdAt,
+    String? updatedAt,
+  }) => PromoSchemeRow(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    name: name ?? this.name,
+    schemeType: schemeType ?? this.schemeType,
+    discountBps: discountBps ?? this.discountBps,
+    flatDiscountPaise: flatDiscountPaise ?? this.flatDiscountPaise,
+    bundlePricePaise: bundlePricePaise ?? this.bundlePricePaise,
+    minBillPaise: minBillPaise ?? this.minBillPaise,
+    priority: priority ?? this.priority,
+    isStackable: isStackable ?? this.isStackable,
+    maxApplicationsPerBill: maxApplicationsPerBill.present
+        ? maxApplicationsPerBill.value
+        : this.maxApplicationsPerBill,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    validTo: validTo.present ? validTo.value : this.validTo,
+    active: active ?? this.active,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PromoSchemeRow copyWithCompanion(PromoSchemesCompanion data) {
+    return PromoSchemeRow(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      schemeType: data.schemeType.present
+          ? data.schemeType.value
+          : this.schemeType,
+      discountBps: data.discountBps.present
+          ? data.discountBps.value
+          : this.discountBps,
+      flatDiscountPaise: data.flatDiscountPaise.present
+          ? data.flatDiscountPaise.value
+          : this.flatDiscountPaise,
+      bundlePricePaise: data.bundlePricePaise.present
+          ? data.bundlePricePaise.value
+          : this.bundlePricePaise,
+      minBillPaise: data.minBillPaise.present
+          ? data.minBillPaise.value
+          : this.minBillPaise,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      isStackable: data.isStackable.present
+          ? data.isStackable.value
+          : this.isStackable,
+      maxApplicationsPerBill: data.maxApplicationsPerBill.present
+          ? data.maxApplicationsPerBill.value
+          : this.maxApplicationsPerBill,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      validTo: data.validTo.present ? data.validTo.value : this.validTo,
+      active: data.active.present ? data.active.value : this.active,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoSchemeRow(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('schemeType: $schemeType, ')
+          ..write('discountBps: $discountBps, ')
+          ..write('flatDiscountPaise: $flatDiscountPaise, ')
+          ..write('bundlePricePaise: $bundlePricePaise, ')
+          ..write('minBillPaise: $minBillPaise, ')
+          ..write('priority: $priority, ')
+          ..write('isStackable: $isStackable, ')
+          ..write('maxApplicationsPerBill: $maxApplicationsPerBill, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    code,
+    name,
+    schemeType,
+    discountBps,
+    flatDiscountPaise,
+    bundlePricePaise,
+    minBillPaise,
+    priority,
+    isStackable,
+    maxApplicationsPerBill,
+    validFrom,
+    validTo,
+    active,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PromoSchemeRow &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.name == this.name &&
+          other.schemeType == this.schemeType &&
+          other.discountBps == this.discountBps &&
+          other.flatDiscountPaise == this.flatDiscountPaise &&
+          other.bundlePricePaise == this.bundlePricePaise &&
+          other.minBillPaise == this.minBillPaise &&
+          other.priority == this.priority &&
+          other.isStackable == this.isStackable &&
+          other.maxApplicationsPerBill == this.maxApplicationsPerBill &&
+          other.validFrom == this.validFrom &&
+          other.validTo == this.validTo &&
+          other.active == this.active &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PromoSchemesCompanion extends UpdateCompanion<PromoSchemeRow> {
+  final Value<int> id;
+  final Value<String> code;
+  final Value<String> name;
+  final Value<String> schemeType;
+  final Value<int> discountBps;
+  final Value<int> flatDiscountPaise;
+  final Value<int> bundlePricePaise;
+  final Value<int> minBillPaise;
+  final Value<int> priority;
+  final Value<bool> isStackable;
+  final Value<int?> maxApplicationsPerBill;
+  final Value<String?> validFrom;
+  final Value<String?> validTo;
+  final Value<bool> active;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const PromoSchemesCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.schemeType = const Value.absent(),
+    this.discountBps = const Value.absent(),
+    this.flatDiscountPaise = const Value.absent(),
+    this.bundlePricePaise = const Value.absent(),
+    this.minBillPaise = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.isStackable = const Value.absent(),
+    this.maxApplicationsPerBill = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.active = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PromoSchemesCompanion.insert({
+    this.id = const Value.absent(),
+    required String code,
+    required String name,
+    required String schemeType,
+    this.discountBps = const Value.absent(),
+    this.flatDiscountPaise = const Value.absent(),
+    this.bundlePricePaise = const Value.absent(),
+    this.minBillPaise = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.isStackable = const Value.absent(),
+    this.maxApplicationsPerBill = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.active = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : code = Value(code),
+       name = Value(name),
+       schemeType = Value(schemeType),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PromoSchemeRow> custom({
+    Expression<int>? id,
+    Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? schemeType,
+    Expression<int>? discountBps,
+    Expression<int>? flatDiscountPaise,
+    Expression<int>? bundlePricePaise,
+    Expression<int>? minBillPaise,
+    Expression<int>? priority,
+    Expression<bool>? isStackable,
+    Expression<int>? maxApplicationsPerBill,
+    Expression<String>? validFrom,
+    Expression<String>? validTo,
+    Expression<bool>? active,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (schemeType != null) 'scheme_type': schemeType,
+      if (discountBps != null) 'discount_bps': discountBps,
+      if (flatDiscountPaise != null) 'flat_discount_paise': flatDiscountPaise,
+      if (bundlePricePaise != null) 'bundle_price_paise': bundlePricePaise,
+      if (minBillPaise != null) 'min_bill_paise': minBillPaise,
+      if (priority != null) 'priority': priority,
+      if (isStackable != null) 'is_stackable': isStackable,
+      if (maxApplicationsPerBill != null)
+        'max_applications_per_bill': maxApplicationsPerBill,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (validTo != null) 'valid_to': validTo,
+      if (active != null) 'active': active,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PromoSchemesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? code,
+    Value<String>? name,
+    Value<String>? schemeType,
+    Value<int>? discountBps,
+    Value<int>? flatDiscountPaise,
+    Value<int>? bundlePricePaise,
+    Value<int>? minBillPaise,
+    Value<int>? priority,
+    Value<bool>? isStackable,
+    Value<int?>? maxApplicationsPerBill,
+    Value<String?>? validFrom,
+    Value<String?>? validTo,
+    Value<bool>? active,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return PromoSchemesCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      name: name ?? this.name,
+      schemeType: schemeType ?? this.schemeType,
+      discountBps: discountBps ?? this.discountBps,
+      flatDiscountPaise: flatDiscountPaise ?? this.flatDiscountPaise,
+      bundlePricePaise: bundlePricePaise ?? this.bundlePricePaise,
+      minBillPaise: minBillPaise ?? this.minBillPaise,
+      priority: priority ?? this.priority,
+      isStackable: isStackable ?? this.isStackable,
+      maxApplicationsPerBill:
+          maxApplicationsPerBill ?? this.maxApplicationsPerBill,
+      validFrom: validFrom ?? this.validFrom,
+      validTo: validTo ?? this.validTo,
+      active: active ?? this.active,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (schemeType.present) {
+      map['scheme_type'] = Variable<String>(schemeType.value);
+    }
+    if (discountBps.present) {
+      map['discount_bps'] = Variable<int>(discountBps.value);
+    }
+    if (flatDiscountPaise.present) {
+      map['flat_discount_paise'] = Variable<int>(flatDiscountPaise.value);
+    }
+    if (bundlePricePaise.present) {
+      map['bundle_price_paise'] = Variable<int>(bundlePricePaise.value);
+    }
+    if (minBillPaise.present) {
+      map['min_bill_paise'] = Variable<int>(minBillPaise.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (isStackable.present) {
+      map['is_stackable'] = Variable<bool>(isStackable.value);
+    }
+    if (maxApplicationsPerBill.present) {
+      map['max_applications_per_bill'] = Variable<int>(
+        maxApplicationsPerBill.value,
+      );
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<String>(validFrom.value);
+    }
+    if (validTo.present) {
+      map['valid_to'] = Variable<String>(validTo.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoSchemesCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('schemeType: $schemeType, ')
+          ..write('discountBps: $discountBps, ')
+          ..write('flatDiscountPaise: $flatDiscountPaise, ')
+          ..write('bundlePricePaise: $bundlePricePaise, ')
+          ..write('minBillPaise: $minBillPaise, ')
+          ..write('priority: $priority, ')
+          ..write('isStackable: $isStackable, ')
+          ..write('maxApplicationsPerBill: $maxApplicationsPerBill, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('active: $active, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PromoSchemeComponentsTable extends PromoSchemeComponents
+    with TableInfo<$PromoSchemeComponentsTable, PromoSchemeComponentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PromoSchemeComponentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _schemeIdMeta = const VerificationMeta(
+    'schemeId',
+  );
+  @override
+  late final GeneratedColumn<int> schemeId = GeneratedColumn<int>(
+    'scheme_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES promo_schemes (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _requiredQtyMeta = const VerificationMeta(
+    'requiredQty',
+  );
+  @override
+  late final GeneratedColumn<int> requiredQty = GeneratedColumn<int>(
+    'required_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    schemeId,
+    productId,
+    role,
+    requiredQty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'promo_scheme_components';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PromoSchemeComponentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scheme_id')) {
+      context.handle(
+        _schemeIdMeta,
+        schemeId.isAcceptableOrUnknown(data['scheme_id']!, _schemeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_schemeIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('required_qty')) {
+      context.handle(
+        _requiredQtyMeta,
+        requiredQty.isAcceptableOrUnknown(
+          data['required_qty']!,
+          _requiredQtyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requiredQtyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PromoSchemeComponentRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PromoSchemeComponentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      schemeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scheme_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      requiredQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}required_qty'],
+      )!,
+    );
+  }
+
+  @override
+  $PromoSchemeComponentsTable createAlias(String alias) {
+    return $PromoSchemeComponentsTable(attachedDatabase, alias);
+  }
+}
+
+class PromoSchemeComponentRow extends DataClass
+    implements Insertable<PromoSchemeComponentRow> {
+  final int id;
+  final int schemeId;
+  final int productId;
+  final String role;
+  final int requiredQty;
+  const PromoSchemeComponentRow({
+    required this.id,
+    required this.schemeId,
+    required this.productId,
+    required this.role,
+    required this.requiredQty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['scheme_id'] = Variable<int>(schemeId);
+    map['product_id'] = Variable<int>(productId);
+    map['role'] = Variable<String>(role);
+    map['required_qty'] = Variable<int>(requiredQty);
+    return map;
+  }
+
+  PromoSchemeComponentsCompanion toCompanion(bool nullToAbsent) {
+    return PromoSchemeComponentsCompanion(
+      id: Value(id),
+      schemeId: Value(schemeId),
+      productId: Value(productId),
+      role: Value(role),
+      requiredQty: Value(requiredQty),
+    );
+  }
+
+  factory PromoSchemeComponentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PromoSchemeComponentRow(
+      id: serializer.fromJson<int>(json['id']),
+      schemeId: serializer.fromJson<int>(json['schemeId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      role: serializer.fromJson<String>(json['role']),
+      requiredQty: serializer.fromJson<int>(json['requiredQty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'schemeId': serializer.toJson<int>(schemeId),
+      'productId': serializer.toJson<int>(productId),
+      'role': serializer.toJson<String>(role),
+      'requiredQty': serializer.toJson<int>(requiredQty),
+    };
+  }
+
+  PromoSchemeComponentRow copyWith({
+    int? id,
+    int? schemeId,
+    int? productId,
+    String? role,
+    int? requiredQty,
+  }) => PromoSchemeComponentRow(
+    id: id ?? this.id,
+    schemeId: schemeId ?? this.schemeId,
+    productId: productId ?? this.productId,
+    role: role ?? this.role,
+    requiredQty: requiredQty ?? this.requiredQty,
+  );
+  PromoSchemeComponentRow copyWithCompanion(
+    PromoSchemeComponentsCompanion data,
+  ) {
+    return PromoSchemeComponentRow(
+      id: data.id.present ? data.id.value : this.id,
+      schemeId: data.schemeId.present ? data.schemeId.value : this.schemeId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      role: data.role.present ? data.role.value : this.role,
+      requiredQty: data.requiredQty.present
+          ? data.requiredQty.value
+          : this.requiredQty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoSchemeComponentRow(')
+          ..write('id: $id, ')
+          ..write('schemeId: $schemeId, ')
+          ..write('productId: $productId, ')
+          ..write('role: $role, ')
+          ..write('requiredQty: $requiredQty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, schemeId, productId, role, requiredQty);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PromoSchemeComponentRow &&
+          other.id == this.id &&
+          other.schemeId == this.schemeId &&
+          other.productId == this.productId &&
+          other.role == this.role &&
+          other.requiredQty == this.requiredQty);
+}
+
+class PromoSchemeComponentsCompanion
+    extends UpdateCompanion<PromoSchemeComponentRow> {
+  final Value<int> id;
+  final Value<int> schemeId;
+  final Value<int> productId;
+  final Value<String> role;
+  final Value<int> requiredQty;
+  const PromoSchemeComponentsCompanion({
+    this.id = const Value.absent(),
+    this.schemeId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.requiredQty = const Value.absent(),
+  });
+  PromoSchemeComponentsCompanion.insert({
+    this.id = const Value.absent(),
+    required int schemeId,
+    required int productId,
+    required String role,
+    required int requiredQty,
+  }) : schemeId = Value(schemeId),
+       productId = Value(productId),
+       role = Value(role),
+       requiredQty = Value(requiredQty);
+  static Insertable<PromoSchemeComponentRow> custom({
+    Expression<int>? id,
+    Expression<int>? schemeId,
+    Expression<int>? productId,
+    Expression<String>? role,
+    Expression<int>? requiredQty,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (schemeId != null) 'scheme_id': schemeId,
+      if (productId != null) 'product_id': productId,
+      if (role != null) 'role': role,
+      if (requiredQty != null) 'required_qty': requiredQty,
+    });
+  }
+
+  PromoSchemeComponentsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? schemeId,
+    Value<int>? productId,
+    Value<String>? role,
+    Value<int>? requiredQty,
+  }) {
+    return PromoSchemeComponentsCompanion(
+      id: id ?? this.id,
+      schemeId: schemeId ?? this.schemeId,
+      productId: productId ?? this.productId,
+      role: role ?? this.role,
+      requiredQty: requiredQty ?? this.requiredQty,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (schemeId.present) {
+      map['scheme_id'] = Variable<int>(schemeId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (requiredQty.present) {
+      map['required_qty'] = Variable<int>(requiredQty.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PromoSchemeComponentsCompanion(')
+          ..write('id: $id, ')
+          ..write('schemeId: $schemeId, ')
+          ..write('productId: $productId, ')
+          ..write('role: $role, ')
+          ..write('requiredQty: $requiredQty')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9326,6 +10617,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PriceTierRulesTable priceTierRules = $PriceTierRulesTable(this);
   late final $CustomerPriceListsTable customerPriceLists =
       $CustomerPriceListsTable(this);
+  late final $PromoSchemesTable promoSchemes = $PromoSchemesTable(this);
+  late final $PromoSchemeComponentsTable promoSchemeComponents =
+      $PromoSchemeComponentsTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -9378,6 +10672,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_customer_price_lists_list',
     'CREATE INDEX idx_customer_price_lists_list ON customer_price_lists (price_list_id)',
   );
+  late final Index idxPromoSchemesActive = Index(
+    'idx_promo_schemes_active',
+    'CREATE INDEX idx_promo_schemes_active ON promo_schemes (active, priority)',
+  );
+  late final Index idxPromoComponentsScheme = Index(
+    'idx_promo_components_scheme',
+    'CREATE INDEX idx_promo_components_scheme ON promo_scheme_components (scheme_id, product_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9403,6 +10705,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     priceLists,
     priceTierRules,
     customerPriceLists,
+    promoSchemes,
+    promoSchemeComponents,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -9416,6 +10720,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPriceListsActive,
     idxPriceTierRulesLookup,
     idxCustomerPriceListsList,
+    idxPromoSchemesActive,
+    idxPromoComponentsScheme,
   ];
 }
 
@@ -9792,6 +11098,31 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $PromoSchemeComponentsTable,
+    List<PromoSchemeComponentRow>
+  >
+  _promoSchemeComponentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.promoSchemeComponents,
+        aliasName: 'products__id__promo_scheme_components__product_id',
+      );
+
+  $$PromoSchemeComponentsTableProcessedTableManager
+  get promoSchemeComponentsRefs {
+    final manager = $$PromoSchemeComponentsTableTableManager(
+      $_db,
+      $_db.promoSchemeComponents,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _promoSchemeComponentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -10005,6 +11336,32 @@ class $$ProductsTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> promoSchemeComponentsRefs(
+    Expression<bool> Function($$PromoSchemeComponentsTableFilterComposer f) f,
+  ) {
+    final $$PromoSchemeComponentsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.promoSchemeComponents,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PromoSchemeComponentsTableFilterComposer(
+                $db: $db,
+                $table: $db.promoSchemeComponents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -10269,6 +11626,32 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> promoSchemeComponentsRefs<T extends Object>(
+    Expression<T> Function($$PromoSchemeComponentsTableAnnotationComposer a) f,
+  ) {
+    final $$PromoSchemeComponentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.promoSchemeComponents,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PromoSchemeComponentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.promoSchemeComponents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -10291,6 +11674,7 @@ class $$ProductsTableTableManager
             bool stockMovementsRefs,
             bool purchaseEntriesRefs,
             bool priceTierRulesRefs,
+            bool promoSchemeComponentsRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -10372,6 +11756,7 @@ class $$ProductsTableTableManager
                 stockMovementsRefs = false,
                 purchaseEntriesRefs = false,
                 priceTierRulesRefs = false,
+                promoSchemeComponentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -10382,6 +11767,7 @@ class $$ProductsTableTableManager
                     if (stockMovementsRefs) db.stockMovements,
                     if (purchaseEntriesRefs) db.purchaseEntries,
                     if (priceTierRulesRefs) db.priceTierRules,
+                    if (promoSchemeComponentsRefs) db.promoSchemeComponents,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -10506,6 +11892,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (promoSchemeComponentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          PromoSchemeComponentRow,
+                          $PromoSchemeComponentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._promoSchemeComponentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).promoSchemeComponentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -10533,6 +11939,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool stockMovementsRefs,
         bool purchaseEntriesRefs,
         bool priceTierRulesRefs,
+        bool promoSchemeComponentsRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -18189,6 +19596,954 @@ typedef $$CustomerPriceListsTableProcessedTableManager =
       CustomerPriceListRow,
       PrefetchHooks Function({bool customerId, bool priceListId})
     >;
+typedef $$PromoSchemesTableCreateCompanionBuilder =
+    PromoSchemesCompanion Function({
+      Value<int> id,
+      required String code,
+      required String name,
+      required String schemeType,
+      Value<int> discountBps,
+      Value<int> flatDiscountPaise,
+      Value<int> bundlePricePaise,
+      Value<int> minBillPaise,
+      Value<int> priority,
+      Value<bool> isStackable,
+      Value<int?> maxApplicationsPerBill,
+      Value<String?> validFrom,
+      Value<String?> validTo,
+      Value<bool> active,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$PromoSchemesTableUpdateCompanionBuilder =
+    PromoSchemesCompanion Function({
+      Value<int> id,
+      Value<String> code,
+      Value<String> name,
+      Value<String> schemeType,
+      Value<int> discountBps,
+      Value<int> flatDiscountPaise,
+      Value<int> bundlePricePaise,
+      Value<int> minBillPaise,
+      Value<int> priority,
+      Value<bool> isStackable,
+      Value<int?> maxApplicationsPerBill,
+      Value<String?> validFrom,
+      Value<String?> validTo,
+      Value<bool> active,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+final class $$PromoSchemesTableReferences
+    extends BaseReferences<_$AppDatabase, $PromoSchemesTable, PromoSchemeRow> {
+  $$PromoSchemesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    $PromoSchemeComponentsTable,
+    List<PromoSchemeComponentRow>
+  >
+  _promoSchemeComponentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.promoSchemeComponents,
+        aliasName: 'promo_schemes__id__promo_scheme_components__scheme_id',
+      );
+
+  $$PromoSchemeComponentsTableProcessedTableManager
+  get promoSchemeComponentsRefs {
+    final manager = $$PromoSchemeComponentsTableTableManager(
+      $_db,
+      $_db.promoSchemeComponents,
+    ).filter((f) => f.schemeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _promoSchemeComponentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PromoSchemesTableFilterComposer
+    extends Composer<_$AppDatabase, $PromoSchemesTable> {
+  $$PromoSchemesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schemeType => $composableBuilder(
+    column: $table.schemeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountBps => $composableBuilder(
+    column: $table.discountBps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get flatDiscountPaise => $composableBuilder(
+    column: $table.flatDiscountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bundlePricePaise => $composableBuilder(
+    column: $table.bundlePricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minBillPaise => $composableBuilder(
+    column: $table.minBillPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isStackable => $composableBuilder(
+    column: $table.isStackable,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxApplicationsPerBill => $composableBuilder(
+    column: $table.maxApplicationsPerBill,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> promoSchemeComponentsRefs(
+    Expression<bool> Function($$PromoSchemeComponentsTableFilterComposer f) f,
+  ) {
+    final $$PromoSchemeComponentsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.promoSchemeComponents,
+          getReferencedColumn: (t) => t.schemeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PromoSchemeComponentsTableFilterComposer(
+                $db: $db,
+                $table: $db.promoSchemeComponents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$PromoSchemesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PromoSchemesTable> {
+  $$PromoSchemesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schemeType => $composableBuilder(
+    column: $table.schemeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountBps => $composableBuilder(
+    column: $table.discountBps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get flatDiscountPaise => $composableBuilder(
+    column: $table.flatDiscountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bundlePricePaise => $composableBuilder(
+    column: $table.bundlePricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minBillPaise => $composableBuilder(
+    column: $table.minBillPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isStackable => $composableBuilder(
+    column: $table.isStackable,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxApplicationsPerBill => $composableBuilder(
+    column: $table.maxApplicationsPerBill,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PromoSchemesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PromoSchemesTable> {
+  $$PromoSchemesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get schemeType => $composableBuilder(
+    column: $table.schemeType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get discountBps => $composableBuilder(
+    column: $table.discountBps,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get flatDiscountPaise => $composableBuilder(
+    column: $table.flatDiscountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bundlePricePaise => $composableBuilder(
+    column: $table.bundlePricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minBillPaise => $composableBuilder(
+    column: $table.minBillPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<bool> get isStackable => $composableBuilder(
+    column: $table.isStackable,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxApplicationsPerBill => $composableBuilder(
+    column: $table.maxApplicationsPerBill,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<String> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> promoSchemeComponentsRefs<T extends Object>(
+    Expression<T> Function($$PromoSchemeComponentsTableAnnotationComposer a) f,
+  ) {
+    final $$PromoSchemeComponentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.promoSchemeComponents,
+          getReferencedColumn: (t) => t.schemeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PromoSchemeComponentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.promoSchemeComponents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$PromoSchemesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PromoSchemesTable,
+          PromoSchemeRow,
+          $$PromoSchemesTableFilterComposer,
+          $$PromoSchemesTableOrderingComposer,
+          $$PromoSchemesTableAnnotationComposer,
+          $$PromoSchemesTableCreateCompanionBuilder,
+          $$PromoSchemesTableUpdateCompanionBuilder,
+          (PromoSchemeRow, $$PromoSchemesTableReferences),
+          PromoSchemeRow,
+          PrefetchHooks Function({bool promoSchemeComponentsRefs})
+        > {
+  $$PromoSchemesTableTableManager(_$AppDatabase db, $PromoSchemesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PromoSchemesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PromoSchemesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PromoSchemesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> schemeType = const Value.absent(),
+                Value<int> discountBps = const Value.absent(),
+                Value<int> flatDiscountPaise = const Value.absent(),
+                Value<int> bundlePricePaise = const Value.absent(),
+                Value<int> minBillPaise = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<bool> isStackable = const Value.absent(),
+                Value<int?> maxApplicationsPerBill = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> validTo = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => PromoSchemesCompanion(
+                id: id,
+                code: code,
+                name: name,
+                schemeType: schemeType,
+                discountBps: discountBps,
+                flatDiscountPaise: flatDiscountPaise,
+                bundlePricePaise: bundlePricePaise,
+                minBillPaise: minBillPaise,
+                priority: priority,
+                isStackable: isStackable,
+                maxApplicationsPerBill: maxApplicationsPerBill,
+                validFrom: validFrom,
+                validTo: validTo,
+                active: active,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String code,
+                required String name,
+                required String schemeType,
+                Value<int> discountBps = const Value.absent(),
+                Value<int> flatDiscountPaise = const Value.absent(),
+                Value<int> bundlePricePaise = const Value.absent(),
+                Value<int> minBillPaise = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<bool> isStackable = const Value.absent(),
+                Value<int?> maxApplicationsPerBill = const Value.absent(),
+                Value<String?> validFrom = const Value.absent(),
+                Value<String?> validTo = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => PromoSchemesCompanion.insert(
+                id: id,
+                code: code,
+                name: name,
+                schemeType: schemeType,
+                discountBps: discountBps,
+                flatDiscountPaise: flatDiscountPaise,
+                bundlePricePaise: bundlePricePaise,
+                minBillPaise: minBillPaise,
+                priority: priority,
+                isStackable: isStackable,
+                maxApplicationsPerBill: maxApplicationsPerBill,
+                validFrom: validFrom,
+                validTo: validTo,
+                active: active,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PromoSchemesTable, PromoSchemeRow>(table),
+                  $$PromoSchemesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({promoSchemeComponentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (promoSchemeComponentsRefs) db.promoSchemeComponents,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (promoSchemeComponentsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PromoSchemeRow,
+                      $PromoSchemesTable,
+                      PromoSchemeComponentRow,
+                      $PromoSchemeComponentsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PromoSchemesTableReferences
+                          ._promoSchemeComponentsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$PromoSchemesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).promoSchemeComponentsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'scheme_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PromoSchemesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PromoSchemesTable,
+      PromoSchemeRow,
+      $$PromoSchemesTableFilterComposer,
+      $$PromoSchemesTableOrderingComposer,
+      $$PromoSchemesTableAnnotationComposer,
+      $$PromoSchemesTableCreateCompanionBuilder,
+      $$PromoSchemesTableUpdateCompanionBuilder,
+      (PromoSchemeRow, $$PromoSchemesTableReferences),
+      PromoSchemeRow,
+      PrefetchHooks Function({bool promoSchemeComponentsRefs})
+    >;
+typedef $$PromoSchemeComponentsTableCreateCompanionBuilder =
+    PromoSchemeComponentsCompanion Function({
+      Value<int> id,
+      required int schemeId,
+      required int productId,
+      required String role,
+      required int requiredQty,
+    });
+typedef $$PromoSchemeComponentsTableUpdateCompanionBuilder =
+    PromoSchemeComponentsCompanion Function({
+      Value<int> id,
+      Value<int> schemeId,
+      Value<int> productId,
+      Value<String> role,
+      Value<int> requiredQty,
+    });
+
+final class $$PromoSchemeComponentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PromoSchemeComponentsTable,
+          PromoSchemeComponentRow
+        > {
+  $$PromoSchemeComponentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PromoSchemesTable _schemeIdTable(_$AppDatabase db) => db.promoSchemes
+      .createAlias('promo_scheme_components__scheme_id__promo_schemes__id');
+
+  $$PromoSchemesTableProcessedTableManager get schemeId {
+    final $_column = $_itemColumn<int>('scheme_id')!;
+
+    final manager = $$PromoSchemesTableTableManager(
+      $_db,
+      $_db.promoSchemes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_schemeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) => db.products
+      .createAlias('promo_scheme_components__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PromoSchemeComponentsTableFilterComposer
+    extends Composer<_$AppDatabase, $PromoSchemeComponentsTable> {
+  $$PromoSchemeComponentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get requiredQty => $composableBuilder(
+    column: $table.requiredQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PromoSchemesTableFilterComposer get schemeId {
+    final $$PromoSchemesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.schemeId,
+      referencedTable: $db.promoSchemes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PromoSchemesTableFilterComposer(
+            $db: $db,
+            $table: $db.promoSchemes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PromoSchemeComponentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PromoSchemeComponentsTable> {
+  $$PromoSchemeComponentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get requiredQty => $composableBuilder(
+    column: $table.requiredQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PromoSchemesTableOrderingComposer get schemeId {
+    final $$PromoSchemesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.schemeId,
+      referencedTable: $db.promoSchemes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PromoSchemesTableOrderingComposer(
+            $db: $db,
+            $table: $db.promoSchemes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PromoSchemeComponentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PromoSchemeComponentsTable> {
+  $$PromoSchemeComponentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<int> get requiredQty => $composableBuilder(
+    column: $table.requiredQty,
+    builder: (column) => column,
+  );
+
+  $$PromoSchemesTableAnnotationComposer get schemeId {
+    final $$PromoSchemesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.schemeId,
+      referencedTable: $db.promoSchemes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PromoSchemesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.promoSchemes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PromoSchemeComponentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PromoSchemeComponentsTable,
+          PromoSchemeComponentRow,
+          $$PromoSchemeComponentsTableFilterComposer,
+          $$PromoSchemeComponentsTableOrderingComposer,
+          $$PromoSchemeComponentsTableAnnotationComposer,
+          $$PromoSchemeComponentsTableCreateCompanionBuilder,
+          $$PromoSchemeComponentsTableUpdateCompanionBuilder,
+          (PromoSchemeComponentRow, $$PromoSchemeComponentsTableReferences),
+          PromoSchemeComponentRow,
+          PrefetchHooks Function({bool schemeId, bool productId})
+        > {
+  $$PromoSchemeComponentsTableTableManager(
+    _$AppDatabase db,
+    $PromoSchemeComponentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PromoSchemeComponentsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PromoSchemeComponentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PromoSchemeComponentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> schemeId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<int> requiredQty = const Value.absent(),
+              }) => PromoSchemeComponentsCompanion(
+                id: id,
+                schemeId: schemeId,
+                productId: productId,
+                role: role,
+                requiredQty: requiredQty,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int schemeId,
+                required int productId,
+                required String role,
+                required int requiredQty,
+              }) => PromoSchemeComponentsCompanion.insert(
+                id: id,
+                schemeId: schemeId,
+                productId: productId,
+                role: role,
+                requiredQty: requiredQty,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PromoSchemeComponentsTable,
+                    PromoSchemeComponentRow
+                  >(table),
+                  $$PromoSchemeComponentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({schemeId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (schemeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.schemeId,
+                        referencedTable: $$PromoSchemeComponentsTableReferences
+                            ._schemeIdTable(db),
+                        referencedColumn: $$PromoSchemeComponentsTableReferences
+                            ._schemeIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$PromoSchemeComponentsTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$PromoSchemeComponentsTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PromoSchemeComponentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PromoSchemeComponentsTable,
+      PromoSchemeComponentRow,
+      $$PromoSchemeComponentsTableFilterComposer,
+      $$PromoSchemeComponentsTableOrderingComposer,
+      $$PromoSchemeComponentsTableAnnotationComposer,
+      $$PromoSchemeComponentsTableCreateCompanionBuilder,
+      $$PromoSchemeComponentsTableUpdateCompanionBuilder,
+      (PromoSchemeComponentRow, $$PromoSchemeComponentsTableReferences),
+      PromoSchemeComponentRow,
+      PrefetchHooks Function({bool schemeId, bool productId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -18233,4 +20588,8 @@ class $AppDatabaseManager {
       $$PriceTierRulesTableTableManager(_db, _db.priceTierRules);
   $$CustomerPriceListsTableTableManager get customerPriceLists =>
       $$CustomerPriceListsTableTableManager(_db, _db.customerPriceLists);
+  $$PromoSchemesTableTableManager get promoSchemes =>
+      $$PromoSchemesTableTableManager(_db, _db.promoSchemes);
+  $$PromoSchemeComponentsTableTableManager get promoSchemeComponents =>
+      $$PromoSchemeComponentsTableTableManager(_db, _db.promoSchemeComponents);
 }

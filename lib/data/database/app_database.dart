@@ -60,6 +60,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     PriceLists,
     PriceTierRules,
     CustomerPriceLists,
+    PromoSchemes,
+    PromoSchemeComponents,
   ],
 )
 class AppDatabase extends _$AppDatabase {

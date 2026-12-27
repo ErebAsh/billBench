@@ -16,6 +16,7 @@ import 'package:billbench/features/products/expiry_alerts_screen.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
+import 'package:billbench/features/products/schemes_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
@@ -40,6 +41,7 @@ abstract final class AppRoutes {
   static const String suppliers = '/products/suppliers';
   static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
+  static const String schemes = '/products/schemes';
   static const String labelMaker = '/labels';
   static const String labelDesigner = '/labels/designer';
   static const String scaleLabels = '/labels/scale';
@@ -160,6 +162,9 @@ abstract final class AppRouter {
   static Future<T?> goToLowStock<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.lowStock);
 
+  static Future<T?> goToSchemes<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.schemes);
+
   static Future<T?> goToLabelMaker<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.labelMaker);
 
@@ -279,6 +284,7 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.expiryAlerts => const ExpiryAlertsScreen(),
       AppRoutes.suppliers => const SuppliersScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
+      AppRoutes.schemes => const SchemesScreen(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
       AppRoutes.labelDesigner => const LabelDesignerScreen(),
       AppRoutes.scaleLabels => const ScaleLabelScreen(),

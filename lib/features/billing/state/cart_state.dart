@@ -5,6 +5,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/repositories/parked_cart_store.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:billbench/domain/pricing/scheme_engine.dart';
 
 /// Immutable UI/state representation of a single item in the active bill cart.
 class CartLineEntry {
@@ -159,14 +160,24 @@ class CartState {
   CartState({
     List<CartLineEntry> lines = const <CartLineEntry>[],
     this.discountPaise = 0,
+    int? manualDiscountPaise,
+    this.promoDiscountPaise = 0,
+    List<AppliedSchemeApplication> appliedSchemes =
+        const <AppliedSchemeApplication>[],
     this.selectedCustomerId,
     this.selectedCustomerName,
     this.activePriceListId,
     this.activePriceListName,
-  }) : lines = List<CartLineEntry>.unmodifiable(lines);
+  })  : lines = List<CartLineEntry>.unmodifiable(lines),
+        manualDiscountPaise = manualDiscountPaise ?? discountPaise,
+        appliedSchemes =
+            List<AppliedSchemeApplication>.unmodifiable(appliedSchemes);
 
   final List<CartLineEntry> lines;
   final int discountPaise;
+  final int manualDiscountPaise;
+  final int promoDiscountPaise;
+  final List<AppliedSchemeApplication> appliedSchemes;
   final int? selectedCustomerId;
   final String? selectedCustomerName;
   final int? activePriceListId;
@@ -231,6 +242,9 @@ class CartState {
   CartState copyWith({
     List<CartLineEntry>? lines,
     int? discountPaise,
+    int? manualDiscountPaise,
+    int? promoDiscountPaise,
+    List<AppliedSchemeApplication>? appliedSchemes,
     Object? selectedCustomerId = _sentinel,
     Object? selectedCustomerName = _sentinel,
     Object? activePriceListId = _sentinel,
@@ -239,6 +253,9 @@ class CartState {
     return CartState(
       lines: lines ?? this.lines,
       discountPaise: discountPaise ?? this.discountPaise,
+      manualDiscountPaise: manualDiscountPaise ?? this.manualDiscountPaise,
+      promoDiscountPaise: promoDiscountPaise ?? this.promoDiscountPaise,
+      appliedSchemes: appliedSchemes ?? this.appliedSchemes,
       selectedCustomerId: selectedCustomerId == _sentinel
           ? this.selectedCustomerId
           : selectedCustomerId as int?,

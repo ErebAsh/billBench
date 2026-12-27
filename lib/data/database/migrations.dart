@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V6 tiered pricing tables.
-  static const int currentSchemaVersion = 6;
+  /// Active production schema version including V7 promo scheme tables.
+  static const int currentSchemaVersion = 7;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -24,6 +24,7 @@ abstract final class AppDatabaseMigrations {
     4: _upgradeToV4,
     5: _upgradeToV5,
     6: _upgradeToV6,
+    7: _upgradeToV7,
   };
 
   static Future<void> _upgradeToV2(
@@ -193,6 +194,44 @@ abstract final class AppDatabaseMigrations {
       ('idx_price_lists_active', appDb.idxPriceListsActive),
       ('idx_price_tier_rules_lookup', appDb.idxPriceTierRulesLookup),
       ('idx_customer_price_lists_list', appDb.idxCustomerPriceListsList),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV7(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('promo_schemes', 'promo_scheme_components');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('promo_schemes')) {
+      await migrator.createTable(appDb.promoSchemes);
+    }
+    if (!tableNames.contains('promo_scheme_components')) {
+      await migrator.createTable(appDb.promoSchemeComponents);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_promo_schemes_active', 'idx_promo_components_scheme');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_promo_schemes_active', appDb.idxPromoSchemesActive),
+      ('idx_promo_components_scheme', appDb.idxPromoComponentsScheme),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);

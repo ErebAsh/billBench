@@ -81,6 +81,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       title: context.l10n.navProductsTitle,
       actions: [
         IconButton(
+          key: const ValueKey<String>('products_schemes_btn'),
+          tooltip: 'Schemes & Offers',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.local_offer_outlined,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToSchemes(context)),
+        ),
+        IconButton(
           key: const ValueKey<String>('products_suppliers_btn'),
           tooltip: context.l10n.navSuppliersTitle,
           constraints: const BoxConstraints(

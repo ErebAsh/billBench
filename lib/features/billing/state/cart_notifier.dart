@@ -12,8 +12,10 @@ import 'package:billbench/data/repositories/label_repository.dart';
 import 'package:billbench/data/repositories/parked_cart_store.dart';
 import 'package:billbench/data/repositories/price_tier_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/data/repositories/scheme_repository.dart';
 import 'package:billbench/domain/barcodes/barcode_parser.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
+import 'package:billbench/domain/pricing/scheme_engine.dart';
 import 'package:billbench/domain/pricing/tier_resolver.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:flutter/services.dart' show MissingPluginException;
@@ -45,6 +47,8 @@ class CartNotifier extends Notifier<CartState> {
   Future<void> _persistChain = Future<void>.value();
   Map<int, List<PriceSlabRule>> _rulesByProduct =
       const <int, List<PriceSlabRule>>{};
+  List<PromoSchemeDefinition> _activeSchemes =
+      const <PromoSchemeDefinition>[];
 
   /// Resolves once all queued SQLite cart crash-recovery writes complete (`Phase 84`).
   Future<void> get pendingPersistence => _persistChain;
@@ -53,6 +57,7 @@ class CartNotifier extends Notifier<CartState> {
   CartState build() {
     _mutatedLocally = false;
     _rulesByProduct = const <int, List<PriceSlabRule>>{};
+    _activeSchemes = const <PromoSchemeDefinition>[];
     ref.listen<AsyncValue<Map<int, List<PriceSlabRule>>>>(
       activePriceRulesMapProvider,
       (_, AsyncValue<Map<int, List<PriceSlabRule>>> next) {
@@ -60,11 +65,19 @@ class CartNotifier extends Notifier<CartState> {
         if (data == null) return;
         _rulesByProduct = data;
         if (ref.mounted && state.lines.isNotEmpty) {
-          final repriced = _applyTierResolution(
-            state.lines,
-            activePriceListId: state.activePriceListId,
-          );
-          _setCartLinesWithoutMutatingTimestamp(repriced);
+          _setCartLinesWithoutMutatingTimestamp(state.lines);
+        }
+      },
+      fireImmediately: true,
+    );
+    ref.listen<AsyncValue<List<PromoSchemeDefinition>>>(
+      activeSchemesProvider,
+      (_, AsyncValue<List<PromoSchemeDefinition>> next) {
+        final data = next.asData?.value;
+        if (data == null) return;
+        _activeSchemes = data;
+        if (ref.mounted && state.lines.isNotEmpty) {
+          _setCartLinesWithoutMutatingTimestamp(state.lines);
         }
       },
       fireImmediately: true,
@@ -80,6 +93,7 @@ class CartNotifier extends Notifier<CartState> {
       ref.read(cartRecoveryRepositoryProvider);
   PriceTierRepository get _priceTierRepo =>
       ref.read(priceTierRepositoryProvider);
+  SchemeRepository get _schemeRepo => ref.read(schemeRepositoryProvider);
 
   /// Restores any SQLite-persisted active cart left after an unexpected OS kill
   /// unless the merchant already mutated the cart or [force] is `true`.
@@ -370,7 +384,17 @@ class CartNotifier extends Notifier<CartState> {
       throw const ValidationFailure('Discount cannot exceed bill subtotal.');
     }
     _mutatedLocally = true;
-    final next = state.copyWith(discountPaise: discountPaise);
+    final nextManual = discountPaise > state.promoDiscountPaise
+        ? discountPaise - state.promoDiscountPaise
+        : 0;
+    final nextPromo = discountPaise < state.promoDiscountPaise
+        ? discountPaise
+        : state.promoDiscountPaise;
+    final next = state.copyWith(
+      discountPaise: discountPaise,
+      manualDiscountPaise: nextManual,
+      promoDiscountPaise: nextPromo,
+    );
     state = next;
     _enqueuePersist(next);
   }
@@ -405,32 +429,33 @@ class CartNotifier extends Notifier<CartState> {
     int? priceListId, {
     String? priceListName,
   }) async {
-    try {
-      _rulesByProduct = await _priceTierRepo.loadAllActiveRulesByProduct();
-    } on Object {
-      // Keep cached rules if DB lookup fails in minimal mock harnesses.
-    }
+    await refreshPricingAndSchemes();
     if (!ref.mounted) return;
     _mutatedLocally = true;
-    final repriced = _applyTierResolution(
+    final next = _buildRepricedCartState(
       state.lines,
-      activePriceListId: priceListId,
-    );
-    final nextSubtotal = computeBillTotals(
-      <CartLine>[for (final line in repriced) line.toCartLine()],
-      0,
-      allowEmptyCart: true,
-    ).subtotalPaise;
-    final clampedDiscount =
-        state.discountPaise > nextSubtotal ? nextSubtotal : state.discountPaise;
-    final next = state.copyWith(
-      lines: repriced,
-      discountPaise: clampedDiscount,
       activePriceListId: priceListId,
       activePriceListName: priceListId == null ? null : priceListName,
     );
     state = next;
     _enqueuePersist(next);
+  }
+
+  /// Reloads active price-tier rules and promotional schemes from SQLite and
+  /// refreshes active cart pricing cleanly (`Phase 115`, `Phase 116`).
+  Future<void> refreshPricingAndSchemes() async {
+    try {
+      _rulesByProduct = await _priceTierRepo.loadAllActiveRulesByProduct();
+    } on Object {
+      // Keep cached rules if DB lookup fails in minimal mock harnesses.
+    }
+    try {
+      _activeSchemes = await _schemeRepo.loadSchemes(activeOnly: true);
+    } on Object {
+      // Keep cached schemes if DB lookup fails in minimal mock harnesses.
+    }
+    if (!ref.mounted || state.lines.isEmpty) return;
+    _setCartLinesWithoutMutatingTimestamp(state.lines);
   }
 
   Future<void> _syncCustomerPriceList(int customerId) async {
@@ -564,39 +589,79 @@ class CartNotifier extends Notifier<CartState> {
   }
 
   void _updateLines(List<CartLineEntry> nextLines) {
-    final repricedLines = _applyTierResolution(
+    _mutatedLocally = true;
+    final next = _buildRepricedCartState(
       nextLines,
       activePriceListId: state.activePriceListId,
+      activePriceListName: state.activePriceListName,
+    );
+    state = next;
+    _enqueuePersist(next);
+  }
+
+  void _setCartLinesWithoutMutatingTimestamp(List<CartLineEntry> inputLines) {
+    state = _buildRepricedCartState(
+      inputLines,
+      activePriceListId: state.activePriceListId,
+      activePriceListName: state.activePriceListName,
+    );
+  }
+
+  CartState _buildRepricedCartState(
+    List<CartLineEntry> inputLines, {
+    required int? activePriceListId,
+    required String? activePriceListName,
+  }) {
+    final repricedLines = _applyTierResolution(
+      inputLines,
+      activePriceListId: activePriceListId,
     );
     final nextSubtotal = computeBillTotals(
       <CartLine>[for (final line in repricedLines) line.toCartLine()],
       0,
       allowEmptyCart: true,
     ).subtotalPaise;
-    final clampedDiscount = state.discountPaise > nextSubtotal
-        ? nextSubtotal
-        : state.discountPaise;
-    _mutatedLocally = true;
-    final next = state.copyWith(
-      lines: repricedLines,
-      discountPaise: clampedDiscount,
-    );
-    state = next;
-    _enqueuePersist(next);
-  }
 
-  void _setCartLinesWithoutMutatingTimestamp(List<CartLineEntry> repriced) {
-    final nextSubtotal = computeBillTotals(
-      <CartLine>[for (final line in repriced) line.toCartLine()],
-      0,
-      allowEmptyCart: true,
-    ).subtotalPaise;
-    final clampedDiscount = state.discountPaise > nextSubtotal
+    var promoDiscount = 0;
+    var appliedSchemes = const <AppliedSchemeApplication>[];
+    if (_activeSchemes.isNotEmpty && repricedLines.isNotEmpty) {
+      final eval = SchemeEngine.evaluate(
+        items: <SchemeCartItem>[
+          for (final line in repricedLines)
+            SchemeCartItem(
+              lineId: line.lineId,
+              productId: line.productId,
+              nameSnapshot: line.nameSnapshot,
+              unit: line.unit,
+              unitPricePaise: line.unitPricePaise,
+              qty: line.qty,
+              isLockedSnapshot: !line.isQuantityEditable,
+              lockedTotalPaise: line.lockedLineTotalPaise,
+            ),
+        ],
+        schemes: _activeSchemes,
+        at: ref.read(appClockProvider).now(),
+      );
+      promoDiscount = eval.totalDiscountPaise;
+      appliedSchemes = eval.appliedSchemes;
+    }
+
+    final clampedManual = state.manualDiscountPaise > nextSubtotal
         ? nextSubtotal
-        : state.discountPaise;
-    state = state.copyWith(
-      lines: repriced,
-      discountPaise: clampedDiscount,
+        : state.manualDiscountPaise;
+    final maxAdditionalPromo = nextSubtotal - clampedManual;
+    final clampedPromo =
+        promoDiscount > maxAdditionalPromo ? maxAdditionalPromo : promoDiscount;
+    final combinedDiscount = clampedManual + clampedPromo;
+
+    return state.copyWith(
+      lines: repricedLines,
+      discountPaise: combinedDiscount,
+      manualDiscountPaise: clampedManual,
+      promoDiscountPaise: clampedPromo,
+      appliedSchemes: appliedSchemes,
+      activePriceListId: activePriceListId,
+      activePriceListName: activePriceListName,
     );
   }
 

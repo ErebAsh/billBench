@@ -1001,6 +1001,7 @@ class _BillingBottomBar extends StatelessWidget {
                     cart.isEmpty
                         ? '0 items'
                         : '${cart.lineCount} line${cart.lineCount == 1 ? '' : 's'}'
+                            '${cart.promoDiscountPaise > 0 ? ' • Offer -${PaiseFormatter.format(cart.promoDiscountPaise)}' : ''}'
                             '${cart.hasNegativeStockWarning ? ' • Low stock warning' : ''}',
                     style: textTheme.bodySmall?.copyWith(
                       color: cart.hasNegativeStockWarning
