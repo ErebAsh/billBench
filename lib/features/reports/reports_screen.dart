@@ -140,14 +140,40 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               AppTokens.screenMargin,
               0,
             ),
-            child: OutlinedButton.icon(
-              key: const ValueKey<String>('reports_shift_handover_btn'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, AppTokens.minTouchTarget),
-              ),
-              onPressed: () => AppRouter.goToShiftHandover(context),
-              icon: const Icon(Icons.published_with_changes_outlined),
-              label: const Text('Cash Drawer Shift Open / Handover'),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>('reports_shift_handover_btn'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, AppTokens.minTouchTarget),
+                    ),
+                    onPressed: () => AppRouter.goToShiftHandover(context),
+                    icon: const Icon(Icons.published_with_changes_outlined),
+                    label: const Text(
+                      'Cash Shifts',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>('reports_audit_log_btn'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, AppTokens.minTouchTarget),
+                    ),
+                    onPressed: () => AppRouter.goToAuditLog(context),
+                    icon: const Icon(Icons.policy_outlined),
+                    label: const Text(
+                      'Security Audit',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
