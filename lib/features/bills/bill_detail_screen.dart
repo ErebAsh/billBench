@@ -16,6 +16,7 @@ import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
+import 'package:billbench/features/billing/widgets/manager_override_dialog.dart';
 import 'package:billbench/features/bills/widgets/scan_bill_qr_sheet.dart';
 import 'package:billbench/services/printing/bill_receipt_service.dart';
 import 'package:billbench/services/printing/thermal_printer_service.dart';
@@ -315,38 +316,67 @@ class BillDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     SavedBillSummary summary,
   ) async {
+    final repo = ref.read(billRepositoryProvider);
     final actor = ref.read(effectiveStaffActorProvider);
     final rbac = RbacPolicy.canPerform(actor, StaffAction.voidBill);
     if (!rbac.allowed) {
-      await showDialog<void>(
-        context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            key: const ValueKey<String>('bill_void_rbac_denied_dialog'),
-            title: const Text('Role Permission Required'),
-            content: Text(
-              rbac.denialReason ??
-                  'Your current role cannot cancel finalized bills.',
-            ),
-            actions: <Widget>[
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(
-                    AppTokens.minTouchTarget,
-                    AppTokens.minTouchTarget,
-                  ),
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('OK'),
+      if (!rbac.requiresManagerOverride) {
+        await showDialog<void>(
+          context: context,
+          builder: (BuildContext dialogContext) {
+            return AlertDialog(
+              key: const ValueKey<String>('bill_void_rbac_denied_dialog'),
+              title: const Text('Role Permission Required'),
+              content: Text(
+                rbac.denialReason ??
+                    'Your current role cannot cancel finalized bills.',
               ),
-            ],
-          );
-        },
+              actions: <Widget>[
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(
+                      AppTokens.minTouchTarget,
+                      AppTokens.minTouchTarget,
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('OK'),
+                ),
+              ],
+            );
+          },
+        );
+        return;
+      }
+
+      final approval = await showManagerOverrideDialog(
+        context,
+        request: ManagerOverrideRequest(
+          action: ManagerOverrideAction.voidBill,
+          requestedBy: actor,
+          billNo: summary.bill.billNo,
+        ),
       );
+      if (!context.mounted || approval == null) return;
+
+      try {
+        final result = await repo.cancelBill(
+          billId: summary.bill.id,
+          pin: approval.verifiedPin,
+          overrideAuditPayload: approval.toAuditPayload(),
+        );
+        if (!context.mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (BuildContext _) => _CancelBillSummaryDialog(summary: result),
+        );
+      } on AppFailure catch (error) {
+        if (!context.mounted) return;
+        _showSnack(context, error.message);
+      }
       return;
     }
 
-    final repo = ref.read(billRepositoryProvider);
     final result = await showDialog<CancellationSummary>(
       context: context,
       barrierDismissible: false,

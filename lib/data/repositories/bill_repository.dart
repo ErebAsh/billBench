@@ -8,6 +8,8 @@ import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:drift/drift.dart';
@@ -20,6 +22,7 @@ final billRepositoryProvider = Provider<BillRepository>((Ref ref) {
     db: ref.watch(appDatabaseProvider),
     clock: ref.watch(appClockProvider),
     shopRepository: ref.watch(shopRepositoryProvider),
+    staffRepository: ref.watch(staffRepositoryProvider),
     eventLogRepository: ref.watch(eventLogRepositoryProvider),
   );
 });
@@ -43,6 +46,7 @@ class CheckoutDraft {
     this.miscChargesPaise = 0,
     this.miscChargeLabel,
     this.roundOffPaise = 0,
+    this.overrideAuditPayload,
   });
 
   final List<CartLine> lines;
@@ -54,6 +58,7 @@ class CheckoutDraft {
   final int miscChargesPaise;
   final String? miscChargeLabel;
   final int roundOffPaise;
+  final Map<String, Object?>? overrideAuditPayload;
 }
 
 /// Restored product stock entry returned after atomic bill cancellation (`T10`).
@@ -131,12 +136,14 @@ class BillRepository {
     required this.db,
     this.clock = const SystemClock(),
     this.shopRepository,
+    this.staffRepository,
     this.eventLogRepository,
   });
 
   final AppDatabase db;
   final AppClock clock;
   final ShopRepository? shopRepository;
+  final StaffRepository? staffRepository;
   final EventLogRepository? eventLogRepository;
 
   EventLogRepository get _eventLog =>
@@ -347,6 +354,7 @@ class BillRepository {
           'upiPaise': split.upiPaise,
           'khataPaise': split.khataPaise,
           'itemCount': draft.lines.length,
+          if (draft.overrideAuditPayload != null) ...draft.overrideAuditPayload!,
         },
       );
 
@@ -388,6 +396,7 @@ class BillRepository {
   Future<CancellationSummary> cancelBill({
     required int billId,
     required String pin,
+    Map<String, Object?>? overrideAuditPayload,
     @visibleForTesting Future<void> Function(int billId)? onBeforeCommit,
   }) async {
     final trimmedPin = pin.trim();
@@ -395,10 +404,30 @@ class BillRepository {
       throw const AuthFailure('Shopkeeper PIN is required to cancel a bill.');
     }
 
-    final shopRepo = shopRepository ?? ShopRepository(db: db);
-    final pinValid = await shopRepo.verifyPin(trimmedPin);
-    if (!pinValid) {
-      throw const AuthFailure('Incorrect shopkeeper PIN.');
+    final activeStaffRepo =
+        staffRepository ?? StaffRepository(db: db, clock: clock);
+    final matchedStaff = await activeStaffRepo.authenticateByPin(trimmedPin);
+    Map<String, Object?>? effectiveOverrideAudit = overrideAuditPayload;
+
+    if (matchedStaff != null) {
+      final decision = RbacPolicy.canPerform(matchedStaff, StaffAction.voidBill);
+      if (!decision.allowed) {
+        throw AuthFailure(
+          decision.denialReason ??
+              'PIN belongs to ${matchedStaff.role.displayLabel}; Manager or Owner approval is required.',
+        );
+      }
+      effectiveOverrideAudit ??= <String, Object?>{
+        'approverStaffId': matchedStaff.id,
+        'approverName': matchedStaff.name,
+        'approverRole': matchedStaff.role.dbValue,
+      };
+    } else {
+      final shopRepo = shopRepository ?? ShopRepository(db: db);
+      final pinValid = await shopRepo.verifyPin(trimmedPin);
+      if (!pinValid) {
+        throw const AuthFailure('Incorrect shopkeeper PIN.');
+      }
     }
 
     final cancelledAt = clock.nowIsoTimestamp();
@@ -489,16 +518,21 @@ class BillRepository {
             );
       }
 
+      final cancelPayload = <String, Object?>{
+        'billId': billId,
+        'billNo': summary.bill.billNo,
+        'restoredItemCount': restoredByProduct.length,
+        'khataReversedPaise': khataReversedPaise,
+      };
+      if (effectiveOverrideAudit != null) {
+        cancelPayload.addAll(effectiveOverrideAudit);
+      }
+
       await _eventLog.appendEvent(
         entityType: 'bill',
         entityId: billId,
         eventType: 'bill.cancelled',
-        payload: <String, Object?>{
-          'billId': billId,
-          'billNo': summary.bill.billNo,
-          'restoredItemCount': restoredByProduct.length,
-          'khataReversedPaise': khataReversedPaise,
-        },
+        payload: cancelPayload,
       );
 
       if (onBeforeCommit != null) {

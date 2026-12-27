@@ -18,6 +18,7 @@ import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
+import 'package:billbench/features/billing/widgets/manager_override_dialog.dart';
 import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
 import 'package:billbench/services/display/customer_display_server.dart';
@@ -75,6 +76,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String? _discountError;
   String? _miscError;
   String? _errorMessage;
+  ManagerOverrideApproval? _approvedDiscountOverride;
+  int? _approvedOverrideSubtotal;
+  int? _approvedOverrideDiscount;
 
   @override
   void initState() {
@@ -125,16 +129,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return PaiseFormatter.parseInput(trimmed);
   }
 
-  ({int discountPaise, String? error}) _evaluateDiscount(int subtotalPaise) {
+  bool _hasMatchingOverride(int subtotalPaise, int discountPaise) {
+    final approval = _approvedDiscountOverride;
+    if (approval == null) return false;
+    return _approvedOverrideSubtotal == subtotalPaise &&
+        _approvedOverrideDiscount == discountPaise;
+  }
+
+  ({int discountPaise, String? error, bool requiresOverride}) _evaluateDiscount(
+    int subtotalPaise,
+  ) {
     final parsed = _parseOptionalAmount(_discountController.text);
     if (parsed == null || parsed < 0) {
-      return (discountPaise: 0, error: 'Enter a valid discount amount.');
+      return (
+        discountPaise: 0,
+        error: 'Enter a valid discount amount.',
+        requiresOverride: false,
+      );
     }
     if (parsed > subtotalPaise) {
       return (
         discountPaise: parsed,
         error:
             'Discount cannot exceed subtotal (${PaiseFormatter.format(subtotalPaise)}).',
+        requiresOverride: false,
       );
     }
     final actor = ref.read(effectiveStaffActorProvider);
@@ -144,9 +162,61 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       discountPaise: parsed,
     );
     if (!rbac.allowed) {
-      return (discountPaise: parsed, error: rbac.denialReason);
+      if (rbac.requiresManagerOverride &&
+          _hasMatchingOverride(subtotalPaise, parsed)) {
+        return (
+          discountPaise: parsed,
+          error: null,
+          requiresOverride: false,
+        );
+      }
+      return (
+        discountPaise: parsed,
+        error: rbac.denialReason,
+        requiresOverride: rbac.requiresManagerOverride,
+      );
     }
-    return (discountPaise: parsed, error: null);
+    return (
+      discountPaise: parsed,
+      error: null,
+      requiresOverride: false,
+    );
+  }
+
+  Future<bool> _requestDiscountOverride(
+    int subtotalPaise,
+    int discountPaise,
+  ) async {
+    final actor = ref.read(effectiveStaffActorProvider);
+    final approval = await showManagerOverrideDialog(
+      context,
+      request: ManagerOverrideRequest(
+        action: ManagerOverrideAction.highDiscount,
+        requestedBy: actor,
+        subtotalPaise: subtotalPaise,
+        discountPaise: discountPaise,
+      ),
+    );
+    if (!mounted || approval == null) return false;
+
+    final miscEval = _evaluateMiscCharge();
+    setState(() {
+      _approvedDiscountOverride = approval;
+      _approvedOverrideSubtotal = subtotalPaise;
+      _approvedOverrideDiscount = discountPaise;
+      _discountError = null;
+      _errorMessage = null;
+      ref.read(cartProvider.notifier).setDiscountPaise(discountPaise);
+      final quote = _computeSummaryQuote(
+        subtotalPaise,
+        discountPaise,
+        miscEval.error == null ? miscEval.miscPaise : 0,
+      );
+      if (_mode != CheckoutPaymentMode.split) {
+        _applySingleTenderPrefill(_mode, quote.totalPaise);
+      }
+    });
+    return true;
   }
 
   ({int miscPaise, String? error}) _evaluateMiscCharge() {
@@ -172,6 +242,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _onDiscountChanged(int subtotalPaise) {
+    final parsedRaw = _parseOptionalAmount(_discountController.text);
+    if (_approvedDiscountOverride != null &&
+        (parsedRaw != _approvedOverrideDiscount ||
+            subtotalPaise != _approvedOverrideSubtotal)) {
+      _approvedDiscountOverride = null;
+      _approvedOverrideSubtotal = null;
+      _approvedOverrideDiscount = null;
+    }
     final eval = _evaluateDiscount(subtotalPaise);
     final miscEval = _evaluateMiscCharge();
     setState(() {
@@ -394,6 +472,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   miscChargesPaise: activeMiscPaise,
                   miscChargeLabel: _miscChargeLabel,
                   roundOffPaise: summaryQuote.roundOffPaise,
+                  showOverrideButton: discountEval.requiresOverride,
+                  approvedOverrideBy: _hasMatchingOverride(
+                    cart.subtotalPaise,
+                    activeDiscountPaise,
+                  )
+                      ? _approvedDiscountOverride?.approver.name
+                      : null,
+                  onRequestOverride: () => unawaited(
+                    _requestDiscountOverride(
+                      cart.subtotalPaise,
+                      discountEval.discountPaise,
+                    ),
+                  ),
                   onDiscountChanged: (_) =>
                       _onDiscountChanged(cart.subtotalPaise),
                 ),
@@ -536,7 +627,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     CartState cart,
     List<CustomerSummary> customers,
   ) async {
-    final discountEval = _evaluateDiscount(cart.subtotalPaise);
+    var discountEval = _evaluateDiscount(cart.subtotalPaise);
+    if (discountEval.requiresOverride) {
+      final approved = await _requestDiscountOverride(
+        cart.subtotalPaise,
+        discountEval.discountPaise,
+      );
+      if (!mounted || !approved) return;
+      discountEval = _evaluateDiscount(cart.subtotalPaise);
+    }
     if (discountEval.error != null) {
       setState(() {
         _discountError = discountEval.error;
@@ -655,6 +754,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         upiPaise: upiPaise,
         khataPaise: khataPaise,
         customerId: _selectedCustomerId,
+        overrideAuditPayload: _hasMatchingOverride(
+          cart.subtotalPaise,
+          discountEval.discountPaise,
+        )
+            ? _approvedDiscountOverride?.toAuditPayload()
+            : null,
       );
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);
 
@@ -711,6 +816,9 @@ class _SummaryCard extends StatelessWidget {
     required this.miscChargeLabel,
     required this.roundOffPaise,
     required this.onDiscountChanged,
+    this.showOverrideButton = false,
+    this.approvedOverrideBy,
+    this.onRequestOverride,
   });
 
   final int lineCount;
@@ -722,6 +830,9 @@ class _SummaryCard extends StatelessWidget {
   final String? miscChargeLabel;
   final int roundOffPaise;
   final ValueChanged<String> onDiscountChanged;
+  final bool showOverrideButton;
+  final String? approvedOverrideBy;
+  final VoidCallback? onRequestOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -770,6 +881,38 @@ class _SummaryCard extends StatelessWidget {
             ),
             onChanged: onDiscountChanged,
           ),
+          if (showOverrideButton && onRequestOverride != null) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            CounterButton(
+              key: const ValueKey<String>('checkout_override_btn'),
+              label: 'Request Manager Override (PIN)',
+              icon: Icons.verified_user_outlined,
+              variant: CounterButtonVariant.secondary,
+              expand: true,
+              onPressed: onRequestOverride,
+            ),
+          ] else if (approvedOverrideBy != null) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Container(
+              key: const ValueKey<String>('checkout_override_approved_badge'),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceSm,
+                vertical: AppTokens.spaceXs,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                border: Border.all(color: AppColors.primaryBorder),
+              ),
+              child: Text(
+                'Override approved by $approvedOverrideBy',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
           if (miscChargesPaise > 0) ...[
             const SizedBox(height: AppTokens.spaceXs),
             Row(

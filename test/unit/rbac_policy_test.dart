@@ -500,9 +500,17 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('bill_cancel_btn')));
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey<String>('bill_void_rbac_denied_dialog')),
+          find.byKey(const ValueKey<String>('manager_override_dialog')),
           findsOneWidget,
         );
+        expect(
+          find.byKey(const ValueKey<String>('bill_cancel_pin_dialog')),
+          findsNothing,
+        );
+        await tester.tap(
+          find.byKey(const ValueKey<String>('manager_override_cancel_btn')),
+        );
+        await tester.pumpAndSettle();
 
         // 4. AppRouter blocks Khata navigation for Cashier and shows access-restricted screen.
         await tester.pumpWidget(const SizedBox.shrink());
