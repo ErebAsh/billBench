@@ -89,15 +89,20 @@ class BillDetailScreen extends ConsumerWidget {
               ),
             ),
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceSm,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         children: [
           _BillHeaderCard(summary: summary),
           const SizedBox(height: AppTokens.cardGap),
           Container(
-            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            padding: const EdgeInsets.all(AppTokens.spaceLg),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              borderRadius: BorderRadius.circular(AppTokens.radiusLg),
               border: Border.all(
                 color: AppColors.borderSubtle,
                 width: AppTokens.borderWidth,

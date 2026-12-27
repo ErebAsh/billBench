@@ -43,85 +43,139 @@ class LabelPreviewCard extends StatelessWidget {
     final itemTitle = (trimmedLocal == null || trimmedLocal.isEmpty)
         ? productName
         : '$productName ($trimmedLocal)';
-    final qtyLabel = qty == null
-        ? 'Static Pack'
-        : QuantityFormatter.format(qty!, unit);
+    final qtyLabel =
+        qty == null ? 'Static Pack' : QuantityFormatter.format(qty!, unit);
     final rateLabel =
         'Rate: ${PaiseFormatter.format(unitPricePaise)}${unit.rateSuffix}';
 
     return Container(
       key: const ValueKey<String>('label_preview_card'),
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      padding: const EdgeInsets.all(AppTokens.spaceLg),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.border,
-          width: AppTokens.borderWidth,
+          color: AppColors.primaryBorder,
+          width: 1.5,
         ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Expanded(
-                child: Text(
-                  shopName.toUpperCase(),
-                  style: textTheme.labelLarge?.copyWith(
-                    color: AppColors.textPrimary,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.cream,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      shopName.toUpperCase(),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: AppTokens.spaceSm),
               Text(
                 AppDates.formatDisplayDate(packedAt),
-                style: textTheme.bodyMedium,
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
-          const Divider(height: AppTokens.spaceMd, color: AppColors.borderSubtle),
+          const Divider(
+            height: AppTokens.spaceLg,
+            color: AppColors.borderSubtle,
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       itemTitle,
-                      style: textTheme.titleMedium,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: AppTokens.spaceXs),
+                    const SizedBox(height: 4),
                     Text(
                       qtyLabel,
                       style: textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: AppColors.bodyText,
                       ),
                     ),
-                    Text(rateLabel, style: textTheme.bodyMedium),
+                    Text(
+                      rateLabel,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: AppTokens.spaceSm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                children: <Widget>[
                   Text(
                     PaiseFormatter.format(pricePaise),
-                    style: textTheme.titleLarge?.copyWith(
+                    style: textTheme.headlineSmall?.copyWith(
                       color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
                   ),
                   if (qty == null)
-                    Text(
-                      'Live Price',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                    Container(
+                      margin: const EdgeInsets.only(top: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
+                        ),
+                      ),
+                      child: Text(
+                        'Live Price',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.secondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                 ],
@@ -130,15 +184,19 @@ class LabelPreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.spaceMd),
           Container(
-            color: AppColors.surface,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.spaceLg,
-              vertical: AppTokens.spaceSm,
+              vertical: AppTokens.spaceSm + 2,
             ),
             child: BarcodeWidget(
               barcode: Barcode.code128(),
               data: barcodeData,
-              height: 58,
+              height: 60,
               drawText: true,
               style: textTheme.labelLarge?.copyWith(
                 color: AppColors.textPrimary,
@@ -146,12 +204,13 @@ class LabelPreviewCard extends StatelessWidget {
               ),
             ),
           ),
-          if (isUnsavedPreview) ...[
-            const SizedBox(height: AppTokens.spaceXs),
+          if (isUnsavedPreview) ...<Widget>[
+            const SizedBox(height: AppTokens.spaceSm),
             Text(
               'Preview code — tap Create Labels to assign unique SL IDs.',
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,
+                fontSize: 11.5,
               ),
               textAlign: TextAlign.center,
             ),

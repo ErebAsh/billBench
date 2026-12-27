@@ -135,8 +135,74 @@ class SettingsScreen extends ConsumerWidget {
       title: l10n.settingsTitle,
       useScreenPadding: false,
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceSm,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         children: <Widget>[
+          // Compact shop identity card at top of Settings.
+          if (shop != null) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.all(AppTokens.spaceMd + 2),
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                border: Border.all(color: AppColors.primaryBorder),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                    ),
+                    child: const Icon(
+                      Icons.storefront_rounded,
+                      color: AppColors.textOnAccent,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceMd),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          shop.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                        ),
+                        if ((shop.address ?? '').trim().isNotEmpty ||
+                            (shop.upiId ?? '').trim().isNotEmpty)
+                          Text(
+                            (shop.upiId ?? '').trim().isNotEmpty
+                                ? shop.upiId!
+                                : shop.address!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: AppColors.secondary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceLg),
+          ],
           _SettingsGroupCard(
             title: l10n.settingsSectionShopSecurity,
             children: <Widget>[
@@ -451,21 +517,21 @@ class _SettingsGroupCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(
             left: AppTokens.spaceXs,
-            bottom: AppTokens.spaceXs,
+            bottom: AppTokens.spaceSm,
           ),
           child: Text(
             title,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                  color: AppColors.textSecondary,
+                  letterSpacing: 0.4,
+                  color: AppColors.secondary,
                 ),
           ),
         ),
         Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg),
             side: const BorderSide(color: AppColors.borderSubtle),
           ),
           clipBehavior: Clip.antiAlias,

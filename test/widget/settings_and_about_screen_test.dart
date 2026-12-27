@@ -152,6 +152,8 @@ void main() {
       expect(await shopRepo.verifyPin('4321'), isTrue);
 
       // 4. Toggle Icon Mode & TTS
+      ScaffoldMessenger.of(navKey.currentContext!).clearSnackBars();
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey<String>('settings_icon_mode_switch')),
         150,
@@ -159,6 +161,11 @@ void main() {
       );
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_icon_mode_switch')),
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey<String>('settings_tts_switch')),
+        150,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_tts_switch')),
