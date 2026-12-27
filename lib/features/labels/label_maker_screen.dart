@@ -125,6 +125,18 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
         return AppShell(
           title: 'Label Maker',
           actions: <Widget>[
+            TextButton.icon(
+              key: const ValueKey<String>('label_open_designer_btn'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(
+                  AppTokens.minTouchTarget,
+                  AppTokens.minTouchTarget,
+                ),
+              ),
+              onPressed: () => unawaited(AppRouter.goToLabelDesigner(context)),
+              icon: const Icon(Icons.design_services_outlined, size: 18),
+              label: const Text('Design'),
+            ),
             Padding(
               padding: const EdgeInsets.only(right: AppTokens.spaceSm),
               child: TextButton.icon(

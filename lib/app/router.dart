@@ -8,6 +8,7 @@ import 'package:billbench/features/bills/bill_detail_screen.dart';
 import 'package:billbench/features/home/home_screen.dart';
 import 'package:billbench/features/khata/customer_ledger_screen.dart';
 import 'package:billbench/features/khata/khata_list_screen.dart';
+import 'package:billbench/features/labels/label_designer_screen.dart';
 import 'package:billbench/features/labels/label_maker_screen.dart';
 import 'package:billbench/features/labels/scale_label_screen.dart';
 import 'package:billbench/features/products/expiry_alerts_screen.dart';
@@ -38,6 +39,7 @@ abstract final class AppRoutes {
   static const String expiryAlerts = '/products/expiry-alerts';
   static const String lowStock = '/products/low-stock';
   static const String labelMaker = '/labels';
+  static const String labelDesigner = '/labels/designer';
   static const String scaleLabels = '/labels/scale';
   static const String billing = '/billing';
   static const String checkout = '/checkout';
@@ -157,6 +159,9 @@ abstract final class AppRouter {
   static Future<T?> goToLabelMaker<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.labelMaker);
 
+  static Future<T?> goToLabelDesigner<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.labelDesigner);
+
   static Future<T?> goToScaleLabels<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.scaleLabels);
 
@@ -265,6 +270,7 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.suppliers => const SuppliersScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.labelMaker => const LabelMakerScreen(),
+      AppRoutes.labelDesigner => const LabelDesignerScreen(),
       AppRoutes.scaleLabels => const ScaleLabelScreen(),
       AppRoutes.billing => const BillingScreen(),
       AppRoutes.checkout => const CheckoutScreen(),
