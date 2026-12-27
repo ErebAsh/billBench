@@ -13,6 +13,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
+import 'package:billbench/domain/voice/price_query_parser.dart';
 import 'package:billbench/domain/voice/voice_batch_splitter.dart';
 import 'package:billbench/domain/voice/voice_command_parser.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
@@ -264,6 +265,38 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     final directCommand = VoiceCommandParser.parse(clean);
     if (directCommand != null) {
       _applyCommandToCurrentDrafts(directCommand);
+      return;
+    }
+
+    final priceQuery = PriceQueryParser.parse(
+      clean,
+      candidates: _candidates,
+    );
+    if (priceQuery != null) {
+      final shopLang =
+          ref.read(shopProfileProvider).asData?.value?.language ?? 'en';
+      switch (priceQuery) {
+        case PriceQueryMatch():
+          final reply = priceQuery.formatSpokenReply(language: shopLang);
+          unawaited(
+            ref
+                .read(counterTtsServiceProvider)
+                .speakPhrase(reply, language: shopLang, ignoreDisabled: true),
+          );
+          setState(() {
+            _statusMessage = reply;
+          });
+        case PriceQueryAmbiguous():
+          final names = priceQuery.matches
+              .take(3)
+              .map((VoiceProductCandidate c) => c.product.name)
+              .join(', ');
+          setState(() {
+            _statusMessage = priceQuery.matches.isEmpty
+                ? 'Could not find "${priceQuery.spokenProductTerm}" for price check.'
+                : 'Multiple items matched "${priceQuery.spokenProductTerm}": $names';
+          });
+      }
       return;
     }
 

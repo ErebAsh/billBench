@@ -289,13 +289,15 @@ class CounterTtsService {
     return speakPhrase(phrase, language: effectiveLanguage);
   }
 
-  /// Speaks a concise [phrase] if counter tally is enabled; never throws.
+  /// Speaks a concise [phrase] if counter tally is enabled (or when
+  /// [ignoreDisabled] is `true` for explicit price-inquiry lookups); never throws.
   Future<bool> speakPhrase(
     String phrase, {
     String? language,
+    bool ignoreDisabled = false,
   }) async {
     final clean = phrase.trim();
-    if (_isDisposed || !_isEnabled() || clean.isEmpty) {
+    if (_isDisposed || (!ignoreDisabled && !_isEnabled()) || clean.isEmpty) {
       return false;
     }
 
