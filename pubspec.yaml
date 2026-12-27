@@ -80,6 +80,8 @@ flutter:
 
   assets:
     - assets/icons/categories/
+    - assets/icons/billbench_header_logo.png
+    - assets/icons/billbench_logo.png
 
   fonts:
     - family: NotoSans
