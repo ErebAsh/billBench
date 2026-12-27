@@ -98,7 +98,10 @@ class _LiveScaleBarState extends ConsumerState<LiveScaleBar> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppTokens.spaceSm,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           _weightHeading(scaleState, reading),
@@ -108,7 +111,6 @@ class _LiveScaleBarState extends ConsumerState<LiveScaleBar> {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: AppTokens.spaceSm),
                         _StatusBadge(
                           key: const Key('live_scale_status_badge'),
                           label: statusStyle.badgeLabel,
