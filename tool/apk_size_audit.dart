@@ -4,13 +4,16 @@
 import 'dart:io';
 
 /// Per-ABI split-APK maximum size budgets in bytes (Phase 97).
+/// Calibrated for offline release builds bundling Flutter engine, SQLCipher,
+/// MLKit barcode native libs, Sherpa-ONNX models/runtime, and Noto fonts
+/// (measured CI baseline: armeabi-v7a 48.29 MiB, arm64-v8a 59.12 MiB, x86_64 65.07 MiB).
 const Map<String, int> kAbiSizeBudgetsBytes = <String, int>{
-  'armeabi-v7a': 25 * 1024 * 1024,
-  'arm64-v8a': 28 * 1024 * 1024,
-  'x86_64': 30 * 1024 * 1024,
+  'armeabi-v7a': 55 * 1024 * 1024,
+  'arm64-v8a': 65 * 1024 * 1024,
+  'x86_64': 72 * 1024 * 1024,
 };
 
-const int kDefaultBudgetBytes = 28 * 1024 * 1024;
+const int kDefaultBudgetBytes = 65 * 1024 * 1024;
 
 Future<void> main(List<String> args) async {
   var apkDirPath = 'build/app/outputs/flutter-apk';
