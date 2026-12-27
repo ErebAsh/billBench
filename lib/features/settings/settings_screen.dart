@@ -11,6 +11,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/display/customer_mirror_screen.dart';
 import 'package:billbench/features/settings/counter_mode_store.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
@@ -303,6 +304,17 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () =>
                     unawaited(AppRouter.goToHardwareDiagnostics(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey<String>('settings_customer_mirror_tile'),
+                leading: const Icon(Icons.cast_connected_outlined),
+                title: const Text('Customer Mirror Display (LAN)'),
+                subtitle: const Text('Host QR pairing or open secondary display'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(
+                  showCustomerDisplayHostSheet(context),
+                ),
               ),
               const Divider(height: 1),
               ListTile(

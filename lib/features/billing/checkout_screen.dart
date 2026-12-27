@@ -17,6 +17,7 @@ import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/widgets/pinned_customers_bar.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
+import 'package:billbench/services/display/customer_display_server.dart';
 import 'package:billbench/services/hardware/cash_drawer_service.dart';
 import 'package:billbench/services/hardware/pole_display_service.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
@@ -146,6 +147,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
   }
 
+  void _publishCheckoutPreview(CartState cart) {
+    final shop = ref.read(shopProfileProvider).asData?.value;
+    final upiPaise = _parseOptionalAmount(_upiController.text) ?? 0;
+    ref.read(customerDisplayServerProvider.notifier).publishCheckout(
+          shopName: shop?.name ?? 'BillBench',
+          cart: cart,
+          upiDuePaise: upiPaise,
+          upiId: shop?.upiId,
+          isPaid: false,
+        );
+  }
+
   void _selectMode(CheckoutPaymentMode mode, int billTotalPaise) {
     setState(() {
       _mode = mode;
@@ -154,6 +167,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         _applySingleTenderPrefill(mode, billTotalPaise);
       }
     });
+    _publishCheckoutPreview(ref.read(cartProvider));
   }
 
   void _onTenderFieldChanged() {
@@ -161,6 +175,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       _mode = CheckoutPaymentMode.split;
       _errorMessage = null;
     });
+    _publishCheckoutPreview(ref.read(cartProvider));
   }
 
   @override
@@ -507,6 +522,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       );
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);
 
+      final shop = ref.read(shopProfileProvider).asData?.value;
+      ref.read(customerDisplayServerProvider.notifier).publishCheckout(
+            shopName: shop?.name ?? 'BillBench',
+            cart: cart,
+            upiDuePaise: 0,
+            upiId: shop?.upiId,
+            isPaid: true,
+          );
       ref.read(cartProvider.notifier).clearCart();
       unawaited(
         ref.read(cashDrawerProvider.notifier).kickOnCashCheckout(

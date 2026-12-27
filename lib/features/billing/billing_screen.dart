@@ -12,6 +12,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/features/billing/icon_mode_billing_view.dart';
 import 'package:billbench/features/billing/quick_items_bar.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
@@ -26,6 +27,7 @@ import 'package:billbench/features/billing/widgets/scanner_viewport.dart';
 import 'package:billbench/features/billing/widgets/voice_draft_sheet.dart';
 import 'package:billbench/features/settings/counter_mode_store.dart';
 import 'package:billbench/l10n/l10n.dart';
+import 'package:billbench/services/display/customer_display_server.dart';
 import 'package:billbench/services/hardware/cash_drawer_service.dart';
 import 'package:billbench/services/hardware/pole_display_service.dart';
 import 'package:billbench/services/scanner/barcode_scanner_service.dart';
@@ -82,6 +84,13 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     );
 
     ref.listen<CartState>(cartProvider, (CartState? prev, CartState next) {
+      final shopName =
+          ref.read(shopProfileProvider).asData?.value?.name ?? 'BillBench';
+      ref.read(customerDisplayServerProvider.notifier).publishCart(
+            shopName: shopName,
+            cart: next,
+          );
+
       if (next.isEmpty) {
         if (prev != null && !prev.isEmpty) {
           unawaited(ref.read(poleDisplayProvider.notifier).clear());

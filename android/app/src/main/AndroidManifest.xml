@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Minimal permissions per SECURITY.md §3.1 (zero location/contacts/ads) -->
+    <!-- INTERNET used strictly for local Wi-Fi LAN mirror / multi-counter sockets -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission

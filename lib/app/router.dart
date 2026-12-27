@@ -5,6 +5,7 @@ import 'package:billbench/app/pin_gate_view.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/checkout_screen.dart';
 import 'package:billbench/features/bills/bill_detail_screen.dart';
+import 'package:billbench/features/display/customer_mirror_screen.dart';
 import 'package:billbench/features/home/home_screen.dart';
 import 'package:billbench/features/khata/customer_ledger_screen.dart';
 import 'package:billbench/features/khata/khata_list_screen.dart';
@@ -54,6 +55,7 @@ abstract final class AppRoutes {
   static const String backupRestore = '/settings/backup';
   static const String printerSettings = '/settings/printer';
   static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
+  static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
 
@@ -215,6 +217,9 @@ abstract final class AppRouter {
   static Future<T?> goToHardwareDiagnostics<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.hardwareDiagnostics);
 
+  static Future<T?> goToCustomerMirror<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.customerMirror);
+
   static Future<T?> goToAbout<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.about);
 }
@@ -295,6 +300,7 @@ class _GuardedRouteHost extends ConsumerWidget {
       AppRoutes.backupRestore => const BackupSettingsScreen(),
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
       AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),
+      AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),
     };
