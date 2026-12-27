@@ -13,6 +13,7 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/features/billing/icon_mode_billing_view.dart';
+import 'package:billbench/features/billing/quick_items_bar.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
 import 'package:billbench/features/billing/state/parked_carts_notifier.dart';
@@ -188,7 +189,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               ),
             )
           else ...<Widget>[
-            _QuickItemStrip(
+            QuickItemsBar(
               products: products,
               onProductTap: (ProductRow product) =>
                   unawaited(showQuickItemSheet(context, product)),
@@ -406,81 +407,6 @@ class _TopActionBar extends StatelessWidget {
             onPressed: onSearchPressed,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QuickItemStrip extends StatelessWidget {
-  const _QuickItemStrip({
-    required this.products,
-    required this.onProductTap,
-    required this.onAddProduct,
-  });
-
-  final List<ProductRow> products;
-  final ValueChanged<ProductRow> onProductTap;
-  final VoidCallback onAddProduct;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    if (products.isEmpty) {
-      return Container(
-        width: double.infinity,
-        color: AppColors.surface,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.screenMargin,
-          vertical: AppTokens.spaceSm,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Add items to catalog for 1-tap quick billing.',
-                style: textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppTokens.spaceSm),
-            CounterButton(
-              key: const ValueKey<String>('billing_empty_add_product_btn'),
-              label: 'Add Item',
-              variant: CounterButtonVariant.tonal,
-              onPressed: onAddProduct,
-            ),
-          ],
-        ),
-      );
-    }
-
-    final frequent = products.take(12).toList(growable: false);
-    return Container(
-      color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceSm),
-      child: SizedBox(
-        height: AppTokens.minTouchTarget,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.screenMargin,
-          ),
-          scrollDirection: Axis.horizontal,
-          itemCount: frequent.length,
-          separatorBuilder: (BuildContext _, int _) =>
-              const SizedBox(width: AppTokens.spaceSm),
-          itemBuilder: (BuildContext context, int index) {
-            final product = frequent[index];
-            final unit = ProductUnit.fromDbValue(product.unit);
-            return CounterButton(
-              key: ValueKey<String>('quick_item_chip_${product.id}'),
-              label:
-                  '${product.name} • ${PaiseFormatter.format(product.pricePaise)}${unit.rateSuffix}',
-              variant: CounterButtonVariant.tonal,
-              onPressed: () => onProductTap(product),
-            );
-          },
-        ),
       ),
     );
   }
