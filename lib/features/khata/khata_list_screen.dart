@@ -9,6 +9,7 @@ import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/features/khata/khata_voice_sheet.dart';
 import 'package:billbench/features/khata/widgets/customer_form_dialog.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +56,16 @@ class _KhataListScreenState extends ConsumerState<KhataListScreen> {
       title: context.l10n.navKhataTitle,
       useScreenPadding: false,
       actions: [
+        IconButton(
+          key: const ValueKey<String>('khata_voice_lookup_btn'),
+          tooltip: 'Voice Khata Lookup',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.mic_none_outlined),
+          onPressed: () => unawaited(showKhataVoiceSheet(context)),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: CounterButton(
