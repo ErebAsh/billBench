@@ -630,6 +630,8 @@ void main() {
             'security_audit_log',
             'shop_expenses',
             'vendor_ledger_entries',
+            'fiscal_year_closings',
+            'fiscal_year_opening_balances',
           ]),
         );
 
@@ -664,10 +666,13 @@ void main() {
             'idx_shop_expenses_closing',
             'idx_vendor_ledger_supplier_date',
             'idx_vendor_ledger_type_date',
+            'idx_fy_closings_dates',
+            'idx_fy_openings_closing',
+            'idx_fy_openings_date_entity',
           ]),
         );
 
-        // Re-running v4..v17 upgrade steps must remain safe and idempotent.
+        // Re-running v4..v18 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
@@ -682,6 +687,7 @@ void main() {
         await AppDatabaseMigrations.steps[15]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[16]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[17]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[18]!(v2Db.createMigrator(), v2Db);
 
         final billCols =
             await v2Db.customSelect('PRAGMA table_info(bills);').get();

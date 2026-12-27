@@ -17809,6 +17809,1824 @@ class VendorLedgerEntriesCompanion
   }
 }
 
+class $FiscalYearClosingsTable extends FiscalYearClosings
+    with TableInfo<$FiscalYearClosingsTable, FiscalYearClosingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FiscalYearClosingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _fyLabelMeta = const VerificationMeta(
+    'fyLabel',
+  );
+  @override
+  late final GeneratedColumn<String> fyLabel = GeneratedColumn<String>(
+    'fy_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
+    'end_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextFyLabelMeta = const VerificationMeta(
+    'nextFyLabel',
+  );
+  @override
+  late final GeneratedColumn<String> nextFyLabel = GeneratedColumn<String>(
+    'next_fy_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextStartDateMeta = const VerificationMeta(
+    'nextStartDate',
+  );
+  @override
+  late final GeneratedColumn<String> nextStartDate = GeneratedColumn<String>(
+    'next_start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netRevenuePaiseMeta = const VerificationMeta(
+    'netRevenuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> netRevenuePaise = GeneratedColumn<int>(
+    'net_revenue_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netCogsPaiseMeta = const VerificationMeta(
+    'netCogsPaise',
+  );
+  @override
+  late final GeneratedColumn<int> netCogsPaise = GeneratedColumn<int>(
+    'net_cogs_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grossProfitPaiseMeta = const VerificationMeta(
+    'grossProfitPaise',
+  );
+  @override
+  late final GeneratedColumn<int> grossProfitPaise = GeneratedColumn<int>(
+    'gross_profit_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operatingExpensesPaiseMeta =
+      const VerificationMeta('operatingExpensesPaise');
+  @override
+  late final GeneratedColumn<int> operatingExpensesPaise = GeneratedColumn<int>(
+    'operating_expenses_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _writeoffLossPaiseMeta = const VerificationMeta(
+    'writeoffLossPaise',
+  );
+  @override
+  late final GeneratedColumn<int> writeoffLossPaise = GeneratedColumn<int>(
+    'writeoff_loss_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netProfitPaiseMeta = const VerificationMeta(
+    'netProfitPaise',
+  );
+  @override
+  late final GeneratedColumn<int> netProfitPaise = GeneratedColumn<int>(
+    'net_profit_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closingCashPaiseMeta = const VerificationMeta(
+    'closingCashPaise',
+  );
+  @override
+  late final GeneratedColumn<int> closingCashPaise = GeneratedColumn<int>(
+    'closing_cash_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closingBankUpiPaiseMeta =
+      const VerificationMeta('closingBankUpiPaise');
+  @override
+  late final GeneratedColumn<int> closingBankUpiPaise = GeneratedColumn<int>(
+    'closing_bank_upi_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closingKhataPaiseMeta = const VerificationMeta(
+    'closingKhataPaise',
+  );
+  @override
+  late final GeneratedColumn<int> closingKhataPaise = GeneratedColumn<int>(
+    'closing_khata_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closingPayablesPaiseMeta =
+      const VerificationMeta('closingPayablesPaise');
+  @override
+  late final GeneratedColumn<int> closingPayablesPaise = GeneratedColumn<int>(
+    'closing_payables_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerCountMeta = const VerificationMeta(
+    'customerCount',
+  );
+  @override
+  late final GeneratedColumn<int> customerCount = GeneratedColumn<int>(
+    'customer_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vendorCountMeta = const VerificationMeta(
+    'vendorCount',
+  );
+  @override
+  late final GeneratedColumn<int> vendorCount = GeneratedColumn<int>(
+    'vendor_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _snapshotSha256Meta = const VerificationMeta(
+    'snapshotSha256',
+  );
+  @override
+  late final GeneratedColumn<String> snapshotSha256 = GeneratedColumn<String>(
+    'snapshot_sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<String> closedAt = GeneratedColumn<String>(
+    'closed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffNameSnapshotMeta = const VerificationMeta(
+    'staffNameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> staffNameSnapshot =
+      GeneratedColumn<String>(
+        'staff_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    fyLabel,
+    startDate,
+    endDate,
+    nextFyLabel,
+    nextStartDate,
+    netRevenuePaise,
+    netCogsPaise,
+    grossProfitPaise,
+    operatingExpensesPaise,
+    writeoffLossPaise,
+    netProfitPaise,
+    closingCashPaise,
+    closingBankUpiPaise,
+    closingKhataPaise,
+    closingPayablesPaise,
+    customerCount,
+    vendorCount,
+    snapshotSha256,
+    closedAt,
+    staffId,
+    staffNameSnapshot,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fiscal_year_closings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FiscalYearClosingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('fy_label')) {
+      context.handle(
+        _fyLabelMeta,
+        fyLabel.isAcceptableOrUnknown(data['fy_label']!, _fyLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fyLabelMeta);
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endDateMeta);
+    }
+    if (data.containsKey('next_fy_label')) {
+      context.handle(
+        _nextFyLabelMeta,
+        nextFyLabel.isAcceptableOrUnknown(
+          data['next_fy_label']!,
+          _nextFyLabelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nextFyLabelMeta);
+    }
+    if (data.containsKey('next_start_date')) {
+      context.handle(
+        _nextStartDateMeta,
+        nextStartDate.isAcceptableOrUnknown(
+          data['next_start_date']!,
+          _nextStartDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nextStartDateMeta);
+    }
+    if (data.containsKey('net_revenue_paise')) {
+      context.handle(
+        _netRevenuePaiseMeta,
+        netRevenuePaise.isAcceptableOrUnknown(
+          data['net_revenue_paise']!,
+          _netRevenuePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netRevenuePaiseMeta);
+    }
+    if (data.containsKey('net_cogs_paise')) {
+      context.handle(
+        _netCogsPaiseMeta,
+        netCogsPaise.isAcceptableOrUnknown(
+          data['net_cogs_paise']!,
+          _netCogsPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netCogsPaiseMeta);
+    }
+    if (data.containsKey('gross_profit_paise')) {
+      context.handle(
+        _grossProfitPaiseMeta,
+        grossProfitPaise.isAcceptableOrUnknown(
+          data['gross_profit_paise']!,
+          _grossProfitPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_grossProfitPaiseMeta);
+    }
+    if (data.containsKey('operating_expenses_paise')) {
+      context.handle(
+        _operatingExpensesPaiseMeta,
+        operatingExpensesPaise.isAcceptableOrUnknown(
+          data['operating_expenses_paise']!,
+          _operatingExpensesPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operatingExpensesPaiseMeta);
+    }
+    if (data.containsKey('writeoff_loss_paise')) {
+      context.handle(
+        _writeoffLossPaiseMeta,
+        writeoffLossPaise.isAcceptableOrUnknown(
+          data['writeoff_loss_paise']!,
+          _writeoffLossPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_writeoffLossPaiseMeta);
+    }
+    if (data.containsKey('net_profit_paise')) {
+      context.handle(
+        _netProfitPaiseMeta,
+        netProfitPaise.isAcceptableOrUnknown(
+          data['net_profit_paise']!,
+          _netProfitPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netProfitPaiseMeta);
+    }
+    if (data.containsKey('closing_cash_paise')) {
+      context.handle(
+        _closingCashPaiseMeta,
+        closingCashPaise.isAcceptableOrUnknown(
+          data['closing_cash_paise']!,
+          _closingCashPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_closingCashPaiseMeta);
+    }
+    if (data.containsKey('closing_bank_upi_paise')) {
+      context.handle(
+        _closingBankUpiPaiseMeta,
+        closingBankUpiPaise.isAcceptableOrUnknown(
+          data['closing_bank_upi_paise']!,
+          _closingBankUpiPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_closingBankUpiPaiseMeta);
+    }
+    if (data.containsKey('closing_khata_paise')) {
+      context.handle(
+        _closingKhataPaiseMeta,
+        closingKhataPaise.isAcceptableOrUnknown(
+          data['closing_khata_paise']!,
+          _closingKhataPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_closingKhataPaiseMeta);
+    }
+    if (data.containsKey('closing_payables_paise')) {
+      context.handle(
+        _closingPayablesPaiseMeta,
+        closingPayablesPaise.isAcceptableOrUnknown(
+          data['closing_payables_paise']!,
+          _closingPayablesPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_closingPayablesPaiseMeta);
+    }
+    if (data.containsKey('customer_count')) {
+      context.handle(
+        _customerCountMeta,
+        customerCount.isAcceptableOrUnknown(
+          data['customer_count']!,
+          _customerCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_customerCountMeta);
+    }
+    if (data.containsKey('vendor_count')) {
+      context.handle(
+        _vendorCountMeta,
+        vendorCount.isAcceptableOrUnknown(
+          data['vendor_count']!,
+          _vendorCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_vendorCountMeta);
+    }
+    if (data.containsKey('snapshot_sha256')) {
+      context.handle(
+        _snapshotSha256Meta,
+        snapshotSha256.isAcceptableOrUnknown(
+          data['snapshot_sha256']!,
+          _snapshotSha256Meta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_snapshotSha256Meta);
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_closedAtMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    }
+    if (data.containsKey('staff_name_snapshot')) {
+      context.handle(
+        _staffNameSnapshotMeta,
+        staffNameSnapshot.isAcceptableOrUnknown(
+          data['staff_name_snapshot']!,
+          _staffNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FiscalYearClosingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FiscalYearClosingRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      fyLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fy_label'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_date'],
+      )!,
+      nextFyLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_fy_label'],
+      )!,
+      nextStartDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_start_date'],
+      )!,
+      netRevenuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_revenue_paise'],
+      )!,
+      netCogsPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_cogs_paise'],
+      )!,
+      grossProfitPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gross_profit_paise'],
+      )!,
+      operatingExpensesPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}operating_expenses_paise'],
+      )!,
+      writeoffLossPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}writeoff_loss_paise'],
+      )!,
+      netProfitPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}net_profit_paise'],
+      )!,
+      closingCashPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closing_cash_paise'],
+      )!,
+      closingBankUpiPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closing_bank_upi_paise'],
+      )!,
+      closingKhataPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closing_khata_paise'],
+      )!,
+      closingPayablesPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closing_payables_paise'],
+      )!,
+      customerCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_count'],
+      )!,
+      vendorCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vendor_count'],
+      )!,
+      snapshotSha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}snapshot_sha256'],
+      )!,
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_at'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      ),
+      staffNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name_snapshot'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $FiscalYearClosingsTable createAlias(String alias) {
+    return $FiscalYearClosingsTable(attachedDatabase, alias);
+  }
+}
+
+class FiscalYearClosingRow extends DataClass
+    implements Insertable<FiscalYearClosingRow> {
+  final int id;
+  final String fyLabel;
+  final String startDate;
+  final String endDate;
+  final String nextFyLabel;
+  final String nextStartDate;
+  final int netRevenuePaise;
+  final int netCogsPaise;
+  final int grossProfitPaise;
+  final int operatingExpensesPaise;
+  final int writeoffLossPaise;
+  final int netProfitPaise;
+  final int closingCashPaise;
+  final int closingBankUpiPaise;
+  final int closingKhataPaise;
+  final int closingPayablesPaise;
+  final int customerCount;
+  final int vendorCount;
+
+  /// Canonical SHA-256 integrity seal over archived FY metrics and balances.
+  final String snapshotSha256;
+  final String closedAt;
+  final int? staffId;
+  final String? staffNameSnapshot;
+  final String? notes;
+  const FiscalYearClosingRow({
+    required this.id,
+    required this.fyLabel,
+    required this.startDate,
+    required this.endDate,
+    required this.nextFyLabel,
+    required this.nextStartDate,
+    required this.netRevenuePaise,
+    required this.netCogsPaise,
+    required this.grossProfitPaise,
+    required this.operatingExpensesPaise,
+    required this.writeoffLossPaise,
+    required this.netProfitPaise,
+    required this.closingCashPaise,
+    required this.closingBankUpiPaise,
+    required this.closingKhataPaise,
+    required this.closingPayablesPaise,
+    required this.customerCount,
+    required this.vendorCount,
+    required this.snapshotSha256,
+    required this.closedAt,
+    this.staffId,
+    this.staffNameSnapshot,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['fy_label'] = Variable<String>(fyLabel);
+    map['start_date'] = Variable<String>(startDate);
+    map['end_date'] = Variable<String>(endDate);
+    map['next_fy_label'] = Variable<String>(nextFyLabel);
+    map['next_start_date'] = Variable<String>(nextStartDate);
+    map['net_revenue_paise'] = Variable<int>(netRevenuePaise);
+    map['net_cogs_paise'] = Variable<int>(netCogsPaise);
+    map['gross_profit_paise'] = Variable<int>(grossProfitPaise);
+    map['operating_expenses_paise'] = Variable<int>(operatingExpensesPaise);
+    map['writeoff_loss_paise'] = Variable<int>(writeoffLossPaise);
+    map['net_profit_paise'] = Variable<int>(netProfitPaise);
+    map['closing_cash_paise'] = Variable<int>(closingCashPaise);
+    map['closing_bank_upi_paise'] = Variable<int>(closingBankUpiPaise);
+    map['closing_khata_paise'] = Variable<int>(closingKhataPaise);
+    map['closing_payables_paise'] = Variable<int>(closingPayablesPaise);
+    map['customer_count'] = Variable<int>(customerCount);
+    map['vendor_count'] = Variable<int>(vendorCount);
+    map['snapshot_sha256'] = Variable<String>(snapshotSha256);
+    map['closed_at'] = Variable<String>(closedAt);
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<int>(staffId);
+    }
+    if (!nullToAbsent || staffNameSnapshot != null) {
+      map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  FiscalYearClosingsCompanion toCompanion(bool nullToAbsent) {
+    return FiscalYearClosingsCompanion(
+      id: Value(id),
+      fyLabel: Value(fyLabel),
+      startDate: Value(startDate),
+      endDate: Value(endDate),
+      nextFyLabel: Value(nextFyLabel),
+      nextStartDate: Value(nextStartDate),
+      netRevenuePaise: Value(netRevenuePaise),
+      netCogsPaise: Value(netCogsPaise),
+      grossProfitPaise: Value(grossProfitPaise),
+      operatingExpensesPaise: Value(operatingExpensesPaise),
+      writeoffLossPaise: Value(writeoffLossPaise),
+      netProfitPaise: Value(netProfitPaise),
+      closingCashPaise: Value(closingCashPaise),
+      closingBankUpiPaise: Value(closingBankUpiPaise),
+      closingKhataPaise: Value(closingKhataPaise),
+      closingPayablesPaise: Value(closingPayablesPaise),
+      customerCount: Value(customerCount),
+      vendorCount: Value(vendorCount),
+      snapshotSha256: Value(snapshotSha256),
+      closedAt: Value(closedAt),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
+      staffNameSnapshot: staffNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffNameSnapshot),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory FiscalYearClosingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FiscalYearClosingRow(
+      id: serializer.fromJson<int>(json['id']),
+      fyLabel: serializer.fromJson<String>(json['fyLabel']),
+      startDate: serializer.fromJson<String>(json['startDate']),
+      endDate: serializer.fromJson<String>(json['endDate']),
+      nextFyLabel: serializer.fromJson<String>(json['nextFyLabel']),
+      nextStartDate: serializer.fromJson<String>(json['nextStartDate']),
+      netRevenuePaise: serializer.fromJson<int>(json['netRevenuePaise']),
+      netCogsPaise: serializer.fromJson<int>(json['netCogsPaise']),
+      grossProfitPaise: serializer.fromJson<int>(json['grossProfitPaise']),
+      operatingExpensesPaise: serializer.fromJson<int>(
+        json['operatingExpensesPaise'],
+      ),
+      writeoffLossPaise: serializer.fromJson<int>(json['writeoffLossPaise']),
+      netProfitPaise: serializer.fromJson<int>(json['netProfitPaise']),
+      closingCashPaise: serializer.fromJson<int>(json['closingCashPaise']),
+      closingBankUpiPaise: serializer.fromJson<int>(
+        json['closingBankUpiPaise'],
+      ),
+      closingKhataPaise: serializer.fromJson<int>(json['closingKhataPaise']),
+      closingPayablesPaise: serializer.fromJson<int>(
+        json['closingPayablesPaise'],
+      ),
+      customerCount: serializer.fromJson<int>(json['customerCount']),
+      vendorCount: serializer.fromJson<int>(json['vendorCount']),
+      snapshotSha256: serializer.fromJson<String>(json['snapshotSha256']),
+      closedAt: serializer.fromJson<String>(json['closedAt']),
+      staffId: serializer.fromJson<int?>(json['staffId']),
+      staffNameSnapshot: serializer.fromJson<String?>(
+        json['staffNameSnapshot'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'fyLabel': serializer.toJson<String>(fyLabel),
+      'startDate': serializer.toJson<String>(startDate),
+      'endDate': serializer.toJson<String>(endDate),
+      'nextFyLabel': serializer.toJson<String>(nextFyLabel),
+      'nextStartDate': serializer.toJson<String>(nextStartDate),
+      'netRevenuePaise': serializer.toJson<int>(netRevenuePaise),
+      'netCogsPaise': serializer.toJson<int>(netCogsPaise),
+      'grossProfitPaise': serializer.toJson<int>(grossProfitPaise),
+      'operatingExpensesPaise': serializer.toJson<int>(operatingExpensesPaise),
+      'writeoffLossPaise': serializer.toJson<int>(writeoffLossPaise),
+      'netProfitPaise': serializer.toJson<int>(netProfitPaise),
+      'closingCashPaise': serializer.toJson<int>(closingCashPaise),
+      'closingBankUpiPaise': serializer.toJson<int>(closingBankUpiPaise),
+      'closingKhataPaise': serializer.toJson<int>(closingKhataPaise),
+      'closingPayablesPaise': serializer.toJson<int>(closingPayablesPaise),
+      'customerCount': serializer.toJson<int>(customerCount),
+      'vendorCount': serializer.toJson<int>(vendorCount),
+      'snapshotSha256': serializer.toJson<String>(snapshotSha256),
+      'closedAt': serializer.toJson<String>(closedAt),
+      'staffId': serializer.toJson<int?>(staffId),
+      'staffNameSnapshot': serializer.toJson<String?>(staffNameSnapshot),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  FiscalYearClosingRow copyWith({
+    int? id,
+    String? fyLabel,
+    String? startDate,
+    String? endDate,
+    String? nextFyLabel,
+    String? nextStartDate,
+    int? netRevenuePaise,
+    int? netCogsPaise,
+    int? grossProfitPaise,
+    int? operatingExpensesPaise,
+    int? writeoffLossPaise,
+    int? netProfitPaise,
+    int? closingCashPaise,
+    int? closingBankUpiPaise,
+    int? closingKhataPaise,
+    int? closingPayablesPaise,
+    int? customerCount,
+    int? vendorCount,
+    String? snapshotSha256,
+    String? closedAt,
+    Value<int?> staffId = const Value.absent(),
+    Value<String?> staffNameSnapshot = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => FiscalYearClosingRow(
+    id: id ?? this.id,
+    fyLabel: fyLabel ?? this.fyLabel,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    nextFyLabel: nextFyLabel ?? this.nextFyLabel,
+    nextStartDate: nextStartDate ?? this.nextStartDate,
+    netRevenuePaise: netRevenuePaise ?? this.netRevenuePaise,
+    netCogsPaise: netCogsPaise ?? this.netCogsPaise,
+    grossProfitPaise: grossProfitPaise ?? this.grossProfitPaise,
+    operatingExpensesPaise:
+        operatingExpensesPaise ?? this.operatingExpensesPaise,
+    writeoffLossPaise: writeoffLossPaise ?? this.writeoffLossPaise,
+    netProfitPaise: netProfitPaise ?? this.netProfitPaise,
+    closingCashPaise: closingCashPaise ?? this.closingCashPaise,
+    closingBankUpiPaise: closingBankUpiPaise ?? this.closingBankUpiPaise,
+    closingKhataPaise: closingKhataPaise ?? this.closingKhataPaise,
+    closingPayablesPaise: closingPayablesPaise ?? this.closingPayablesPaise,
+    customerCount: customerCount ?? this.customerCount,
+    vendorCount: vendorCount ?? this.vendorCount,
+    snapshotSha256: snapshotSha256 ?? this.snapshotSha256,
+    closedAt: closedAt ?? this.closedAt,
+    staffId: staffId.present ? staffId.value : this.staffId,
+    staffNameSnapshot: staffNameSnapshot.present
+        ? staffNameSnapshot.value
+        : this.staffNameSnapshot,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  FiscalYearClosingRow copyWithCompanion(FiscalYearClosingsCompanion data) {
+    return FiscalYearClosingRow(
+      id: data.id.present ? data.id.value : this.id,
+      fyLabel: data.fyLabel.present ? data.fyLabel.value : this.fyLabel,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      nextFyLabel: data.nextFyLabel.present
+          ? data.nextFyLabel.value
+          : this.nextFyLabel,
+      nextStartDate: data.nextStartDate.present
+          ? data.nextStartDate.value
+          : this.nextStartDate,
+      netRevenuePaise: data.netRevenuePaise.present
+          ? data.netRevenuePaise.value
+          : this.netRevenuePaise,
+      netCogsPaise: data.netCogsPaise.present
+          ? data.netCogsPaise.value
+          : this.netCogsPaise,
+      grossProfitPaise: data.grossProfitPaise.present
+          ? data.grossProfitPaise.value
+          : this.grossProfitPaise,
+      operatingExpensesPaise: data.operatingExpensesPaise.present
+          ? data.operatingExpensesPaise.value
+          : this.operatingExpensesPaise,
+      writeoffLossPaise: data.writeoffLossPaise.present
+          ? data.writeoffLossPaise.value
+          : this.writeoffLossPaise,
+      netProfitPaise: data.netProfitPaise.present
+          ? data.netProfitPaise.value
+          : this.netProfitPaise,
+      closingCashPaise: data.closingCashPaise.present
+          ? data.closingCashPaise.value
+          : this.closingCashPaise,
+      closingBankUpiPaise: data.closingBankUpiPaise.present
+          ? data.closingBankUpiPaise.value
+          : this.closingBankUpiPaise,
+      closingKhataPaise: data.closingKhataPaise.present
+          ? data.closingKhataPaise.value
+          : this.closingKhataPaise,
+      closingPayablesPaise: data.closingPayablesPaise.present
+          ? data.closingPayablesPaise.value
+          : this.closingPayablesPaise,
+      customerCount: data.customerCount.present
+          ? data.customerCount.value
+          : this.customerCount,
+      vendorCount: data.vendorCount.present
+          ? data.vendorCount.value
+          : this.vendorCount,
+      snapshotSha256: data.snapshotSha256.present
+          ? data.snapshotSha256.value
+          : this.snapshotSha256,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      staffNameSnapshot: data.staffNameSnapshot.present
+          ? data.staffNameSnapshot.value
+          : this.staffNameSnapshot,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FiscalYearClosingRow(')
+          ..write('id: $id, ')
+          ..write('fyLabel: $fyLabel, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('nextFyLabel: $nextFyLabel, ')
+          ..write('nextStartDate: $nextStartDate, ')
+          ..write('netRevenuePaise: $netRevenuePaise, ')
+          ..write('netCogsPaise: $netCogsPaise, ')
+          ..write('grossProfitPaise: $grossProfitPaise, ')
+          ..write('operatingExpensesPaise: $operatingExpensesPaise, ')
+          ..write('writeoffLossPaise: $writeoffLossPaise, ')
+          ..write('netProfitPaise: $netProfitPaise, ')
+          ..write('closingCashPaise: $closingCashPaise, ')
+          ..write('closingBankUpiPaise: $closingBankUpiPaise, ')
+          ..write('closingKhataPaise: $closingKhataPaise, ')
+          ..write('closingPayablesPaise: $closingPayablesPaise, ')
+          ..write('customerCount: $customerCount, ')
+          ..write('vendorCount: $vendorCount, ')
+          ..write('snapshotSha256: $snapshotSha256, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    fyLabel,
+    startDate,
+    endDate,
+    nextFyLabel,
+    nextStartDate,
+    netRevenuePaise,
+    netCogsPaise,
+    grossProfitPaise,
+    operatingExpensesPaise,
+    writeoffLossPaise,
+    netProfitPaise,
+    closingCashPaise,
+    closingBankUpiPaise,
+    closingKhataPaise,
+    closingPayablesPaise,
+    customerCount,
+    vendorCount,
+    snapshotSha256,
+    closedAt,
+    staffId,
+    staffNameSnapshot,
+    notes,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FiscalYearClosingRow &&
+          other.id == this.id &&
+          other.fyLabel == this.fyLabel &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.nextFyLabel == this.nextFyLabel &&
+          other.nextStartDate == this.nextStartDate &&
+          other.netRevenuePaise == this.netRevenuePaise &&
+          other.netCogsPaise == this.netCogsPaise &&
+          other.grossProfitPaise == this.grossProfitPaise &&
+          other.operatingExpensesPaise == this.operatingExpensesPaise &&
+          other.writeoffLossPaise == this.writeoffLossPaise &&
+          other.netProfitPaise == this.netProfitPaise &&
+          other.closingCashPaise == this.closingCashPaise &&
+          other.closingBankUpiPaise == this.closingBankUpiPaise &&
+          other.closingKhataPaise == this.closingKhataPaise &&
+          other.closingPayablesPaise == this.closingPayablesPaise &&
+          other.customerCount == this.customerCount &&
+          other.vendorCount == this.vendorCount &&
+          other.snapshotSha256 == this.snapshotSha256 &&
+          other.closedAt == this.closedAt &&
+          other.staffId == this.staffId &&
+          other.staffNameSnapshot == this.staffNameSnapshot &&
+          other.notes == this.notes);
+}
+
+class FiscalYearClosingsCompanion
+    extends UpdateCompanion<FiscalYearClosingRow> {
+  final Value<int> id;
+  final Value<String> fyLabel;
+  final Value<String> startDate;
+  final Value<String> endDate;
+  final Value<String> nextFyLabel;
+  final Value<String> nextStartDate;
+  final Value<int> netRevenuePaise;
+  final Value<int> netCogsPaise;
+  final Value<int> grossProfitPaise;
+  final Value<int> operatingExpensesPaise;
+  final Value<int> writeoffLossPaise;
+  final Value<int> netProfitPaise;
+  final Value<int> closingCashPaise;
+  final Value<int> closingBankUpiPaise;
+  final Value<int> closingKhataPaise;
+  final Value<int> closingPayablesPaise;
+  final Value<int> customerCount;
+  final Value<int> vendorCount;
+  final Value<String> snapshotSha256;
+  final Value<String> closedAt;
+  final Value<int?> staffId;
+  final Value<String?> staffNameSnapshot;
+  final Value<String?> notes;
+  const FiscalYearClosingsCompanion({
+    this.id = const Value.absent(),
+    this.fyLabel = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.nextFyLabel = const Value.absent(),
+    this.nextStartDate = const Value.absent(),
+    this.netRevenuePaise = const Value.absent(),
+    this.netCogsPaise = const Value.absent(),
+    this.grossProfitPaise = const Value.absent(),
+    this.operatingExpensesPaise = const Value.absent(),
+    this.writeoffLossPaise = const Value.absent(),
+    this.netProfitPaise = const Value.absent(),
+    this.closingCashPaise = const Value.absent(),
+    this.closingBankUpiPaise = const Value.absent(),
+    this.closingKhataPaise = const Value.absent(),
+    this.closingPayablesPaise = const Value.absent(),
+    this.customerCount = const Value.absent(),
+    this.vendorCount = const Value.absent(),
+    this.snapshotSha256 = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffNameSnapshot = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  FiscalYearClosingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String fyLabel,
+    required String startDate,
+    required String endDate,
+    required String nextFyLabel,
+    required String nextStartDate,
+    required int netRevenuePaise,
+    required int netCogsPaise,
+    required int grossProfitPaise,
+    required int operatingExpensesPaise,
+    required int writeoffLossPaise,
+    required int netProfitPaise,
+    required int closingCashPaise,
+    required int closingBankUpiPaise,
+    required int closingKhataPaise,
+    required int closingPayablesPaise,
+    required int customerCount,
+    required int vendorCount,
+    required String snapshotSha256,
+    required String closedAt,
+    this.staffId = const Value.absent(),
+    this.staffNameSnapshot = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : fyLabel = Value(fyLabel),
+       startDate = Value(startDate),
+       endDate = Value(endDate),
+       nextFyLabel = Value(nextFyLabel),
+       nextStartDate = Value(nextStartDate),
+       netRevenuePaise = Value(netRevenuePaise),
+       netCogsPaise = Value(netCogsPaise),
+       grossProfitPaise = Value(grossProfitPaise),
+       operatingExpensesPaise = Value(operatingExpensesPaise),
+       writeoffLossPaise = Value(writeoffLossPaise),
+       netProfitPaise = Value(netProfitPaise),
+       closingCashPaise = Value(closingCashPaise),
+       closingBankUpiPaise = Value(closingBankUpiPaise),
+       closingKhataPaise = Value(closingKhataPaise),
+       closingPayablesPaise = Value(closingPayablesPaise),
+       customerCount = Value(customerCount),
+       vendorCount = Value(vendorCount),
+       snapshotSha256 = Value(snapshotSha256),
+       closedAt = Value(closedAt);
+  static Insertable<FiscalYearClosingRow> custom({
+    Expression<int>? id,
+    Expression<String>? fyLabel,
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<String>? nextFyLabel,
+    Expression<String>? nextStartDate,
+    Expression<int>? netRevenuePaise,
+    Expression<int>? netCogsPaise,
+    Expression<int>? grossProfitPaise,
+    Expression<int>? operatingExpensesPaise,
+    Expression<int>? writeoffLossPaise,
+    Expression<int>? netProfitPaise,
+    Expression<int>? closingCashPaise,
+    Expression<int>? closingBankUpiPaise,
+    Expression<int>? closingKhataPaise,
+    Expression<int>? closingPayablesPaise,
+    Expression<int>? customerCount,
+    Expression<int>? vendorCount,
+    Expression<String>? snapshotSha256,
+    Expression<String>? closedAt,
+    Expression<int>? staffId,
+    Expression<String>? staffNameSnapshot,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fyLabel != null) 'fy_label': fyLabel,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (nextFyLabel != null) 'next_fy_label': nextFyLabel,
+      if (nextStartDate != null) 'next_start_date': nextStartDate,
+      if (netRevenuePaise != null) 'net_revenue_paise': netRevenuePaise,
+      if (netCogsPaise != null) 'net_cogs_paise': netCogsPaise,
+      if (grossProfitPaise != null) 'gross_profit_paise': grossProfitPaise,
+      if (operatingExpensesPaise != null)
+        'operating_expenses_paise': operatingExpensesPaise,
+      if (writeoffLossPaise != null) 'writeoff_loss_paise': writeoffLossPaise,
+      if (netProfitPaise != null) 'net_profit_paise': netProfitPaise,
+      if (closingCashPaise != null) 'closing_cash_paise': closingCashPaise,
+      if (closingBankUpiPaise != null)
+        'closing_bank_upi_paise': closingBankUpiPaise,
+      if (closingKhataPaise != null) 'closing_khata_paise': closingKhataPaise,
+      if (closingPayablesPaise != null)
+        'closing_payables_paise': closingPayablesPaise,
+      if (customerCount != null) 'customer_count': customerCount,
+      if (vendorCount != null) 'vendor_count': vendorCount,
+      if (snapshotSha256 != null) 'snapshot_sha256': snapshotSha256,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (staffId != null) 'staff_id': staffId,
+      if (staffNameSnapshot != null) 'staff_name_snapshot': staffNameSnapshot,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  FiscalYearClosingsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? fyLabel,
+    Value<String>? startDate,
+    Value<String>? endDate,
+    Value<String>? nextFyLabel,
+    Value<String>? nextStartDate,
+    Value<int>? netRevenuePaise,
+    Value<int>? netCogsPaise,
+    Value<int>? grossProfitPaise,
+    Value<int>? operatingExpensesPaise,
+    Value<int>? writeoffLossPaise,
+    Value<int>? netProfitPaise,
+    Value<int>? closingCashPaise,
+    Value<int>? closingBankUpiPaise,
+    Value<int>? closingKhataPaise,
+    Value<int>? closingPayablesPaise,
+    Value<int>? customerCount,
+    Value<int>? vendorCount,
+    Value<String>? snapshotSha256,
+    Value<String>? closedAt,
+    Value<int?>? staffId,
+    Value<String?>? staffNameSnapshot,
+    Value<String?>? notes,
+  }) {
+    return FiscalYearClosingsCompanion(
+      id: id ?? this.id,
+      fyLabel: fyLabel ?? this.fyLabel,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      nextFyLabel: nextFyLabel ?? this.nextFyLabel,
+      nextStartDate: nextStartDate ?? this.nextStartDate,
+      netRevenuePaise: netRevenuePaise ?? this.netRevenuePaise,
+      netCogsPaise: netCogsPaise ?? this.netCogsPaise,
+      grossProfitPaise: grossProfitPaise ?? this.grossProfitPaise,
+      operatingExpensesPaise:
+          operatingExpensesPaise ?? this.operatingExpensesPaise,
+      writeoffLossPaise: writeoffLossPaise ?? this.writeoffLossPaise,
+      netProfitPaise: netProfitPaise ?? this.netProfitPaise,
+      closingCashPaise: closingCashPaise ?? this.closingCashPaise,
+      closingBankUpiPaise: closingBankUpiPaise ?? this.closingBankUpiPaise,
+      closingKhataPaise: closingKhataPaise ?? this.closingKhataPaise,
+      closingPayablesPaise: closingPayablesPaise ?? this.closingPayablesPaise,
+      customerCount: customerCount ?? this.customerCount,
+      vendorCount: vendorCount ?? this.vendorCount,
+      snapshotSha256: snapshotSha256 ?? this.snapshotSha256,
+      closedAt: closedAt ?? this.closedAt,
+      staffId: staffId ?? this.staffId,
+      staffNameSnapshot: staffNameSnapshot ?? this.staffNameSnapshot,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (fyLabel.present) {
+      map['fy_label'] = Variable<String>(fyLabel.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (nextFyLabel.present) {
+      map['next_fy_label'] = Variable<String>(nextFyLabel.value);
+    }
+    if (nextStartDate.present) {
+      map['next_start_date'] = Variable<String>(nextStartDate.value);
+    }
+    if (netRevenuePaise.present) {
+      map['net_revenue_paise'] = Variable<int>(netRevenuePaise.value);
+    }
+    if (netCogsPaise.present) {
+      map['net_cogs_paise'] = Variable<int>(netCogsPaise.value);
+    }
+    if (grossProfitPaise.present) {
+      map['gross_profit_paise'] = Variable<int>(grossProfitPaise.value);
+    }
+    if (operatingExpensesPaise.present) {
+      map['operating_expenses_paise'] = Variable<int>(
+        operatingExpensesPaise.value,
+      );
+    }
+    if (writeoffLossPaise.present) {
+      map['writeoff_loss_paise'] = Variable<int>(writeoffLossPaise.value);
+    }
+    if (netProfitPaise.present) {
+      map['net_profit_paise'] = Variable<int>(netProfitPaise.value);
+    }
+    if (closingCashPaise.present) {
+      map['closing_cash_paise'] = Variable<int>(closingCashPaise.value);
+    }
+    if (closingBankUpiPaise.present) {
+      map['closing_bank_upi_paise'] = Variable<int>(closingBankUpiPaise.value);
+    }
+    if (closingKhataPaise.present) {
+      map['closing_khata_paise'] = Variable<int>(closingKhataPaise.value);
+    }
+    if (closingPayablesPaise.present) {
+      map['closing_payables_paise'] = Variable<int>(closingPayablesPaise.value);
+    }
+    if (customerCount.present) {
+      map['customer_count'] = Variable<int>(customerCount.value);
+    }
+    if (vendorCount.present) {
+      map['vendor_count'] = Variable<int>(vendorCount.value);
+    }
+    if (snapshotSha256.present) {
+      map['snapshot_sha256'] = Variable<String>(snapshotSha256.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<String>(closedAt.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
+    }
+    if (staffNameSnapshot.present) {
+      map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FiscalYearClosingsCompanion(')
+          ..write('id: $id, ')
+          ..write('fyLabel: $fyLabel, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('nextFyLabel: $nextFyLabel, ')
+          ..write('nextStartDate: $nextStartDate, ')
+          ..write('netRevenuePaise: $netRevenuePaise, ')
+          ..write('netCogsPaise: $netCogsPaise, ')
+          ..write('grossProfitPaise: $grossProfitPaise, ')
+          ..write('operatingExpensesPaise: $operatingExpensesPaise, ')
+          ..write('writeoffLossPaise: $writeoffLossPaise, ')
+          ..write('netProfitPaise: $netProfitPaise, ')
+          ..write('closingCashPaise: $closingCashPaise, ')
+          ..write('closingBankUpiPaise: $closingBankUpiPaise, ')
+          ..write('closingKhataPaise: $closingKhataPaise, ')
+          ..write('closingPayablesPaise: $closingPayablesPaise, ')
+          ..write('customerCount: $customerCount, ')
+          ..write('vendorCount: $vendorCount, ')
+          ..write('snapshotSha256: $snapshotSha256, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FiscalYearOpeningBalancesTable extends FiscalYearOpeningBalances
+    with
+        TableInfo<
+          $FiscalYearOpeningBalancesTable,
+          FiscalYearOpeningBalanceRow
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FiscalYearOpeningBalancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _closingIdMeta = const VerificationMeta(
+    'closingId',
+  );
+  @override
+  late final GeneratedColumn<int> closingId = GeneratedColumn<int>(
+    'closing_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fiscal_year_closings (id)',
+    ),
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<int> entityId = GeneratedColumn<int>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _entityNameSnapshotMeta =
+      const VerificationMeta('entityNameSnapshot');
+  @override
+  late final GeneratedColumn<String> entityNameSnapshot =
+      GeneratedColumn<String>(
+        'entity_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _openingBalancePaiseMeta =
+      const VerificationMeta('openingBalancePaise');
+  @override
+  late final GeneratedColumn<int> openingBalancePaise = GeneratedColumn<int>(
+    'opening_balance_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _carriedForwardDateMeta =
+      const VerificationMeta('carriedForwardDate');
+  @override
+  late final GeneratedColumn<String> carriedForwardDate =
+      GeneratedColumn<String>(
+        'carried_forward_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    closingId,
+    entityType,
+    entityId,
+    entityNameSnapshot,
+    openingBalancePaise,
+    carriedForwardDate,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fiscal_year_opening_balances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FiscalYearOpeningBalanceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('closing_id')) {
+      context.handle(
+        _closingIdMeta,
+        closingId.isAcceptableOrUnknown(data['closing_id']!, _closingIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_closingIdMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    }
+    if (data.containsKey('entity_name_snapshot')) {
+      context.handle(
+        _entityNameSnapshotMeta,
+        entityNameSnapshot.isAcceptableOrUnknown(
+          data['entity_name_snapshot']!,
+          _entityNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_entityNameSnapshotMeta);
+    }
+    if (data.containsKey('opening_balance_paise')) {
+      context.handle(
+        _openingBalancePaiseMeta,
+        openingBalancePaise.isAcceptableOrUnknown(
+          data['opening_balance_paise']!,
+          _openingBalancePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_openingBalancePaiseMeta);
+    }
+    if (data.containsKey('carried_forward_date')) {
+      context.handle(
+        _carriedForwardDateMeta,
+        carriedForwardDate.isAcceptableOrUnknown(
+          data['carried_forward_date']!,
+          _carriedForwardDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_carriedForwardDateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {closingId, entityType, entityId},
+  ];
+  @override
+  FiscalYearOpeningBalanceRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FiscalYearOpeningBalanceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      closingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closing_id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      entityNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_name_snapshot'],
+      )!,
+      openingBalancePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening_balance_paise'],
+      )!,
+      carriedForwardDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}carried_forward_date'],
+      )!,
+    );
+  }
+
+  @override
+  $FiscalYearOpeningBalancesTable createAlias(String alias) {
+    return $FiscalYearOpeningBalancesTable(attachedDatabase, alias);
+  }
+}
+
+class FiscalYearOpeningBalanceRow extends DataClass
+    implements Insertable<FiscalYearOpeningBalanceRow> {
+  final int id;
+  final int closingId;
+  final String entityType;
+  final int entityId;
+  final String entityNameSnapshot;
+  final int openingBalancePaise;
+  final String carriedForwardDate;
+  const FiscalYearOpeningBalanceRow({
+    required this.id,
+    required this.closingId,
+    required this.entityType,
+    required this.entityId,
+    required this.entityNameSnapshot,
+    required this.openingBalancePaise,
+    required this.carriedForwardDate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['closing_id'] = Variable<int>(closingId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<int>(entityId);
+    map['entity_name_snapshot'] = Variable<String>(entityNameSnapshot);
+    map['opening_balance_paise'] = Variable<int>(openingBalancePaise);
+    map['carried_forward_date'] = Variable<String>(carriedForwardDate);
+    return map;
+  }
+
+  FiscalYearOpeningBalancesCompanion toCompanion(bool nullToAbsent) {
+    return FiscalYearOpeningBalancesCompanion(
+      id: Value(id),
+      closingId: Value(closingId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      entityNameSnapshot: Value(entityNameSnapshot),
+      openingBalancePaise: Value(openingBalancePaise),
+      carriedForwardDate: Value(carriedForwardDate),
+    );
+  }
+
+  factory FiscalYearOpeningBalanceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FiscalYearOpeningBalanceRow(
+      id: serializer.fromJson<int>(json['id']),
+      closingId: serializer.fromJson<int>(json['closingId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<int>(json['entityId']),
+      entityNameSnapshot: serializer.fromJson<String>(
+        json['entityNameSnapshot'],
+      ),
+      openingBalancePaise: serializer.fromJson<int>(
+        json['openingBalancePaise'],
+      ),
+      carriedForwardDate: serializer.fromJson<String>(
+        json['carriedForwardDate'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'closingId': serializer.toJson<int>(closingId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<int>(entityId),
+      'entityNameSnapshot': serializer.toJson<String>(entityNameSnapshot),
+      'openingBalancePaise': serializer.toJson<int>(openingBalancePaise),
+      'carriedForwardDate': serializer.toJson<String>(carriedForwardDate),
+    };
+  }
+
+  FiscalYearOpeningBalanceRow copyWith({
+    int? id,
+    int? closingId,
+    String? entityType,
+    int? entityId,
+    String? entityNameSnapshot,
+    int? openingBalancePaise,
+    String? carriedForwardDate,
+  }) => FiscalYearOpeningBalanceRow(
+    id: id ?? this.id,
+    closingId: closingId ?? this.closingId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    entityNameSnapshot: entityNameSnapshot ?? this.entityNameSnapshot,
+    openingBalancePaise: openingBalancePaise ?? this.openingBalancePaise,
+    carriedForwardDate: carriedForwardDate ?? this.carriedForwardDate,
+  );
+  FiscalYearOpeningBalanceRow copyWithCompanion(
+    FiscalYearOpeningBalancesCompanion data,
+  ) {
+    return FiscalYearOpeningBalanceRow(
+      id: data.id.present ? data.id.value : this.id,
+      closingId: data.closingId.present ? data.closingId.value : this.closingId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      entityNameSnapshot: data.entityNameSnapshot.present
+          ? data.entityNameSnapshot.value
+          : this.entityNameSnapshot,
+      openingBalancePaise: data.openingBalancePaise.present
+          ? data.openingBalancePaise.value
+          : this.openingBalancePaise,
+      carriedForwardDate: data.carriedForwardDate.present
+          ? data.carriedForwardDate.value
+          : this.carriedForwardDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FiscalYearOpeningBalanceRow(')
+          ..write('id: $id, ')
+          ..write('closingId: $closingId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('entityNameSnapshot: $entityNameSnapshot, ')
+          ..write('openingBalancePaise: $openingBalancePaise, ')
+          ..write('carriedForwardDate: $carriedForwardDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    closingId,
+    entityType,
+    entityId,
+    entityNameSnapshot,
+    openingBalancePaise,
+    carriedForwardDate,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FiscalYearOpeningBalanceRow &&
+          other.id == this.id &&
+          other.closingId == this.closingId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.entityNameSnapshot == this.entityNameSnapshot &&
+          other.openingBalancePaise == this.openingBalancePaise &&
+          other.carriedForwardDate == this.carriedForwardDate);
+}
+
+class FiscalYearOpeningBalancesCompanion
+    extends UpdateCompanion<FiscalYearOpeningBalanceRow> {
+  final Value<int> id;
+  final Value<int> closingId;
+  final Value<String> entityType;
+  final Value<int> entityId;
+  final Value<String> entityNameSnapshot;
+  final Value<int> openingBalancePaise;
+  final Value<String> carriedForwardDate;
+  const FiscalYearOpeningBalancesCompanion({
+    this.id = const Value.absent(),
+    this.closingId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.entityNameSnapshot = const Value.absent(),
+    this.openingBalancePaise = const Value.absent(),
+    this.carriedForwardDate = const Value.absent(),
+  });
+  FiscalYearOpeningBalancesCompanion.insert({
+    this.id = const Value.absent(),
+    required int closingId,
+    required String entityType,
+    this.entityId = const Value.absent(),
+    required String entityNameSnapshot,
+    required int openingBalancePaise,
+    required String carriedForwardDate,
+  }) : closingId = Value(closingId),
+       entityType = Value(entityType),
+       entityNameSnapshot = Value(entityNameSnapshot),
+       openingBalancePaise = Value(openingBalancePaise),
+       carriedForwardDate = Value(carriedForwardDate);
+  static Insertable<FiscalYearOpeningBalanceRow> custom({
+    Expression<int>? id,
+    Expression<int>? closingId,
+    Expression<String>? entityType,
+    Expression<int>? entityId,
+    Expression<String>? entityNameSnapshot,
+    Expression<int>? openingBalancePaise,
+    Expression<String>? carriedForwardDate,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (closingId != null) 'closing_id': closingId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (entityNameSnapshot != null)
+        'entity_name_snapshot': entityNameSnapshot,
+      if (openingBalancePaise != null)
+        'opening_balance_paise': openingBalancePaise,
+      if (carriedForwardDate != null)
+        'carried_forward_date': carriedForwardDate,
+    });
+  }
+
+  FiscalYearOpeningBalancesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? closingId,
+    Value<String>? entityType,
+    Value<int>? entityId,
+    Value<String>? entityNameSnapshot,
+    Value<int>? openingBalancePaise,
+    Value<String>? carriedForwardDate,
+  }) {
+    return FiscalYearOpeningBalancesCompanion(
+      id: id ?? this.id,
+      closingId: closingId ?? this.closingId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      entityNameSnapshot: entityNameSnapshot ?? this.entityNameSnapshot,
+      openingBalancePaise: openingBalancePaise ?? this.openingBalancePaise,
+      carriedForwardDate: carriedForwardDate ?? this.carriedForwardDate,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (closingId.present) {
+      map['closing_id'] = Variable<int>(closingId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<int>(entityId.value);
+    }
+    if (entityNameSnapshot.present) {
+      map['entity_name_snapshot'] = Variable<String>(entityNameSnapshot.value);
+    }
+    if (openingBalancePaise.present) {
+      map['opening_balance_paise'] = Variable<int>(openingBalancePaise.value);
+    }
+    if (carriedForwardDate.present) {
+      map['carried_forward_date'] = Variable<String>(carriedForwardDate.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FiscalYearOpeningBalancesCompanion(')
+          ..write('id: $id, ')
+          ..write('closingId: $closingId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('entityNameSnapshot: $entityNameSnapshot, ')
+          ..write('openingBalancePaise: $openingBalancePaise, ')
+          ..write('carriedForwardDate: $carriedForwardDate')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -17856,6 +19674,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShopExpensesTable shopExpenses = $ShopExpensesTable(this);
   late final $VendorLedgerEntriesTable vendorLedgerEntries =
       $VendorLedgerEntriesTable(this);
+  late final $FiscalYearClosingsTable fiscalYearClosings =
+      $FiscalYearClosingsTable(this);
+  late final $FiscalYearOpeningBalancesTable fiscalYearOpeningBalances =
+      $FiscalYearOpeningBalancesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -17976,6 +19798,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_vendor_ledger_type_date',
     'CREATE INDEX idx_vendor_ledger_type_date ON vendor_ledger_entries (entry_type, entry_date)',
   );
+  late final Index idxFyClosingsDates = Index(
+    'idx_fy_closings_dates',
+    'CREATE INDEX idx_fy_closings_dates ON fiscal_year_closings (start_date, end_date)',
+  );
+  late final Index idxFyOpeningsClosing = Index(
+    'idx_fy_openings_closing',
+    'CREATE INDEX idx_fy_openings_closing ON fiscal_year_opening_balances (closing_id, entity_type)',
+  );
+  late final Index idxFyOpeningsDateEntity = Index(
+    'idx_fy_openings_date_entity',
+    'CREATE INDEX idx_fy_openings_date_entity ON fiscal_year_opening_balances (carried_forward_date, entity_type, entity_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -18012,6 +19846,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     securityAuditLog,
     shopExpenses,
     vendorLedgerEntries,
+    fiscalYearClosings,
+    fiscalYearOpeningBalances,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -18042,6 +19878,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxShopExpensesClosing,
     idxVendorLedgerSupplierDate,
     idxVendorLedgerTypeDate,
+    idxFyClosingsDates,
+    idxFyOpeningsClosing,
+    idxFyOpeningsDateEntity,
   ];
 }
 
@@ -34212,6 +36051,1093 @@ typedef $$VendorLedgerEntriesTableProcessedTableManager =
         bool writeoffId,
       })
     >;
+typedef $$FiscalYearClosingsTableCreateCompanionBuilder =
+    FiscalYearClosingsCompanion Function({
+      Value<int> id,
+      required String fyLabel,
+      required String startDate,
+      required String endDate,
+      required String nextFyLabel,
+      required String nextStartDate,
+      required int netRevenuePaise,
+      required int netCogsPaise,
+      required int grossProfitPaise,
+      required int operatingExpensesPaise,
+      required int writeoffLossPaise,
+      required int netProfitPaise,
+      required int closingCashPaise,
+      required int closingBankUpiPaise,
+      required int closingKhataPaise,
+      required int closingPayablesPaise,
+      required int customerCount,
+      required int vendorCount,
+      required String snapshotSha256,
+      required String closedAt,
+      Value<int?> staffId,
+      Value<String?> staffNameSnapshot,
+      Value<String?> notes,
+    });
+typedef $$FiscalYearClosingsTableUpdateCompanionBuilder =
+    FiscalYearClosingsCompanion Function({
+      Value<int> id,
+      Value<String> fyLabel,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<String> nextFyLabel,
+      Value<String> nextStartDate,
+      Value<int> netRevenuePaise,
+      Value<int> netCogsPaise,
+      Value<int> grossProfitPaise,
+      Value<int> operatingExpensesPaise,
+      Value<int> writeoffLossPaise,
+      Value<int> netProfitPaise,
+      Value<int> closingCashPaise,
+      Value<int> closingBankUpiPaise,
+      Value<int> closingKhataPaise,
+      Value<int> closingPayablesPaise,
+      Value<int> customerCount,
+      Value<int> vendorCount,
+      Value<String> snapshotSha256,
+      Value<String> closedAt,
+      Value<int?> staffId,
+      Value<String?> staffNameSnapshot,
+      Value<String?> notes,
+    });
+
+final class $$FiscalYearClosingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FiscalYearClosingsTable,
+          FiscalYearClosingRow
+        > {
+  $$FiscalYearClosingsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $FiscalYearOpeningBalancesTable,
+    List<FiscalYearOpeningBalanceRow>
+  >
+  _fiscalYearOpeningBalancesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.fiscalYearOpeningBalances,
+    aliasName:
+        'fiscal_year_closings__id__fiscal_year_opening_balances__closing_id',
+  );
+
+  $$FiscalYearOpeningBalancesTableProcessedTableManager
+  get fiscalYearOpeningBalancesRefs {
+    final manager = $$FiscalYearOpeningBalancesTableTableManager(
+      $_db,
+      $_db.fiscalYearOpeningBalances,
+    ).filter((f) => f.closingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fiscalYearOpeningBalancesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FiscalYearClosingsTableFilterComposer
+    extends Composer<_$AppDatabase, $FiscalYearClosingsTable> {
+  $$FiscalYearClosingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fyLabel => $composableBuilder(
+    column: $table.fyLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nextFyLabel => $composableBuilder(
+    column: $table.nextFyLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nextStartDate => $composableBuilder(
+    column: $table.nextStartDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get netRevenuePaise => $composableBuilder(
+    column: $table.netRevenuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get netCogsPaise => $composableBuilder(
+    column: $table.netCogsPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get grossProfitPaise => $composableBuilder(
+    column: $table.grossProfitPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get operatingExpensesPaise => $composableBuilder(
+    column: $table.operatingExpensesPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get writeoffLossPaise => $composableBuilder(
+    column: $table.writeoffLossPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get netProfitPaise => $composableBuilder(
+    column: $table.netProfitPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get closingCashPaise => $composableBuilder(
+    column: $table.closingCashPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get closingBankUpiPaise => $composableBuilder(
+    column: $table.closingBankUpiPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get closingKhataPaise => $composableBuilder(
+    column: $table.closingKhataPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get closingPayablesPaise => $composableBuilder(
+    column: $table.closingPayablesPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get customerCount => $composableBuilder(
+    column: $table.customerCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get vendorCount => $composableBuilder(
+    column: $table.vendorCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get snapshotSha256 => $composableBuilder(
+    column: $table.snapshotSha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> fiscalYearOpeningBalancesRefs(
+    Expression<bool> Function($$FiscalYearOpeningBalancesTableFilterComposer f)
+    f,
+  ) {
+    final $$FiscalYearOpeningBalancesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fiscalYearOpeningBalances,
+          getReferencedColumn: (t) => t.closingId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FiscalYearOpeningBalancesTableFilterComposer(
+                $db: $db,
+                $table: $db.fiscalYearOpeningBalances,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FiscalYearClosingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FiscalYearClosingsTable> {
+  $$FiscalYearClosingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fyLabel => $composableBuilder(
+    column: $table.fyLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextFyLabel => $composableBuilder(
+    column: $table.nextFyLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextStartDate => $composableBuilder(
+    column: $table.nextStartDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get netRevenuePaise => $composableBuilder(
+    column: $table.netRevenuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get netCogsPaise => $composableBuilder(
+    column: $table.netCogsPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get grossProfitPaise => $composableBuilder(
+    column: $table.grossProfitPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get operatingExpensesPaise => $composableBuilder(
+    column: $table.operatingExpensesPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get writeoffLossPaise => $composableBuilder(
+    column: $table.writeoffLossPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get netProfitPaise => $composableBuilder(
+    column: $table.netProfitPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get closingCashPaise => $composableBuilder(
+    column: $table.closingCashPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get closingBankUpiPaise => $composableBuilder(
+    column: $table.closingBankUpiPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get closingKhataPaise => $composableBuilder(
+    column: $table.closingKhataPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get closingPayablesPaise => $composableBuilder(
+    column: $table.closingPayablesPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get customerCount => $composableBuilder(
+    column: $table.customerCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get vendorCount => $composableBuilder(
+    column: $table.vendorCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get snapshotSha256 => $composableBuilder(
+    column: $table.snapshotSha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FiscalYearClosingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FiscalYearClosingsTable> {
+  $$FiscalYearClosingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fyLabel =>
+      $composableBuilder(column: $table.fyLabel, builder: (column) => column);
+
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get nextFyLabel => $composableBuilder(
+    column: $table.nextFyLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nextStartDate => $composableBuilder(
+    column: $table.nextStartDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get netRevenuePaise => $composableBuilder(
+    column: $table.netRevenuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get netCogsPaise => $composableBuilder(
+    column: $table.netCogsPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get grossProfitPaise => $composableBuilder(
+    column: $table.grossProfitPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get operatingExpensesPaise => $composableBuilder(
+    column: $table.operatingExpensesPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get writeoffLossPaise => $composableBuilder(
+    column: $table.writeoffLossPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get netProfitPaise => $composableBuilder(
+    column: $table.netProfitPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get closingCashPaise => $composableBuilder(
+    column: $table.closingCashPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get closingBankUpiPaise => $composableBuilder(
+    column: $table.closingBankUpiPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get closingKhataPaise => $composableBuilder(
+    column: $table.closingKhataPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get closingPayablesPaise => $composableBuilder(
+    column: $table.closingPayablesPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get customerCount => $composableBuilder(
+    column: $table.customerCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get vendorCount => $composableBuilder(
+    column: $table.vendorCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get snapshotSha256 => $composableBuilder(
+    column: $table.snapshotSha256,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  Expression<T> fiscalYearOpeningBalancesRefs<T extends Object>(
+    Expression<T> Function($$FiscalYearOpeningBalancesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$FiscalYearOpeningBalancesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.fiscalYearOpeningBalances,
+          getReferencedColumn: (t) => t.closingId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FiscalYearOpeningBalancesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fiscalYearOpeningBalances,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FiscalYearClosingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FiscalYearClosingsTable,
+          FiscalYearClosingRow,
+          $$FiscalYearClosingsTableFilterComposer,
+          $$FiscalYearClosingsTableOrderingComposer,
+          $$FiscalYearClosingsTableAnnotationComposer,
+          $$FiscalYearClosingsTableCreateCompanionBuilder,
+          $$FiscalYearClosingsTableUpdateCompanionBuilder,
+          (FiscalYearClosingRow, $$FiscalYearClosingsTableReferences),
+          FiscalYearClosingRow,
+          PrefetchHooks Function({bool fiscalYearOpeningBalancesRefs})
+        > {
+  $$FiscalYearClosingsTableTableManager(
+    _$AppDatabase db,
+    $FiscalYearClosingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FiscalYearClosingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FiscalYearClosingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FiscalYearClosingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> fyLabel = const Value.absent(),
+                Value<String> startDate = const Value.absent(),
+                Value<String> endDate = const Value.absent(),
+                Value<String> nextFyLabel = const Value.absent(),
+                Value<String> nextStartDate = const Value.absent(),
+                Value<int> netRevenuePaise = const Value.absent(),
+                Value<int> netCogsPaise = const Value.absent(),
+                Value<int> grossProfitPaise = const Value.absent(),
+                Value<int> operatingExpensesPaise = const Value.absent(),
+                Value<int> writeoffLossPaise = const Value.absent(),
+                Value<int> netProfitPaise = const Value.absent(),
+                Value<int> closingCashPaise = const Value.absent(),
+                Value<int> closingBankUpiPaise = const Value.absent(),
+                Value<int> closingKhataPaise = const Value.absent(),
+                Value<int> closingPayablesPaise = const Value.absent(),
+                Value<int> customerCount = const Value.absent(),
+                Value<int> vendorCount = const Value.absent(),
+                Value<String> snapshotSha256 = const Value.absent(),
+                Value<String> closedAt = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String?> staffNameSnapshot = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => FiscalYearClosingsCompanion(
+                id: id,
+                fyLabel: fyLabel,
+                startDate: startDate,
+                endDate: endDate,
+                nextFyLabel: nextFyLabel,
+                nextStartDate: nextStartDate,
+                netRevenuePaise: netRevenuePaise,
+                netCogsPaise: netCogsPaise,
+                grossProfitPaise: grossProfitPaise,
+                operatingExpensesPaise: operatingExpensesPaise,
+                writeoffLossPaise: writeoffLossPaise,
+                netProfitPaise: netProfitPaise,
+                closingCashPaise: closingCashPaise,
+                closingBankUpiPaise: closingBankUpiPaise,
+                closingKhataPaise: closingKhataPaise,
+                closingPayablesPaise: closingPayablesPaise,
+                customerCount: customerCount,
+                vendorCount: vendorCount,
+                snapshotSha256: snapshotSha256,
+                closedAt: closedAt,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String fyLabel,
+                required String startDate,
+                required String endDate,
+                required String nextFyLabel,
+                required String nextStartDate,
+                required int netRevenuePaise,
+                required int netCogsPaise,
+                required int grossProfitPaise,
+                required int operatingExpensesPaise,
+                required int writeoffLossPaise,
+                required int netProfitPaise,
+                required int closingCashPaise,
+                required int closingBankUpiPaise,
+                required int closingKhataPaise,
+                required int closingPayablesPaise,
+                required int customerCount,
+                required int vendorCount,
+                required String snapshotSha256,
+                required String closedAt,
+                Value<int?> staffId = const Value.absent(),
+                Value<String?> staffNameSnapshot = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => FiscalYearClosingsCompanion.insert(
+                id: id,
+                fyLabel: fyLabel,
+                startDate: startDate,
+                endDate: endDate,
+                nextFyLabel: nextFyLabel,
+                nextStartDate: nextStartDate,
+                netRevenuePaise: netRevenuePaise,
+                netCogsPaise: netCogsPaise,
+                grossProfitPaise: grossProfitPaise,
+                operatingExpensesPaise: operatingExpensesPaise,
+                writeoffLossPaise: writeoffLossPaise,
+                netProfitPaise: netProfitPaise,
+                closingCashPaise: closingCashPaise,
+                closingBankUpiPaise: closingBankUpiPaise,
+                closingKhataPaise: closingKhataPaise,
+                closingPayablesPaise: closingPayablesPaise,
+                customerCount: customerCount,
+                vendorCount: vendorCount,
+                snapshotSha256: snapshotSha256,
+                closedAt: closedAt,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FiscalYearClosingsTable, FiscalYearClosingRow>(
+                    table,
+                  ),
+                  $$FiscalYearClosingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({fiscalYearOpeningBalancesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (fiscalYearOpeningBalancesRefs) db.fiscalYearOpeningBalances,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (fiscalYearOpeningBalancesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      FiscalYearClosingRow,
+                      $FiscalYearClosingsTable,
+                      FiscalYearOpeningBalanceRow,
+                      $FiscalYearOpeningBalancesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FiscalYearClosingsTableReferences
+                          ._fiscalYearOpeningBalancesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FiscalYearClosingsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).fiscalYearOpeningBalancesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'closing_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FiscalYearClosingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FiscalYearClosingsTable,
+      FiscalYearClosingRow,
+      $$FiscalYearClosingsTableFilterComposer,
+      $$FiscalYearClosingsTableOrderingComposer,
+      $$FiscalYearClosingsTableAnnotationComposer,
+      $$FiscalYearClosingsTableCreateCompanionBuilder,
+      $$FiscalYearClosingsTableUpdateCompanionBuilder,
+      (FiscalYearClosingRow, $$FiscalYearClosingsTableReferences),
+      FiscalYearClosingRow,
+      PrefetchHooks Function({bool fiscalYearOpeningBalancesRefs})
+    >;
+typedef $$FiscalYearOpeningBalancesTableCreateCompanionBuilder =
+    FiscalYearOpeningBalancesCompanion Function({
+      Value<int> id,
+      required int closingId,
+      required String entityType,
+      Value<int> entityId,
+      required String entityNameSnapshot,
+      required int openingBalancePaise,
+      required String carriedForwardDate,
+    });
+typedef $$FiscalYearOpeningBalancesTableUpdateCompanionBuilder =
+    FiscalYearOpeningBalancesCompanion Function({
+      Value<int> id,
+      Value<int> closingId,
+      Value<String> entityType,
+      Value<int> entityId,
+      Value<String> entityNameSnapshot,
+      Value<int> openingBalancePaise,
+      Value<String> carriedForwardDate,
+    });
+
+final class $$FiscalYearOpeningBalancesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FiscalYearOpeningBalancesTable,
+          FiscalYearOpeningBalanceRow
+        > {
+  $$FiscalYearOpeningBalancesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FiscalYearClosingsTable _closingIdTable(_$AppDatabase db) =>
+      db.fiscalYearClosings.createAlias(
+        'fiscal_year_opening_balances__closing_id__fiscal_year_closings__id',
+      );
+
+  $$FiscalYearClosingsTableProcessedTableManager get closingId {
+    final $_column = $_itemColumn<int>('closing_id')!;
+
+    final manager = $$FiscalYearClosingsTableTableManager(
+      $_db,
+      $_db.fiscalYearClosings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_closingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FiscalYearOpeningBalancesTableFilterComposer
+    extends Composer<_$AppDatabase, $FiscalYearOpeningBalancesTable> {
+  $$FiscalYearOpeningBalancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityNameSnapshot => $composableBuilder(
+    column: $table.entityNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get openingBalancePaise => $composableBuilder(
+    column: $table.openingBalancePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get carriedForwardDate => $composableBuilder(
+    column: $table.carriedForwardDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FiscalYearClosingsTableFilterComposer get closingId {
+    final $$FiscalYearClosingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.closingId,
+      referencedTable: $db.fiscalYearClosings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FiscalYearClosingsTableFilterComposer(
+            $db: $db,
+            $table: $db.fiscalYearClosings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FiscalYearOpeningBalancesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FiscalYearOpeningBalancesTable> {
+  $$FiscalYearOpeningBalancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityNameSnapshot => $composableBuilder(
+    column: $table.entityNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get openingBalancePaise => $composableBuilder(
+    column: $table.openingBalancePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get carriedForwardDate => $composableBuilder(
+    column: $table.carriedForwardDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FiscalYearClosingsTableOrderingComposer get closingId {
+    final $$FiscalYearClosingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.closingId,
+      referencedTable: $db.fiscalYearClosings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FiscalYearClosingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.fiscalYearClosings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FiscalYearOpeningBalancesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FiscalYearOpeningBalancesTable> {
+  $$FiscalYearOpeningBalancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityNameSnapshot => $composableBuilder(
+    column: $table.entityNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get openingBalancePaise => $composableBuilder(
+    column: $table.openingBalancePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get carriedForwardDate => $composableBuilder(
+    column: $table.carriedForwardDate,
+    builder: (column) => column,
+  );
+
+  $$FiscalYearClosingsTableAnnotationComposer get closingId {
+    final $$FiscalYearClosingsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.closingId,
+          referencedTable: $db.fiscalYearClosings,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FiscalYearClosingsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.fiscalYearClosings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$FiscalYearOpeningBalancesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FiscalYearOpeningBalancesTable,
+          FiscalYearOpeningBalanceRow,
+          $$FiscalYearOpeningBalancesTableFilterComposer,
+          $$FiscalYearOpeningBalancesTableOrderingComposer,
+          $$FiscalYearOpeningBalancesTableAnnotationComposer,
+          $$FiscalYearOpeningBalancesTableCreateCompanionBuilder,
+          $$FiscalYearOpeningBalancesTableUpdateCompanionBuilder,
+          (
+            FiscalYearOpeningBalanceRow,
+            $$FiscalYearOpeningBalancesTableReferences,
+          ),
+          FiscalYearOpeningBalanceRow,
+          PrefetchHooks Function({bool closingId})
+        > {
+  $$FiscalYearOpeningBalancesTableTableManager(
+    _$AppDatabase db,
+    $FiscalYearOpeningBalancesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FiscalYearOpeningBalancesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FiscalYearOpeningBalancesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FiscalYearOpeningBalancesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> closingId = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<int> entityId = const Value.absent(),
+                Value<String> entityNameSnapshot = const Value.absent(),
+                Value<int> openingBalancePaise = const Value.absent(),
+                Value<String> carriedForwardDate = const Value.absent(),
+              }) => FiscalYearOpeningBalancesCompanion(
+                id: id,
+                closingId: closingId,
+                entityType: entityType,
+                entityId: entityId,
+                entityNameSnapshot: entityNameSnapshot,
+                openingBalancePaise: openingBalancePaise,
+                carriedForwardDate: carriedForwardDate,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int closingId,
+                required String entityType,
+                Value<int> entityId = const Value.absent(),
+                required String entityNameSnapshot,
+                required int openingBalancePaise,
+                required String carriedForwardDate,
+              }) => FiscalYearOpeningBalancesCompanion.insert(
+                id: id,
+                closingId: closingId,
+                entityType: entityType,
+                entityId: entityId,
+                entityNameSnapshot: entityNameSnapshot,
+                openingBalancePaise: openingBalancePaise,
+                carriedForwardDate: carriedForwardDate,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FiscalYearOpeningBalancesTable,
+                    FiscalYearOpeningBalanceRow
+                  >(table),
+                  $$FiscalYearOpeningBalancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({closingId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (closingId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.closingId,
+                        referencedTable:
+                            $$FiscalYearOpeningBalancesTableReferences
+                                ._closingIdTable(db),
+                        referencedColumn:
+                            $$FiscalYearOpeningBalancesTableReferences
+                                ._closingIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FiscalYearOpeningBalancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FiscalYearOpeningBalancesTable,
+      FiscalYearOpeningBalanceRow,
+      $$FiscalYearOpeningBalancesTableFilterComposer,
+      $$FiscalYearOpeningBalancesTableOrderingComposer,
+      $$FiscalYearOpeningBalancesTableAnnotationComposer,
+      $$FiscalYearOpeningBalancesTableCreateCompanionBuilder,
+      $$FiscalYearOpeningBalancesTableUpdateCompanionBuilder,
+      (FiscalYearOpeningBalanceRow, $$FiscalYearOpeningBalancesTableReferences),
+      FiscalYearOpeningBalanceRow,
+      PrefetchHooks Function({bool closingId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -34278,4 +37204,11 @@ class $AppDatabaseManager {
       $$ShopExpensesTableTableManager(_db, _db.shopExpenses);
   $$VendorLedgerEntriesTableTableManager get vendorLedgerEntries =>
       $$VendorLedgerEntriesTableTableManager(_db, _db.vendorLedgerEntries);
+  $$FiscalYearClosingsTableTableManager get fiscalYearClosings =>
+      $$FiscalYearClosingsTableTableManager(_db, _db.fiscalYearClosings);
+  $$FiscalYearOpeningBalancesTableTableManager get fiscalYearOpeningBalances =>
+      $$FiscalYearOpeningBalancesTableTableManager(
+        _db,
+        _db.fiscalYearOpeningBalances,
+      );
 }

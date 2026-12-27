@@ -76,6 +76,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     SecurityAuditLog,
     ShopExpenses,
     VendorLedgerEntries,
+    FiscalYearClosings,
+    FiscalYearOpeningBalances,
   ],
 )
 class AppDatabase extends _$AppDatabase {

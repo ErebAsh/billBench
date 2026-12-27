@@ -8,8 +8,10 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
+import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/reports_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/accounting/fy_rollover_service.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/services/import_export/accounting_export_service.dart';
@@ -79,6 +81,21 @@ class _PnlScreenState extends ConsumerState<PnlScreen> {
     );
   }
 
+  Future<void> _openFyClosingSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTokens.radiusLg),
+        ),
+      ),
+      builder: (_) => const FiscalYearClosingSheet(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final range = _activeRange();
@@ -92,6 +109,16 @@ class _PnlScreenState extends ConsumerState<PnlScreen> {
       title: 'Profit & Loss + Cashflow',
       useScreenPadding: false,
       actions: <Widget>[
+        IconButton(
+          key: const ValueKey<String>('pnl_fy_close_btn'),
+          tooltip: 'Financial Year Closing',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.lock_clock_outlined),
+          onPressed: () => unawaited(_openFyClosingSheet()),
+        ),
         IconButton(
           key: const ValueKey<String>('pnl_ca_export_btn'),
           tooltip: 'CA Export (CSV / Tally XML)',
@@ -865,6 +892,374 @@ class _AccountingExportSheetState extends ConsumerState<AccountingExportSheet> {
             onPressed: _exporting ? null : () => unawaited(_runExport()),
             icon: const Icon(Icons.ios_share_outlined),
             label: Text(_exporting ? 'Preparing...' : 'Export & Share'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom sheet to preview, seal, and roll over an Indian Financial Year (`Phase 134`).
+class FiscalYearClosingSheet extends ConsumerStatefulWidget {
+  const FiscalYearClosingSheet({super.key});
+
+  @override
+  ConsumerState<FiscalYearClosingSheet> createState() =>
+      _FiscalYearClosingSheetState();
+}
+
+class _FiscalYearClosingSheetState
+    extends ConsumerState<FiscalYearClosingSheet> {
+  late final TextEditingController _notesController;
+  late List<FiscalYearPeriod> _candidatePeriods;
+  late FiscalYearPeriod _selectedPeriod;
+
+  FyClosingPreview? _preview;
+  bool _loadingPreview = true;
+  bool _closing = false;
+  String? _statusText;
+  String? _verifiedSealMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _notesController = TextEditingController();
+    final now = ref.read(appClockProvider).now();
+    final currentFy = FiscalYearPeriod.forDate(now);
+    final prevFy = FiscalYearPeriod.indianFy(currentFy.startDate.year - 1);
+    _candidatePeriods = <FiscalYearPeriod>[prevFy, currentFy];
+    _selectedPeriod = prevFy;
+    unawaited(_loadPreview());
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadPreview({bool clearStatus = true}) async {
+    setState(() {
+      _loadingPreview = true;
+      if (clearStatus) {
+        _statusText = null;
+      }
+    });
+    try {
+      final preview = await ref
+          .read(fyRolloverServiceProvider)
+          .previewClosing(_selectedPeriod);
+      if (!mounted) return;
+      setState(() {
+        _preview = preview;
+        _loadingPreview = false;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _loadingPreview = false;
+        _statusText = 'Failed to load FY preview: $err';
+      });
+    }
+  }
+
+  Future<void> _runCloseFy() async {
+    final preview = _preview;
+    if (preview == null || preview.alreadyClosed || _closing) return;
+    setState(() {
+      _closing = true;
+      _statusText = null;
+    });
+    try {
+      final actor = ref.read(effectiveStaffActorProvider);
+      final res = await ref.read(fyRolloverServiceProvider).closeFiscalYear(
+            _selectedPeriod,
+            actor: actor.id > 0 ? actor : null,
+            notes: _notesController.text,
+          );
+      if (!mounted) return;
+      _notesController.clear();
+      setState(() {
+        _closing = false;
+        _statusText =
+            'Closed ${res.closing.fyLabel}. Rolled forward ${res.openingBalances.length} '
+            'opening balances to ${res.closing.nextStartDate}.';
+      });
+      await _loadPreview(clearStatus: false);
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _closing = false;
+        _statusText = '$err';
+      });
+    }
+  }
+
+  Future<void> _verifySnapshot(FiscalYearClosingRow row) async {
+    final ok = await ref
+        .read(fyRolloverServiceProvider)
+        .verifyArchivedSnapshotHash(row.id);
+    if (!mounted) return;
+    setState(() {
+      _verifiedSealMessage = ok
+          ? '${row.fyLabel} SHA-256 seal verified.'
+          : '${row.fyLabel} SHA-256 seal mismatch!';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final closedAsync = ref.watch(closedFiscalYearsProvider);
+    final preview = _preview;
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg + viewInsets.bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Financial Year Closing & Rollover',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceXs),
+            Text(
+              'Lock period snapshot with SHA-256 seal and carry forward verified '
+              'Customer Khata, Vendor Payables, Cash, and Bank/UPI opening balances.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Wrap(
+              spacing: AppTokens.spaceXs,
+              runSpacing: AppTokens.spaceXs,
+              children: _candidatePeriods.map((p) {
+                final selected = p.fyLabel == _selectedPeriod.fyLabel;
+                return ChoiceChip(
+                  key: ValueKey<String>('fy_period_${p.fyLabel}'),
+                  label: Text(p.fyLabel),
+                  selected: selected,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) {
+                    if (selected) return;
+                    setState(() => _selectedPeriod = p);
+                    unawaited(_loadPreview());
+                  },
+                );
+              }).toList(growable: false),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            if (_loadingPreview)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppTokens.spaceLg),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (preview != null) ...<Widget>[
+              Container(
+                key: const ValueKey<String>('fy_preview_card'),
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      '${preview.period.startPrefix} to ${preview.period.endPrefix} '
+                      '-> ${preview.period.nextFyLabel}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    _FyMetricRow(
+                      label: 'Net Profit',
+                      value: PaiseFormatter.format(
+                        preview.statement.netProfitPaise,
+                      ),
+                    ),
+                    _FyMetricRow(
+                      label: 'Closing Cash in Hand',
+                      value: PaiseFormatter.format(preview.closingCashPaise),
+                    ),
+                    _FyMetricRow(
+                      label: 'Closing Bank / UPI',
+                      value: PaiseFormatter.format(preview.closingBankUpiPaise),
+                    ),
+                    _FyMetricRow(
+                      label:
+                          'Khata Carry-Forward (${preview.customerBalances.length})',
+                      value: PaiseFormatter.format(preview.closingKhataPaise),
+                    ),
+                    _FyMetricRow(
+                      label:
+                          'Vendor Payables (${preview.vendorBalances.length})',
+                      value: PaiseFormatter.format(
+                        preview.closingPayablesPaise,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                key: const ValueKey<String>('fy_closing_notes_field'),
+                controller: _notesController,
+                enabled: !preview.alreadyClosed && !_closing,
+                decoration: const InputDecoration(
+                  labelText: 'Closing notes (optional)',
+                  hintText: 'CA verified year-end stock & balances',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              FilledButton.icon(
+                key: const ValueKey<String>('fy_close_submit_btn'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                ),
+                onPressed:
+                    preview.alreadyClosed || _closing ? null : _runCloseFy,
+                icon: Icon(
+                  preview.alreadyClosed
+                      ? Icons.verified_outlined
+                      : Icons.lock_outline,
+                ),
+                label: Text(
+                  preview.alreadyClosed
+                      ? '${preview.period.fyLabel} Already Closed'
+                      : _closing
+                          ? 'Closing & Sealing...'
+                          : 'Close ${preview.period.fyLabel} & Roll Over',
+                ),
+              ),
+            ],
+            if (_statusText != null) ...<Widget>[
+              const SizedBox(height: AppTokens.spaceSm),
+              Text(
+                _statusText!,
+                key: const ValueKey<String>('fy_closing_status'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.spaceLg),
+            Text(
+              'Archived Closed Years',
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            if (_verifiedSealMessage != null) ...<Widget>[
+              const SizedBox(height: AppTokens.spaceXs),
+              Text(
+                _verifiedSealMessage!,
+                key: const ValueKey<String>('fy_seal_verify_status'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.spaceXs),
+            closedAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (err, _) => Text('Error: $err'),
+              data: (List<FiscalYearClosingRow> rows) {
+                if (rows.isEmpty) {
+                  return Text(
+                    'No fiscal years closed yet.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  );
+                }
+                return Column(
+                  children: rows.map((row) {
+                    return Card(
+                      key: ValueKey<String>('fy_closed_row_${row.id}'),
+                      margin: const EdgeInsets.only(bottom: AppTokens.spaceXs),
+                      child: ListTile(
+                        title: Text(
+                          '${row.fyLabel} (${row.startDate} to ${row.endDate})',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Profit ${PaiseFormatter.format(row.netProfitPaise)} • '
+                          'Khata ${PaiseFormatter.format(row.closingKhataPaise)} • '
+                          'Seal ${row.snapshotSha256.substring(0, 12)}...',
+                        ),
+                        trailing: TextButton(
+                          key: ValueKey<String>('fy_verify_seal_${row.id}'),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(
+                              AppTokens.minTouchTarget,
+                              AppTokens.minTouchTarget,
+                            ),
+                          ),
+                          onPressed: () => unawaited(_verifySnapshot(row)),
+                          child: const Text('Verify'),
+                        ),
+                      ),
+                    );
+                  }).toList(growable: false),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FyMetricRow extends StatelessWidget {
+  const _FyMetricRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

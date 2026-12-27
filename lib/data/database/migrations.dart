@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V17 vendor payable ledger.
-  static const int currentSchemaVersion = 17;
+  /// Active production schema version including V18 FY closing & opening balances.
+  static const int currentSchemaVersion = 18;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -35,6 +35,7 @@ abstract final class AppDatabaseMigrations {
     15: _upgradeToV15,
     16: _upgradeToV16,
     17: _upgradeToV17,
+    18: _upgradeToV18,
   };
 
   static Future<void> _upgradeToV2(
@@ -534,6 +535,45 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_vendor_ledger_supplier_date', appDb.idxVendorLedgerSupplierDate),
       ('idx_vendor_ledger_type_date', appDb.idxVendorLedgerTypeDate),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV18(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('fiscal_year_closings', 'fiscal_year_opening_balances');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('fiscal_year_closings')) {
+      await migrator.createTable(appDb.fiscalYearClosings);
+    }
+    if (!tableNames.contains('fiscal_year_opening_balances')) {
+      await migrator.createTable(appDb.fiscalYearOpeningBalances);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_fy_closings_dates', 'idx_fy_openings_closing', 'idx_fy_openings_date_entity');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_fy_closings_dates', appDb.idxFyClosingsDates),
+      ('idx_fy_openings_closing', appDb.idxFyOpeningsClosing),
+      ('idx_fy_openings_date_entity', appDb.idxFyOpeningsDateEntity),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
