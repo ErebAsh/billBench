@@ -344,6 +344,15 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_pair_counter_tile'),
+                leading: const Icon(Icons.qr_code_2_outlined),
+                title: const Text('Pair New Counter (Snapshot)'),
+                subtitle: const Text('QR pairing & full SQLCipher DB catch-up'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToPairCounter(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_backup_tile'),
                 leading: const Icon(Icons.lock_outline),
                 title: Text(l10n.settingsEncryptedBackup),

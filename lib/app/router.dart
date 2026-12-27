@@ -40,6 +40,7 @@ import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
+import 'package:billbench/features/settings/pair_counter_wizard.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/settings/staff_management_screen.dart';
@@ -85,6 +86,7 @@ abstract final class AppRoutes {
   static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
   static const String staffManagement = '/settings/staff';
   static const String syncStatus = '/settings/sync-status';
+  static const String pairCounter = '/settings/pair-counter';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -315,6 +317,9 @@ abstract final class AppRouter {
   static Future<T?> goToSyncStatus<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.syncStatus);
 
+  static Future<T?> goToPairCounter<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.pairCounter);
+
   static Future<T?> goToCustomerMirror<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.customerMirror);
 
@@ -510,6 +515,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),
       AppRoutes.staffManagement => const StaffManagementScreen(),
       AppRoutes.syncStatus => const SyncStatusScreen(),
+      AppRoutes.pairCounter => const PairCounterWizard(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),
