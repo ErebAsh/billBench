@@ -12,6 +12,7 @@ import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -358,6 +359,21 @@ class BillRepository {
         },
       );
 
+      if (draft.overrideAuditPayload != null) {
+        final ov = draft.overrideAuditPayload!;
+        await AuditChainService(db: db, clock: clock)
+            .recordDiscountOverrideInTx(
+          billId: billId,
+          billNo: billNo,
+          subtotalPaise: totals.subtotalPaise,
+          discountPaise: totals.discountPaise,
+          approverStaffId: ov['approverStaffId'] as int?,
+          approverName: ov['approverName'] as String?,
+          approverRole: ov['approverRole'] as String?,
+          reason: ov['overrideReason'] as String?,
+        );
+      }
+
       if (onBeforeCommit != null) {
         await onBeforeCommit(billId);
       }
@@ -412,6 +428,10 @@ class BillRepository {
     if (matchedStaff != null) {
       final decision = RbacPolicy.canPerform(matchedStaff, StaffAction.voidBill);
       if (!decision.allowed) {
+        await AuditChainService(db: db, clock: clock).recordPinFailure(
+          actor: matchedStaff,
+          contextLabel: 'bill.cancel#$billId',
+        );
         throw AuthFailure(
           decision.denialReason ??
               'PIN belongs to ${matchedStaff.role.displayLabel}; Manager or Owner approval is required.',
@@ -426,6 +446,9 @@ class BillRepository {
       final shopRepo = shopRepository ?? ShopRepository(db: db);
       final pinValid = await shopRepo.verifyPin(trimmedPin);
       if (!pinValid) {
+        await AuditChainService(db: db, clock: clock).recordPinFailure(
+          contextLabel: 'bill.cancel#$billId',
+        );
         throw const AuthFailure('Incorrect shopkeeper PIN.');
       }
     }
@@ -533,6 +556,15 @@ class BillRepository {
         entityId: billId,
         eventType: 'bill.cancelled',
         payload: cancelPayload,
+      );
+
+      await AuditChainService(db: db, clock: clock).recordBillVoidInTx(
+        billId: billId,
+        billNo: summary.bill.billNo,
+        approverStaffId: effectiveOverrideAudit?['approverStaffId'] as int?,
+        approverName: effectiveOverrideAudit?['approverName'] as String?,
+        approverRole: effectiveOverrideAudit?['approverRole'] as String?,
+        reason: effectiveOverrideAudit?['overrideReason'] as String?,
       );
 
       if (onBeforeCommit != null) {

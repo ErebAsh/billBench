@@ -12,6 +12,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:billbench/services/security/device_keystore_service.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' show OpeningDetails, QueryExecutor, QueryExecutorUser;
@@ -326,6 +327,14 @@ class EncryptedBackupService {
 
       await metadataStore?.recordLastBackupAt(now);
       onRecordedBackupAt?.call(now);
+
+      await AuditChainService(db: db, clock: clock).recordDataExport(
+        exportKind: 'encrypted_backup',
+        details: <String, Object?>{
+          'dbBytes': sqliteBytes.length,
+          'schemaVersion': db.schemaVersion,
+        },
+      );
 
       return BackupExportResult(
         file: targetFile,

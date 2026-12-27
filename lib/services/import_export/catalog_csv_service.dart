@@ -7,6 +7,7 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shared Riverpod provider for UTF-8 CSV catalog import/export (`Phase 74`).
@@ -90,11 +91,19 @@ class CatalogCsvService {
     'active',
   ];
 
-  /// Exports all catalog rows cleanly into UTF-8 RFC-4180 CSV text.
+  /// Exports all catalog rows cleanly into UTF-8 RFC-4180 CSV text and
+  /// appends an audit log entry (`Phase 125`).
   Future<String> exportCatalog({bool activeOnly = false}) async {
     final rows = activeOnly
         ? await productRepository.searchProducts('', activeOnly: true, limit: 10000)
         : await productRepository.searchProducts('', activeOnly: false, limit: 10000);
+    await AuditChainService(db: db).recordDataExport(
+      exportKind: 'catalog_csv',
+      details: <String, Object?>{
+        'rowCount': rows.length,
+        'activeOnly': activeOnly,
+      },
+    );
     return encodeProducts(rows);
   }
 

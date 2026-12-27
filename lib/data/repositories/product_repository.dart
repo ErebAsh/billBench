@@ -9,6 +9,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
 import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -276,7 +277,7 @@ class ProductRepository {
           ),
         );
 
-        await PriceHistoryRepository.recordIfChangedInTx(
+        final priceHistoryId = await PriceHistoryRepository.recordIfChangedInTx(
           db: db,
           productId: existing.id,
           oldPricePaise: existing.pricePaise,
@@ -287,6 +288,19 @@ class ProductRepository {
           reason: input.priceChangeReason,
           changedAt: nowIso,
         );
+        if (priceHistoryId != null) {
+          await AuditChainService(db: db, clock: clock).recordPriceEditInTx(
+            productId: existing.id,
+            productName: cleanName,
+            oldPricePaise: existing.pricePaise,
+            newPricePaise: input.pricePaise,
+            oldCostPaise: existing.costPaise,
+            newCostPaise: nextCostPaise,
+            source: (input.priceChangeSource ?? PriceChangeSource.catalogEdit)
+                .dbValue,
+            reason: input.priceChangeReason,
+          );
+        }
 
         if (stockDelta != 0) {
           await db.into(db.stockMovements).insert(

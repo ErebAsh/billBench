@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V13 cash_shifts table.
-  static const int currentSchemaVersion = 13;
+  /// Active production schema version including V14 tamper-evident audit log.
+  static const int currentSchemaVersion = 14;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -31,6 +31,7 @@ abstract final class AppDatabaseMigrations {
     11: _upgradeToV11,
     12: _upgradeToV12,
     13: _upgradeToV13,
+    14: _upgradeToV14,
   };
 
   static Future<void> _upgradeToV2(
@@ -410,6 +411,39 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_cash_shifts_status_opened', appDb.idxCashShiftsStatusOpened),
       ('idx_cash_shifts_staff', appDb.idxCashShiftsStaff),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV14(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'security_audit_log';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.securityAuditLog);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_audit_log_type_time', 'idx_audit_log_actor_time');",
+        )
+        .get();
+    final indexNames = existingIndexes
+        .map((QueryRow row) => row.read<String>('name'))
+        .toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_audit_log_type_time', appDb.idxAuditLogTypeTime),
+      ('idx_audit_log_actor_time', appDb.idxAuditLogActorTime),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);

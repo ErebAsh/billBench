@@ -7,6 +7,7 @@ import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
+import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:billbench/services/security/pin_hasher.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -274,6 +275,15 @@ class StaffRepository {
                 updatedAt: nowIso,
               ),
             );
+        await AuditChainService(db: db, clock: clock)
+            .recordStaffRoleChangeInTx(
+          staffId: createdId,
+          staffName: cleanName,
+          role: input.role,
+          active: input.active,
+          actor: actingActor,
+          isCreate: true,
+        );
         return (await getById(createdId))!;
       }
 
@@ -319,6 +329,16 @@ class StaffRepository {
         ),
       );
 
+      await AuditChainService(db: db, clock: clock)
+          .recordStaffRoleChangeInTx(
+        staffId: existing.id,
+        staffName: cleanName,
+        role: input.role,
+        active: input.active,
+        actor: actingActor,
+        isCreate: false,
+      );
+
       return (await getById(existing.id))!;
     });
   }
@@ -330,10 +350,28 @@ class StaffRepository {
     required String pin,
   }) async {
     final row = await getById(staffId);
-    if (row == null || !row.active) return null;
+    if (row == null) return null;
+    if (!row.active) {
+      await AuditChainService(db: db, clock: clock).recordPinFailure(
+        actor: toActor(row),
+        contextLabel: 'staff.switch#$staffId',
+      );
+      return null;
+    }
     final ok = await pinHasher.verify(pin.trim(), row.pinHash);
-    if (!ok) return null;
-    return toActor(row);
+    if (!ok) {
+      await AuditChainService(db: db, clock: clock).recordPinFailure(
+        actor: toActor(row),
+        contextLabel: 'staff.switch#$staffId',
+      );
+      return null;
+    }
+    final actor = toActor(row);
+    await AuditChainService(db: db, clock: clock).recordLogin(
+      actor: actor,
+      method: 'staff_pin',
+    );
+    return actor;
   }
 
   /// Finds the first active staff member whose salted PIN hash matches [pin].

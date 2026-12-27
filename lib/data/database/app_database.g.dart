@@ -15130,6 +15130,819 @@ class CashShiftsCompanion extends UpdateCompanion<CashShiftRow> {
   }
 }
 
+class $SecurityAuditLogTable extends SecurityAuditLog
+    with TableInfo<$SecurityAuditLogTable, SecurityAuditLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SecurityAuditLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _seqNoMeta = const VerificationMeta('seqNo');
+  @override
+  late final GeneratedColumn<int> seqNo = GeneratedColumn<int>(
+    'seq_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _eventTypeMeta = const VerificationMeta(
+    'eventType',
+  );
+  @override
+  late final GeneratedColumn<String> eventType = GeneratedColumn<String>(
+    'event_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _severityMeta = const VerificationMeta(
+    'severity',
+  );
+  @override
+  late final GeneratedColumn<String> severity = GeneratedColumn<String>(
+    'severity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actorStaffIdMeta = const VerificationMeta(
+    'actorStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> actorStaffId = GeneratedColumn<int>(
+    'actor_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES staff_profiles (id)',
+    ),
+  );
+  static const VerificationMeta _actorNameMeta = const VerificationMeta(
+    'actorName',
+  );
+  @override
+  late final GeneratedColumn<String> actorName = GeneratedColumn<String>(
+    'actor_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actorRoleMeta = const VerificationMeta(
+    'actorRole',
+  );
+  @override
+  late final GeneratedColumn<String> actorRole = GeneratedColumn<String>(
+    'actor_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<int> entityId = GeneratedColumn<int>(
+    'entity_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<String> occurredAt = GeneratedColumn<String>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prevHashMeta = const VerificationMeta(
+    'prevHash',
+  );
+  @override
+  late final GeneratedColumn<String> prevHash = GeneratedColumn<String>(
+    'prev_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entryHashMeta = const VerificationMeta(
+    'entryHash',
+  );
+  @override
+  late final GeneratedColumn<String> entryHash = GeneratedColumn<String>(
+    'entry_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    seqNo,
+    eventType,
+    severity,
+    actorStaffId,
+    actorName,
+    actorRole,
+    entityType,
+    entityId,
+    summary,
+    payloadJson,
+    occurredAt,
+    prevHash,
+    entryHash,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'security_audit_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SecurityAuditLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('seq_no')) {
+      context.handle(
+        _seqNoMeta,
+        seqNo.isAcceptableOrUnknown(data['seq_no']!, _seqNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seqNoMeta);
+    }
+    if (data.containsKey('event_type')) {
+      context.handle(
+        _eventTypeMeta,
+        eventType.isAcceptableOrUnknown(data['event_type']!, _eventTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventTypeMeta);
+    }
+    if (data.containsKey('severity')) {
+      context.handle(
+        _severityMeta,
+        severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_severityMeta);
+    }
+    if (data.containsKey('actor_staff_id')) {
+      context.handle(
+        _actorStaffIdMeta,
+        actorStaffId.isAcceptableOrUnknown(
+          data['actor_staff_id']!,
+          _actorStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('actor_name')) {
+      context.handle(
+        _actorNameMeta,
+        actorName.isAcceptableOrUnknown(data['actor_name']!, _actorNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actorNameMeta);
+    }
+    if (data.containsKey('actor_role')) {
+      context.handle(
+        _actorRoleMeta,
+        actorRole.isAcceptableOrUnknown(data['actor_role']!, _actorRoleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actorRoleMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_summaryMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('prev_hash')) {
+      context.handle(
+        _prevHashMeta,
+        prevHash.isAcceptableOrUnknown(data['prev_hash']!, _prevHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prevHashMeta);
+    }
+    if (data.containsKey('entry_hash')) {
+      context.handle(
+        _entryHashMeta,
+        entryHash.isAcceptableOrUnknown(data['entry_hash']!, _entryHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryHashMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SecurityAuditLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SecurityAuditLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      seqNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq_no'],
+      )!,
+      eventType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_type'],
+      )!,
+      severity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}severity'],
+      )!,
+      actorStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actor_staff_id'],
+      ),
+      actorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_name'],
+      )!,
+      actorRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor_role'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      ),
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entity_id'],
+      ),
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      prevHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prev_hash'],
+      )!,
+      entryHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entry_hash'],
+      )!,
+    );
+  }
+
+  @override
+  $SecurityAuditLogTable createAlias(String alias) {
+    return $SecurityAuditLogTable(attachedDatabase, alias);
+  }
+}
+
+class SecurityAuditLogRow extends DataClass
+    implements Insertable<SecurityAuditLogRow> {
+  final int id;
+
+  /// Strict gap-free monotonic chain sequence starting at `1`.
+  final int seqNo;
+  final String eventType;
+  final String severity;
+  final int? actorStaffId;
+  final String actorName;
+  final String actorRole;
+  final String? entityType;
+  final int? entityId;
+  final String summary;
+  final String payloadJson;
+  final String occurredAt;
+  final String prevHash;
+  final String entryHash;
+  const SecurityAuditLogRow({
+    required this.id,
+    required this.seqNo,
+    required this.eventType,
+    required this.severity,
+    this.actorStaffId,
+    required this.actorName,
+    required this.actorRole,
+    this.entityType,
+    this.entityId,
+    required this.summary,
+    required this.payloadJson,
+    required this.occurredAt,
+    required this.prevHash,
+    required this.entryHash,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['seq_no'] = Variable<int>(seqNo);
+    map['event_type'] = Variable<String>(eventType);
+    map['severity'] = Variable<String>(severity);
+    if (!nullToAbsent || actorStaffId != null) {
+      map['actor_staff_id'] = Variable<int>(actorStaffId);
+    }
+    map['actor_name'] = Variable<String>(actorName);
+    map['actor_role'] = Variable<String>(actorRole);
+    if (!nullToAbsent || entityType != null) {
+      map['entity_type'] = Variable<String>(entityType);
+    }
+    if (!nullToAbsent || entityId != null) {
+      map['entity_id'] = Variable<int>(entityId);
+    }
+    map['summary'] = Variable<String>(summary);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['occurred_at'] = Variable<String>(occurredAt);
+    map['prev_hash'] = Variable<String>(prevHash);
+    map['entry_hash'] = Variable<String>(entryHash);
+    return map;
+  }
+
+  SecurityAuditLogCompanion toCompanion(bool nullToAbsent) {
+    return SecurityAuditLogCompanion(
+      id: Value(id),
+      seqNo: Value(seqNo),
+      eventType: Value(eventType),
+      severity: Value(severity),
+      actorStaffId: actorStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actorStaffId),
+      actorName: Value(actorName),
+      actorRole: Value(actorRole),
+      entityType: entityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityType),
+      entityId: entityId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityId),
+      summary: Value(summary),
+      payloadJson: Value(payloadJson),
+      occurredAt: Value(occurredAt),
+      prevHash: Value(prevHash),
+      entryHash: Value(entryHash),
+    );
+  }
+
+  factory SecurityAuditLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SecurityAuditLogRow(
+      id: serializer.fromJson<int>(json['id']),
+      seqNo: serializer.fromJson<int>(json['seqNo']),
+      eventType: serializer.fromJson<String>(json['eventType']),
+      severity: serializer.fromJson<String>(json['severity']),
+      actorStaffId: serializer.fromJson<int?>(json['actorStaffId']),
+      actorName: serializer.fromJson<String>(json['actorName']),
+      actorRole: serializer.fromJson<String>(json['actorRole']),
+      entityType: serializer.fromJson<String?>(json['entityType']),
+      entityId: serializer.fromJson<int?>(json['entityId']),
+      summary: serializer.fromJson<String>(json['summary']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      occurredAt: serializer.fromJson<String>(json['occurredAt']),
+      prevHash: serializer.fromJson<String>(json['prevHash']),
+      entryHash: serializer.fromJson<String>(json['entryHash']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'seqNo': serializer.toJson<int>(seqNo),
+      'eventType': serializer.toJson<String>(eventType),
+      'severity': serializer.toJson<String>(severity),
+      'actorStaffId': serializer.toJson<int?>(actorStaffId),
+      'actorName': serializer.toJson<String>(actorName),
+      'actorRole': serializer.toJson<String>(actorRole),
+      'entityType': serializer.toJson<String?>(entityType),
+      'entityId': serializer.toJson<int?>(entityId),
+      'summary': serializer.toJson<String>(summary),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'occurredAt': serializer.toJson<String>(occurredAt),
+      'prevHash': serializer.toJson<String>(prevHash),
+      'entryHash': serializer.toJson<String>(entryHash),
+    };
+  }
+
+  SecurityAuditLogRow copyWith({
+    int? id,
+    int? seqNo,
+    String? eventType,
+    String? severity,
+    Value<int?> actorStaffId = const Value.absent(),
+    String? actorName,
+    String? actorRole,
+    Value<String?> entityType = const Value.absent(),
+    Value<int?> entityId = const Value.absent(),
+    String? summary,
+    String? payloadJson,
+    String? occurredAt,
+    String? prevHash,
+    String? entryHash,
+  }) => SecurityAuditLogRow(
+    id: id ?? this.id,
+    seqNo: seqNo ?? this.seqNo,
+    eventType: eventType ?? this.eventType,
+    severity: severity ?? this.severity,
+    actorStaffId: actorStaffId.present ? actorStaffId.value : this.actorStaffId,
+    actorName: actorName ?? this.actorName,
+    actorRole: actorRole ?? this.actorRole,
+    entityType: entityType.present ? entityType.value : this.entityType,
+    entityId: entityId.present ? entityId.value : this.entityId,
+    summary: summary ?? this.summary,
+    payloadJson: payloadJson ?? this.payloadJson,
+    occurredAt: occurredAt ?? this.occurredAt,
+    prevHash: prevHash ?? this.prevHash,
+    entryHash: entryHash ?? this.entryHash,
+  );
+  SecurityAuditLogRow copyWithCompanion(SecurityAuditLogCompanion data) {
+    return SecurityAuditLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      seqNo: data.seqNo.present ? data.seqNo.value : this.seqNo,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
+      severity: data.severity.present ? data.severity.value : this.severity,
+      actorStaffId: data.actorStaffId.present
+          ? data.actorStaffId.value
+          : this.actorStaffId,
+      actorName: data.actorName.present ? data.actorName.value : this.actorName,
+      actorRole: data.actorRole.present ? data.actorRole.value : this.actorRole,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      prevHash: data.prevHash.present ? data.prevHash.value : this.prevHash,
+      entryHash: data.entryHash.present ? data.entryHash.value : this.entryHash,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SecurityAuditLogRow(')
+          ..write('id: $id, ')
+          ..write('seqNo: $seqNo, ')
+          ..write('eventType: $eventType, ')
+          ..write('severity: $severity, ')
+          ..write('actorStaffId: $actorStaffId, ')
+          ..write('actorName: $actorName, ')
+          ..write('actorRole: $actorRole, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('summary: $summary, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('entryHash: $entryHash')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    seqNo,
+    eventType,
+    severity,
+    actorStaffId,
+    actorName,
+    actorRole,
+    entityType,
+    entityId,
+    summary,
+    payloadJson,
+    occurredAt,
+    prevHash,
+    entryHash,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SecurityAuditLogRow &&
+          other.id == this.id &&
+          other.seqNo == this.seqNo &&
+          other.eventType == this.eventType &&
+          other.severity == this.severity &&
+          other.actorStaffId == this.actorStaffId &&
+          other.actorName == this.actorName &&
+          other.actorRole == this.actorRole &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.summary == this.summary &&
+          other.payloadJson == this.payloadJson &&
+          other.occurredAt == this.occurredAt &&
+          other.prevHash == this.prevHash &&
+          other.entryHash == this.entryHash);
+}
+
+class SecurityAuditLogCompanion extends UpdateCompanion<SecurityAuditLogRow> {
+  final Value<int> id;
+  final Value<int> seqNo;
+  final Value<String> eventType;
+  final Value<String> severity;
+  final Value<int?> actorStaffId;
+  final Value<String> actorName;
+  final Value<String> actorRole;
+  final Value<String?> entityType;
+  final Value<int?> entityId;
+  final Value<String> summary;
+  final Value<String> payloadJson;
+  final Value<String> occurredAt;
+  final Value<String> prevHash;
+  final Value<String> entryHash;
+  const SecurityAuditLogCompanion({
+    this.id = const Value.absent(),
+    this.seqNo = const Value.absent(),
+    this.eventType = const Value.absent(),
+    this.severity = const Value.absent(),
+    this.actorStaffId = const Value.absent(),
+    this.actorName = const Value.absent(),
+    this.actorRole = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.prevHash = const Value.absent(),
+    this.entryHash = const Value.absent(),
+  });
+  SecurityAuditLogCompanion.insert({
+    this.id = const Value.absent(),
+    required int seqNo,
+    required String eventType,
+    required String severity,
+    this.actorStaffId = const Value.absent(),
+    required String actorName,
+    required String actorRole,
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    required String summary,
+    required String payloadJson,
+    required String occurredAt,
+    required String prevHash,
+    required String entryHash,
+  }) : seqNo = Value(seqNo),
+       eventType = Value(eventType),
+       severity = Value(severity),
+       actorName = Value(actorName),
+       actorRole = Value(actorRole),
+       summary = Value(summary),
+       payloadJson = Value(payloadJson),
+       occurredAt = Value(occurredAt),
+       prevHash = Value(prevHash),
+       entryHash = Value(entryHash);
+  static Insertable<SecurityAuditLogRow> custom({
+    Expression<int>? id,
+    Expression<int>? seqNo,
+    Expression<String>? eventType,
+    Expression<String>? severity,
+    Expression<int>? actorStaffId,
+    Expression<String>? actorName,
+    Expression<String>? actorRole,
+    Expression<String>? entityType,
+    Expression<int>? entityId,
+    Expression<String>? summary,
+    Expression<String>? payloadJson,
+    Expression<String>? occurredAt,
+    Expression<String>? prevHash,
+    Expression<String>? entryHash,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (seqNo != null) 'seq_no': seqNo,
+      if (eventType != null) 'event_type': eventType,
+      if (severity != null) 'severity': severity,
+      if (actorStaffId != null) 'actor_staff_id': actorStaffId,
+      if (actorName != null) 'actor_name': actorName,
+      if (actorRole != null) 'actor_role': actorRole,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (summary != null) 'summary': summary,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (prevHash != null) 'prev_hash': prevHash,
+      if (entryHash != null) 'entry_hash': entryHash,
+    });
+  }
+
+  SecurityAuditLogCompanion copyWith({
+    Value<int>? id,
+    Value<int>? seqNo,
+    Value<String>? eventType,
+    Value<String>? severity,
+    Value<int?>? actorStaffId,
+    Value<String>? actorName,
+    Value<String>? actorRole,
+    Value<String?>? entityType,
+    Value<int?>? entityId,
+    Value<String>? summary,
+    Value<String>? payloadJson,
+    Value<String>? occurredAt,
+    Value<String>? prevHash,
+    Value<String>? entryHash,
+  }) {
+    return SecurityAuditLogCompanion(
+      id: id ?? this.id,
+      seqNo: seqNo ?? this.seqNo,
+      eventType: eventType ?? this.eventType,
+      severity: severity ?? this.severity,
+      actorStaffId: actorStaffId ?? this.actorStaffId,
+      actorName: actorName ?? this.actorName,
+      actorRole: actorRole ?? this.actorRole,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      summary: summary ?? this.summary,
+      payloadJson: payloadJson ?? this.payloadJson,
+      occurredAt: occurredAt ?? this.occurredAt,
+      prevHash: prevHash ?? this.prevHash,
+      entryHash: entryHash ?? this.entryHash,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (seqNo.present) {
+      map['seq_no'] = Variable<int>(seqNo.value);
+    }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(eventType.value);
+    }
+    if (severity.present) {
+      map['severity'] = Variable<String>(severity.value);
+    }
+    if (actorStaffId.present) {
+      map['actor_staff_id'] = Variable<int>(actorStaffId.value);
+    }
+    if (actorName.present) {
+      map['actor_name'] = Variable<String>(actorName.value);
+    }
+    if (actorRole.present) {
+      map['actor_role'] = Variable<String>(actorRole.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<int>(entityId.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<String>(occurredAt.value);
+    }
+    if (prevHash.present) {
+      map['prev_hash'] = Variable<String>(prevHash.value);
+    }
+    if (entryHash.present) {
+      map['entry_hash'] = Variable<String>(entryHash.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SecurityAuditLogCompanion(')
+          ..write('id: $id, ')
+          ..write('seqNo: $seqNo, ')
+          ..write('eventType: $eventType, ')
+          ..write('severity: $severity, ')
+          ..write('actorStaffId: $actorStaffId, ')
+          ..write('actorName: $actorName, ')
+          ..write('actorRole: $actorRole, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('summary: $summary, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('prevHash: $prevHash, ')
+          ..write('entryHash: $entryHash')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -15171,6 +15984,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
   late final $StaffProfilesTable staffProfiles = $StaffProfilesTable(this);
   late final $CashShiftsTable cashShifts = $CashShiftsTable(this);
+  late final $SecurityAuditLogTable securityAuditLog = $SecurityAuditLogTable(
+    this,
+  );
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -15263,6 +16079,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_cash_shifts_staff',
     'CREATE INDEX idx_cash_shifts_staff ON cash_shifts (staff_id, opened_at)',
   );
+  late final Index idxAuditLogTypeTime = Index(
+    'idx_audit_log_type_time',
+    'CREATE INDEX idx_audit_log_type_time ON security_audit_log (event_type, occurred_at)',
+  );
+  late final Index idxAuditLogActorTime = Index(
+    'idx_audit_log_actor_time',
+    'CREATE INDEX idx_audit_log_actor_time ON security_audit_log (actor_staff_id, occurred_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -15296,6 +16120,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     priceHistory,
     staffProfiles,
     cashShifts,
+    securityAuditLog,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -15319,6 +16144,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStaffProfilesRoleActive,
     idxCashShiftsStatusOpened,
     idxCashShiftsStaff,
+    idxAuditLogTypeTime,
+    idxAuditLogActorTime,
   ];
 }
 
@@ -28254,6 +29081,36 @@ typedef $$StaffProfilesTableUpdateCompanionBuilder =
       Value<String> updatedAt,
     });
 
+final class $$StaffProfilesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $StaffProfilesTable, StaffProfileRow> {
+  $$StaffProfilesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$SecurityAuditLogTable, List<SecurityAuditLogRow>>
+  _securityAuditLogRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.securityAuditLog,
+    aliasName: 'staff_profiles__id__security_audit_log__actor_staff_id',
+  );
+
+  $$SecurityAuditLogTableProcessedTableManager get securityAuditLogRefs {
+    final manager = $$SecurityAuditLogTableTableManager(
+      $_db,
+      $_db.securityAuditLog,
+    ).filter((f) => f.actorStaffId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _securityAuditLogRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$StaffProfilesTableFilterComposer
     extends Composer<_$AppDatabase, $StaffProfilesTable> {
   $$StaffProfilesTableFilterComposer({
@@ -28327,6 +29184,31 @@ class $$StaffProfilesTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> securityAuditLogRefs(
+    Expression<bool> Function($$SecurityAuditLogTableFilterComposer f) f,
+  ) {
+    final $$SecurityAuditLogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.securityAuditLog,
+      getReferencedColumn: (t) => t.actorStaffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SecurityAuditLogTableFilterComposer(
+            $db: $db,
+            $table: $db.securityAuditLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StaffProfilesTableOrderingComposer
@@ -28463,6 +29345,31 @@ class $$StaffProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> securityAuditLogRefs<T extends Object>(
+    Expression<T> Function($$SecurityAuditLogTableAnnotationComposer a) f,
+  ) {
+    final $$SecurityAuditLogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.securityAuditLog,
+      getReferencedColumn: (t) => t.actorStaffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SecurityAuditLogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.securityAuditLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StaffProfilesTableTableManager
@@ -28476,12 +29383,9 @@ class $$StaffProfilesTableTableManager
           $$StaffProfilesTableAnnotationComposer,
           $$StaffProfilesTableCreateCompanionBuilder,
           $$StaffProfilesTableUpdateCompanionBuilder,
-          (
-            StaffProfileRow,
-            BaseReferences<_$AppDatabase, $StaffProfilesTable, StaffProfileRow>,
-          ),
+          (StaffProfileRow, $$StaffProfilesTableReferences),
           StaffProfileRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool securityAuditLogRefs})
         > {
   $$StaffProfilesTableTableManager(_$AppDatabase db, $StaffProfilesTable table)
     : super(
@@ -28558,15 +29462,43 @@ class $$StaffProfilesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$StaffProfilesTable, StaffProfileRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $StaffProfilesTable,
-                    StaffProfileRow
-                  >(db, table, e),
+                  $$StaffProfilesTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({securityAuditLogRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (securityAuditLogRefs) db.securityAuditLog,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (securityAuditLogRefs)
+                    await $_getPrefetchedDataByColumns<
+                      StaffProfileRow,
+                      $StaffProfilesTable,
+                      SecurityAuditLogRow,
+                      $SecurityAuditLogTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$StaffProfilesTableReferences
+                          ._securityAuditLogRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$StaffProfilesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).securityAuditLogRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'actor_staff_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -28581,12 +29513,9 @@ typedef $$StaffProfilesTableProcessedTableManager =
       $$StaffProfilesTableAnnotationComposer,
       $$StaffProfilesTableCreateCompanionBuilder,
       $$StaffProfilesTableUpdateCompanionBuilder,
-      (
-        StaffProfileRow,
-        BaseReferences<_$AppDatabase, $StaffProfilesTable, StaffProfileRow>,
-      ),
+      (StaffProfileRow, $$StaffProfilesTableReferences),
       StaffProfileRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool securityAuditLogRefs})
     >;
 typedef $$CashShiftsTableCreateCompanionBuilder = CashShiftsCompanion Function({
   Value<int> id,
@@ -29227,6 +30156,506 @@ typedef $$CashShiftsTableProcessedTableManager =
       CashShiftRow,
       PrefetchHooks Function({bool staffId, bool handoverToStaffId})
     >;
+typedef $$SecurityAuditLogTableCreateCompanionBuilder =
+    SecurityAuditLogCompanion Function({
+      Value<int> id,
+      required int seqNo,
+      required String eventType,
+      required String severity,
+      Value<int?> actorStaffId,
+      required String actorName,
+      required String actorRole,
+      Value<String?> entityType,
+      Value<int?> entityId,
+      required String summary,
+      required String payloadJson,
+      required String occurredAt,
+      required String prevHash,
+      required String entryHash,
+    });
+typedef $$SecurityAuditLogTableUpdateCompanionBuilder =
+    SecurityAuditLogCompanion Function({
+      Value<int> id,
+      Value<int> seqNo,
+      Value<String> eventType,
+      Value<String> severity,
+      Value<int?> actorStaffId,
+      Value<String> actorName,
+      Value<String> actorRole,
+      Value<String?> entityType,
+      Value<int?> entityId,
+      Value<String> summary,
+      Value<String> payloadJson,
+      Value<String> occurredAt,
+      Value<String> prevHash,
+      Value<String> entryHash,
+    });
+
+final class $$SecurityAuditLogTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SecurityAuditLogTable,
+          SecurityAuditLogRow
+        > {
+  $$SecurityAuditLogTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StaffProfilesTable _actorStaffIdTable(_$AppDatabase db) => db
+      .staffProfiles
+      .createAlias('security_audit_log__actor_staff_id__staff_profiles__id');
+
+  $$StaffProfilesTableProcessedTableManager? get actorStaffId {
+    final $_column = $_itemColumn<int>('actor_staff_id');
+    if ($_column == null) return null;
+    final manager = $$StaffProfilesTableTableManager(
+      $_db,
+      $_db.staffProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_actorStaffIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SecurityAuditLogTableFilterComposer
+    extends Composer<_$AppDatabase, $SecurityAuditLogTable> {
+  $$SecurityAuditLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seqNo => $composableBuilder(
+    column: $table.seqNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actorRole => $composableBuilder(
+    column: $table.actorRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entryHash => $composableBuilder(
+    column: $table.entryHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StaffProfilesTableFilterComposer get actorStaffId {
+    final $$StaffProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actorStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityAuditLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $SecurityAuditLogTable> {
+  $$SecurityAuditLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seqNo => $composableBuilder(
+    column: $table.seqNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorName => $composableBuilder(
+    column: $table.actorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actorRole => $composableBuilder(
+    column: $table.actorRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prevHash => $composableBuilder(
+    column: $table.prevHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entryHash => $composableBuilder(
+    column: $table.entryHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StaffProfilesTableOrderingComposer get actorStaffId {
+    final $$StaffProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actorStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityAuditLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SecurityAuditLogTable> {
+  $$SecurityAuditLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get seqNo =>
+      $composableBuilder(column: $table.seqNo, builder: (column) => column);
+
+  GeneratedColumn<String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
+
+  GeneratedColumn<String> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => column);
+
+  GeneratedColumn<String> get actorName =>
+      $composableBuilder(column: $table.actorName, builder: (column) => column);
+
+  GeneratedColumn<String> get actorRole =>
+      $composableBuilder(column: $table.actorRole, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prevHash =>
+      $composableBuilder(column: $table.prevHash, builder: (column) => column);
+
+  GeneratedColumn<String> get entryHash =>
+      $composableBuilder(column: $table.entryHash, builder: (column) => column);
+
+  $$StaffProfilesTableAnnotationComposer get actorStaffId {
+    final $$StaffProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actorStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SecurityAuditLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SecurityAuditLogTable,
+          SecurityAuditLogRow,
+          $$SecurityAuditLogTableFilterComposer,
+          $$SecurityAuditLogTableOrderingComposer,
+          $$SecurityAuditLogTableAnnotationComposer,
+          $$SecurityAuditLogTableCreateCompanionBuilder,
+          $$SecurityAuditLogTableUpdateCompanionBuilder,
+          (SecurityAuditLogRow, $$SecurityAuditLogTableReferences),
+          SecurityAuditLogRow,
+          PrefetchHooks Function({bool actorStaffId})
+        > {
+  $$SecurityAuditLogTableTableManager(
+    _$AppDatabase db,
+    $SecurityAuditLogTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SecurityAuditLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SecurityAuditLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SecurityAuditLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> seqNo = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<String> severity = const Value.absent(),
+                Value<int?> actorStaffId = const Value.absent(),
+                Value<String> actorName = const Value.absent(),
+                Value<String> actorRole = const Value.absent(),
+                Value<String?> entityType = const Value.absent(),
+                Value<int?> entityId = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<String> occurredAt = const Value.absent(),
+                Value<String> prevHash = const Value.absent(),
+                Value<String> entryHash = const Value.absent(),
+              }) => SecurityAuditLogCompanion(
+                id: id,
+                seqNo: seqNo,
+                eventType: eventType,
+                severity: severity,
+                actorStaffId: actorStaffId,
+                actorName: actorName,
+                actorRole: actorRole,
+                entityType: entityType,
+                entityId: entityId,
+                summary: summary,
+                payloadJson: payloadJson,
+                occurredAt: occurredAt,
+                prevHash: prevHash,
+                entryHash: entryHash,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int seqNo,
+                required String eventType,
+                required String severity,
+                Value<int?> actorStaffId = const Value.absent(),
+                required String actorName,
+                required String actorRole,
+                Value<String?> entityType = const Value.absent(),
+                Value<int?> entityId = const Value.absent(),
+                required String summary,
+                required String payloadJson,
+                required String occurredAt,
+                required String prevHash,
+                required String entryHash,
+              }) => SecurityAuditLogCompanion.insert(
+                id: id,
+                seqNo: seqNo,
+                eventType: eventType,
+                severity: severity,
+                actorStaffId: actorStaffId,
+                actorName: actorName,
+                actorRole: actorRole,
+                entityType: entityType,
+                entityId: entityId,
+                summary: summary,
+                payloadJson: payloadJson,
+                occurredAt: occurredAt,
+                prevHash: prevHash,
+                entryHash: entryHash,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SecurityAuditLogTable, SecurityAuditLogRow>(
+                    table,
+                  ),
+                  $$SecurityAuditLogTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({actorStaffId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (actorStaffId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.actorStaffId,
+                        referencedTable: $$SecurityAuditLogTableReferences
+                            ._actorStaffIdTable(db),
+                        referencedColumn: $$SecurityAuditLogTableReferences
+                            ._actorStaffIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SecurityAuditLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SecurityAuditLogTable,
+      SecurityAuditLogRow,
+      $$SecurityAuditLogTableFilterComposer,
+      $$SecurityAuditLogTableOrderingComposer,
+      $$SecurityAuditLogTableAnnotationComposer,
+      $$SecurityAuditLogTableCreateCompanionBuilder,
+      $$SecurityAuditLogTableUpdateCompanionBuilder,
+      (SecurityAuditLogRow, $$SecurityAuditLogTableReferences),
+      SecurityAuditLogRow,
+      PrefetchHooks Function({bool actorStaffId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -29287,4 +30716,6 @@ class $AppDatabaseManager {
       $$StaffProfilesTableTableManager(_db, _db.staffProfiles);
   $$CashShiftsTableTableManager get cashShifts =>
       $$CashShiftsTableTableManager(_db, _db.cashShifts);
+  $$SecurityAuditLogTableTableManager get securityAuditLog =>
+      $$SecurityAuditLogTableTableManager(_db, _db.securityAuditLog);
 }
