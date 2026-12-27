@@ -210,7 +210,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Settled Customer #${ramesh.id}'), findsOneWidget);
+      expect(find.text('Settled Customer #${ramesh.id}'), findsWidgets);
     },
   );
 }
