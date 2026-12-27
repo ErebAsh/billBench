@@ -4,6 +4,7 @@
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
+import 'package:billbench/domain/voice/unit_normalizer.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 
 /// Product catalog record paired with its spoken `product_aliases` (`V3`, `U1`).
@@ -163,8 +164,23 @@ abstract final class VoicePhraseParser {
     }
 
     final budget = VoiceNumberLexicon.extractBudget(tokens);
-    final quantity =
-        budget == null ? VoiceNumberLexicon.extractQuantity(tokens) : null;
+    final regionalQuantity = budget == null
+        ? UnitNormalizer.extractRegionalExpression(tokens)
+        : null;
+    final quantity = budget == null
+        ? (regionalQuantity ?? VoiceNumberLexicon.extractQuantity(tokens))
+        : null;
+    final allowRegionalLooseForBothMassAndVolume = regionalQuantity != null &&
+        tokens.any(
+          (String t) =>
+              UnitNormalizer.paoWords.contains(t) ||
+              UnitNormalizer.serWords.contains(t),
+        ) &&
+        !tokens.any(
+          (String t) =>
+              VoiceNumberLexicon.unitMap[t] == VoiceUnitKind.kilogram ||
+              VoiceNumberLexicon.unitMap[t] == VoiceUnitKind.litre,
+        );
 
     if (budget == null && quantity == null) {
       final productTerm = _extractProductTerm(tokens, const <int>{});
@@ -237,7 +253,9 @@ abstract final class VoicePhraseParser {
         continue;
       }
 
-      final resolvedQty = quantity!.resolveForProductUnit(productUnit);
+      final resolvedQty = allowRegionalLooseForBothMassAndVolume
+          ? (productUnit == ProductUnit.piece ? null : quantity!.milliUnits)
+          : quantity!.resolveForProductUnit(productUnit);
       if (resolvedQty == null || resolvedQty <= 0) {
         hadNameMatchWithIncompatibleUnit = true;
         continue;
