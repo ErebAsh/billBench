@@ -178,6 +178,10 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('settings_about_tile')),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Last backup: 10 Dec 2026'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_about_tile')),

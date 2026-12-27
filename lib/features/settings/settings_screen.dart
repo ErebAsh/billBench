@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:billbench/app/accessibility_semantics.dart';
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
@@ -117,6 +118,7 @@ class SettingsScreen extends ConsumerWidget {
     final shop = ref.watch(shopProfileProvider).asData?.value;
     final ttsConfig = ref.watch(ttsSettingsProvider);
     final iconModeEnabled = ref.watch(iconModeEnabledProvider);
+    final accessibilityConfig = ref.watch(accessibilityModeProvider);
     final lastBackupAt = ref.watch(lastBackupAtProvider);
     final speechService = ref.watch(speechRecognizerServiceProvider);
 
@@ -292,6 +294,36 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => unawaited(AppRouter.goToVoiceVocabulary(context)),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                key: const ValueKey<String>('settings_high_contrast_aaa_switch'),
+                secondary: const Icon(Icons.contrast_outlined),
+                title: const Text('High-Contrast AAA Mode (7:1)'),
+                subtitle: const Text(
+                  '7:1 daylight text contrast, crisp borders & clear focus rings',
+                ),
+                value: accessibilityConfig.highContrastAaaEnabled,
+                onChanged: (bool value) => unawaited(
+                  ref
+                      .read(accessibilityModeProvider.notifier)
+                      .setHighContrastAaa(value),
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                key: const ValueKey<String>('settings_screen_reader_switch'),
+                secondary: const Icon(Icons.accessibility_new_outlined),
+                title: const Text('TalkBack Focus & Screen-Reader Mode'),
+                subtitle: const Text(
+                  'Ordered focus traversal & spoken currency readouts',
+                ),
+                value: accessibilityConfig.screenReaderModeEnabled,
+                onChanged: (bool value) => unawaited(
+                  ref
+                      .read(accessibilityModeProvider.notifier)
+                      .setScreenReaderMode(value),
+                ),
               ),
             ],
           ),
