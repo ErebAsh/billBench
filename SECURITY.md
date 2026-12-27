@@ -40,7 +40,8 @@ Security maintenance targets the active release branch once Version 1.0 ships (P
 
 | Version | Supported | Status / Notes |
 | :------ | :-------- | :------------- |
-| **1.x** | ✅ Planned | Target production release line (AGPL-3.0) |
+| **2.x** | ✅ Supported | Active V2.0 production release line (SQLCipher + Argon2id, AGPL-3.0) |
+| **1.x** | ✅ Supported | V1.0 production release line (AGPL-3.0) |
 | **< 1.0** | ❌ No | Pre-release development phases (Phases 1–25) |
 
 ---
