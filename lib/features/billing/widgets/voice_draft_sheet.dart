@@ -10,6 +10,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/alias_repository.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
@@ -168,6 +169,8 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   bool _isLoadingCatalog = true;
   String? _privacyNotice;
   String? _statusMessage;
+  ({String spokenTerm, ProductRow product, String language})?
+      _autoSuggestPrompt;
   SpeechRecognizerService? _speechService;
 
   @override
@@ -540,6 +543,56 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
                   ),
                 ),
               ],
+              if (_autoSuggestPrompt != null) ...[
+                const SizedBox(height: AppTokens.spaceXs),
+                Container(
+                  key: const ValueKey<String>('voice_alias_autosuggest_banner'),
+                  padding: const EdgeInsets.all(AppTokens.spaceSm),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    border: Border.all(color: AppColors.primaryBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'You mapped "${_autoSuggestPrompt!.spokenTerm}" to '
+                        '${_autoSuggestPrompt!.product.name} twice. '
+                        'Save as permanent voice nickname?',
+                        style: textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppTokens.spaceXs),
+                      Row(
+                        children: [
+                          TextButton(
+                            key: const ValueKey<String>(
+                              'voice_alias_autosuggest_dismiss_btn',
+                            ),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: () => unawaited(_dismissAutoSuggest()),
+                            child: const Text('Not now'),
+                          ),
+                          const Spacer(),
+                          CounterButton(
+                            key: const ValueKey<String>(
+                              'voice_alias_autosuggest_save_btn',
+                            ),
+                            label: 'Save Nickname',
+                            variant: CounterButtonVariant.primary,
+                            onPressed: () => unawaited(_acceptAutoSuggest()),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: AppTokens.spaceSm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,6 +782,54 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     );
     setState(() {
       _drafts = updated;
+    });
+
+    if (shouldOfferAlias) {
+      final outcome =
+          await ref.read(aliasRepositoryProvider).recordManualCorrection(
+                spokenTerm: spoken,
+                product: selected,
+                language: shopLang,
+              );
+      if (mounted && outcome != null && outcome.shouldPromptAutoSuggest) {
+        setState(() {
+          _autoSuggestPrompt = (
+            spokenTerm: spoken,
+            product: selected,
+            language: shopLang,
+          );
+        });
+      }
+    }
+  }
+
+  Future<void> _acceptAutoSuggest() async {
+    final prompt = _autoSuggestPrompt;
+    if (prompt == null) return;
+    await ref.read(aliasRepositoryProvider).saveAutoSuggestedAlias(
+          spokenTerm: prompt.spokenTerm,
+          productId: prompt.product.id,
+          language: prompt.language,
+        );
+    if (!mounted) return;
+    setState(() {
+      _autoSuggestPrompt = null;
+      _statusMessage =
+          'Saved "${prompt.spokenTerm}" as nickname for ${prompt.product.name}.';
+    });
+    await _loadCandidatesAndParse();
+  }
+
+  Future<void> _dismissAutoSuggest() async {
+    final prompt = _autoSuggestPrompt;
+    if (prompt == null) return;
+    await ref.read(aliasRepositoryProvider).dismissAutoSuggest(
+          spokenTerm: prompt.spokenTerm,
+          productId: prompt.product.id,
+        );
+    if (!mounted) return;
+    setState(() {
+      _autoSuggestPrompt = null;
     });
   }
 
