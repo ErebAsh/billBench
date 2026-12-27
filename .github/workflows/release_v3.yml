@@ -4,11 +4,16 @@ name: BillBench V3.0 Reproducible Release
 on:
   push:
     tags:
-      - 'v3.*'
+      - 'v*'
   workflow_dispatch:
+    inputs:
+      build_universal_apk:
+        description: 'Also build universal app-release.apk alongside split-ABI APKs'
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   TZ: UTC
@@ -43,6 +48,26 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Configure Android release keystore (if secrets provided)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_STORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release-keystore.jks
+            cat > android/key.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=app/release-keystore.jks
+          EOF
+            echo "Configured release signing from GitHub Secrets."
+          else
+            echo "::warning::Release keystore secrets not set; Gradle will fall back to debug signing."
+          fi
 
       - name: Install locked dependencies cleanly
         run: flutter pub get --enforce-lockfile
@@ -92,6 +117,12 @@ jobs:
           --dir-b build/repro_b
           --normalized-zip
 
+      - name: Build universal release APK
+        if: inputs.build_universal_apk != false
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk build/repro_b/app-release.apk
+
       - name: Generate SHA-256 Manifest & CycloneDX 1.5 SBOM
         run: |
           dart run tool/reproducible_build_check.dart \
@@ -118,3 +149,15 @@ jobs:
             build/repro_b/artifact_manifest.json
             build/repro_b/sbom.cdx.json
           retention-days: 90
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            build/repro_b/*.apk
+            build/repro_b/SHA256SUMS.txt
+            build/repro_b/artifact_manifest.json
+            build/repro_b/sbom.cdx.json
