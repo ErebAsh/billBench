@@ -10,6 +10,7 @@ import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/event_log_table.dart';
 import 'package:billbench/data/database/tables/ledger_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
+import 'package:billbench/data/database/tables/sync_outbox_table.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -56,6 +57,7 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     ActiveCartHeaders,
     ActiveCartLines,
     ParkedCartRecords,
+    SyncOutbox,
   ],
 )
 class AppDatabase extends _$AppDatabase {

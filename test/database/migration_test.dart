@@ -616,6 +616,7 @@ void main() {
             'active_cart_header',
             'active_cart_lines',
             'parked_carts',
+            'sync_outbox',
           ]),
         );
 
@@ -630,12 +631,15 @@ void main() {
             'idx_event_log_entity',
             'idx_active_cart_lines_order',
             'idx_parked_carts_created',
+            'idx_sync_outbox_status',
+            'idx_sync_outbox_entity',
           ]),
         );
 
-        // Re-running v4 and v5 upgrade steps must remain safe and idempotent.
+        // Re-running v4, v5, and v6 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
 
         final product = await v2Db.select(v2Db.products).getSingle();
         expect(product.id, productId);

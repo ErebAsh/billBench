@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V5 SQLite cart crash-recovery tables.
-  static const int currentSchemaVersion = 5;
+  /// Active production schema version including V6 LAN multi-counter sync_outbox.
+  static const int currentSchemaVersion = 6;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -23,6 +23,7 @@ abstract final class AppDatabaseMigrations {
     3: _upgradeToV3,
     4: _upgradeToV4,
     5: _upgradeToV5,
+    6: _upgradeToV6,
   };
 
   static Future<void> _upgradeToV2(
@@ -150,6 +151,38 @@ abstract final class AppDatabaseMigrations {
     for (final (name, index) in <(String, Index)>[
       ('idx_active_cart_lines_order', appDb.idxActiveCartLinesOrder),
       ('idx_parked_carts_created', appDb.idxParkedCartsCreated),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+  }
+
+  static Future<void> _upgradeToV6(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sync_outbox';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.syncOutbox);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_sync_outbox_status', 'idx_sync_outbox_entity');",
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_sync_outbox_status', appDb.idxSyncOutboxStatus),
+      ('idx_sync_outbox_entity', appDb.idxSyncOutboxEntity),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
