@@ -138,9 +138,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('pin_unlock_btn')));
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.byKey(const ValueKey<String>('reports_daily_closing_btn')),
+      final dailyClosingBtn =
+          find.byKey(const ValueKey<String>('reports_daily_closing_btn'));
+      await tester.scrollUntilVisible(
+        dailyClosingBtn,
+        250,
+        scrollable: find.byType(Scrollable).last,
       );
+      await tester.ensureVisible(dailyClosingBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(dailyClosingBtn);
       await tester.pumpAndSettle();
 
       expect(find.text('Daily Closing (10 Dec 2026)'), findsOneWidget);
