@@ -11,6 +11,7 @@ import 'package:billbench/core/logging/app_logger.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/db_health_service.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/splash/splash_screen.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,24 +40,34 @@ Future<void> main() async {
       }),
     ],
   );
-  final initialConfigured =
-      await container.read(shopRepositoryProvider).isConfigured();
-  container
-      .read(shopConfiguredSessionProvider.notifier)
-      .setConfigured(initialConfigured);
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: const BillBenchApp(),
+      child: BillBenchApp(
+        initializeOnLaunch: () async {
+          final initialConfigured =
+              await container.read(shopRepositoryProvider).isConfigured();
+          container
+              .read(shopConfiguredSessionProvider.notifier)
+              .setConfigured(initialConfigured);
+        },
+      ),
     ),
   );
 }
 
 /// Root BillBench application widget with background PIN auto-lock.
 class BillBenchApp extends ConsumerStatefulWidget {
-  const BillBenchApp({this.navigatorKey, super.key});
+  const BillBenchApp({
+    this.navigatorKey,
+    this.initializeOnLaunch,
+    super.key,
+  });
 
   final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// Optional one-shot async startup task executed behind [SplashScreen].
+  final Future<void> Function()? initializeOnLaunch;
 
   @override
   ConsumerState<BillBenchApp> createState() => _BillBenchAppState();
@@ -64,6 +75,8 @@ class BillBenchApp extends ConsumerStatefulWidget {
 
 class _BillBenchAppState extends ConsumerState<BillBenchApp>
     with WidgetsBindingObserver {
+  late bool _isInitialized = widget.initializeOnLaunch == null;
+
   @override
   void initState() {
     super.initState();
@@ -99,20 +112,45 @@ class _BillBenchAppState extends ConsumerState<BillBenchApp>
     final isShopConfigured = ref.watch(shopConfiguredProvider);
     final activeLocale = ref.watch(appLocaleProvider);
     final accessibility = ref.watch(accessibilityModeProvider);
+    final activeTheme = accessibility.highContrastAaaEnabled
+        ? AppAaaTheme.build()
+        : AppTheme.light;
 
-    return MaterialApp(
-      title: 'BillBench',
-      debugShowCheckedModeBanner: false,
-      theme: accessibility.highContrastAaaEnabled
-          ? AppAaaTheme.build()
-          : AppTheme.light,
-      locale: activeLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      navigatorKey: widget.navigatorKey,
-      initialRoute: isShopConfigured ? AppRoutes.home : AppRoutes.setup,
-      onGenerateRoute: AppRouter.onGenerateRoute,
+    final Widget child = _isInitialized
+        ? MaterialApp(
+            key: const ValueKey<String>('billbench_main_app'),
+            title: 'BillBench',
+            debugShowCheckedModeBanner: false,
+            theme: activeTheme,
+            locale: activeLocale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            navigatorKey: widget.navigatorKey,
+            initialRoute: isShopConfigured ? AppRoutes.home : AppRoutes.setup,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+          )
+        : MaterialApp(
+            key: const ValueKey<String>('billbench_splash_app'),
+            title: 'BillBench',
+            debugShowCheckedModeBanner: false,
+            theme: activeTheme,
+            home: SplashScreen(
+              onInitialize: widget.initializeOnLaunch,
+              onReady: () {
+                if (mounted && !_isInitialized) {
+                  setState(() => _isInitialized = true);
+                }
+              },
+            ),
+          );
+
+    if (widget.initializeOnLaunch == null) return child;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: child,
     );
   }
 }
-
