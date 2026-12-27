@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:async';
+
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/cart_recovery_repository.dart';
 import 'package:billbench/data/repositories/label_repository.dart';
 import 'package:billbench/data/repositories/parked_cart_store.dart';
 import 'package:billbench/data/repositories/product_repository.dart';
@@ -22,13 +25,48 @@ final cartProvider = NotifierProvider<CartNotifier, CartState>(
 /// discount bounds (`T8`), and non-blocking negative-stock warnings (`F13`).
 class CartNotifier extends Notifier<CartState> {
   int _lineSequence = 0;
+  bool _mutatedLocally = false;
+  Future<void> _persistChain = Future<void>.value();
+
+  /// Resolves once all queued SQLite cart crash-recovery writes complete (`Phase 84`).
+  Future<void> get pendingPersistence => _persistChain;
 
   @override
-  CartState build() => CartState();
+  CartState build() {
+    _mutatedLocally = false;
+    unawaited(restoreActiveCart());
+    return CartState();
+  }
 
   ProductRepository get _productRepo => ref.read(productRepositoryProvider);
   LabelRepository get _labelRepo => ref.read(labelRepositoryProvider);
   ParkedCartStore get _parkedStore => ref.read(parkedCartStoreProvider);
+  CartRecoveryRepository get _recoveryRepo =>
+      ref.read(cartRecoveryRepositoryProvider);
+
+  /// Restores any SQLite-persisted active cart left after an unexpected OS kill
+  /// unless the merchant already mutated the cart or [force] is `true`.
+  Future<bool> restoreActiveCart({bool force = false}) async {
+    try {
+      final restored = await _recoveryRepo.loadActiveCart();
+      if (restored == null) return false;
+      if (!force && (_mutatedLocally || !ref.mounted)) return false;
+      state = restored;
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  void _enqueuePersist(CartState snapshot) {
+    _persistChain = _persistChain.then((_) async {
+      try {
+        await _recoveryRepo.saveActiveCart(snapshot);
+      } on Object {
+        // Ignore late writes if database was closed during teardown.
+      }
+    });
+  }
 
   /// Standard single-scan increment in base integer units (`1 pc`, `1000 g`, `1000 ml`).
   static int defaultScanQtyForUnit(ProductUnit unit) => switch (unit) {
@@ -147,7 +185,10 @@ class CartNotifier extends Notifier<CartState> {
     if (discountPaise > subtotal) {
       throw const ValidationFailure('Discount cannot exceed bill subtotal.');
     }
-    state = state.copyWith(discountPaise: discountPaise);
+    _mutatedLocally = true;
+    final next = state.copyWith(discountPaise: discountPaise);
+    state = next;
+    _enqueuePersist(next);
   }
 
   /// Binds or clears the selected customer for Khata / receipt context.
@@ -155,10 +196,13 @@ class CartNotifier extends Notifier<CartState> {
     if (customerId != null && customerId <= 0) {
       throw const ValidationFailure('Customer ID must be positive.');
     }
-    state = state.copyWith(
+    _mutatedLocally = true;
+    final next = state.copyWith(
       selectedCustomerId: customerId,
       selectedCustomerName: customerId == null ? null : customerName,
     );
+    state = next;
+    _enqueuePersist(next);
   }
 
   /// Replaces active cart state (e.g., when resuming a held cart in Phase 28).
@@ -169,12 +213,16 @@ class CartNotifier extends Notifier<CartState> {
       nextState.discountPaise,
       allowEmptyCart: nextState.lines.isEmpty,
     );
+    _mutatedLocally = true;
     state = nextState;
+    _enqueuePersist(nextState);
   }
 
   /// Clears all cart lines, discount, and customer binding cleanly.
   void clearCart() {
+    _mutatedLocally = true;
     state = CartState();
+    _enqueuePersist(state);
   }
 
   Future<BarcodeScanOutcome> _handleWeighedLabelScan({
@@ -281,10 +329,13 @@ class CartNotifier extends Notifier<CartState> {
     final clampedDiscount = state.discountPaise > nextSubtotal
         ? nextSubtotal
         : state.discountPaise;
-    state = state.copyWith(
+    _mutatedLocally = true;
+    final next = state.copyWith(
       lines: nextLines,
       discountPaise: clampedDiscount,
     );
+    state = next;
+    _enqueuePersist(next);
   }
 
   Future<List<ParkedCart>> _listParkedCartsSafe() async {

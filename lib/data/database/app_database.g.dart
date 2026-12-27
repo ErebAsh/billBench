@@ -6372,6 +6372,1594 @@ class EventLogCompanion extends UpdateCompanion<EventLogRow> {
   }
 }
 
+class $ActiveCartHeadersTable extends ActiveCartHeaders
+    with TableInfo<$ActiveCartHeadersTable, ActiveCartHeaderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActiveCartHeadersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _discountPaiseMeta = const VerificationMeta(
+    'discountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> discountPaise = GeneratedColumn<int>(
+    'discount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _selectedCustomerIdMeta =
+      const VerificationMeta('selectedCustomerId');
+  @override
+  late final GeneratedColumn<int> selectedCustomerId = GeneratedColumn<int>(
+    'selected_customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _selectedCustomerNameMeta =
+      const VerificationMeta('selectedCustomerName');
+  @override
+  late final GeneratedColumn<String> selectedCustomerName =
+      GeneratedColumn<String>(
+        'selected_customer_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    discountPaise,
+    selectedCustomerId,
+    selectedCustomerName,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'active_cart_header';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActiveCartHeaderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('discount_paise')) {
+      context.handle(
+        _discountPaiseMeta,
+        discountPaise.isAcceptableOrUnknown(
+          data['discount_paise']!,
+          _discountPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_customer_id')) {
+      context.handle(
+        _selectedCustomerIdMeta,
+        selectedCustomerId.isAcceptableOrUnknown(
+          data['selected_customer_id']!,
+          _selectedCustomerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_customer_name')) {
+      context.handle(
+        _selectedCustomerNameMeta,
+        selectedCustomerName.isAcceptableOrUnknown(
+          data['selected_customer_name']!,
+          _selectedCustomerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActiveCartHeaderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActiveCartHeaderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      discountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_paise'],
+      )!,
+      selectedCustomerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}selected_customer_id'],
+      ),
+      selectedCustomerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_customer_name'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ActiveCartHeadersTable createAlias(String alias) {
+    return $ActiveCartHeadersTable(attachedDatabase, alias);
+  }
+}
+
+class ActiveCartHeaderRow extends DataClass
+    implements Insertable<ActiveCartHeaderRow> {
+  final int id;
+  final int discountPaise;
+  final int? selectedCustomerId;
+  final String? selectedCustomerName;
+  final String updatedAt;
+  const ActiveCartHeaderRow({
+    required this.id,
+    required this.discountPaise,
+    this.selectedCustomerId,
+    this.selectedCustomerName,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['discount_paise'] = Variable<int>(discountPaise);
+    if (!nullToAbsent || selectedCustomerId != null) {
+      map['selected_customer_id'] = Variable<int>(selectedCustomerId);
+    }
+    if (!nullToAbsent || selectedCustomerName != null) {
+      map['selected_customer_name'] = Variable<String>(selectedCustomerName);
+    }
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  ActiveCartHeadersCompanion toCompanion(bool nullToAbsent) {
+    return ActiveCartHeadersCompanion(
+      id: Value(id),
+      discountPaise: Value(discountPaise),
+      selectedCustomerId: selectedCustomerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(selectedCustomerId),
+      selectedCustomerName: selectedCustomerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(selectedCustomerName),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ActiveCartHeaderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActiveCartHeaderRow(
+      id: serializer.fromJson<int>(json['id']),
+      discountPaise: serializer.fromJson<int>(json['discountPaise']),
+      selectedCustomerId: serializer.fromJson<int?>(json['selectedCustomerId']),
+      selectedCustomerName: serializer.fromJson<String?>(
+        json['selectedCustomerName'],
+      ),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'discountPaise': serializer.toJson<int>(discountPaise),
+      'selectedCustomerId': serializer.toJson<int?>(selectedCustomerId),
+      'selectedCustomerName': serializer.toJson<String?>(selectedCustomerName),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  ActiveCartHeaderRow copyWith({
+    int? id,
+    int? discountPaise,
+    Value<int?> selectedCustomerId = const Value.absent(),
+    Value<String?> selectedCustomerName = const Value.absent(),
+    String? updatedAt,
+  }) => ActiveCartHeaderRow(
+    id: id ?? this.id,
+    discountPaise: discountPaise ?? this.discountPaise,
+    selectedCustomerId: selectedCustomerId.present
+        ? selectedCustomerId.value
+        : this.selectedCustomerId,
+    selectedCustomerName: selectedCustomerName.present
+        ? selectedCustomerName.value
+        : this.selectedCustomerName,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ActiveCartHeaderRow copyWithCompanion(ActiveCartHeadersCompanion data) {
+    return ActiveCartHeaderRow(
+      id: data.id.present ? data.id.value : this.id,
+      discountPaise: data.discountPaise.present
+          ? data.discountPaise.value
+          : this.discountPaise,
+      selectedCustomerId: data.selectedCustomerId.present
+          ? data.selectedCustomerId.value
+          : this.selectedCustomerId,
+      selectedCustomerName: data.selectedCustomerName.present
+          ? data.selectedCustomerName.value
+          : this.selectedCustomerName,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveCartHeaderRow(')
+          ..write('id: $id, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('selectedCustomerId: $selectedCustomerId, ')
+          ..write('selectedCustomerName: $selectedCustomerName, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    discountPaise,
+    selectedCustomerId,
+    selectedCustomerName,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActiveCartHeaderRow &&
+          other.id == this.id &&
+          other.discountPaise == this.discountPaise &&
+          other.selectedCustomerId == this.selectedCustomerId &&
+          other.selectedCustomerName == this.selectedCustomerName &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ActiveCartHeadersCompanion extends UpdateCompanion<ActiveCartHeaderRow> {
+  final Value<int> id;
+  final Value<int> discountPaise;
+  final Value<int?> selectedCustomerId;
+  final Value<String?> selectedCustomerName;
+  final Value<String> updatedAt;
+  const ActiveCartHeadersCompanion({
+    this.id = const Value.absent(),
+    this.discountPaise = const Value.absent(),
+    this.selectedCustomerId = const Value.absent(),
+    this.selectedCustomerName = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ActiveCartHeadersCompanion.insert({
+    this.id = const Value.absent(),
+    this.discountPaise = const Value.absent(),
+    this.selectedCustomerId = const Value.absent(),
+    this.selectedCustomerName = const Value.absent(),
+    required String updatedAt,
+  }) : updatedAt = Value(updatedAt);
+  static Insertable<ActiveCartHeaderRow> custom({
+    Expression<int>? id,
+    Expression<int>? discountPaise,
+    Expression<int>? selectedCustomerId,
+    Expression<String>? selectedCustomerName,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (discountPaise != null) 'discount_paise': discountPaise,
+      if (selectedCustomerId != null)
+        'selected_customer_id': selectedCustomerId,
+      if (selectedCustomerName != null)
+        'selected_customer_name': selectedCustomerName,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ActiveCartHeadersCompanion copyWith({
+    Value<int>? id,
+    Value<int>? discountPaise,
+    Value<int?>? selectedCustomerId,
+    Value<String?>? selectedCustomerName,
+    Value<String>? updatedAt,
+  }) {
+    return ActiveCartHeadersCompanion(
+      id: id ?? this.id,
+      discountPaise: discountPaise ?? this.discountPaise,
+      selectedCustomerId: selectedCustomerId ?? this.selectedCustomerId,
+      selectedCustomerName: selectedCustomerName ?? this.selectedCustomerName,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (discountPaise.present) {
+      map['discount_paise'] = Variable<int>(discountPaise.value);
+    }
+    if (selectedCustomerId.present) {
+      map['selected_customer_id'] = Variable<int>(selectedCustomerId.value);
+    }
+    if (selectedCustomerName.present) {
+      map['selected_customer_name'] = Variable<String>(
+        selectedCustomerName.value,
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveCartHeadersCompanion(')
+          ..write('id: $id, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('selectedCustomerId: $selectedCustomerId, ')
+          ..write('selectedCustomerName: $selectedCustomerName, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActiveCartLinesTable extends ActiveCartLines
+    with TableInfo<$ActiveCartLinesTable, ActiveCartLineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActiveCartLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _lineOrderMeta = const VerificationMeta(
+    'lineOrder',
+  );
+  @override
+  late final GeneratedColumn<int> lineOrder = GeneratedColumn<int>(
+    'line_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lineIdMeta = const VerificationMeta('lineId');
+  @override
+  late final GeneratedColumn<String> lineId = GeneratedColumn<String>(
+    'line_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameSnapshotMeta = const VerificationMeta(
+    'nameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> nameSnapshot = GeneratedColumn<String>(
+    'name_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitPricePaiseMeta = const VerificationMeta(
+    'unitPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitPricePaise = GeneratedColumn<int>(
+    'unit_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelIdMeta = const VerificationMeta(
+    'labelId',
+  );
+  @override
+  late final GeneratedColumn<int> labelId = GeneratedColumn<int>(
+    'label_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isBudgetLockedMeta = const VerificationMeta(
+    'isBudgetLocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isBudgetLocked = GeneratedColumn<bool>(
+    'is_budget_locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_budget_locked" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _lockedLineTotalPaiseMeta =
+      const VerificationMeta('lockedLineTotalPaise');
+  @override
+  late final GeneratedColumn<int> lockedLineTotalPaise = GeneratedColumn<int>(
+    'locked_line_total_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _availableStockQtyMeta = const VerificationMeta(
+    'availableStockQty',
+  );
+  @override
+  late final GeneratedColumn<int> availableStockQty = GeneratedColumn<int>(
+    'available_stock_qty',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    lineOrder,
+    lineId,
+    productId,
+    nameSnapshot,
+    unit,
+    unitPricePaise,
+    qty,
+    labelId,
+    isBudgetLocked,
+    lockedLineTotalPaise,
+    availableStockQty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'active_cart_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActiveCartLineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('line_order')) {
+      context.handle(
+        _lineOrderMeta,
+        lineOrder.isAcceptableOrUnknown(data['line_order']!, _lineOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineOrderMeta);
+    }
+    if (data.containsKey('line_id')) {
+      context.handle(
+        _lineIdMeta,
+        lineId.isAcceptableOrUnknown(data['line_id']!, _lineIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name_snapshot')) {
+      context.handle(
+        _nameSnapshotMeta,
+        nameSnapshot.isAcceptableOrUnknown(
+          data['name_snapshot']!,
+          _nameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameSnapshotMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('unit_price_paise')) {
+      context.handle(
+        _unitPricePaiseMeta,
+        unitPricePaise.isAcceptableOrUnknown(
+          data['unit_price_paise']!,
+          _unitPricePaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitPricePaiseMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('label_id')) {
+      context.handle(
+        _labelIdMeta,
+        labelId.isAcceptableOrUnknown(data['label_id']!, _labelIdMeta),
+      );
+    }
+    if (data.containsKey('is_budget_locked')) {
+      context.handle(
+        _isBudgetLockedMeta,
+        isBudgetLocked.isAcceptableOrUnknown(
+          data['is_budget_locked']!,
+          _isBudgetLockedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('locked_line_total_paise')) {
+      context.handle(
+        _lockedLineTotalPaiseMeta,
+        lockedLineTotalPaise.isAcceptableOrUnknown(
+          data['locked_line_total_paise']!,
+          _lockedLineTotalPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('available_stock_qty')) {
+      context.handle(
+        _availableStockQtyMeta,
+        availableStockQty.isAcceptableOrUnknown(
+          data['available_stock_qty']!,
+          _availableStockQtyMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActiveCartLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActiveCartLineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      lineOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_order'],
+      )!,
+      lineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}line_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      nameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_snapshot'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      unitPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_price_paise'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      labelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}label_id'],
+      ),
+      isBudgetLocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_budget_locked'],
+      )!,
+      lockedLineTotalPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}locked_line_total_paise'],
+      ),
+      availableStockQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}available_stock_qty'],
+      ),
+    );
+  }
+
+  @override
+  $ActiveCartLinesTable createAlias(String alias) {
+    return $ActiveCartLinesTable(attachedDatabase, alias);
+  }
+}
+
+class ActiveCartLineRow extends DataClass
+    implements Insertable<ActiveCartLineRow> {
+  final int id;
+  final int lineOrder;
+  final String lineId;
+  final int productId;
+  final String nameSnapshot;
+  final String unit;
+  final int unitPricePaise;
+  final int qty;
+  final int? labelId;
+  final bool isBudgetLocked;
+  final int? lockedLineTotalPaise;
+  final int? availableStockQty;
+  const ActiveCartLineRow({
+    required this.id,
+    required this.lineOrder,
+    required this.lineId,
+    required this.productId,
+    required this.nameSnapshot,
+    required this.unit,
+    required this.unitPricePaise,
+    required this.qty,
+    this.labelId,
+    required this.isBudgetLocked,
+    this.lockedLineTotalPaise,
+    this.availableStockQty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['line_order'] = Variable<int>(lineOrder);
+    map['line_id'] = Variable<String>(lineId);
+    map['product_id'] = Variable<int>(productId);
+    map['name_snapshot'] = Variable<String>(nameSnapshot);
+    map['unit'] = Variable<String>(unit);
+    map['unit_price_paise'] = Variable<int>(unitPricePaise);
+    map['qty'] = Variable<int>(qty);
+    if (!nullToAbsent || labelId != null) {
+      map['label_id'] = Variable<int>(labelId);
+    }
+    map['is_budget_locked'] = Variable<bool>(isBudgetLocked);
+    if (!nullToAbsent || lockedLineTotalPaise != null) {
+      map['locked_line_total_paise'] = Variable<int>(lockedLineTotalPaise);
+    }
+    if (!nullToAbsent || availableStockQty != null) {
+      map['available_stock_qty'] = Variable<int>(availableStockQty);
+    }
+    return map;
+  }
+
+  ActiveCartLinesCompanion toCompanion(bool nullToAbsent) {
+    return ActiveCartLinesCompanion(
+      id: Value(id),
+      lineOrder: Value(lineOrder),
+      lineId: Value(lineId),
+      productId: Value(productId),
+      nameSnapshot: Value(nameSnapshot),
+      unit: Value(unit),
+      unitPricePaise: Value(unitPricePaise),
+      qty: Value(qty),
+      labelId: labelId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(labelId),
+      isBudgetLocked: Value(isBudgetLocked),
+      lockedLineTotalPaise: lockedLineTotalPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockedLineTotalPaise),
+      availableStockQty: availableStockQty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(availableStockQty),
+    );
+  }
+
+  factory ActiveCartLineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActiveCartLineRow(
+      id: serializer.fromJson<int>(json['id']),
+      lineOrder: serializer.fromJson<int>(json['lineOrder']),
+      lineId: serializer.fromJson<String>(json['lineId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      nameSnapshot: serializer.fromJson<String>(json['nameSnapshot']),
+      unit: serializer.fromJson<String>(json['unit']),
+      unitPricePaise: serializer.fromJson<int>(json['unitPricePaise']),
+      qty: serializer.fromJson<int>(json['qty']),
+      labelId: serializer.fromJson<int?>(json['labelId']),
+      isBudgetLocked: serializer.fromJson<bool>(json['isBudgetLocked']),
+      lockedLineTotalPaise: serializer.fromJson<int?>(
+        json['lockedLineTotalPaise'],
+      ),
+      availableStockQty: serializer.fromJson<int?>(json['availableStockQty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'lineOrder': serializer.toJson<int>(lineOrder),
+      'lineId': serializer.toJson<String>(lineId),
+      'productId': serializer.toJson<int>(productId),
+      'nameSnapshot': serializer.toJson<String>(nameSnapshot),
+      'unit': serializer.toJson<String>(unit),
+      'unitPricePaise': serializer.toJson<int>(unitPricePaise),
+      'qty': serializer.toJson<int>(qty),
+      'labelId': serializer.toJson<int?>(labelId),
+      'isBudgetLocked': serializer.toJson<bool>(isBudgetLocked),
+      'lockedLineTotalPaise': serializer.toJson<int?>(lockedLineTotalPaise),
+      'availableStockQty': serializer.toJson<int?>(availableStockQty),
+    };
+  }
+
+  ActiveCartLineRow copyWith({
+    int? id,
+    int? lineOrder,
+    String? lineId,
+    int? productId,
+    String? nameSnapshot,
+    String? unit,
+    int? unitPricePaise,
+    int? qty,
+    Value<int?> labelId = const Value.absent(),
+    bool? isBudgetLocked,
+    Value<int?> lockedLineTotalPaise = const Value.absent(),
+    Value<int?> availableStockQty = const Value.absent(),
+  }) => ActiveCartLineRow(
+    id: id ?? this.id,
+    lineOrder: lineOrder ?? this.lineOrder,
+    lineId: lineId ?? this.lineId,
+    productId: productId ?? this.productId,
+    nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+    unit: unit ?? this.unit,
+    unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+    qty: qty ?? this.qty,
+    labelId: labelId.present ? labelId.value : this.labelId,
+    isBudgetLocked: isBudgetLocked ?? this.isBudgetLocked,
+    lockedLineTotalPaise: lockedLineTotalPaise.present
+        ? lockedLineTotalPaise.value
+        : this.lockedLineTotalPaise,
+    availableStockQty: availableStockQty.present
+        ? availableStockQty.value
+        : this.availableStockQty,
+  );
+  ActiveCartLineRow copyWithCompanion(ActiveCartLinesCompanion data) {
+    return ActiveCartLineRow(
+      id: data.id.present ? data.id.value : this.id,
+      lineOrder: data.lineOrder.present ? data.lineOrder.value : this.lineOrder,
+      lineId: data.lineId.present ? data.lineId.value : this.lineId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      nameSnapshot: data.nameSnapshot.present
+          ? data.nameSnapshot.value
+          : this.nameSnapshot,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      unitPricePaise: data.unitPricePaise.present
+          ? data.unitPricePaise.value
+          : this.unitPricePaise,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      labelId: data.labelId.present ? data.labelId.value : this.labelId,
+      isBudgetLocked: data.isBudgetLocked.present
+          ? data.isBudgetLocked.value
+          : this.isBudgetLocked,
+      lockedLineTotalPaise: data.lockedLineTotalPaise.present
+          ? data.lockedLineTotalPaise.value
+          : this.lockedLineTotalPaise,
+      availableStockQty: data.availableStockQty.present
+          ? data.availableStockQty.value
+          : this.availableStockQty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveCartLineRow(')
+          ..write('id: $id, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('lineId: $lineId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unit: $unit, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('qty: $qty, ')
+          ..write('labelId: $labelId, ')
+          ..write('isBudgetLocked: $isBudgetLocked, ')
+          ..write('lockedLineTotalPaise: $lockedLineTotalPaise, ')
+          ..write('availableStockQty: $availableStockQty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    lineOrder,
+    lineId,
+    productId,
+    nameSnapshot,
+    unit,
+    unitPricePaise,
+    qty,
+    labelId,
+    isBudgetLocked,
+    lockedLineTotalPaise,
+    availableStockQty,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActiveCartLineRow &&
+          other.id == this.id &&
+          other.lineOrder == this.lineOrder &&
+          other.lineId == this.lineId &&
+          other.productId == this.productId &&
+          other.nameSnapshot == this.nameSnapshot &&
+          other.unit == this.unit &&
+          other.unitPricePaise == this.unitPricePaise &&
+          other.qty == this.qty &&
+          other.labelId == this.labelId &&
+          other.isBudgetLocked == this.isBudgetLocked &&
+          other.lockedLineTotalPaise == this.lockedLineTotalPaise &&
+          other.availableStockQty == this.availableStockQty);
+}
+
+class ActiveCartLinesCompanion extends UpdateCompanion<ActiveCartLineRow> {
+  final Value<int> id;
+  final Value<int> lineOrder;
+  final Value<String> lineId;
+  final Value<int> productId;
+  final Value<String> nameSnapshot;
+  final Value<String> unit;
+  final Value<int> unitPricePaise;
+  final Value<int> qty;
+  final Value<int?> labelId;
+  final Value<bool> isBudgetLocked;
+  final Value<int?> lockedLineTotalPaise;
+  final Value<int?> availableStockQty;
+  const ActiveCartLinesCompanion({
+    this.id = const Value.absent(),
+    this.lineOrder = const Value.absent(),
+    this.lineId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.nameSnapshot = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.unitPricePaise = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.labelId = const Value.absent(),
+    this.isBudgetLocked = const Value.absent(),
+    this.lockedLineTotalPaise = const Value.absent(),
+    this.availableStockQty = const Value.absent(),
+  });
+  ActiveCartLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int lineOrder,
+    required String lineId,
+    required int productId,
+    required String nameSnapshot,
+    required String unit,
+    required int unitPricePaise,
+    required int qty,
+    this.labelId = const Value.absent(),
+    this.isBudgetLocked = const Value.absent(),
+    this.lockedLineTotalPaise = const Value.absent(),
+    this.availableStockQty = const Value.absent(),
+  }) : lineOrder = Value(lineOrder),
+       lineId = Value(lineId),
+       productId = Value(productId),
+       nameSnapshot = Value(nameSnapshot),
+       unit = Value(unit),
+       unitPricePaise = Value(unitPricePaise),
+       qty = Value(qty);
+  static Insertable<ActiveCartLineRow> custom({
+    Expression<int>? id,
+    Expression<int>? lineOrder,
+    Expression<String>? lineId,
+    Expression<int>? productId,
+    Expression<String>? nameSnapshot,
+    Expression<String>? unit,
+    Expression<int>? unitPricePaise,
+    Expression<int>? qty,
+    Expression<int>? labelId,
+    Expression<bool>? isBudgetLocked,
+    Expression<int>? lockedLineTotalPaise,
+    Expression<int>? availableStockQty,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lineOrder != null) 'line_order': lineOrder,
+      if (lineId != null) 'line_id': lineId,
+      if (productId != null) 'product_id': productId,
+      if (nameSnapshot != null) 'name_snapshot': nameSnapshot,
+      if (unit != null) 'unit': unit,
+      if (unitPricePaise != null) 'unit_price_paise': unitPricePaise,
+      if (qty != null) 'qty': qty,
+      if (labelId != null) 'label_id': labelId,
+      if (isBudgetLocked != null) 'is_budget_locked': isBudgetLocked,
+      if (lockedLineTotalPaise != null)
+        'locked_line_total_paise': lockedLineTotalPaise,
+      if (availableStockQty != null) 'available_stock_qty': availableStockQty,
+    });
+  }
+
+  ActiveCartLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? lineOrder,
+    Value<String>? lineId,
+    Value<int>? productId,
+    Value<String>? nameSnapshot,
+    Value<String>? unit,
+    Value<int>? unitPricePaise,
+    Value<int>? qty,
+    Value<int?>? labelId,
+    Value<bool>? isBudgetLocked,
+    Value<int?>? lockedLineTotalPaise,
+    Value<int?>? availableStockQty,
+  }) {
+    return ActiveCartLinesCompanion(
+      id: id ?? this.id,
+      lineOrder: lineOrder ?? this.lineOrder,
+      lineId: lineId ?? this.lineId,
+      productId: productId ?? this.productId,
+      nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+      unit: unit ?? this.unit,
+      unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      qty: qty ?? this.qty,
+      labelId: labelId ?? this.labelId,
+      isBudgetLocked: isBudgetLocked ?? this.isBudgetLocked,
+      lockedLineTotalPaise: lockedLineTotalPaise ?? this.lockedLineTotalPaise,
+      availableStockQty: availableStockQty ?? this.availableStockQty,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (lineOrder.present) {
+      map['line_order'] = Variable<int>(lineOrder.value);
+    }
+    if (lineId.present) {
+      map['line_id'] = Variable<String>(lineId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (nameSnapshot.present) {
+      map['name_snapshot'] = Variable<String>(nameSnapshot.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (unitPricePaise.present) {
+      map['unit_price_paise'] = Variable<int>(unitPricePaise.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (labelId.present) {
+      map['label_id'] = Variable<int>(labelId.value);
+    }
+    if (isBudgetLocked.present) {
+      map['is_budget_locked'] = Variable<bool>(isBudgetLocked.value);
+    }
+    if (lockedLineTotalPaise.present) {
+      map['locked_line_total_paise'] = Variable<int>(
+        lockedLineTotalPaise.value,
+      );
+    }
+    if (availableStockQty.present) {
+      map['available_stock_qty'] = Variable<int>(availableStockQty.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActiveCartLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('lineId: $lineId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unit: $unit, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('qty: $qty, ')
+          ..write('labelId: $labelId, ')
+          ..write('isBudgetLocked: $isBudgetLocked, ')
+          ..write('lockedLineTotalPaise: $lockedLineTotalPaise, ')
+          ..write('availableStockQty: $availableStockQty')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ParkedCartRecordsTable extends ParkedCartRecords
+    with TableInfo<$ParkedCartRecordsTable, ParkedCartDbRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ParkedCartRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _parkedIdMeta = const VerificationMeta(
+    'parkedId',
+  );
+  @override
+  late final GeneratedColumn<String> parkedId = GeneratedColumn<String>(
+    'parked_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _discountPaiseMeta = const VerificationMeta(
+    'discountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> discountPaise = GeneratedColumn<int>(
+    'discount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
+  );
+  @override
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _itemsJsonMeta = const VerificationMeta(
+    'itemsJson',
+  );
+  @override
+  late final GeneratedColumn<String> itemsJson = GeneratedColumn<String>(
+    'items_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    parkedId,
+    label,
+    createdAt,
+    discountPaise,
+    customerId,
+    customerName,
+    itemsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'parked_carts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ParkedCartDbRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('parked_id')) {
+      context.handle(
+        _parkedIdMeta,
+        parkedId.isAcceptableOrUnknown(data['parked_id']!, _parkedIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_parkedIdMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('discount_paise')) {
+      context.handle(
+        _discountPaiseMeta,
+        discountPaise.isAcceptableOrUnknown(
+          data['discount_paise']!,
+          _discountPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('customer_name')) {
+      context.handle(
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('items_json')) {
+      context.handle(
+        _itemsJsonMeta,
+        itemsJson.isAcceptableOrUnknown(data['items_json']!, _itemsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemsJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {parkedId};
+  @override
+  ParkedCartDbRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ParkedCartDbRow(
+      parkedId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parked_id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      discountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_paise'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      ),
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
+      ),
+      itemsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}items_json'],
+      )!,
+    );
+  }
+
+  @override
+  $ParkedCartRecordsTable createAlias(String alias) {
+    return $ParkedCartRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ParkedCartDbRow extends DataClass implements Insertable<ParkedCartDbRow> {
+  final String parkedId;
+  final String label;
+  final String createdAt;
+  final int discountPaise;
+  final int? customerId;
+  final String? customerName;
+  final String itemsJson;
+  const ParkedCartDbRow({
+    required this.parkedId,
+    required this.label,
+    required this.createdAt,
+    required this.discountPaise,
+    this.customerId,
+    this.customerName,
+    required this.itemsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['parked_id'] = Variable<String>(parkedId);
+    map['label'] = Variable<String>(label);
+    map['created_at'] = Variable<String>(createdAt);
+    map['discount_paise'] = Variable<int>(discountPaise);
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<int>(customerId);
+    }
+    if (!nullToAbsent || customerName != null) {
+      map['customer_name'] = Variable<String>(customerName);
+    }
+    map['items_json'] = Variable<String>(itemsJson);
+    return map;
+  }
+
+  ParkedCartRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ParkedCartRecordsCompanion(
+      parkedId: Value(parkedId),
+      label: Value(label),
+      createdAt: Value(createdAt),
+      discountPaise: Value(discountPaise),
+      customerId: customerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerId),
+      customerName: customerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerName),
+      itemsJson: Value(itemsJson),
+    );
+  }
+
+  factory ParkedCartDbRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ParkedCartDbRow(
+      parkedId: serializer.fromJson<String>(json['parkedId']),
+      label: serializer.fromJson<String>(json['label']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      discountPaise: serializer.fromJson<int>(json['discountPaise']),
+      customerId: serializer.fromJson<int?>(json['customerId']),
+      customerName: serializer.fromJson<String?>(json['customerName']),
+      itemsJson: serializer.fromJson<String>(json['itemsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'parkedId': serializer.toJson<String>(parkedId),
+      'label': serializer.toJson<String>(label),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'discountPaise': serializer.toJson<int>(discountPaise),
+      'customerId': serializer.toJson<int?>(customerId),
+      'customerName': serializer.toJson<String?>(customerName),
+      'itemsJson': serializer.toJson<String>(itemsJson),
+    };
+  }
+
+  ParkedCartDbRow copyWith({
+    String? parkedId,
+    String? label,
+    String? createdAt,
+    int? discountPaise,
+    Value<int?> customerId = const Value.absent(),
+    Value<String?> customerName = const Value.absent(),
+    String? itemsJson,
+  }) => ParkedCartDbRow(
+    parkedId: parkedId ?? this.parkedId,
+    label: label ?? this.label,
+    createdAt: createdAt ?? this.createdAt,
+    discountPaise: discountPaise ?? this.discountPaise,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    customerName: customerName.present ? customerName.value : this.customerName,
+    itemsJson: itemsJson ?? this.itemsJson,
+  );
+  ParkedCartDbRow copyWithCompanion(ParkedCartRecordsCompanion data) {
+    return ParkedCartDbRow(
+      parkedId: data.parkedId.present ? data.parkedId.value : this.parkedId,
+      label: data.label.present ? data.label.value : this.label,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      discountPaise: data.discountPaise.present
+          ? data.discountPaise.value
+          : this.discountPaise,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
+      itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ParkedCartDbRow(')
+          ..write('parkedId: $parkedId, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
+          ..write('itemsJson: $itemsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    parkedId,
+    label,
+    createdAt,
+    discountPaise,
+    customerId,
+    customerName,
+    itemsJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ParkedCartDbRow &&
+          other.parkedId == this.parkedId &&
+          other.label == this.label &&
+          other.createdAt == this.createdAt &&
+          other.discountPaise == this.discountPaise &&
+          other.customerId == this.customerId &&
+          other.customerName == this.customerName &&
+          other.itemsJson == this.itemsJson);
+}
+
+class ParkedCartRecordsCompanion extends UpdateCompanion<ParkedCartDbRow> {
+  final Value<String> parkedId;
+  final Value<String> label;
+  final Value<String> createdAt;
+  final Value<int> discountPaise;
+  final Value<int?> customerId;
+  final Value<String?> customerName;
+  final Value<String> itemsJson;
+  final Value<int> rowid;
+  const ParkedCartRecordsCompanion({
+    this.parkedId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.discountPaise = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.itemsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ParkedCartRecordsCompanion.insert({
+    required String parkedId,
+    required String label,
+    required String createdAt,
+    this.discountPaise = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.customerName = const Value.absent(),
+    required String itemsJson,
+    this.rowid = const Value.absent(),
+  }) : parkedId = Value(parkedId),
+       label = Value(label),
+       createdAt = Value(createdAt),
+       itemsJson = Value(itemsJson);
+  static Insertable<ParkedCartDbRow> custom({
+    Expression<String>? parkedId,
+    Expression<String>? label,
+    Expression<String>? createdAt,
+    Expression<int>? discountPaise,
+    Expression<int>? customerId,
+    Expression<String>? customerName,
+    Expression<String>? itemsJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (parkedId != null) 'parked_id': parkedId,
+      if (label != null) 'label': label,
+      if (createdAt != null) 'created_at': createdAt,
+      if (discountPaise != null) 'discount_paise': discountPaise,
+      if (customerId != null) 'customer_id': customerId,
+      if (customerName != null) 'customer_name': customerName,
+      if (itemsJson != null) 'items_json': itemsJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ParkedCartRecordsCompanion copyWith({
+    Value<String>? parkedId,
+    Value<String>? label,
+    Value<String>? createdAt,
+    Value<int>? discountPaise,
+    Value<int?>? customerId,
+    Value<String?>? customerName,
+    Value<String>? itemsJson,
+    Value<int>? rowid,
+  }) {
+    return ParkedCartRecordsCompanion(
+      parkedId: parkedId ?? this.parkedId,
+      label: label ?? this.label,
+      createdAt: createdAt ?? this.createdAt,
+      discountPaise: discountPaise ?? this.discountPaise,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      itemsJson: itemsJson ?? this.itemsJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (parkedId.present) {
+      map['parked_id'] = Variable<String>(parkedId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (discountPaise.present) {
+      map['discount_paise'] = Variable<int>(discountPaise.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
+    }
+    if (itemsJson.present) {
+      map['items_json'] = Variable<String>(itemsJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ParkedCartRecordsCompanion(')
+          ..write('parkedId: $parkedId, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('discountPaise: $discountPaise, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
+          ..write('itemsJson: $itemsJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6391,6 +7979,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $EventLogTable eventLog = $EventLogTable(this);
+  late final $ActiveCartHeadersTable activeCartHeaders =
+      $ActiveCartHeadersTable(this);
+  late final $ActiveCartLinesTable activeCartLines = $ActiveCartLinesTable(
+    this,
+  );
+  late final $ParkedCartRecordsTable parkedCartRecords =
+      $ParkedCartRecordsTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -6423,6 +8018,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_event_log_entity',
     'CREATE INDEX idx_event_log_entity ON event_log (entity_type, entity_id)',
   );
+  late final Index idxActiveCartLinesOrder = Index(
+    'idx_active_cart_lines_order',
+    'CREATE INDEX idx_active_cart_lines_order ON active_cart_lines (line_order)',
+  );
+  late final Index idxParkedCartsCreated = Index(
+    'idx_parked_carts_created',
+    'CREATE INDEX idx_parked_carts_created ON parked_carts (created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6442,6 +8045,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     suppliers,
     purchaseEntries,
     eventLog,
+    activeCartHeaders,
+    activeCartLines,
+    parkedCartRecords,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -6450,6 +8056,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPurchaseEntriesExpiry,
     idxEventLogHlc,
     idxEventLogEntity,
+    idxActiveCartLinesOrder,
+    idxParkedCartsCreated,
   ];
 }
 
@@ -12887,6 +14495,844 @@ typedef $$EventLogTableProcessedTableManager =
       EventLogRow,
       PrefetchHooks Function()
     >;
+typedef $$ActiveCartHeadersTableCreateCompanionBuilder =
+    ActiveCartHeadersCompanion Function({
+      Value<int> id,
+      Value<int> discountPaise,
+      Value<int?> selectedCustomerId,
+      Value<String?> selectedCustomerName,
+      required String updatedAt,
+    });
+typedef $$ActiveCartHeadersTableUpdateCompanionBuilder =
+    ActiveCartHeadersCompanion Function({
+      Value<int> id,
+      Value<int> discountPaise,
+      Value<int?> selectedCustomerId,
+      Value<String?> selectedCustomerName,
+      Value<String> updatedAt,
+    });
+
+class $$ActiveCartHeadersTableFilterComposer
+    extends Composer<_$AppDatabase, $ActiveCartHeadersTable> {
+  $$ActiveCartHeadersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get selectedCustomerId => $composableBuilder(
+    column: $table.selectedCustomerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selectedCustomerName => $composableBuilder(
+    column: $table.selectedCustomerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActiveCartHeadersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActiveCartHeadersTable> {
+  $$ActiveCartHeadersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get selectedCustomerId => $composableBuilder(
+    column: $table.selectedCustomerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get selectedCustomerName => $composableBuilder(
+    column: $table.selectedCustomerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActiveCartHeadersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActiveCartHeadersTable> {
+  $$ActiveCartHeadersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get selectedCustomerId => $composableBuilder(
+    column: $table.selectedCustomerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get selectedCustomerName => $composableBuilder(
+    column: $table.selectedCustomerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ActiveCartHeadersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActiveCartHeadersTable,
+          ActiveCartHeaderRow,
+          $$ActiveCartHeadersTableFilterComposer,
+          $$ActiveCartHeadersTableOrderingComposer,
+          $$ActiveCartHeadersTableAnnotationComposer,
+          $$ActiveCartHeadersTableCreateCompanionBuilder,
+          $$ActiveCartHeadersTableUpdateCompanionBuilder,
+          (
+            ActiveCartHeaderRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ActiveCartHeadersTable,
+              ActiveCartHeaderRow
+            >,
+          ),
+          ActiveCartHeaderRow,
+          PrefetchHooks Function()
+        > {
+  $$ActiveCartHeadersTableTableManager(
+    _$AppDatabase db,
+    $ActiveCartHeadersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActiveCartHeadersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActiveCartHeadersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActiveCartHeadersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> discountPaise = const Value.absent(),
+                Value<int?> selectedCustomerId = const Value.absent(),
+                Value<String?> selectedCustomerName = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => ActiveCartHeadersCompanion(
+                id: id,
+                discountPaise: discountPaise,
+                selectedCustomerId: selectedCustomerId,
+                selectedCustomerName: selectedCustomerName,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> discountPaise = const Value.absent(),
+                Value<int?> selectedCustomerId = const Value.absent(),
+                Value<String?> selectedCustomerName = const Value.absent(),
+                required String updatedAt,
+              }) => ActiveCartHeadersCompanion.insert(
+                id: id,
+                discountPaise: discountPaise,
+                selectedCustomerId: selectedCustomerId,
+                selectedCustomerName: selectedCustomerName,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActiveCartHeadersTable, ActiveCartHeaderRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActiveCartHeadersTable,
+                    ActiveCartHeaderRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActiveCartHeadersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActiveCartHeadersTable,
+      ActiveCartHeaderRow,
+      $$ActiveCartHeadersTableFilterComposer,
+      $$ActiveCartHeadersTableOrderingComposer,
+      $$ActiveCartHeadersTableAnnotationComposer,
+      $$ActiveCartHeadersTableCreateCompanionBuilder,
+      $$ActiveCartHeadersTableUpdateCompanionBuilder,
+      (
+        ActiveCartHeaderRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ActiveCartHeadersTable,
+          ActiveCartHeaderRow
+        >,
+      ),
+      ActiveCartHeaderRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ActiveCartLinesTableCreateCompanionBuilder =
+    ActiveCartLinesCompanion Function({
+      Value<int> id,
+      required int lineOrder,
+      required String lineId,
+      required int productId,
+      required String nameSnapshot,
+      required String unit,
+      required int unitPricePaise,
+      required int qty,
+      Value<int?> labelId,
+      Value<bool> isBudgetLocked,
+      Value<int?> lockedLineTotalPaise,
+      Value<int?> availableStockQty,
+    });
+typedef $$ActiveCartLinesTableUpdateCompanionBuilder =
+    ActiveCartLinesCompanion Function({
+      Value<int> id,
+      Value<int> lineOrder,
+      Value<String> lineId,
+      Value<int> productId,
+      Value<String> nameSnapshot,
+      Value<String> unit,
+      Value<int> unitPricePaise,
+      Value<int> qty,
+      Value<int?> labelId,
+      Value<bool> isBudgetLocked,
+      Value<int?> lockedLineTotalPaise,
+      Value<int?> availableStockQty,
+    });
+
+class $$ActiveCartLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $ActiveCartLinesTable> {
+  $$ActiveCartLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lineId => $composableBuilder(
+    column: $table.lineId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get labelId => $composableBuilder(
+    column: $table.labelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBudgetLocked => $composableBuilder(
+    column: $table.isBudgetLocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockedLineTotalPaise => $composableBuilder(
+    column: $table.lockedLineTotalPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get availableStockQty => $composableBuilder(
+    column: $table.availableStockQty,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActiveCartLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActiveCartLinesTable> {
+  $$ActiveCartLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lineId => $composableBuilder(
+    column: $table.lineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get labelId => $composableBuilder(
+    column: $table.labelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBudgetLocked => $composableBuilder(
+    column: $table.isBudgetLocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockedLineTotalPaise => $composableBuilder(
+    column: $table.lockedLineTotalPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get availableStockQty => $composableBuilder(
+    column: $table.availableStockQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActiveCartLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActiveCartLinesTable> {
+  $$ActiveCartLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineOrder =>
+      $composableBuilder(column: $table.lineOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get lineId =>
+      $composableBuilder(column: $table.lineId, builder: (column) => column);
+
+  GeneratedColumn<int> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<int> get labelId =>
+      $composableBuilder(column: $table.labelId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBudgetLocked => $composableBuilder(
+    column: $table.isBudgetLocked,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lockedLineTotalPaise => $composableBuilder(
+    column: $table.lockedLineTotalPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get availableStockQty => $composableBuilder(
+    column: $table.availableStockQty,
+    builder: (column) => column,
+  );
+}
+
+class $$ActiveCartLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActiveCartLinesTable,
+          ActiveCartLineRow,
+          $$ActiveCartLinesTableFilterComposer,
+          $$ActiveCartLinesTableOrderingComposer,
+          $$ActiveCartLinesTableAnnotationComposer,
+          $$ActiveCartLinesTableCreateCompanionBuilder,
+          $$ActiveCartLinesTableUpdateCompanionBuilder,
+          (
+            ActiveCartLineRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ActiveCartLinesTable,
+              ActiveCartLineRow
+            >,
+          ),
+          ActiveCartLineRow,
+          PrefetchHooks Function()
+        > {
+  $$ActiveCartLinesTableTableManager(
+    _$AppDatabase db,
+    $ActiveCartLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActiveCartLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActiveCartLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActiveCartLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> lineOrder = const Value.absent(),
+                Value<String> lineId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> nameSnapshot = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<int> unitPricePaise = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int?> labelId = const Value.absent(),
+                Value<bool> isBudgetLocked = const Value.absent(),
+                Value<int?> lockedLineTotalPaise = const Value.absent(),
+                Value<int?> availableStockQty = const Value.absent(),
+              }) => ActiveCartLinesCompanion(
+                id: id,
+                lineOrder: lineOrder,
+                lineId: lineId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unit: unit,
+                unitPricePaise: unitPricePaise,
+                qty: qty,
+                labelId: labelId,
+                isBudgetLocked: isBudgetLocked,
+                lockedLineTotalPaise: lockedLineTotalPaise,
+                availableStockQty: availableStockQty,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int lineOrder,
+                required String lineId,
+                required int productId,
+                required String nameSnapshot,
+                required String unit,
+                required int unitPricePaise,
+                required int qty,
+                Value<int?> labelId = const Value.absent(),
+                Value<bool> isBudgetLocked = const Value.absent(),
+                Value<int?> lockedLineTotalPaise = const Value.absent(),
+                Value<int?> availableStockQty = const Value.absent(),
+              }) => ActiveCartLinesCompanion.insert(
+                id: id,
+                lineOrder: lineOrder,
+                lineId: lineId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unit: unit,
+                unitPricePaise: unitPricePaise,
+                qty: qty,
+                labelId: labelId,
+                isBudgetLocked: isBudgetLocked,
+                lockedLineTotalPaise: lockedLineTotalPaise,
+                availableStockQty: availableStockQty,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActiveCartLinesTable, ActiveCartLineRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActiveCartLinesTable,
+                    ActiveCartLineRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActiveCartLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActiveCartLinesTable,
+      ActiveCartLineRow,
+      $$ActiveCartLinesTableFilterComposer,
+      $$ActiveCartLinesTableOrderingComposer,
+      $$ActiveCartLinesTableAnnotationComposer,
+      $$ActiveCartLinesTableCreateCompanionBuilder,
+      $$ActiveCartLinesTableUpdateCompanionBuilder,
+      (
+        ActiveCartLineRow,
+        BaseReferences<_$AppDatabase, $ActiveCartLinesTable, ActiveCartLineRow>,
+      ),
+      ActiveCartLineRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ParkedCartRecordsTableCreateCompanionBuilder =
+    ParkedCartRecordsCompanion Function({
+      required String parkedId,
+      required String label,
+      required String createdAt,
+      Value<int> discountPaise,
+      Value<int?> customerId,
+      Value<String?> customerName,
+      required String itemsJson,
+      Value<int> rowid,
+    });
+typedef $$ParkedCartRecordsTableUpdateCompanionBuilder =
+    ParkedCartRecordsCompanion Function({
+      Value<String> parkedId,
+      Value<String> label,
+      Value<String> createdAt,
+      Value<int> discountPaise,
+      Value<int?> customerId,
+      Value<String?> customerName,
+      Value<String> itemsJson,
+      Value<int> rowid,
+    });
+
+class $$ParkedCartRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ParkedCartRecordsTable> {
+  $$ParkedCartRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get parkedId => $composableBuilder(
+    column: $table.parkedId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemsJson => $composableBuilder(
+    column: $table.itemsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ParkedCartRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ParkedCartRecordsTable> {
+  $$ParkedCartRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get parkedId => $composableBuilder(
+    column: $table.parkedId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemsJson => $composableBuilder(
+    column: $table.itemsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ParkedCartRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ParkedCartRecordsTable> {
+  $$ParkedCartRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get parkedId =>
+      $composableBuilder(column: $table.parkedId, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get discountPaise => $composableBuilder(
+    column: $table.discountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemsJson =>
+      $composableBuilder(column: $table.itemsJson, builder: (column) => column);
+}
+
+class $$ParkedCartRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ParkedCartRecordsTable,
+          ParkedCartDbRow,
+          $$ParkedCartRecordsTableFilterComposer,
+          $$ParkedCartRecordsTableOrderingComposer,
+          $$ParkedCartRecordsTableAnnotationComposer,
+          $$ParkedCartRecordsTableCreateCompanionBuilder,
+          $$ParkedCartRecordsTableUpdateCompanionBuilder,
+          (
+            ParkedCartDbRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ParkedCartRecordsTable,
+              ParkedCartDbRow
+            >,
+          ),
+          ParkedCartDbRow,
+          PrefetchHooks Function()
+        > {
+  $$ParkedCartRecordsTableTableManager(
+    _$AppDatabase db,
+    $ParkedCartRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ParkedCartRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ParkedCartRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ParkedCartRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> parkedId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<int> discountPaise = const Value.absent(),
+                Value<int?> customerId = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                Value<String> itemsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ParkedCartRecordsCompanion(
+                parkedId: parkedId,
+                label: label,
+                createdAt: createdAt,
+                discountPaise: discountPaise,
+                customerId: customerId,
+                customerName: customerName,
+                itemsJson: itemsJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String parkedId,
+                required String label,
+                required String createdAt,
+                Value<int> discountPaise = const Value.absent(),
+                Value<int?> customerId = const Value.absent(),
+                Value<String?> customerName = const Value.absent(),
+                required String itemsJson,
+                Value<int> rowid = const Value.absent(),
+              }) => ParkedCartRecordsCompanion.insert(
+                parkedId: parkedId,
+                label: label,
+                createdAt: createdAt,
+                discountPaise: discountPaise,
+                customerId: customerId,
+                customerName: customerName,
+                itemsJson: itemsJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ParkedCartRecordsTable, ParkedCartDbRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ParkedCartRecordsTable,
+                    ParkedCartDbRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ParkedCartRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ParkedCartRecordsTable,
+      ParkedCartDbRow,
+      $$ParkedCartRecordsTableFilterComposer,
+      $$ParkedCartRecordsTableOrderingComposer,
+      $$ParkedCartRecordsTableAnnotationComposer,
+      $$ParkedCartRecordsTableCreateCompanionBuilder,
+      $$ParkedCartRecordsTableUpdateCompanionBuilder,
+      (
+        ParkedCartDbRow,
+        BaseReferences<_$AppDatabase, $ParkedCartRecordsTable, ParkedCartDbRow>,
+      ),
+      ParkedCartDbRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12919,4 +15365,10 @@ class $AppDatabaseManager {
       $$PurchaseEntriesTableTableManager(_db, _db.purchaseEntries);
   $$EventLogTableTableManager get eventLog =>
       $$EventLogTableTableManager(_db, _db.eventLog);
+  $$ActiveCartHeadersTableTableManager get activeCartHeaders =>
+      $$ActiveCartHeadersTableTableManager(_db, _db.activeCartHeaders);
+  $$ActiveCartLinesTableTableManager get activeCartLines =>
+      $$ActiveCartLinesTableTableManager(_db, _db.activeCartLines);
+  $$ParkedCartRecordsTableTableManager get parkedCartRecords =>
+      $$ParkedCartRecordsTableTableManager(_db, _db.parkedCartRecords);
 }
