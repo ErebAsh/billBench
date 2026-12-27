@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -131,13 +128,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeNewBill.
   ///
   /// In en, this message translates to:
-  /// **'New Bill'**
+  /// **'Start a New Bill'**
   String get homeNewBill;
 
   /// No description provided for @homeNewBillSub.
   ///
   /// In en, this message translates to:
-  /// **'Scan / Voice'**
+  /// **'Quick billing with scan or voice'**
   String get homeNewBillSub;
 
   /// No description provided for @homeLabels.
