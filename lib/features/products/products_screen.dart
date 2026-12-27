@@ -3,7 +3,6 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
@@ -65,8 +64,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     }
 
     final activeListAsync = searchAsync ?? allProductsAsync;
-    final hasBufferedSearch =
-        trimmedQuery.isNotEmpty && searchAsync!.isLoading && _lastSearchResults.isNotEmpty;
+    final hasBufferedSearch = trimmedQuery.isNotEmpty &&
+        searchAsync!.isLoading &&
+        _lastSearchResults.isNotEmpty;
 
     final allProducts = allProductsAsync.asData?.value ?? const <ProductRow>[];
     final expirySummary =
@@ -77,130 +77,136 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         .length;
     final inactiveCount = allProducts.where((ProductRow p) => !p.active).length;
 
-    return AppShell(
-      title: context.l10n.navProductsTitle,
-      actions: [
-        IconButton(
-          key: const ValueKey<String>('products_writeoff_btn'),
-          tooltip: 'Stock Write-Off & Returns',
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: const Icon(
-            Icons.delete_sweep_outlined,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToWriteoff(context)),
-        ),
-        IconButton(
-          key: const ValueKey<String>('products_schemes_btn'),
-          tooltip: 'Schemes & Offers',
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: const Icon(
-            Icons.local_offer_outlined,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToSchemes(context)),
-        ),
-        IconButton(
-          key: const ValueKey<String>('products_suppliers_btn'),
-          tooltip: context.l10n.navSuppliersTitle,
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: const Icon(
-            Icons.local_shipping_outlined,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToSuppliers(context)),
-        ),
-        IconButton(
-          key: const ValueKey<String>('products_stock_in_btn'),
-          tooltip: context.l10n.navStockInTitle,
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: const Icon(
-            Icons.inventory_2_outlined,
-            color: AppColors.primary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToStockIn(context)),
-        ),
-        IconButton(
-          key: const ValueKey<String>('products_low_stock_alerts_btn'),
-          tooltip: context.l10n.navLowStockAlertsTitle,
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          icon: Icon(
-            Icons.warning_amber_rounded,
-            color: lowStockCount > 0 ? AppColors.warning : AppColors.textSecondary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToLowStock(context)),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(right: AppTokens.spaceSm),
-          child: CounterButton(
-            key: const ValueKey<String>('products_add_btn'),
-            label: 'Add',
-            icon: Icons.add,
-            onPressed: () => unawaited(AppRouter.goToProductForm(context)),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 68,
+        shape: const Border(
+          bottom: BorderSide(
+            color: AppColors.borderSubtle,
+            width: AppTokens.borderWidth,
           ),
         ),
-      ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (expirySummary.totalCount > 0) ...[
-            ExpiryAlertBanner(
-              key: const ValueKey<String>('products_expiry_banner'),
-              actionKey: const ValueKey<String>('products_expiry_review_btn'),
-              summary: expirySummary,
-              onReview: () => unawaited(AppRouter.goToExpiryAlerts(context)),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.navProductsTitle,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
-            const SizedBox(height: AppTokens.spaceSm),
+            Text(
+              'Manage your inventory',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+            ),
           ],
-          _buildSearchField(),
-          const SizedBox(height: AppTokens.spaceMd),
-          _buildFilterRow(
-            activeCount: activeCount,
-            lowStockCount: lowStockCount,
-            inactiveCount: inactiveCount,
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          Expanded(
-            child: hasBufferedSearch
-                ? _buildCatalogBody(
-                    sourceProducts: _lastSearchResults,
-                    trimmedQuery: trimmedQuery,
-                  )
-                : activeListAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceMd),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: AppTokens.minTouchTarget,
+                  minHeight: AppTokens.minTouchTarget,
+                ),
+                child: FilledButton.icon(
+                  key: const ValueKey<String>('products_add_btn'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.textOnAccent,
+                    minimumSize: const Size(
+                      AppTokens.minTouchTarget,
+                      AppTokens.minTouchTarget,
                     ),
-                    error: (_, _) => _CatalogErrorView(
-                      message: 'Could not load product catalog.',
-                      onRetry: () {
-                        ref.invalidate(allProductsProvider);
-                        if (trimmedQuery.isNotEmpty) {
-                          ref.invalidate(_productSearchProvider(trimmedQuery));
-                        }
-                      },
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.spaceLg,
                     ),
-                    data: (List<ProductRow> sourceProducts) => _buildCatalogBody(
-                      sourceProducts: sourceProducts,
-                      trimmedQuery: trimmedQuery,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                     ),
                   ),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add'),
+                  onPressed: () =>
+                      unawaited(AppRouter.goToProductForm(context)),
+                ),
+              ),
+            ),
           ),
         ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.screenMargin,
+            AppTokens.spaceMd,
+            AppTokens.screenMargin,
+            AppTokens.screenMargin,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (expirySummary.totalCount > 0) ...[
+                ExpiryAlertBanner(
+                  key: const ValueKey<String>('products_expiry_banner'),
+                  actionKey:
+                      const ValueKey<String>('products_expiry_review_btn'),
+                  summary: expirySummary,
+                  onReview: () =>
+                      unawaited(AppRouter.goToExpiryAlerts(context)),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+              ],
+              _buildSearchField(),
+              const SizedBox(height: AppTokens.spaceMd),
+              _buildFilterRow(
+                activeCount: activeCount,
+                lowStockCount: lowStockCount,
+                inactiveCount: inactiveCount,
+              ),
+              const SizedBox(height: AppTokens.spaceSm),
+              _buildQuickToolsRow(lowStockCount: lowStockCount),
+              const SizedBox(height: AppTokens.spaceMd),
+              Expanded(
+                child: hasBufferedSearch
+                    ? _buildCatalogBody(
+                        sourceProducts: _lastSearchResults,
+                        trimmedQuery: trimmedQuery,
+                      )
+                    : activeListAsync.when(
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                        error: (_, _) => _CatalogErrorView(
+                          message: 'Could not load product catalog.',
+                          onRetry: () {
+                            ref.invalidate(allProductsProvider);
+                            if (trimmedQuery.isNotEmpty) {
+                              ref.invalidate(
+                                _productSearchProvider(trimmedQuery),
+                              );
+                            }
+                          },
+                        ),
+                        data: (List<ProductRow> sourceProducts) =>
+                            _buildCatalogBody(
+                          sourceProducts: sourceProducts,
+                          trimmedQuery: trimmedQuery,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -230,7 +236,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: AppTokens.spaceSm),
       itemBuilder: (BuildContext context, int index) {
         final product = filtered[index];
-        return ProductTile(
+        final tile = ProductTile(
           product: product,
           onTap: () => unawaited(
             AppRouter.goToProductForm(
@@ -239,6 +245,23 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             ),
           ),
           onToggleActive: () => unawaited(_toggleActive(product)),
+        );
+        if (index >= 6) return tile;
+        return TweenAnimationBuilder<double>(
+          key: ValueKey<String>('product_anim_${product.id}'),
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: Duration(milliseconds: 180 + (index * 30)),
+          curve: Curves.easeOutCubic,
+          builder: (BuildContext context, double value, Widget? child) {
+            return Opacity(
+              opacity: value,
+              child: Transform.translate(
+                offset: Offset(0, (1 - value) * 8),
+                child: child,
+              ),
+            );
+          },
+          child: tile,
         );
       },
     );
@@ -251,7 +274,24 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'Search name, Hindi, alias, barcode',
-        prefixIcon: const Icon(Icons.search),
+        filled: true,
+        fillColor: AppColors.surfaceMuted,
+        prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          borderSide: const BorderSide(
+            color: AppColors.secondary,
+            width: 1.5,
+          ),
+        ),
         suffixIcon: _searchQuery.isEmpty
             ? null
             : IconButton(
@@ -261,7 +301,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   minWidth: AppTokens.minTouchTarget,
                   minHeight: AppTokens.minTouchTarget,
                 ),
-                icon: const Icon(Icons.close),
+                icon: const Icon(Icons.close, color: AppColors.textSecondary),
                 onPressed: _clearSearch,
               ),
       ),
@@ -306,6 +346,56 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildQuickToolsRow({required int lowStockCount}) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _QuickToolPill(
+            key: const ValueKey<String>('products_stock_in_btn'),
+            icon: Icons.inventory_2_outlined,
+            label: 'Stock In',
+            tooltip: context.l10n.navStockInTitle,
+            onTap: () => unawaited(AppRouter.goToStockIn(context)),
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          _QuickToolPill(
+            key: const ValueKey<String>('products_suppliers_btn'),
+            icon: Icons.local_shipping_outlined,
+            label: 'Suppliers',
+            tooltip: context.l10n.navSuppliersTitle,
+            onTap: () => unawaited(AppRouter.goToSuppliers(context)),
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          _QuickToolPill(
+            key: const ValueKey<String>('products_schemes_btn'),
+            icon: Icons.local_offer_outlined,
+            label: 'Schemes',
+            tooltip: 'Schemes & Offers',
+            onTap: () => unawaited(AppRouter.goToSchemes(context)),
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          _QuickToolPill(
+            key: const ValueKey<String>('products_writeoff_btn'),
+            icon: Icons.delete_sweep_outlined,
+            label: 'Write-Off',
+            tooltip: 'Stock Write-Off & Returns',
+            onTap: () => unawaited(AppRouter.goToWriteoff(context)),
+          ),
+          const SizedBox(width: AppTokens.spaceSm),
+          _QuickToolPill(
+            key: const ValueKey<String>('products_low_stock_alerts_btn'),
+            icon: Icons.warning_amber_rounded,
+            label: 'Alerts',
+            tooltip: context.l10n.navLowStockAlertsTitle,
+            isWarning: lowStockCount > 0,
+            onTap: () => unawaited(AppRouter.goToLowStock(context)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -383,44 +473,115 @@ class _FilterChipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final background = selected
-        ? (isWarningTone ? AppColors.warningSoft : AppColors.primarySoft)
+        ? (isWarningTone ? AppColors.warning : AppColors.primary)
         : AppColors.surface;
     final borderColor = selected
         ? (isWarningTone ? AppColors.warning : AppColors.primary)
-        : AppColors.border;
-    final foreground = selected
-        ? (isWarningTone ? AppColors.warning : AppColors.primary)
-        : AppColors.textPrimary;
+        : AppColors.borderSubtle;
+    final foreground =
+        selected ? AppColors.textOnAccent : AppColors.textPrimary;
 
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        side: BorderSide(color: borderColor, width: AppTokens.borderWidth),
+    return AnimatedContainer(
+      duration: AppTokens.motionFast,
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        border: Border.all(color: borderColor, width: AppTokens.borderWidth),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: AppTokens.minTouchTarget,
-            minHeight: AppTokens.minTouchTarget,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.spaceSm,
-              vertical: AppTokens.spaceSm,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
             ),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: foreground,
-                      ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceSm,
+                vertical: AppTokens.spaceSm,
+              ),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickToolPill extends StatelessWidget {
+  const _QuickToolPill({
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+    this.isWarning = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool isWarning;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isWarning ? AppColors.warningSoft : AppColors.surface;
+    final border = isWarning ? AppColors.warningBorder : AppColors.borderSubtle;
+    final fg = isWarning ? AppColors.warning : AppColors.secondary;
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          side: BorderSide(color: border, width: AppTokens.borderWidth),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceMd,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 17, color: fg),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: isWarning
+                              ? AppColors.warning
+                              : AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -439,46 +600,56 @@ class _EmptyCatalogOnboarding extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: Container(
-          padding: const EdgeInsets.all(AppTokens.spaceXl),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            border: Border.all(
-              color: AppColors.borderSubtle,
-              width: AppTokens.borderWidth,
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Container(
+            padding: const EdgeInsets.all(AppTokens.spaceXl),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+              border: Border.all(
+                color: AppColors.borderSubtle,
+                width: AppTokens.borderWidth,
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.inventory_2_outlined,
-                size: 40,
-                color: AppColors.primary,
-              ),
-              const SizedBox(height: AppTokens.spaceMd),
-              Text(
-                'No products added yet',
-                style: textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppTokens.spaceSm),
-              Text(
-                'Add items with piece, kg, or litre rates to start billing and label printing.',
-                style: textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppTokens.spaceLg),
-              CounterButton.primaryCta(
-                key: const ValueKey<String>('products_empty_add_btn'),
-                label: 'Add First Product',
-                icon: Icons.add,
-                onPressed: onAddFirstProduct,
-              ),
-            ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                  ),
+                  child: const Icon(
+                    Icons.inventory_2_outlined,
+                    size: 32,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Text(
+                  'No products added yet',
+                  style: textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Text(
+                  'Add items with piece, kg, or litre rates to start billing and label printing.',
+                  style: textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppTokens.spaceLg),
+                CounterButton.primaryCta(
+                  key: const ValueKey<String>('products_empty_add_btn'),
+                  label: 'Add First Product',
+                  icon: Icons.add,
+                  onPressed: onAddFirstProduct,
+                ),
+              ],
+            ),
           ),
         ),
       ),
