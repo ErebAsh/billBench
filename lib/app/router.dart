@@ -25,6 +25,7 @@ import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
+import 'package:billbench/features/reports/shift_handover_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
@@ -59,6 +60,7 @@ abstract final class AppRoutes {
   static const String customerLedger = '/khata/customer';
   static const String reports = '/reports';
   static const String gstrSummary = '/reports/gst';
+  static const String shiftHandover = '/reports/shift-handover';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
@@ -247,6 +249,9 @@ abstract final class AppRouter {
   static Future<T?> goToGstrSummary<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.gstrSummary);
 
+  static Future<T?> goToShiftHandover<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.shiftHandover);
+
   static Future<T?> goToSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.settings);
 
@@ -374,6 +379,7 @@ class _GuardedRouteHost extends ConsumerWidget {
         }(),
       AppRoutes.reports => const ReportsScreen(),
       AppRoutes.gstrSummary => const GstrSummaryScreen(),
+      AppRoutes.shiftHandover => const ShiftHandoverScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),

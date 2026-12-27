@@ -626,6 +626,7 @@ void main() {
             'stock_writeoffs',
             'price_history',
             'staff_profiles',
+            'cash_shifts',
           ]),
         );
 
@@ -651,10 +652,12 @@ void main() {
             'idx_stock_writeoffs_reason',
             'idx_price_history_product_time',
             'idx_staff_profiles_role_active',
+            'idx_cash_shifts_status_opened',
+            'idx_cash_shifts_staff',
           ]),
         );
 
-        // Re-running v4..v12 upgrade steps must remain safe and idempotent.
+        // Re-running v4..v13 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
@@ -664,6 +667,7 @@ void main() {
         await AppDatabaseMigrations.steps[10]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[11]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[12]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[13]!(v2Db.createMigrator(), v2Db);
 
         final billCols =
             await v2Db.customSelect('PRAGMA table_info(bills);').get();

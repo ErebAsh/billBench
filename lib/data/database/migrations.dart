@@ -14,8 +14,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V12 staff RBAC tables.
-  static const int currentSchemaVersion = 12;
+  /// Active production schema version including V13 cash_shifts table.
+  static const int currentSchemaVersion = 13;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -30,6 +30,7 @@ abstract final class AppDatabaseMigrations {
     10: _upgradeToV10,
     11: _upgradeToV11,
     12: _upgradeToV12,
+    13: _upgradeToV13,
   };
 
   static Future<void> _upgradeToV2(
@@ -380,6 +381,39 @@ abstract final class AppDatabaseMigrations {
         .get();
     if (existingIndexes.isEmpty) {
       await migrator.createIndex(appDb.idxStaffProfilesRoleActive);
+    }
+  }
+
+  static Future<void> _upgradeToV13(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cash_shifts';",
+        )
+        .get();
+    if (existingTables.isEmpty) {
+      await migrator.createTable(appDb.cashShifts);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          "AND name IN ('idx_cash_shifts_status_opened', 'idx_cash_shifts_staff');",
+        )
+        .get();
+    final indexNames = existingIndexes
+        .map((QueryRow row) => row.read<String>('name'))
+        .toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_cash_shifts_status_opened', appDb.idxCashShiftsStatusOpened),
+      ('idx_cash_shifts_staff', appDb.idxCashShiftsStaff),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
     }
   }
 

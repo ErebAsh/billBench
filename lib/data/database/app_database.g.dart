@@ -14110,6 +14110,1026 @@ class StaffProfilesCompanion extends UpdateCompanion<StaffProfileRow> {
   }
 }
 
+class $CashShiftsTable extends CashShifts
+    with TableInfo<$CashShiftsTable, CashShiftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashShiftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _shiftNoMeta = const VerificationMeta(
+    'shiftNo',
+  );
+  @override
+  late final GeneratedColumn<String> shiftNo = GeneratedColumn<String>(
+    'shift_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES staff_profiles (id)',
+    ),
+  );
+  static const VerificationMeta _staffNameSnapshotMeta = const VerificationMeta(
+    'staffNameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> staffNameSnapshot =
+      GeneratedColumn<String>(
+        'staff_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<String> openedAt = GeneratedColumn<String>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<String> closedAt = GeneratedColumn<String>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openingCashPaiseMeta = const VerificationMeta(
+    'openingCashPaise',
+  );
+  @override
+  late final GeneratedColumn<int> openingCashPaise = GeneratedColumn<int>(
+    'opening_cash_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openingDenomJsonMeta = const VerificationMeta(
+    'openingDenomJson',
+  );
+  @override
+  late final GeneratedColumn<String> openingDenomJson = GeneratedColumn<String>(
+    'opening_denom_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cashOutPaiseMeta = const VerificationMeta(
+    'cashOutPaise',
+  );
+  @override
+  late final GeneratedColumn<int> cashOutPaise = GeneratedColumn<int>(
+    'cash_out_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _expectedCashPaiseMeta = const VerificationMeta(
+    'expectedCashPaise',
+  );
+  @override
+  late final GeneratedColumn<int> expectedCashPaise = GeneratedColumn<int>(
+    'expected_cash_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countedCashPaiseMeta = const VerificationMeta(
+    'countedCashPaise',
+  );
+  @override
+  late final GeneratedColumn<int> countedCashPaise = GeneratedColumn<int>(
+    'counted_cash_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countedDenomJsonMeta = const VerificationMeta(
+    'countedDenomJson',
+  );
+  @override
+  late final GeneratedColumn<String> countedDenomJson = GeneratedColumn<String>(
+    'counted_denom_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _variancePaiseMeta = const VerificationMeta(
+    'variancePaise',
+  );
+  @override
+  late final GeneratedColumn<int> variancePaise = GeneratedColumn<int>(
+    'variance_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _handoverToStaffIdMeta = const VerificationMeta(
+    'handoverToStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> handoverToStaffId = GeneratedColumn<int>(
+    'handover_to_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES staff_profiles (id)',
+    ),
+  );
+  static const VerificationMeta _handoverToNameSnapshotMeta =
+      const VerificationMeta('handoverToNameSnapshot');
+  @override
+  late final GeneratedColumn<String> handoverToNameSnapshot =
+      GeneratedColumn<String>(
+        'handover_to_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shiftNo,
+    staffId,
+    staffNameSnapshot,
+    status,
+    openedAt,
+    closedAt,
+    openingCashPaise,
+    openingDenomJson,
+    cashOutPaise,
+    expectedCashPaise,
+    countedCashPaise,
+    countedDenomJson,
+    variancePaise,
+    handoverToStaffId,
+    handoverToNameSnapshot,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_shifts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashShiftRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('shift_no')) {
+      context.handle(
+        _shiftNoMeta,
+        shiftNo.isAcceptableOrUnknown(data['shift_no']!, _shiftNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shiftNoMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    }
+    if (data.containsKey('staff_name_snapshot')) {
+      context.handle(
+        _staffNameSnapshotMeta,
+        staffNameSnapshot.isAcceptableOrUnknown(
+          data['staff_name_snapshot']!,
+          _staffNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_staffNameSnapshotMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    }
+    if (data.containsKey('opening_cash_paise')) {
+      context.handle(
+        _openingCashPaiseMeta,
+        openingCashPaise.isAcceptableOrUnknown(
+          data['opening_cash_paise']!,
+          _openingCashPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_openingCashPaiseMeta);
+    }
+    if (data.containsKey('opening_denom_json')) {
+      context.handle(
+        _openingDenomJsonMeta,
+        openingDenomJson.isAcceptableOrUnknown(
+          data['opening_denom_json']!,
+          _openingDenomJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cash_out_paise')) {
+      context.handle(
+        _cashOutPaiseMeta,
+        cashOutPaise.isAcceptableOrUnknown(
+          data['cash_out_paise']!,
+          _cashOutPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_cash_paise')) {
+      context.handle(
+        _expectedCashPaiseMeta,
+        expectedCashPaise.isAcceptableOrUnknown(
+          data['expected_cash_paise']!,
+          _expectedCashPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('counted_cash_paise')) {
+      context.handle(
+        _countedCashPaiseMeta,
+        countedCashPaise.isAcceptableOrUnknown(
+          data['counted_cash_paise']!,
+          _countedCashPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('counted_denom_json')) {
+      context.handle(
+        _countedDenomJsonMeta,
+        countedDenomJson.isAcceptableOrUnknown(
+          data['counted_denom_json']!,
+          _countedDenomJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('variance_paise')) {
+      context.handle(
+        _variancePaiseMeta,
+        variancePaise.isAcceptableOrUnknown(
+          data['variance_paise']!,
+          _variancePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('handover_to_staff_id')) {
+      context.handle(
+        _handoverToStaffIdMeta,
+        handoverToStaffId.isAcceptableOrUnknown(
+          data['handover_to_staff_id']!,
+          _handoverToStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('handover_to_name_snapshot')) {
+      context.handle(
+        _handoverToNameSnapshotMeta,
+        handoverToNameSnapshot.isAcceptableOrUnknown(
+          data['handover_to_name_snapshot']!,
+          _handoverToNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CashShiftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashShiftRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      shiftNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shift_no'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      ),
+      staffNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name_snapshot'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opened_at'],
+      )!,
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_at'],
+      ),
+      openingCashPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening_cash_paise'],
+      )!,
+      openingDenomJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opening_denom_json'],
+      ),
+      cashOutPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cash_out_paise'],
+      )!,
+      expectedCashPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_cash_paise'],
+      ),
+      countedCashPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}counted_cash_paise'],
+      ),
+      countedDenomJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_denom_json'],
+      ),
+      variancePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variance_paise'],
+      ),
+      handoverToStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}handover_to_staff_id'],
+      ),
+      handoverToNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}handover_to_name_snapshot'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $CashShiftsTable createAlias(String alias) {
+    return $CashShiftsTable(attachedDatabase, alias);
+  }
+}
+
+class CashShiftRow extends DataClass implements Insertable<CashShiftRow> {
+  final int id;
+  final String shiftNo;
+  final int? staffId;
+  final String staffNameSnapshot;
+  final String status;
+  final String openedAt;
+  final String? closedAt;
+  final int openingCashPaise;
+  final String? openingDenomJson;
+  final int cashOutPaise;
+  final int? expectedCashPaise;
+  final int? countedCashPaise;
+  final String? countedDenomJson;
+  final int? variancePaise;
+  final int? handoverToStaffId;
+  final String? handoverToNameSnapshot;
+  final String? notes;
+  const CashShiftRow({
+    required this.id,
+    required this.shiftNo,
+    this.staffId,
+    required this.staffNameSnapshot,
+    required this.status,
+    required this.openedAt,
+    this.closedAt,
+    required this.openingCashPaise,
+    this.openingDenomJson,
+    required this.cashOutPaise,
+    this.expectedCashPaise,
+    this.countedCashPaise,
+    this.countedDenomJson,
+    this.variancePaise,
+    this.handoverToStaffId,
+    this.handoverToNameSnapshot,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['shift_no'] = Variable<String>(shiftNo);
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<int>(staffId);
+    }
+    map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot);
+    map['status'] = Variable<String>(status);
+    map['opened_at'] = Variable<String>(openedAt);
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<String>(closedAt);
+    }
+    map['opening_cash_paise'] = Variable<int>(openingCashPaise);
+    if (!nullToAbsent || openingDenomJson != null) {
+      map['opening_denom_json'] = Variable<String>(openingDenomJson);
+    }
+    map['cash_out_paise'] = Variable<int>(cashOutPaise);
+    if (!nullToAbsent || expectedCashPaise != null) {
+      map['expected_cash_paise'] = Variable<int>(expectedCashPaise);
+    }
+    if (!nullToAbsent || countedCashPaise != null) {
+      map['counted_cash_paise'] = Variable<int>(countedCashPaise);
+    }
+    if (!nullToAbsent || countedDenomJson != null) {
+      map['counted_denom_json'] = Variable<String>(countedDenomJson);
+    }
+    if (!nullToAbsent || variancePaise != null) {
+      map['variance_paise'] = Variable<int>(variancePaise);
+    }
+    if (!nullToAbsent || handoverToStaffId != null) {
+      map['handover_to_staff_id'] = Variable<int>(handoverToStaffId);
+    }
+    if (!nullToAbsent || handoverToNameSnapshot != null) {
+      map['handover_to_name_snapshot'] = Variable<String>(
+        handoverToNameSnapshot,
+      );
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  CashShiftsCompanion toCompanion(bool nullToAbsent) {
+    return CashShiftsCompanion(
+      id: Value(id),
+      shiftNo: Value(shiftNo),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
+      staffNameSnapshot: Value(staffNameSnapshot),
+      status: Value(status),
+      openedAt: Value(openedAt),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+      openingCashPaise: Value(openingCashPaise),
+      openingDenomJson: openingDenomJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openingDenomJson),
+      cashOutPaise: Value(cashOutPaise),
+      expectedCashPaise: expectedCashPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expectedCashPaise),
+      countedCashPaise: countedCashPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedCashPaise),
+      countedDenomJson: countedDenomJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedDenomJson),
+      variancePaise: variancePaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variancePaise),
+      handoverToStaffId: handoverToStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(handoverToStaffId),
+      handoverToNameSnapshot: handoverToNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(handoverToNameSnapshot),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory CashShiftRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashShiftRow(
+      id: serializer.fromJson<int>(json['id']),
+      shiftNo: serializer.fromJson<String>(json['shiftNo']),
+      staffId: serializer.fromJson<int?>(json['staffId']),
+      staffNameSnapshot: serializer.fromJson<String>(json['staffNameSnapshot']),
+      status: serializer.fromJson<String>(json['status']),
+      openedAt: serializer.fromJson<String>(json['openedAt']),
+      closedAt: serializer.fromJson<String?>(json['closedAt']),
+      openingCashPaise: serializer.fromJson<int>(json['openingCashPaise']),
+      openingDenomJson: serializer.fromJson<String?>(json['openingDenomJson']),
+      cashOutPaise: serializer.fromJson<int>(json['cashOutPaise']),
+      expectedCashPaise: serializer.fromJson<int?>(json['expectedCashPaise']),
+      countedCashPaise: serializer.fromJson<int?>(json['countedCashPaise']),
+      countedDenomJson: serializer.fromJson<String?>(json['countedDenomJson']),
+      variancePaise: serializer.fromJson<int?>(json['variancePaise']),
+      handoverToStaffId: serializer.fromJson<int?>(json['handoverToStaffId']),
+      handoverToNameSnapshot: serializer.fromJson<String?>(
+        json['handoverToNameSnapshot'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'shiftNo': serializer.toJson<String>(shiftNo),
+      'staffId': serializer.toJson<int?>(staffId),
+      'staffNameSnapshot': serializer.toJson<String>(staffNameSnapshot),
+      'status': serializer.toJson<String>(status),
+      'openedAt': serializer.toJson<String>(openedAt),
+      'closedAt': serializer.toJson<String?>(closedAt),
+      'openingCashPaise': serializer.toJson<int>(openingCashPaise),
+      'openingDenomJson': serializer.toJson<String?>(openingDenomJson),
+      'cashOutPaise': serializer.toJson<int>(cashOutPaise),
+      'expectedCashPaise': serializer.toJson<int?>(expectedCashPaise),
+      'countedCashPaise': serializer.toJson<int?>(countedCashPaise),
+      'countedDenomJson': serializer.toJson<String?>(countedDenomJson),
+      'variancePaise': serializer.toJson<int?>(variancePaise),
+      'handoverToStaffId': serializer.toJson<int?>(handoverToStaffId),
+      'handoverToNameSnapshot': serializer.toJson<String?>(
+        handoverToNameSnapshot,
+      ),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  CashShiftRow copyWith({
+    int? id,
+    String? shiftNo,
+    Value<int?> staffId = const Value.absent(),
+    String? staffNameSnapshot,
+    String? status,
+    String? openedAt,
+    Value<String?> closedAt = const Value.absent(),
+    int? openingCashPaise,
+    Value<String?> openingDenomJson = const Value.absent(),
+    int? cashOutPaise,
+    Value<int?> expectedCashPaise = const Value.absent(),
+    Value<int?> countedCashPaise = const Value.absent(),
+    Value<String?> countedDenomJson = const Value.absent(),
+    Value<int?> variancePaise = const Value.absent(),
+    Value<int?> handoverToStaffId = const Value.absent(),
+    Value<String?> handoverToNameSnapshot = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => CashShiftRow(
+    id: id ?? this.id,
+    shiftNo: shiftNo ?? this.shiftNo,
+    staffId: staffId.present ? staffId.value : this.staffId,
+    staffNameSnapshot: staffNameSnapshot ?? this.staffNameSnapshot,
+    status: status ?? this.status,
+    openedAt: openedAt ?? this.openedAt,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    openingCashPaise: openingCashPaise ?? this.openingCashPaise,
+    openingDenomJson: openingDenomJson.present
+        ? openingDenomJson.value
+        : this.openingDenomJson,
+    cashOutPaise: cashOutPaise ?? this.cashOutPaise,
+    expectedCashPaise: expectedCashPaise.present
+        ? expectedCashPaise.value
+        : this.expectedCashPaise,
+    countedCashPaise: countedCashPaise.present
+        ? countedCashPaise.value
+        : this.countedCashPaise,
+    countedDenomJson: countedDenomJson.present
+        ? countedDenomJson.value
+        : this.countedDenomJson,
+    variancePaise: variancePaise.present
+        ? variancePaise.value
+        : this.variancePaise,
+    handoverToStaffId: handoverToStaffId.present
+        ? handoverToStaffId.value
+        : this.handoverToStaffId,
+    handoverToNameSnapshot: handoverToNameSnapshot.present
+        ? handoverToNameSnapshot.value
+        : this.handoverToNameSnapshot,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  CashShiftRow copyWithCompanion(CashShiftsCompanion data) {
+    return CashShiftRow(
+      id: data.id.present ? data.id.value : this.id,
+      shiftNo: data.shiftNo.present ? data.shiftNo.value : this.shiftNo,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      staffNameSnapshot: data.staffNameSnapshot.present
+          ? data.staffNameSnapshot.value
+          : this.staffNameSnapshot,
+      status: data.status.present ? data.status.value : this.status,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      openingCashPaise: data.openingCashPaise.present
+          ? data.openingCashPaise.value
+          : this.openingCashPaise,
+      openingDenomJson: data.openingDenomJson.present
+          ? data.openingDenomJson.value
+          : this.openingDenomJson,
+      cashOutPaise: data.cashOutPaise.present
+          ? data.cashOutPaise.value
+          : this.cashOutPaise,
+      expectedCashPaise: data.expectedCashPaise.present
+          ? data.expectedCashPaise.value
+          : this.expectedCashPaise,
+      countedCashPaise: data.countedCashPaise.present
+          ? data.countedCashPaise.value
+          : this.countedCashPaise,
+      countedDenomJson: data.countedDenomJson.present
+          ? data.countedDenomJson.value
+          : this.countedDenomJson,
+      variancePaise: data.variancePaise.present
+          ? data.variancePaise.value
+          : this.variancePaise,
+      handoverToStaffId: data.handoverToStaffId.present
+          ? data.handoverToStaffId.value
+          : this.handoverToStaffId,
+      handoverToNameSnapshot: data.handoverToNameSnapshot.present
+          ? data.handoverToNameSnapshot.value
+          : this.handoverToNameSnapshot,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashShiftRow(')
+          ..write('id: $id, ')
+          ..write('shiftNo: $shiftNo, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('status: $status, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('openingCashPaise: $openingCashPaise, ')
+          ..write('openingDenomJson: $openingDenomJson, ')
+          ..write('cashOutPaise: $cashOutPaise, ')
+          ..write('expectedCashPaise: $expectedCashPaise, ')
+          ..write('countedCashPaise: $countedCashPaise, ')
+          ..write('countedDenomJson: $countedDenomJson, ')
+          ..write('variancePaise: $variancePaise, ')
+          ..write('handoverToStaffId: $handoverToStaffId, ')
+          ..write('handoverToNameSnapshot: $handoverToNameSnapshot, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    shiftNo,
+    staffId,
+    staffNameSnapshot,
+    status,
+    openedAt,
+    closedAt,
+    openingCashPaise,
+    openingDenomJson,
+    cashOutPaise,
+    expectedCashPaise,
+    countedCashPaise,
+    countedDenomJson,
+    variancePaise,
+    handoverToStaffId,
+    handoverToNameSnapshot,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashShiftRow &&
+          other.id == this.id &&
+          other.shiftNo == this.shiftNo &&
+          other.staffId == this.staffId &&
+          other.staffNameSnapshot == this.staffNameSnapshot &&
+          other.status == this.status &&
+          other.openedAt == this.openedAt &&
+          other.closedAt == this.closedAt &&
+          other.openingCashPaise == this.openingCashPaise &&
+          other.openingDenomJson == this.openingDenomJson &&
+          other.cashOutPaise == this.cashOutPaise &&
+          other.expectedCashPaise == this.expectedCashPaise &&
+          other.countedCashPaise == this.countedCashPaise &&
+          other.countedDenomJson == this.countedDenomJson &&
+          other.variancePaise == this.variancePaise &&
+          other.handoverToStaffId == this.handoverToStaffId &&
+          other.handoverToNameSnapshot == this.handoverToNameSnapshot &&
+          other.notes == this.notes);
+}
+
+class CashShiftsCompanion extends UpdateCompanion<CashShiftRow> {
+  final Value<int> id;
+  final Value<String> shiftNo;
+  final Value<int?> staffId;
+  final Value<String> staffNameSnapshot;
+  final Value<String> status;
+  final Value<String> openedAt;
+  final Value<String?> closedAt;
+  final Value<int> openingCashPaise;
+  final Value<String?> openingDenomJson;
+  final Value<int> cashOutPaise;
+  final Value<int?> expectedCashPaise;
+  final Value<int?> countedCashPaise;
+  final Value<String?> countedDenomJson;
+  final Value<int?> variancePaise;
+  final Value<int?> handoverToStaffId;
+  final Value<String?> handoverToNameSnapshot;
+  final Value<String?> notes;
+  const CashShiftsCompanion({
+    this.id = const Value.absent(),
+    this.shiftNo = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffNameSnapshot = const Value.absent(),
+    this.status = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.openingCashPaise = const Value.absent(),
+    this.openingDenomJson = const Value.absent(),
+    this.cashOutPaise = const Value.absent(),
+    this.expectedCashPaise = const Value.absent(),
+    this.countedCashPaise = const Value.absent(),
+    this.countedDenomJson = const Value.absent(),
+    this.variancePaise = const Value.absent(),
+    this.handoverToStaffId = const Value.absent(),
+    this.handoverToNameSnapshot = const Value.absent(),
+    this.notes = const Value.absent(),
+  });
+  CashShiftsCompanion.insert({
+    this.id = const Value.absent(),
+    required String shiftNo,
+    this.staffId = const Value.absent(),
+    required String staffNameSnapshot,
+    required String status,
+    required String openedAt,
+    this.closedAt = const Value.absent(),
+    required int openingCashPaise,
+    this.openingDenomJson = const Value.absent(),
+    this.cashOutPaise = const Value.absent(),
+    this.expectedCashPaise = const Value.absent(),
+    this.countedCashPaise = const Value.absent(),
+    this.countedDenomJson = const Value.absent(),
+    this.variancePaise = const Value.absent(),
+    this.handoverToStaffId = const Value.absent(),
+    this.handoverToNameSnapshot = const Value.absent(),
+    this.notes = const Value.absent(),
+  }) : shiftNo = Value(shiftNo),
+       staffNameSnapshot = Value(staffNameSnapshot),
+       status = Value(status),
+       openedAt = Value(openedAt),
+       openingCashPaise = Value(openingCashPaise);
+  static Insertable<CashShiftRow> custom({
+    Expression<int>? id,
+    Expression<String>? shiftNo,
+    Expression<int>? staffId,
+    Expression<String>? staffNameSnapshot,
+    Expression<String>? status,
+    Expression<String>? openedAt,
+    Expression<String>? closedAt,
+    Expression<int>? openingCashPaise,
+    Expression<String>? openingDenomJson,
+    Expression<int>? cashOutPaise,
+    Expression<int>? expectedCashPaise,
+    Expression<int>? countedCashPaise,
+    Expression<String>? countedDenomJson,
+    Expression<int>? variancePaise,
+    Expression<int>? handoverToStaffId,
+    Expression<String>? handoverToNameSnapshot,
+    Expression<String>? notes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shiftNo != null) 'shift_no': shiftNo,
+      if (staffId != null) 'staff_id': staffId,
+      if (staffNameSnapshot != null) 'staff_name_snapshot': staffNameSnapshot,
+      if (status != null) 'status': status,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (openingCashPaise != null) 'opening_cash_paise': openingCashPaise,
+      if (openingDenomJson != null) 'opening_denom_json': openingDenomJson,
+      if (cashOutPaise != null) 'cash_out_paise': cashOutPaise,
+      if (expectedCashPaise != null) 'expected_cash_paise': expectedCashPaise,
+      if (countedCashPaise != null) 'counted_cash_paise': countedCashPaise,
+      if (countedDenomJson != null) 'counted_denom_json': countedDenomJson,
+      if (variancePaise != null) 'variance_paise': variancePaise,
+      if (handoverToStaffId != null) 'handover_to_staff_id': handoverToStaffId,
+      if (handoverToNameSnapshot != null)
+        'handover_to_name_snapshot': handoverToNameSnapshot,
+      if (notes != null) 'notes': notes,
+    });
+  }
+
+  CashShiftsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? shiftNo,
+    Value<int?>? staffId,
+    Value<String>? staffNameSnapshot,
+    Value<String>? status,
+    Value<String>? openedAt,
+    Value<String?>? closedAt,
+    Value<int>? openingCashPaise,
+    Value<String?>? openingDenomJson,
+    Value<int>? cashOutPaise,
+    Value<int?>? expectedCashPaise,
+    Value<int?>? countedCashPaise,
+    Value<String?>? countedDenomJson,
+    Value<int?>? variancePaise,
+    Value<int?>? handoverToStaffId,
+    Value<String?>? handoverToNameSnapshot,
+    Value<String?>? notes,
+  }) {
+    return CashShiftsCompanion(
+      id: id ?? this.id,
+      shiftNo: shiftNo ?? this.shiftNo,
+      staffId: staffId ?? this.staffId,
+      staffNameSnapshot: staffNameSnapshot ?? this.staffNameSnapshot,
+      status: status ?? this.status,
+      openedAt: openedAt ?? this.openedAt,
+      closedAt: closedAt ?? this.closedAt,
+      openingCashPaise: openingCashPaise ?? this.openingCashPaise,
+      openingDenomJson: openingDenomJson ?? this.openingDenomJson,
+      cashOutPaise: cashOutPaise ?? this.cashOutPaise,
+      expectedCashPaise: expectedCashPaise ?? this.expectedCashPaise,
+      countedCashPaise: countedCashPaise ?? this.countedCashPaise,
+      countedDenomJson: countedDenomJson ?? this.countedDenomJson,
+      variancePaise: variancePaise ?? this.variancePaise,
+      handoverToStaffId: handoverToStaffId ?? this.handoverToStaffId,
+      handoverToNameSnapshot:
+          handoverToNameSnapshot ?? this.handoverToNameSnapshot,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (shiftNo.present) {
+      map['shift_no'] = Variable<String>(shiftNo.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
+    }
+    if (staffNameSnapshot.present) {
+      map['staff_name_snapshot'] = Variable<String>(staffNameSnapshot.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<String>(openedAt.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<String>(closedAt.value);
+    }
+    if (openingCashPaise.present) {
+      map['opening_cash_paise'] = Variable<int>(openingCashPaise.value);
+    }
+    if (openingDenomJson.present) {
+      map['opening_denom_json'] = Variable<String>(openingDenomJson.value);
+    }
+    if (cashOutPaise.present) {
+      map['cash_out_paise'] = Variable<int>(cashOutPaise.value);
+    }
+    if (expectedCashPaise.present) {
+      map['expected_cash_paise'] = Variable<int>(expectedCashPaise.value);
+    }
+    if (countedCashPaise.present) {
+      map['counted_cash_paise'] = Variable<int>(countedCashPaise.value);
+    }
+    if (countedDenomJson.present) {
+      map['counted_denom_json'] = Variable<String>(countedDenomJson.value);
+    }
+    if (variancePaise.present) {
+      map['variance_paise'] = Variable<int>(variancePaise.value);
+    }
+    if (handoverToStaffId.present) {
+      map['handover_to_staff_id'] = Variable<int>(handoverToStaffId.value);
+    }
+    if (handoverToNameSnapshot.present) {
+      map['handover_to_name_snapshot'] = Variable<String>(
+        handoverToNameSnapshot.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashShiftsCompanion(')
+          ..write('id: $id, ')
+          ..write('shiftNo: $shiftNo, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffNameSnapshot: $staffNameSnapshot, ')
+          ..write('status: $status, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('openingCashPaise: $openingCashPaise, ')
+          ..write('openingDenomJson: $openingDenomJson, ')
+          ..write('cashOutPaise: $cashOutPaise, ')
+          ..write('expectedCashPaise: $expectedCashPaise, ')
+          ..write('countedCashPaise: $countedCashPaise, ')
+          ..write('countedDenomJson: $countedDenomJson, ')
+          ..write('variancePaise: $variancePaise, ')
+          ..write('handoverToStaffId: $handoverToStaffId, ')
+          ..write('handoverToNameSnapshot: $handoverToNameSnapshot, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14150,6 +15170,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StockWriteoffsTable stockWriteoffs = $StockWriteoffsTable(this);
   late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
   late final $StaffProfilesTable staffProfiles = $StaffProfilesTable(this);
+  late final $CashShiftsTable cashShifts = $CashShiftsTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -14234,6 +15255,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_staff_profiles_role_active',
     'CREATE INDEX idx_staff_profiles_role_active ON staff_profiles (active, role)',
   );
+  late final Index idxCashShiftsStatusOpened = Index(
+    'idx_cash_shifts_status_opened',
+    'CREATE INDEX idx_cash_shifts_status_opened ON cash_shifts (status, opened_at)',
+  );
+  late final Index idxCashShiftsStaff = Index(
+    'idx_cash_shifts_staff',
+    'CREATE INDEX idx_cash_shifts_staff ON cash_shifts (staff_id, opened_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14266,6 +15295,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stockWriteoffs,
     priceHistory,
     staffProfiles,
+    cashShifts,
     idxProductsActiveName,
     idxBillsDate,
     idxKhataCustomer,
@@ -14287,6 +15317,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStockWriteoffsReason,
     idxPriceHistoryProductTime,
     idxStaffProfilesRoleActive,
+    idxCashShiftsStatusOpened,
+    idxCashShiftsStaff,
   ];
 }
 
@@ -27556,6 +28588,645 @@ typedef $$StaffProfilesTableProcessedTableManager =
       StaffProfileRow,
       PrefetchHooks Function()
     >;
+typedef $$CashShiftsTableCreateCompanionBuilder = CashShiftsCompanion Function({
+  Value<int> id,
+  required String shiftNo,
+  Value<int?> staffId,
+  required String staffNameSnapshot,
+  required String status,
+  required String openedAt,
+  Value<String?> closedAt,
+  required int openingCashPaise,
+  Value<String?> openingDenomJson,
+  Value<int> cashOutPaise,
+  Value<int?> expectedCashPaise,
+  Value<int?> countedCashPaise,
+  Value<String?> countedDenomJson,
+  Value<int?> variancePaise,
+  Value<int?> handoverToStaffId,
+  Value<String?> handoverToNameSnapshot,
+  Value<String?> notes,
+});
+typedef $$CashShiftsTableUpdateCompanionBuilder = CashShiftsCompanion Function({
+  Value<int> id,
+  Value<String> shiftNo,
+  Value<int?> staffId,
+  Value<String> staffNameSnapshot,
+  Value<String> status,
+  Value<String> openedAt,
+  Value<String?> closedAt,
+  Value<int> openingCashPaise,
+  Value<String?> openingDenomJson,
+  Value<int> cashOutPaise,
+  Value<int?> expectedCashPaise,
+  Value<int?> countedCashPaise,
+  Value<String?> countedDenomJson,
+  Value<int?> variancePaise,
+  Value<int?> handoverToStaffId,
+  Value<String?> handoverToNameSnapshot,
+  Value<String?> notes,
+});
+
+final class $$CashShiftsTableReferences
+    extends BaseReferences<_$AppDatabase, $CashShiftsTable, CashShiftRow> {
+  $$CashShiftsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StaffProfilesTable _staffIdTable(_$AppDatabase db) =>
+      db.staffProfiles.createAlias('cash_shifts__staff_id__staff_profiles__id');
+
+  $$StaffProfilesTableProcessedTableManager? get staffId {
+    final $_column = $_itemColumn<int>('staff_id');
+    if ($_column == null) return null;
+    final manager = $$StaffProfilesTableTableManager(
+      $_db,
+      $_db.staffProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_staffIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $StaffProfilesTable _handoverToStaffIdTable(_$AppDatabase db) => db
+      .staffProfiles
+      .createAlias('cash_shifts__handover_to_staff_id__staff_profiles__id');
+
+  $$StaffProfilesTableProcessedTableManager? get handoverToStaffId {
+    final $_column = $_itemColumn<int>('handover_to_staff_id');
+    if ($_column == null) return null;
+    final manager = $$StaffProfilesTableTableManager(
+      $_db,
+      $_db.staffProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_handoverToStaffIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CashShiftsTableFilterComposer
+    extends Composer<_$AppDatabase, $CashShiftsTable> {
+  $$CashShiftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shiftNo => $composableBuilder(
+    column: $table.shiftNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get openingCashPaise => $composableBuilder(
+    column: $table.openingCashPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openingDenomJson => $composableBuilder(
+    column: $table.openingDenomJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cashOutPaise => $composableBuilder(
+    column: $table.cashOutPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedCashPaise => $composableBuilder(
+    column: $table.expectedCashPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get countedCashPaise => $composableBuilder(
+    column: $table.countedCashPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countedDenomJson => $composableBuilder(
+    column: $table.countedDenomJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get variancePaise => $composableBuilder(
+    column: $table.variancePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get handoverToNameSnapshot => $composableBuilder(
+    column: $table.handoverToNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StaffProfilesTableFilterComposer get staffId {
+    final $$StaffProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.staffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StaffProfilesTableFilterComposer get handoverToStaffId {
+    final $$StaffProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.handoverToStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CashShiftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashShiftsTable> {
+  $$CashShiftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shiftNo => $composableBuilder(
+    column: $table.shiftNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get openingCashPaise => $composableBuilder(
+    column: $table.openingCashPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openingDenomJson => $composableBuilder(
+    column: $table.openingDenomJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cashOutPaise => $composableBuilder(
+    column: $table.cashOutPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedCashPaise => $composableBuilder(
+    column: $table.expectedCashPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get countedCashPaise => $composableBuilder(
+    column: $table.countedCashPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countedDenomJson => $composableBuilder(
+    column: $table.countedDenomJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get variancePaise => $composableBuilder(
+    column: $table.variancePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get handoverToNameSnapshot => $composableBuilder(
+    column: $table.handoverToNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StaffProfilesTableOrderingComposer get staffId {
+    final $$StaffProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.staffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StaffProfilesTableOrderingComposer get handoverToStaffId {
+    final $$StaffProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.handoverToStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CashShiftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashShiftsTable> {
+  $$CashShiftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shiftNo =>
+      $composableBuilder(column: $table.shiftNo, builder: (column) => column);
+
+  GeneratedColumn<String> get staffNameSnapshot => $composableBuilder(
+    column: $table.staffNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get openingCashPaise => $composableBuilder(
+    column: $table.openingCashPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get openingDenomJson => $composableBuilder(
+    column: $table.openingDenomJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cashOutPaise => $composableBuilder(
+    column: $table.cashOutPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedCashPaise => $composableBuilder(
+    column: $table.expectedCashPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get countedCashPaise => $composableBuilder(
+    column: $table.countedCashPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get countedDenomJson => $composableBuilder(
+    column: $table.countedDenomJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get variancePaise => $composableBuilder(
+    column: $table.variancePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get handoverToNameSnapshot => $composableBuilder(
+    column: $table.handoverToNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$StaffProfilesTableAnnotationComposer get staffId {
+    final $$StaffProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.staffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StaffProfilesTableAnnotationComposer get handoverToStaffId {
+    final $$StaffProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.handoverToStaffId,
+      referencedTable: $db.staffProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StaffProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.staffProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CashShiftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashShiftsTable,
+          CashShiftRow,
+          $$CashShiftsTableFilterComposer,
+          $$CashShiftsTableOrderingComposer,
+          $$CashShiftsTableAnnotationComposer,
+          $$CashShiftsTableCreateCompanionBuilder,
+          $$CashShiftsTableUpdateCompanionBuilder,
+          (CashShiftRow, $$CashShiftsTableReferences),
+          CashShiftRow,
+          PrefetchHooks Function({bool staffId, bool handoverToStaffId})
+        > {
+  $$CashShiftsTableTableManager(_$AppDatabase db, $CashShiftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashShiftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashShiftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashShiftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> shiftNo = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String> staffNameSnapshot = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> openedAt = const Value.absent(),
+                Value<String?> closedAt = const Value.absent(),
+                Value<int> openingCashPaise = const Value.absent(),
+                Value<String?> openingDenomJson = const Value.absent(),
+                Value<int> cashOutPaise = const Value.absent(),
+                Value<int?> expectedCashPaise = const Value.absent(),
+                Value<int?> countedCashPaise = const Value.absent(),
+                Value<String?> countedDenomJson = const Value.absent(),
+                Value<int?> variancePaise = const Value.absent(),
+                Value<int?> handoverToStaffId = const Value.absent(),
+                Value<String?> handoverToNameSnapshot = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => CashShiftsCompanion(
+                id: id,
+                shiftNo: shiftNo,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                status: status,
+                openedAt: openedAt,
+                closedAt: closedAt,
+                openingCashPaise: openingCashPaise,
+                openingDenomJson: openingDenomJson,
+                cashOutPaise: cashOutPaise,
+                expectedCashPaise: expectedCashPaise,
+                countedCashPaise: countedCashPaise,
+                countedDenomJson: countedDenomJson,
+                variancePaise: variancePaise,
+                handoverToStaffId: handoverToStaffId,
+                handoverToNameSnapshot: handoverToNameSnapshot,
+                notes: notes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String shiftNo,
+                Value<int?> staffId = const Value.absent(),
+                required String staffNameSnapshot,
+                required String status,
+                required String openedAt,
+                Value<String?> closedAt = const Value.absent(),
+                required int openingCashPaise,
+                Value<String?> openingDenomJson = const Value.absent(),
+                Value<int> cashOutPaise = const Value.absent(),
+                Value<int?> expectedCashPaise = const Value.absent(),
+                Value<int?> countedCashPaise = const Value.absent(),
+                Value<String?> countedDenomJson = const Value.absent(),
+                Value<int?> variancePaise = const Value.absent(),
+                Value<int?> handoverToStaffId = const Value.absent(),
+                Value<String?> handoverToNameSnapshot = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+              }) => CashShiftsCompanion.insert(
+                id: id,
+                shiftNo: shiftNo,
+                staffId: staffId,
+                staffNameSnapshot: staffNameSnapshot,
+                status: status,
+                openedAt: openedAt,
+                closedAt: closedAt,
+                openingCashPaise: openingCashPaise,
+                openingDenomJson: openingDenomJson,
+                cashOutPaise: cashOutPaise,
+                expectedCashPaise: expectedCashPaise,
+                countedCashPaise: countedCashPaise,
+                countedDenomJson: countedDenomJson,
+                variancePaise: variancePaise,
+                handoverToStaffId: handoverToStaffId,
+                handoverToNameSnapshot: handoverToNameSnapshot,
+                notes: notes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CashShiftsTable, CashShiftRow>(table),
+                  $$CashShiftsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({staffId = false, handoverToStaffId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (staffId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.staffId,
+                            referencedTable: $$CashShiftsTableReferences
+                                ._staffIdTable(db),
+                            referencedColumn: $$CashShiftsTableReferences
+                                ._staffIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (handoverToStaffId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.handoverToStaffId,
+                            referencedTable: $$CashShiftsTableReferences
+                                ._handoverToStaffIdTable(db),
+                            referencedColumn: $$CashShiftsTableReferences
+                                ._handoverToStaffIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CashShiftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashShiftsTable,
+      CashShiftRow,
+      $$CashShiftsTableFilterComposer,
+      $$CashShiftsTableOrderingComposer,
+      $$CashShiftsTableAnnotationComposer,
+      $$CashShiftsTableCreateCompanionBuilder,
+      $$CashShiftsTableUpdateCompanionBuilder,
+      (CashShiftRow, $$CashShiftsTableReferences),
+      CashShiftRow,
+      PrefetchHooks Function({bool staffId, bool handoverToStaffId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -27614,4 +29285,6 @@ class $AppDatabaseManager {
       $$PriceHistoryTableTableManager(_db, _db.priceHistory);
   $$StaffProfilesTableTableManager get staffProfiles =>
       $$StaffProfilesTableTableManager(_db, _db.staffProfiles);
+  $$CashShiftsTableTableManager get cashShifts =>
+      $$CashShiftsTableTableManager(_db, _db.cashShifts);
 }

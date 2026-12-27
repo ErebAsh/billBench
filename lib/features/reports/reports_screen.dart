@@ -133,6 +133,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               });
             },
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.screenMargin,
+              AppTokens.spaceXs,
+              AppTokens.screenMargin,
+              0,
+            ),
+            child: OutlinedButton.icon(
+              key: const ValueKey<String>('reports_shift_handover_btn'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, AppTokens.minTouchTarget),
+              ),
+              onPressed: () => AppRouter.goToShiftHandover(context),
+              icon: const Icon(Icons.published_with_changes_outlined),
+              label: const Text('Cash Drawer Shift Open / Handover'),
+            ),
+          ),
           Expanded(
             child: reportAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
