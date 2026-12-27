@@ -99,6 +99,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       useScreenPadding: false,
       actions: <Widget>[
         IconButton(
+          key: const ValueKey<String>('reports_bills_archive_btn'),
+          tooltip: '100k Bills Archive',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(Icons.history_edu_outlined),
+          onPressed: () => AppRouter.goToBillsArchive(context),
+        ),
+        IconButton(
           key: const ValueKey<String>('reports_gst_summary_btn'),
           tooltip: l10n.gstrSummaryTitle,
           constraints: const BoxConstraints(

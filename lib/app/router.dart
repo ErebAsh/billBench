@@ -29,6 +29,7 @@ import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/products/vendor_ledger_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
 import 'package:billbench/features/reports/audit_log_screen.dart';
+import 'package:billbench/features/reports/bills_archive_screen.dart';
 import 'package:billbench/features/reports/cash_bank_book_screen.dart';
 import 'package:billbench/features/reports/expenses_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
@@ -80,6 +81,7 @@ abstract final class AppRoutes {
   static const String expenses = '/reports/expenses';
   static const String cashBankBook = '/reports/cash-bank-book';
   static const String pnl = '/reports/pnl';
+  static const String billsArchive = '/reports/bills-archive';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
   static const String backupRestore = '/settings/backup';
@@ -298,6 +300,9 @@ abstract final class AppRouter {
   static Future<T?> goToPnl<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.pnl);
 
+  static Future<T?> goToBillsArchive<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.billsArchive);
+
   static Future<T?> goToSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.settings);
 
@@ -513,6 +518,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.expenses => const ExpensesScreen(),
       AppRoutes.cashBankBook => const CashBankBookScreen(),
       AppRoutes.pnl => const PnlScreen(),
+      AppRoutes.billsArchive => const BillsArchiveScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),
