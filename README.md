@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="assets/icons/billbench_logo.png" alt="BillBench Logo" width="120" />
+<p>
+  <img src="docs/assets/github_banner.jpg" alt="BillBench — Smart Billing &amp; Inventory for Kirana Stores" width="100%" />
+</p>
 
-<font size="6"><b>BillBench</b></font>
+<h1>BillBench</h1>
 
 <p><b>Offline Voice, Barcode &amp; Khata Counter for Small Shops</b></p>
 
@@ -31,14 +33,14 @@
 
 ## What Makes This Different
 
-| Traditional Small-Shop Workflow / Generic Billing Apps | BillBench |
-| :--- | :--- |
-| Manual price addition in rush hours; error-prone totals | **Automatic integer-paise calculation** with zero rounding drift |
-| Loose goods (rice, sugar, pulses) have no barcode | **Weight-first Code 128 labelling** (`SL` weighed packs & `SP` shop packs) + A4 PDF / thermal roll printing |
-| Typing items one-by-one when goods lack labels | **Multi-item & rupee-budget voice billing** (*"aadha kilo cheeni aur ₹20 ki dal"*) with confirmation gate + correction learning |
-| Paper credit notebooks (*khata*) that are hard to total and easy to dispute | **Immutable, itemized `khata_entries` ledger** linked to bill items, where balances equal the sum of entries |
-| Single-mode checkout or separate credit apps | **Split checkout + Hold/Park cart** (Cash + UPI QR + Khata) inside one atomic SQLite transaction |
-| Complex GST accounting suites built for larger businesses | **Narrow focus for very small shops** — large touch targets (≥ 48 dp), Icon Mode, spoken tally, 100% offline |
+| Traditional Small-Shop Workflow / Generic Billing Apps                      | BillBench                                                                                                                       |
+| :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| Manual price addition in rush hours; error-prone totals                     | **Automatic integer-paise calculation** with zero rounding drift                                                                |
+| Loose goods (rice, sugar, pulses) have no barcode                           | **Weight-first Code 128 labelling** (`SL` weighed packs & `SP` shop packs) + A4 PDF / thermal roll printing                     |
+| Typing items one-by-one when goods lack labels                              | **Multi-item & rupee-budget voice billing** (*"aadha kilo cheeni aur ₹20 ki dal"*) with confirmation gate + correction learning |
+| Paper credit notebooks (*khata*) that are hard to total and easy to dispute | **Immutable, itemized `khata_entries` ledger** linked to bill items, where balances equal the sum of entries                    |
+| Single-mode checkout or separate credit apps                                | **Split checkout + Hold/Park cart** (Cash + UPI QR + Khata) inside one atomic SQLite transaction                                |
+| Complex GST accounting suites built for larger businesses                   | **Narrow focus for very small shops** — large touch targets (≥ 48 dp), Icon Mode, spoken tally, 100% offline                    |
 
 ---
 
@@ -208,26 +210,26 @@ upi://pay?pa=<UPI ID>&pn=<shop name>&am=300.00&cu=INR&tn=<bill number>
 
 All test cases below represent the **planned verification suite** (`T1–T18` and voice accuracy benchmarks) that must pass before the Version 1.0 release gate; no test runs have been executed against an implementation yet.
 
-| ID | Scenario / Action | Expected Result |
-| :--- | :--- | :--- |
-| **T1** | Bill `750 g` at ₹44/kg | Line total equals `₹33.00` (`3300` paise) |
-| **T2** | Bill `333 g` at ₹60/kg | Rounds cleanly to `₹19.98` (`1998` paise) |
-| **T3** | Scan one packed item twice | Quantity increments to `2` |
-| **T4** | Scan one weighed `SL` label twice | Second scan refused (already sold) |
-| **T5** | Scan an unknown barcode | Prompts shopkeeper to add a new product |
-| **T6** | ₹500 bill with ₹300 paid (cash/UPI) | Remainder ₹200 posted to khata; due rises by ₹200 |
-| **T7** | Split payment sum ≠ bill total | Save rejected; transaction aborted |
-| **T8** | Discount > subtotal | Rejected before checkout confirmation |
-| **T9** | Force-close app mid-save | Atomic SQLite transaction: whole bill saved or none |
-| **T10** | Cancel a credit bill (with PIN) | Bill marked `cancelled`; stock & khata due reversed |
-| **T11** | Edit product price after billing/labelling | Historical bills and existing weighed labels stay unchanged |
-| **T12** | Create bill in airplane mode | Completes fully offline |
-| **T13** | Restore encrypted backup on clean phone | Produces identical totals, stock, and balances |
-| **T14** | Scan printed A4 and thermal labels | Both decode reliably via `mobile_scanner` |
-| **T15** | Speak/enter `"₹20 ki cheeni"` at ₹44/kg | Calculates `455 g` and locks line total at `₹20.00` (`2000` paise) |
-| **T16** | Speak `"aadha kilo cheeni aur do packet soap"` | Stages 2 draft lines cleanly; cart stays empty until confirmed |
-| **T17** | Hold cart A, complete cash bill B, resume cart A | Cart A restores all lines and active `SL` label locks intact |
-| **T18** | Export itemized khata statement for credit customer | Statement lists bill items per credit entry and sums to exact due |
+| ID      | Scenario / Action                                   | Expected Result                                                    |
+| :------ | :-------------------------------------------------- | :----------------------------------------------------------------- |
+| **T1**  | Bill `750 g` at ₹44/kg                              | Line total equals `₹33.00` (`3300` paise)                          |
+| **T2**  | Bill `333 g` at ₹60/kg                              | Rounds cleanly to `₹19.98` (`1998` paise)                          |
+| **T3**  | Scan one packed item twice                          | Quantity increments to `2`                                         |
+| **T4**  | Scan one weighed `SL` label twice                   | Second scan refused (already sold)                                 |
+| **T5**  | Scan an unknown barcode                             | Prompts shopkeeper to add a new product                            |
+| **T6**  | ₹500 bill with ₹300 paid (cash/UPI)                 | Remainder ₹200 posted to khata; due rises by ₹200                  |
+| **T7**  | Split payment sum ≠ bill total                      | Save rejected; transaction aborted                                 |
+| **T8**  | Discount > subtotal                                 | Rejected before checkout confirmation                              |
+| **T9**  | Force-close app mid-save                            | Atomic SQLite transaction: whole bill saved or none                |
+| **T10** | Cancel a credit bill (with PIN)                     | Bill marked `cancelled`; stock & khata due reversed                |
+| **T11** | Edit product price after billing/labelling          | Historical bills and existing weighed labels stay unchanged        |
+| **T12** | Create bill in airplane mode                        | Completes fully offline                                            |
+| **T13** | Restore encrypted backup on clean phone             | Produces identical totals, stock, and balances                     |
+| **T14** | Scan printed A4 and thermal labels                  | Both decode reliably via `mobile_scanner`                          |
+| **T15** | Speak/enter `"₹20 ki cheeni"` at ₹44/kg             | Calculates `455 g` and locks line total at `₹20.00` (`2000` paise) |
+| **T16** | Speak `"aadha kilo cheeni aur do packet soap"`      | Stages 2 draft lines cleanly; cart stays empty until confirmed     |
+| **T17** | Hold cart A, complete cash bill B, resume cart A    | Cart A restores all lines and active `SL` label locks intact       |
+| **T18** | Export itemized khata statement for credit customer | Statement lists bill items per credit entry and sums to exact due  |
 
 ---
 
@@ -235,16 +237,16 @@ All test cases below represent the **planned verification suite** (`T1–T18` an
 
 Full project specifications, technical records, and policies:
 
-| Document | Document ID | Description |
-| :--- | :--- | :--- |
-| [Product Requirements Document (PRD)](docs/01_PRD_Product_Requirements_Document.md) | `BB-PRD-001` | Target shopkeeper personas, field research plan, user flows, and MoSCoW scope |
-| [Software Requirements Specification (SRS)](docs/02_SRS_Software_Requirements_Specification.md) | `BB-SRS-001` | Functional requirements (`F1–F19`, `V1–V7`, `U1–U7`, `B1–B6`), 11-table SQLite schema, and NFR targets |
-| [Architecture Design Document (ADD)](docs/03_ADD_Architecture_Design_Document.md) | `BB-ADD-001` | Offline-first Flutter architecture, Drift transactions, voice pipeline, and `#`-fragment bill page |
-| [Testing Strategy](docs/04_TST_Testing_Strategy.md) | `BB-TST-001` | 6-level test pyramid, `T1–T18` verification matrix, 50-phrase voice benchmark, and pilot evidence |
-| [Roadmap & Sprint Plan](docs/05_RPM_Project_Roadmap_Sprint_Plan.md) | `BB-RPM-001` | 27-phase solo developer execution plan across 5 stages, cost estimates, and release gates |
-| [Architecture Decision Records (ADRs)](docs/06_ADR_Architecture_Decision_Records.md) | `BB-ADR-001..012` | Formal decision records covering Flutter, Drift, integer paise, barcode IDs, UPI QR, and AGPL-3.0 |
-| [UI Wireframes & Screen Flows](docs/07_UI_Wireframes_And_Screen_Flows.md) | `BB-UI-001` | Complete mobile wireframes (all 12 screens, counter sheets, Icon Mode) & Digital Bill web view |
-| [Security & Privacy Policy](SECURITY.md) | `BB-SEC-001` | PIN protection, zero-recording voice policy, encrypted backups, and DPDP Rules 2025 alignment |
+| Document                                                                                        | Document ID       | Description                                                                                            |
+| :---------------------------------------------------------------------------------------------- | :---------------- | :----------------------------------------------------------------------------------------------------- |
+| [Product Requirements Document (PRD)](docs/01_PRD_Product_Requirements_Document.md)             | `BB-PRD-001`      | Target shopkeeper personas, field research plan, user flows, and MoSCoW scope                          |
+| [Software Requirements Specification (SRS)](docs/02_SRS_Software_Requirements_Specification.md) | `BB-SRS-001`      | Functional requirements (`F1–F19`, `V1–V7`, `U1–U7`, `B1–B6`), 11-table SQLite schema, and NFR targets |
+| [Architecture Design Document (ADD)](docs/03_ADD_Architecture_Design_Document.md)               | `BB-ADD-001`      | Offline-first Flutter architecture, Drift transactions, voice pipeline, and `#`-fragment bill page     |
+| [Testing Strategy](docs/04_TST_Testing_Strategy.md)                                             | `BB-TST-001`      | 6-level test pyramid, `T1–T18` verification matrix, 50-phrase voice benchmark, and pilot evidence      |
+| [Roadmap & Sprint Plan](docs/05_RPM_Project_Roadmap_Sprint_Plan.md)                             | `BB-RPM-001`      | 27-phase solo developer execution plan across 5 stages, cost estimates, and release gates              |
+| [Architecture Decision Records (ADRs)](docs/06_ADR_Architecture_Decision_Records.md)            | `BB-ADR-001..012` | Formal decision records covering Flutter, Drift, integer paise, barcode IDs, UPI QR, and AGPL-3.0      |
+| [UI Wireframes & Screen Flows](docs/07_UI_Wireframes_And_Screen_Flows.md)                       | `BB-UI-001`       | Complete mobile wireframes (all 12 screens, counter sheets, Icon Mode) & Digital Bill web view         |
+| [Security & Privacy Policy](SECURITY.md)                                                        | `BB-SEC-001`      | PIN protection, zero-recording voice policy, encrypted backups, and DPDP Rules 2025 alignment          |
 
 ---
 
@@ -273,7 +275,6 @@ BillBench stores sensitive shop data (customer names, optional phone numbers, an
 ```bash
 # 1. Initialize Flutter project
 flutter create BillBench
-cd BillBench
 
 # 2. Add runtime dependencies
 flutter pub add drift drift_flutter flutter_riverpod mobile_scanner barcode_widget \
