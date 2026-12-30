@@ -17,6 +17,7 @@ import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/widgets/supplier_picker_sheet.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:billbench/services/import_export/catalog_csv_service.dart';
+import 'package:billbench/services/platform/native_file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -408,6 +409,31 @@ class _CatalogCsvSheetState extends ConsumerState<_CatalogCsvSheet> {
     });
   }
 
+  Future<void> _pickCsvFile() async {
+    try {
+      final picked = await NativeFilePicker.pickFile();
+      if (picked == null || !mounted) return;
+      final content = await picked.file.readAsString();
+      if (!mounted) return;
+      setState(() {
+        _csvController.text = content;
+        _errors = const <CsvRowError>[];
+        _statusMessage = 'Loaded ${picked.displayName}. Tap Import to apply.';
+      });
+    } on MissingPluginException {
+      if (!mounted) return;
+      setState(() {
+        _statusMessage =
+            'File picker unavailable on this platform — paste CSV text below.';
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _statusMessage = 'Could not load CSV file: $err';
+      });
+    }
+  }
+
   Future<void> _importCsv() async {
     setState(() {
       _busy = true;
@@ -447,12 +473,24 @@ class _CatalogCsvSheetState extends ConsumerState<_CatalogCsvSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              l10n.suppliersCsvBtn,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    l10n.suppliersCsvBtn,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey<String>('csv_pick_file_btn'),
+                  onPressed: _busy ? null : () => unawaited(_pickCsvFile()),
+                  icon: const Icon(Icons.upload_file_outlined),
+                  label: const Text('Pick .csv File'),
+                ),
+              ],
             ),
             const SizedBox(height: AppTokens.spaceSm),
             TextField(

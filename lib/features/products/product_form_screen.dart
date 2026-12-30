@@ -3,7 +3,6 @@
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/router.dart';
@@ -22,7 +21,9 @@ import 'package:billbench/features/products/price_history_sheet.dart';
 import 'package:billbench/features/products/widgets/alias_editor_sheet.dart';
 import 'package:billbench/features/products/widgets/price_tiers_sheet.dart';
 import 'package:billbench/services/media/local_image_service.dart';
+import 'package:billbench/services/platform/native_file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef ProductBarcodeScanner = Future<String?> Function(BuildContext context);
@@ -35,7 +36,7 @@ final productBarcodeScannerProvider = Provider<ProductBarcodeScanner>(
 
 /// Injectable product image source seam (`F2`), overridden in widget tests.
 final productImagePickerProvider = Provider<ProductImagePicker>(
-  (Ref ref) => _openLocalImagePathDialog,
+  (Ref ref) => _pickProductImage,
 );
 
 final _formAliasesProvider = StreamProvider.autoDispose
@@ -1131,6 +1132,22 @@ Future<String?> _openMobileScannerSheet(BuildContext context) async {
       );
     },
   );
+}
+
+Future<Uint8List?> _pickProductImage(BuildContext context) async {
+  try {
+    return await NativeFilePicker.pickImageBytes();
+  } on MissingPluginException {
+    if (!context.mounted) return null;
+    return _openLocalImagePathDialog(context);
+  } on AppFailure catch (err) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err.message)),
+      );
+    }
+    return null;
+  }
 }
 
 Future<Uint8List?> _openLocalImagePathDialog(BuildContext context) async {

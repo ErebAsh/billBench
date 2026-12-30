@@ -12,7 +12,9 @@ import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:billbench/services/backup/encrypted_backup_service.dart';
+import 'package:billbench/services/platform/native_file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -155,7 +157,20 @@ class _BackupSettingsScreenState extends ConsumerState<BackupSettingsScreen> {
       if (picker != null) {
         target = await picker();
       } else {
-        target = await _promptFilePathDialog();
+        try {
+          final picked = await NativeFilePicker.pickFile();
+          target = picked?.file;
+        } on MissingPluginException {
+          if (!mounted) return;
+          target = await _promptFilePathDialog();
+        } on AppFailure catch (err) {
+          if (!mounted) return;
+          setState(() {
+            _statusMessage = err.message;
+            _statusIsError = true;
+          });
+          return;
+        }
       }
     }
     if (target == null || !mounted) return;
