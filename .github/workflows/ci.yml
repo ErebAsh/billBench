@@ -61,12 +61,16 @@ jobs:
         include:
           - shard: unit
             paths: test/unit
+            jobs: 4
           - shard: widget
             paths: test/widget
+            jobs: 4
           - shard: database
             paths: test/database
+            jobs: 4
           - shard: integration-and-voice
             paths: test/integration test/voice test/voice_corpus test/hardware test/security
+            jobs: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -84,4 +88,4 @@ jobs:
       - name: Generate localizations
         run: flutter gen-l10n
       - name: Run Flutter tests (${{ matrix.shard }})
-        run: flutter test --no-pub -j 4 ${{ matrix.paths }}
+        run: flutter test --no-pub -j ${{ matrix.jobs }} ${{ matrix.paths }}
