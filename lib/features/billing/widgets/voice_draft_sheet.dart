@@ -464,7 +464,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     );
   }
 
-  Future<void> _toggleMic() async {
+  Future<void> _toggleMic({String? localeOverride}) async {
     final service = _speechService;
     if (service == null) return;
 
@@ -488,7 +488,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
 
     final shopLang =
         ref.read(shopProfileProvider).asData?.value?.language ?? 'hi';
-    final localeId = shopLang == 'hi' ? 'hi_IN' : 'en_IN';
+    final localeId = localeOverride ?? (shopLang == 'hi' ? 'hi_IN' : 'en_IN');
     final started = await service.startListening(localeId: localeId);
     if (!mounted) return;
     if (!started && service.errorMessage != null) {
@@ -576,11 +576,44 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
                     borderRadius: BorderRadius.circular(AppTokens.radiusSm),
                     border: Border.all(color: AppColors.primaryBorder),
                   ),
-                  child: Text(
-                    _statusMessage!,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _statusMessage!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (service?.status ==
+                              SpeechEngineState.permissionDenied &&
+                          (service?.isPermissionPermanentlyDenied ?? false)) ...[
+                        const SizedBox(height: AppTokens.spaceXs),
+                        OutlinedButton.icon(
+                          key: const ValueKey<String>('voice_open_settings_btn'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, AppTokens.minTouchTarget),
+                          ),
+                          onPressed: () => unawaited(service!.openMicSettings()),
+                          icon: const Icon(Icons.settings_outlined, size: 18),
+                          label: const Text('Open Mic Settings'),
+                        ),
+                      ] else if (_statusMessage!.contains('language pack') ||
+                          _statusMessage!.contains('offline voice pack')) ...[
+                        const SizedBox(height: AppTokens.spaceXs),
+                        OutlinedButton.icon(
+                          key: const ValueKey<String>('voice_retry_en_mic_btn'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, AppTokens.minTouchTarget),
+                          ),
+                          onPressed: () => unawaited(
+                            _toggleMic(localeOverride: 'en_IN'),
+                          ),
+                          icon: const Icon(Icons.mic_outlined, size: 18),
+                          label: const Text('Try English Mic (en-IN)'),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],

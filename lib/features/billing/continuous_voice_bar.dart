@@ -279,6 +279,13 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
   }
 
   Future<void> _reviewItem(_StagedVadItem item) async {
+    final controller = _boundController;
+    if (controller != null &&
+        (controller.isSessionActive ||
+            controller.phase == VadSessionPhase.initializing)) {
+      await controller.stopSession();
+    }
+    if (!mounted) return;
     final confirmed = await showVoiceDraftSheet(
       context,
       initialTranscript: item.rawSegment,
@@ -287,6 +294,17 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
     setState(() {
       _stagedItems.removeWhere((e) => e.id == item.id);
     });
+  }
+
+  Future<void> _openPushToTalkSheet() async {
+    final controller = _boundController;
+    if (controller != null &&
+        (controller.isSessionActive ||
+            controller.phase == VadSessionPhase.initializing)) {
+      await controller.stopSession();
+    }
+    if (!mounted) return;
+    await showVoiceDraftSheet(context);
   }
 
   void _dismissItem(int id) {
@@ -482,7 +500,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, AppTokens.minTouchTarget),
                       ),
-                      onPressed: () => unawaited(showVoiceDraftSheet(context)),
+                      onPressed: () => unawaited(_openPushToTalkSheet()),
                       icon: const Icon(Icons.mic_none_outlined),
                       label: const Text('Use Push-to-Talk Mic'),
                     ),
@@ -507,7 +525,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, AppTokens.minTouchTarget),
                       ),
-                      onPressed: () => unawaited(showVoiceDraftSheet(context)),
+                      onPressed: () => unawaited(_openPushToTalkSheet()),
                       icon: const Icon(Icons.mic_none_outlined),
                       label: const Text('Use Push-to-Talk Mic'),
                     ),

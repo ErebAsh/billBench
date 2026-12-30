@@ -62,6 +62,7 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
   bool _verifyingPin = false;
   String? _pinError;
   bool _listening = false;
+  bool _wasListening = false;
   String? _micError;
   String? _lastSpokenText;
   KhataVoiceResolution? _resolution;
@@ -114,11 +115,31 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
     if (!mounted) return;
     final service = _speechService;
     if (service == null) return;
-    if (service.isListening && service.partialTranscript.trim().isNotEmpty) {
-      _queryController.text = service.partialTranscript.trim();
+    final listeningNow = service.isListening;
+    if (listeningNow) {
+      _wasListening = true;
+      _micError = null;
+      if (service.partialTranscript.trim().isNotEmpty) {
+        _queryController.text = service.partialTranscript.trim();
+      }
+    } else if (_wasListening) {
+      _wasListening = false;
+      final autoOutcome = service.takeLastCompletedOutcome();
+      if (autoOutcome != null && autoOutcome.transcript.trim().isNotEmpty) {
+        _queryController.text = autoOutcome.transcript.trim();
+        setState(() {
+          _listening = false;
+          _micError = null;
+        });
+        unawaited(_resolveCurrentQuery(speakResult: widget.autoSpeakOnResolve));
+        return;
+      }
+      if (service.errorMessage != null) {
+        _micError = service.errorMessage;
+      }
     }
     setState(() {
-      _listening = service.isListening;
+      _listening = listeningNow;
     });
   }
 
@@ -173,6 +194,7 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
     if (service == null) return;
 
     if (service.isListening) {
+      _wasListening = false;
       final outcome = await service.stopListening();
       if (!mounted || outcome == null) return;
       _queryController.text = outcome.transcript;

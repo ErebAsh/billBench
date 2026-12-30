@@ -6,11 +6,40 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show AppLifecycleState;
 
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+
+class _FakeAudioProbe extends NativeAudioProbe {
+  _FakeAudioProbe({
+    required AudioPermissionState initialState,
+    this.requestedState = AudioPermissionState.granted,
+  }) : _currentState = initialState;
+
+  AudioPermissionState _currentState;
+  final AudioPermissionState requestedState;
+  int requestCalls = 0;
+  int openSettingsCalls = 0;
+
+  @override
+  Future<AudioPermissionState> checkPermission() async => _currentState;
+
+  @override
+  Future<AudioPermissionState> requestPermission() async {
+    requestCalls += 1;
+    _currentState = requestedState;
+    return _currentState;
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    openSettingsCalls += 1;
+    return true;
+  }
+}
 
 class _FakeAudioCapture implements InMemoryAudioCapture {
   StreamController<Float32List>? _controller;
@@ -74,10 +103,12 @@ class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
   _FakeOsSpeechClient({
     this.initSuccess = true,
     this.emitPermissionError = false,
+    this.initErrorCode,
   });
 
   final bool initSuccess;
   final bool emitPermissionError;
+  final String? initErrorCode;
   void Function(String recognizedWords, bool finalResult)? _onResult;
   int stopCalls = 0;
   int cancelCalls = 0;
@@ -88,6 +119,8 @@ class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
   }) async {
     if (emitPermissionError) {
       onError('error_permission', true);
+    } else if (initErrorCode != null) {
+      onError(initErrorCode!, true);
     }
     return initSuccess;
   }
@@ -300,5 +333,68 @@ void main() {
     expect(service.errorMessage, contains('Tap Speak'));
 
     await service.disposeService();
+  });
+
+  test(
+      'NativeAudioProbe prompts/enforces permanent mic denial and preserves OS SpeechCaptureException details',
+      () async {
+    final unavailablePrimary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(
+        p.join(modelDir.path, 'missing_subdir'),
+      ),
+    );
+
+    // 1. Permanently denied mic surfaces isPermissionPermanentlyDenied + opens settings.
+    final permDeniedProbe = _FakeAudioProbe(
+      initialState: AudioPermissionState.permanentlyDenied,
+    );
+    final permService = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: OsSttFallbackEngine(
+        client: _FakeOsSpeechClient(),
+        audioProbe: permDeniedProbe,
+      ),
+      audioProbe: permDeniedProbe,
+    );
+    expect(await permService.startListening(), isFalse);
+    expect(permService.status, SpeechEngineState.permissionDenied);
+    expect(permService.isPermissionPermanentlyDenied, isTrue);
+    expect(await permService.openMicSettings(), isTrue);
+    expect(permDeniedProbe.openSettingsCalls, 1);
+    await permService.disposeService();
+
+    // 2. Denied once -> requests permission and succeeds if granted on prompt.
+    final promptGrantProbe = _FakeAudioProbe(
+      initialState: AudioPermissionState.denied,
+      requestedState: AudioPermissionState.granted,
+    );
+    final promptService = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: OsSttFallbackEngine(
+        client: _FakeOsSpeechClient(),
+        audioProbe: promptGrantProbe,
+      ),
+      audioProbe: promptGrantProbe,
+    );
+    expect(await promptService.startListening(localeId: 'en_IN'), isTrue);
+    expect(promptGrantProbe.requestCalls, 1);
+    expect(promptService.status, SpeechEngineState.listening);
+    await promptService.disposeService();
+
+    // 3. OS init error code is preserved in errorMessage instead of generic fallback.
+    final brokenOsService = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: OsSttFallbackEngine(
+        client: _FakeOsSpeechClient(
+          initSuccess: false,
+          initErrorCode: 'recognizerNotAvailable',
+        ),
+        audioProbe: _FakeAudioProbe(initialState: AudioPermissionState.granted),
+      ),
+    );
+    expect(await brokenOsService.startListening(localeId: 'en_IN'), isFalse);
+    expect(brokenOsService.status, SpeechEngineState.unavailable);
+    expect(brokenOsService.errorMessage, contains('recognizerNotAvailable'));
+    await brokenOsService.disposeService();
   });
 }

@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:ui' show AppLifecycleState;
 
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
 import 'package:billbench/services/voice/sherpa_model_manager.dart';
@@ -78,9 +79,11 @@ final speechRecognizerServiceProvider =
     Provider.autoDispose<SpeechRecognizerService>((Ref ref) {
   final initialPaths = ref.read(activeSherpaModelPathsProvider);
   final initialPref = ref.read(voiceEnginePreferenceProvider);
+  final probe = ref.watch(nativeAudioProbeProvider);
   final service = SpeechRecognizerService(
     primaryEngine: OnDeviceSttEngine(modelPaths: initialPaths),
-    fallbackEngine: OsSttFallbackEngine(),
+    fallbackEngine: OsSttFallbackEngine(audioProbe: probe),
+    audioProbe: probe,
     allowOsFallback: initialPref != VoiceEnginePreference.forceOfflineOnly,
     preferOsFallback: initialPref == VoiceEnginePreference.forceOsFallback,
   );
@@ -123,6 +126,7 @@ class SpeechRecognizerService extends ChangeNotifier {
   SpeechRecognizerService({
     SpeechEngineDriver? primaryEngine,
     required this.fallbackEngine,
+    this.audioProbe,
     bool? allowOsFallback,
     bool? preferOsFallback,
   })  : _primaryEngine = primaryEngine ?? OnDeviceSttEngine(),
@@ -134,6 +138,7 @@ class SpeechRecognizerService extends ChangeNotifier {
 
   SpeechEngineDriver _primaryEngine;
   final SpeechEngineDriver fallbackEngine;
+  final NativeAudioProbe? audioProbe;
   bool _allowOsFallback;
   bool _preferOsFallback;
   ({SherpaModelPaths? modelPaths, VoiceEnginePreference preference})?
@@ -143,6 +148,7 @@ class SpeechRecognizerService extends ChangeNotifier {
   SpeechEngineDriver? _activeEngine;
   String _partialTranscript = '';
   String? _errorMessage;
+  bool _isPermissionPermanentlyDenied = false;
   bool _isDisposed = false;
 
   SpeechRecognitionOutcome? _lastCompletedOutcome;
@@ -153,11 +159,19 @@ class SpeechRecognizerService extends ChangeNotifier {
   SpeechEngineState get status => _status;
   String get partialTranscript => _partialTranscript;
   String? get errorMessage => _errorMessage;
+  bool get isPermissionPermanentlyDenied => _isPermissionPermanentlyDenied;
   bool get isListening => _status == SpeechEngineState.listening;
   bool get isOnlineFallbackActive =>
       (_activeEngine?.isOnlineFallback ?? false) || _preferOsFallback;
   String? get activePrivacyNotice =>
       isOnlineFallbackActive ? defaultOnlineFallbackNotice : null;
+
+  /// Opens Android App Settings when `RECORD_AUDIO` was permanently denied.
+  Future<bool> openMicSettings() async {
+    final probe = audioProbe;
+    if (probe == null) return false;
+    return probe.openAppSettings();
+  }
 
   /// Applies verified model pack or OS-fallback preference without dropping live UI state.
   void updateBackendConfiguration({
@@ -245,6 +259,7 @@ class SpeechRecognizerService extends ChangeNotifier {
     _status = SpeechEngineState.initializing;
     _partialTranscript = '';
     _errorMessage = null;
+    _isPermissionPermanentlyDenied = false;
     _lastCompletedOutcome = null;
     notifyListeners();
 
@@ -254,19 +269,40 @@ class SpeechRecognizerService extends ChangeNotifier {
     }
 
     SpeechEngineDriver? selected;
+    String? availabilityError;
     try {
       if (_preferOsFallback) {
         if (await fallbackEngine.isAvailable()) {
           selected = fallbackEngine;
         }
-      } else if (await _primaryEngine.isAvailable()) {
-        selected = _primaryEngine;
-      } else if (_allowOsFallback && await fallbackEngine.isAvailable()) {
-        selected = fallbackEngine;
+      } else {
+        var primaryReady = false;
+        try {
+          primaryReady = await _primaryEngine.isAvailable();
+        } on SpeechPermissionDeniedException {
+          rethrow;
+        } catch (err) {
+          if (err is SpeechCaptureException) {
+            availabilityError = err.message;
+          }
+          primaryReady = false;
+        }
+        if (primaryReady) {
+          selected = _primaryEngine;
+        } else if (_allowOsFallback && await fallbackEngine.isAvailable()) {
+          selected = fallbackEngine;
+        }
       }
     } on SpeechPermissionDeniedException catch (error) {
-      return _failPermission(error.message);
-    } catch (_) {
+      return _failPermission(
+        error.message,
+        isPermanent: error.isPermanent,
+      );
+    } on SpeechCaptureException catch (error) {
+      availabilityError = error.message;
+      selected = null;
+    } catch (error) {
+      availabilityError = error.toString();
       selected = null;
     }
 
@@ -274,9 +310,10 @@ class SpeechRecognizerService extends ChangeNotifier {
     if (selected == null) {
       _activeEngine = null;
       _status = SpeechEngineState.unavailable;
-      _errorMessage = !_allowOsFallback
-          ? 'Offline Sherpa-ONNX model is missing or unverified. Import a voice pack in Settings > Offline Voice Models.'
-          : 'Voice recognition is unavailable on this device. Use Search or Quick Items.';
+      _errorMessage = availabilityError ??
+          (!_allowOsFallback
+              ? 'Offline Sherpa-ONNX model is missing or unverified. Import a voice pack in Settings > Offline Voice Models.'
+              : 'Voice recognition is unavailable on this device. Use Search or Quick Items.');
       notifyListeners();
       return false;
     }
@@ -299,7 +336,17 @@ class SpeechRecognizerService extends ChangeNotifier {
       notifyListeners();
       return true;
     } on SpeechPermissionDeniedException catch (error) {
-      return _failPermission(error.message);
+      return _failPermission(
+        error.message,
+        isPermanent: error.isPermanent,
+      );
+    } on SpeechCaptureException catch (error) {
+      if (_isDisposed) return false;
+      _activeEngine = null;
+      _status = SpeechEngineState.error;
+      _errorMessage = error.message;
+      notifyListeners();
+      return false;
     } catch (_) {
       if (_isDisposed) return false;
       _activeEngine = null;
@@ -412,12 +459,13 @@ class SpeechRecognizerService extends ChangeNotifier {
     super.dispose();
   }
 
-  bool _failPermission(String message) {
+  bool _failPermission(String message, {bool isPermanent = false}) {
     if (_isDisposed) return false;
     _activeEngine = null;
     _partialTranscript = '';
     _lastCompletedOutcome = null;
     _status = SpeechEngineState.permissionDenied;
+    _isPermissionPermanentlyDenied = isPermanent;
     _errorMessage = message;
     notifyListeners();
     return false;

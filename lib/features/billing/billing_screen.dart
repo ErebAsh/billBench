@@ -34,6 +34,7 @@ import 'package:billbench/services/scanner/barcode_scanner_service.dart';
 import 'package:billbench/services/scanner/hid_batch_scanner.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:billbench/services/voice/tts_config_store.dart';
+import 'package:billbench/services/voice/vad_stream_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -195,8 +196,16 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               minHeight: AppTokens.minTouchTarget,
             ),
             onPressed: () {
+              final nextExpanded = !_handsFreeExpanded;
+              if (!nextExpanded) {
+                final vad = ref.read(vadStreamControllerProvider);
+                if (vad.isSessionActive ||
+                    vad.phase == VadSessionPhase.initializing) {
+                  unawaited(vad.stopSession());
+                }
+              }
               setState(() {
-                _handsFreeExpanded = !_handsFreeExpanded;
+                _handsFreeExpanded = nextExpanded;
               });
             },
             icon: Container(
@@ -523,7 +532,18 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       widget.onMicPressed!();
       return;
     }
-    unawaited(showVoiceDraftSheet(context));
+    unawaited(_openPushToTalkAfterStoppingVad());
+  }
+
+  Future<void> _openPushToTalkAfterStoppingVad() async {
+    if (_handsFreeExpanded) {
+      final vad = ref.read(vadStreamControllerProvider);
+      if (vad.isSessionActive || vad.phase == VadSessionPhase.initializing) {
+        await vad.stopSession();
+      }
+    }
+    if (!mounted) return;
+    await showVoiceDraftSheet(context);
   }
 
   Future<void> _openSearch({String? unknownBarcode}) async {

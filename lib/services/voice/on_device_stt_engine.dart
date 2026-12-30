@@ -71,10 +71,45 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
 
   @override
   Stream<Float32List> startPcmStream({required int sampleRate}) {
+    unawaited(_eventSub?.cancel());
+    _eventSub = null;
     _controller?.close();
     final generation = ++_sessionGeneration;
     final controller = StreamController<Float32List>();
     _controller = controller;
+
+    // Subscribe to the EventChannel before invoking startCapture so early
+    // AudioRecord frames emitted on Android are never dropped before onListen.
+    _eventSub = _eventChannel.receiveBroadcastStream().listen(
+      (dynamic event) {
+        if (generation != _sessionGeneration || controller.isClosed) {
+          return;
+        }
+        Float32List? chunk;
+        if (event is Float32List) {
+          chunk = Float32List.fromList(event);
+        } else if (event is List<double>) {
+          chunk = Float32List.fromList(event);
+        } else if (event is List<num>) {
+          chunk = Float32List.fromList(
+            event.map((num e) => e.toDouble()).toList(growable: false),
+          );
+        }
+        if (chunk == null || chunk.isEmpty) return;
+        AudioFrameValidator.sanitizeInPlace(chunk);
+        controller.add(chunk);
+      },
+      onError: (Object err) {
+        if (generation != _sessionGeneration || controller.isClosed) {
+          return;
+        }
+        if (err is PlatformException) {
+          controller.addError(_mapPlatformException(err));
+        } else {
+          controller.addError(err);
+        }
+      },
+    );
 
     unawaited(() async {
       try {
@@ -86,47 +121,27 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
           },
         );
         if (generation != _sessionGeneration || controller.isClosed) {
+          if (granted == true) {
+            try {
+              await _channel.invokeMethod<void>('stopCapture');
+            } catch (_) {}
+          }
           return;
         }
         if (granted == false) {
+          await _eventSub?.cancel();
+          _eventSub = null;
           controller.addError(const SpeechPermissionDeniedException());
-          return;
         }
-        _eventSub = _eventChannel.receiveBroadcastStream().listen(
-          (dynamic event) {
-            if (generation != _sessionGeneration || controller.isClosed) {
-              return;
-            }
-            Float32List? chunk;
-            if (event is Float32List) {
-              chunk = Float32List.fromList(event);
-            } else if (event is List<double>) {
-              chunk = Float32List.fromList(event);
-            } else if (event is List<num>) {
-              chunk = Float32List.fromList(
-                event.map((num e) => e.toDouble()).toList(growable: false),
-              );
-            }
-            if (chunk == null || chunk.isEmpty) return;
-            AudioFrameValidator.sanitizeInPlace(chunk);
-            controller.add(chunk);
-          },
-          onError: (Object err) {
-            if (generation != _sessionGeneration || controller.isClosed) {
-              return;
-            }
-            if (err is PlatformException) {
-              controller.addError(_mapPlatformException(err));
-            } else {
-              controller.addError(err);
-            }
-          },
-        );
       } on MissingPluginException catch (error) {
+        await _eventSub?.cancel();
+        _eventSub = null;
         if (generation == _sessionGeneration && !controller.isClosed) {
           controller.addError(error);
         }
       } on PlatformException catch (error) {
+        await _eventSub?.cancel();
+        _eventSub = null;
         if (generation == _sessionGeneration && !controller.isClosed) {
           controller.addError(_mapPlatformException(error));
         }

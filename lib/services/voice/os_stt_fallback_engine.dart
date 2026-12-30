@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -48,6 +49,9 @@ class PluginSpeechToTextAdapter implements SpeechToTextClientAdapter {
       onStatus: (String status) => onStatus?.call(status),
       options: <SpeechConfigOption>[
         SpeechToText.androidNoBluetooth,
+        // Query Android RecognitionService intent so Android 12+ / OEM ROMs
+        // bind the active system speech engine cleanly (`AndroidManifest.xml`).
+        SpeechToText.androidIntentLookup,
       ],
     );
   }
@@ -64,6 +68,8 @@ class PluginSpeechToTextAdapter implements SpeechToTextClientAdapter {
         partialResults: true,
         cancelOnError: true,
         listenMode: ListenMode.confirmation,
+        pauseFor: const Duration(seconds: 3),
+        listenFor: const Duration(seconds: 20),
         localeId: localeId,
       ),
     );
@@ -81,10 +87,13 @@ class PluginSpeechToTextAdapter implements SpeechToTextClientAdapter {
 /// Always reports [isOnlineFallback] = `true` so UI surfaces the mandatory
 /// privacy disclosure (`SECURITY.md §3.2`).
 class OsSttFallbackEngine implements SpeechEngineDriver {
-  OsSttFallbackEngine({SpeechToTextClientAdapter? client})
-      : _client = client ?? PluginSpeechToTextAdapter();
+  OsSttFallbackEngine({
+    SpeechToTextClientAdapter? client,
+    this.audioProbe,
+  }) : _client = client ?? PluginSpeechToTextAdapter();
 
   final SpeechToTextClientAdapter _client;
+  final NativeAudioProbe? audioProbe;
 
   /// Optional host hook invoked when Android/iOS OS recognizer auto-ends a session.
   void Function(String? errorCode)? onPlatformSessionEnded;
@@ -105,8 +114,29 @@ class OsSttFallbackEngine implements SpeechEngineDriver {
   String? get lastErrorCode => _lastErrorCode;
   String get latestTranscript => _latestWords.trim();
 
+  Future<void> _ensureMicPermissionIfProbeAvailable() async {
+    final probe = audioProbe;
+    if (probe == null) return;
+    var perm = await probe.checkPermission();
+    if (perm == AudioPermissionState.denied) {
+      perm = await probe.requestPermission();
+    }
+    if (perm == AudioPermissionState.permanentlyDenied) {
+      _initialized = false;
+      throw const SpeechPermissionDeniedException(
+        'Microphone permission is disabled in Android Settings. Open Settings to allow microphone access.',
+        true,
+      );
+    }
+    if (perm == AudioPermissionState.denied) {
+      _initialized = false;
+      throw const SpeechPermissionDeniedException();
+    }
+  }
+
   @override
   Future<bool> isAvailable() async {
+    await _ensureMicPermissionIfProbeAvailable();
     if (_initialized) return true;
     _hasPermissionError = false;
     _lastErrorCode = null;
@@ -128,6 +158,7 @@ class OsSttFallbackEngine implements SpeechEngineDriver {
         _lastErrorCode = errorMsg;
         if (errorMsg == 'error_permission') {
           _hasPermissionError = true;
+          _initialized = false;
         }
         if (_finalCompleter != null && !_finalCompleter!.isCompleted) {
           _finalCompleter!.complete(_latestWords);
@@ -139,8 +170,17 @@ class OsSttFallbackEngine implements SpeechEngineDriver {
       },
     );
     if (!ready) {
+      _initialized = false;
       if (_hasPermissionError) {
         throw const SpeechPermissionDeniedException();
+      }
+      if (_lastErrorCode != null && _lastErrorCode!.isNotEmpty) {
+        throw SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.hardwareUnavailable,
+          message:
+              'Android speech service failed to initialize (${_lastErrorCode!}). Check Google Speech Services or mic access.',
+          code: _lastErrorCode!,
+        );
       }
       return false;
     }
