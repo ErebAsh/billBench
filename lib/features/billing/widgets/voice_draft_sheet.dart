@@ -22,6 +22,7 @@ import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/widgets/product_search_sheet.dart';
 import 'package:billbench/features/billing/widgets/voice_choice_picker.dart';
+import 'package:billbench/services/voice/barge_in_voice_coordinator.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/material.dart';
@@ -173,6 +174,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   ({String spokenTerm, ProductRow product, String language})?
       _autoSuggestPrompt;
   SpeechRecognizerService? _speechService;
+  BargeInVoiceCoordinator? _bargeInCoordinator;
 
   @override
   void initState() {
@@ -189,11 +191,17 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final nextService = ref.watch(speechRecognizerServiceProvider);
+    final coordinator = ref.read(bargeInVoiceCoordinatorProvider);
+    if (!identical(_bargeInCoordinator, coordinator)) {
+      _bargeInCoordinator?.attachSpeechService(null);
+      _bargeInCoordinator = coordinator;
+    }
     if (!identical(_speechService, nextService)) {
       _speechService?.removeListener(_onSpeechChanged);
       _speechService = nextService;
       _speechService?.addListener(_onSpeechChanged);
     }
+    coordinator.attachSpeechService(nextService);
   }
 
   @override
@@ -207,6 +215,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _bargeInCoordinator?.attachSpeechService(null);
     _speechService?.removeListener(_onSpeechChanged);
     _transcriptController.dispose();
     super.dispose();
@@ -302,9 +311,12 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
         case PriceQueryMatch():
           final reply = priceQuery.formatSpokenReply(language: shopLang);
           unawaited(
-            ref
-                .read(counterTtsServiceProvider)
-                .speakPhrase(reply, language: shopLang, ignoreDisabled: true),
+            ref.read(bargeInVoiceCoordinatorProvider).enqueuePhrase(
+                  phrase: reply,
+                  language: shopLang,
+                  priority: ReadoutPriority.immediate,
+                  ignoreDisabled: true,
+                ),
           );
           setState(() {
             _statusMessage = reply;
@@ -1019,7 +1031,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     if (spokenLines.isNotEmpty) {
       final updatedTotalPaise = ref.read(cartProvider).totalPaise;
       unawaited(
-        ref.read(counterTtsServiceProvider).speakConfirmedLines(
+        ref.read(bargeInVoiceCoordinatorProvider).enqueueConfirmedLines(
               lines: spokenLines,
               cartTotalPaise: updatedTotalPaise,
             ),

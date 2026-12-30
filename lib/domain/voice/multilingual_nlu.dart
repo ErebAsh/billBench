@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/domain/voice/price_query_parser.dart';
+import 'package:billbench/domain/voice/regional_lexicons.dart';
 import 'package:billbench/domain/voice/unit_normalizer.dart';
 import 'package:billbench/domain/voice/voice_batch_splitter.dart';
 import 'package:billbench/domain/voice/voice_command_parser.dart';
@@ -240,10 +241,12 @@ abstract final class MultilingualNlu {
   }
 
   /// Parses [rawUtterance] into a structured [VoiceNluResult] supporting all 5
-  /// languages/dialects, optionally resolving item slots against [candidates].
+  /// languages/dialects, optionally resolving item slots against [candidates]
+  /// and deterministic [storeFrequencies] tie-breaking (`Phase 153`).
   static VoiceNluResult parse(
     String rawUtterance, {
     List<VoiceProductCandidate> candidates = const <VoiceProductCandidate>[],
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final trimmed = rawUtterance.trim();
     final language = detectLanguage(trimmed);
@@ -339,6 +342,7 @@ abstract final class MultilingualNlu {
         rawSegment: seg,
         canonicalSegment: seg,
         candidates: candidates,
+        storeFrequencies: storeFrequencies,
       );
       if (slot.hasQuantityOrBudget && (slot.itemQueryTerm ?? '').isNotEmpty) {
         resolvedSlots += 1;
@@ -377,6 +381,7 @@ abstract final class MultilingualNlu {
     required String rawSegment,
     required String canonicalSegment,
     required List<VoiceProductCandidate> candidates,
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final tokens = VoiceNumberLexicon.tokenize(canonicalSegment);
     final budget = VoiceNumberLexicon.extractBudget(tokens);
@@ -403,6 +408,7 @@ abstract final class MultilingualNlu {
       catalogRes = VoicePhraseParser.parseSingle(
         canonicalSegment,
         candidates: candidates,
+        storeFrequencies: storeFrequencies,
       );
     }
 
@@ -492,7 +498,8 @@ abstract final class MultilingualNlu {
     final numWord = _regionalNumberWords[noPunct];
     if (numWord != null) return numWord.toString();
 
-    final unit = _regionalUnits[noPunct];
+    final unit = _regionalUnits[noPunct] ??
+        RegionalLexicons.unitAndFractionRewrites[noPunct];
     if (unit != null) return unit;
 
     final currency = _regionalCurrencyWords[noPunct];

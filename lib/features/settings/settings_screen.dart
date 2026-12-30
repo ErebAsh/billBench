@@ -14,7 +14,10 @@ import 'package:billbench/data/repositories/dashboard_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/features/display/customer_mirror_screen.dart';
 import 'package:billbench/features/settings/counter_mode_store.dart';
+import 'package:billbench/features/settings/offline_voice_models_screen.dart';
+import 'package:billbench/domain/voice/noise_floor_calibrator.dart';
 import 'package:billbench/l10n/l10n.dart';
+import 'package:billbench/services/voice/sherpa_model_manager.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:billbench/services/voice/tts_config_store.dart';
 import 'package:flutter/material.dart';
@@ -121,12 +124,21 @@ class SettingsScreen extends ConsumerWidget {
     final accessibilityConfig = ref.watch(accessibilityModeProvider);
     final lastBackupAt = ref.watch(lastBackupAtProvider);
     final speechService = ref.watch(speechRecognizerServiceProvider);
+    final modelManagerState = ref.watch(sherpaModelStateProvider);
+    final calibratedNoise = ref.watch(calibratedVadThresholdsProvider);
 
     final activeLang = shop?.language ?? 'en';
     final l10n = context.l10n;
-    final localizedVoiceStatus = speechService.isOnlineFallbackActive
-        ? l10n.settingsVoiceOsFallback
-        : l10n.settingsVoiceReady;
+    final localizedVoiceStatus = modelManagerState.isUsingOfflineSherpa
+        ? modelManagerState.statusBadgeLabel
+        : (speechService.isOnlineFallbackActive
+            ? l10n.settingsVoiceOsFallback
+            : l10n.settingsVoiceReady);
+    final offlineModelsSubtitle =
+        '${modelManagerState.statusBadgeLabel} • ${formatModelBytes(modelManagerState.totalStorageBytes)}';
+    final micDiagnosticsSubtitle = calibratedNoise == null
+        ? 'Measure 3s shop fan/traffic noise & live SNR meter'
+        : '${calibratedNoise.profile.label} • ${calibratedNoise.recommendedSpeechRmsThreshold.toStringAsFixed(3)} RMS';
     final localizedBackupSubtitle = lastBackupAt == null
         ? l10n.settingsLastBackupNever
         : 'Last backup: ${AppDates.formatDisplayDate(lastBackupAt.toLocal())}';
@@ -349,6 +361,24 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey<String>('settings_offline_voice_models_tile'),
+                leading: const Icon(Icons.downloading_outlined),
+                title: const Text('Offline Voice Models (Sherpa-ONNX)'),
+                subtitle: Text(offlineModelsSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToOfflineVoiceModels(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey<String>('settings_voice_diagnostics_tile'),
+                leading: const Icon(Icons.graphic_eq_outlined),
+                title: const Text('Mic & Noise Floor Calibration'),
+                subtitle: Text(micDiagnosticsSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToVoiceDiagnostics(context)),
               ),
               const Divider(height: 1),
               ListTile(

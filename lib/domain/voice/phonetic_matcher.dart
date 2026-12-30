@@ -3,6 +3,7 @@
 
 import 'dart:math' as math;
 
+import 'package:billbench/domain/voice/regional_lexicons.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 
@@ -82,13 +83,33 @@ abstract final class PhoneticMatcher {
     return asciiWords.join(' ');
   }
 
-  static String _foldSingleWord(String word) {
-    // Preserve non-ASCII Unicode words verbatim except whitespace trimming.
-    final isAscii = RegExp(r'^[a-z0-9]+$').hasMatch(word);
-    if (!isAscii) return word;
+  /// Pure integer frequency tie-break tier in `0..3` derived from historical store hits.
+  ///
+  /// Bounded tightly so store popularity breaks phonetic ties/near-ties deterministically
+  /// without ever allowing a poor match to override a true exact SKU match (`Phase 153`).
+  static int frequencyTierBoost(int storeFrequency) {
+    if (storeFrequency <= 0) return 0;
+    if (storeFrequency >= 50) return 3;
+    if (storeFrequency >= 10) return 2;
+    return 1;
+  }
 
-    var s = word;
-    // Common Indian Hinglish phonetic digraphs (ordered longest-first).
+  /// Resolves historical store frequency count for [productId], defaulting to `0`.
+  static int frequencyOf(
+    int productId,
+    Map<int, int> storeFrequencies,
+  ) {
+    final value = storeFrequencies[productId];
+    return (value == null || value < 0) ? 0 : value;
+  }
+
+  static String _foldSingleWord(String rawWord) {
+    // Preserve non-ASCII Unicode words verbatim except whitespace trimming.
+    final isAscii = RegExp(r'^[a-z0-9]+$').hasMatch(rawWord);
+    if (!isAscii) return rawWord;
+
+    var s = RegionalLexicons.normalizeAccentSuffix(rawWord);
+    // Common Indian Hinglish, Marathi, Tamil & Telugu phonetic digraphs (ordered longest-first).
     s = s
         .replaceAll('chh', 'ch')
         .replaceAll('bh', 'b')
@@ -99,6 +120,7 @@ abstract final class PhoneticMatcher {
         .replaceAll('ph', 'p')
         .replaceAll('sh', 's')
         .replaceAll('th', 't')
+        .replaceAll('zh', 'l')
         .replaceAll('f', 'p')
         .replaceAll('w', 'v')
         .replaceAll('z', 's')
@@ -440,6 +462,25 @@ abstract final class PhoneticMatcher {
       );
     }
 
+    // Cross-dialect kirana staple cluster equivalence (`Phase 153`), e.g.
+    // `"sakkarai"` <-> `"Sugar"` or `"biyyam"` <-> `"Basmati Rice"`.
+    // Full-phrase cluster match scores 95..96 (still below exact 100+);
+    // sub-word partial fallback scores 91 (<95) so variety qualifiers don't tie.
+    final regionalScore = RegionalLexicons.stapleEquivalenceScore(
+      normalizedQuery,
+      normalizedTerm,
+    );
+    if (regionalScore > 0) {
+      final cappedBonus =
+          regionalScore >= 95 ? (exactBonus < 0 ? 0 : (exactBonus > 2 ? 2 : exactBonus)) : 0;
+      return (
+        score: regionalScore + cappedBonus,
+        kind: PhoneticMatchKind.indicFoldExact,
+        queryFolded: queryFolded,
+        termFolded: termFolded,
+      );
+    }
+
     final qTokens = queryFolded
         .split(' ')
         .where((t) => t.isNotEmpty)
@@ -551,11 +592,13 @@ abstract final class PhoneticMatcher {
     return null;
   }
 
-  /// Evaluates a single [VoiceProductCandidate] across `name`, `localName`, and `aliases`.
+  /// Evaluates a single [VoiceProductCandidate] across `name`, `localName`, and `aliases`,
+  /// optionally incorporating deterministic integer [storeFrequencies] tie-breaking (`Phase 153`).
   static PhoneticMatchResult? scoreCandidate({
     required String query,
     required VoiceProductCandidate candidate,
     int minimumThreshold = defaultMinimumScore,
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final searchTerms = <({String raw, int bonus})>[
       (raw: candidate.product.name, bonus: 4),
@@ -566,6 +609,10 @@ abstract final class PhoneticMatcher {
         if (alias.trim().isNotEmpty) (raw: alias, bonus: 0),
     ];
 
+    final freqBoost = frequencyTierBoost(
+      frequencyOf(candidate.product.id, storeFrequencies),
+    );
+
     PhoneticMatchResult? best;
     for (final entry in searchTerms) {
       final res = scoreTerm(
@@ -575,11 +622,16 @@ abstract final class PhoneticMatcher {
         minimumThreshold: minimumThreshold,
       );
       if (res == null) continue;
-      if (best == null || res.score > best.score) {
+      // Apply bounded frequency tie-break boost strictly within non-exact or tie bands
+      // so a true exact name match (100+) is never beaten by an unrelated frequent SKU.
+      final weightedScore = res.kind == PhoneticMatchKind.exactTerm
+          ? res.score
+          : (res.score + freqBoost).clamp(0, 99);
+      if (best == null || weightedScore > best.score) {
         best = PhoneticMatchResult(
           candidate: candidate,
           matchedTerm: entry.raw.trim(),
-          score: res.score,
+          score: weightedScore,
           kind: res.kind,
           queryFolded: res.queryFolded,
           termFolded: res.termFolded,
@@ -589,11 +641,13 @@ abstract final class PhoneticMatcher {
     return best;
   }
 
-  /// Ranks active catalog candidates against noisy STT [query] highest-score first.
+  /// Ranks active catalog candidates against noisy STT [query] highest-score first,
+  /// breaking ties deterministically via [storeFrequencies], product name, and ID.
   static List<PhoneticMatchResult> rankCatalog({
     required String query,
     required List<VoiceProductCandidate> candidates,
     int minimumThreshold = defaultMinimumScore,
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final matches = <PhoneticMatchResult>[];
     for (final c in candidates) {
@@ -602,6 +656,7 @@ abstract final class PhoneticMatcher {
         query: query,
         candidate: c,
         minimumThreshold: minimumThreshold,
+        storeFrequencies: storeFrequencies,
       );
       if (res != null) {
         matches.add(res);
@@ -610,9 +665,14 @@ abstract final class PhoneticMatcher {
     matches.sort((PhoneticMatchResult a, PhoneticMatchResult b) {
       final byScore = b.score.compareTo(a.score);
       if (byScore != 0) return byScore;
-      return a.candidate.product.name.toLowerCase().compareTo(
+      final byFreq = frequencyOf(b.candidate.product.id, storeFrequencies)
+          .compareTo(frequencyOf(a.candidate.product.id, storeFrequencies));
+      if (byFreq != 0) return byFreq;
+      final byName = a.candidate.product.name.toLowerCase().compareTo(
             b.candidate.product.name.toLowerCase(),
           );
+      if (byName != 0) return byName;
+      return a.candidate.product.id.compareTo(b.candidate.product.id);
     });
     return List<PhoneticMatchResult>.unmodifiable(matches);
   }

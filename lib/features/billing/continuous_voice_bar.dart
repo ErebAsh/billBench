@@ -13,6 +13,7 @@ import 'package:billbench/domain/voice/voice_batch_splitter.dart';
 import 'package:billbench/domain/voice/voice_phrase_parser.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/widgets/voice_draft_sheet.dart';
+import 'package:billbench/services/voice/barge_in_voice_coordinator.dart';
 import 'package:billbench/services/voice/counter_tts_service.dart';
 import 'package:billbench/services/voice/vad_stream_controller.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +59,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
   final List<_StagedVadItem> _stagedItems = <_StagedVadItem>[];
   List<VoiceProductCandidate> _candidates = const <VoiceProductCandidate>[];
   VadStreamController? _boundController;
+  BargeInVoiceCoordinator? _bargeInCoordinator;
   StreamSubscription<VadSpeechSegment>? _segmentSub;
   int _nextDraftId = 1;
   String? _statusMessage;
@@ -72,12 +74,19 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
   void _bindController() {
     final VadStreamController target =
         widget.controller ?? ref.read(vadStreamControllerProvider);
+    final coordinator = ref.read(bargeInVoiceCoordinatorProvider);
+    if (!identical(_bargeInCoordinator, coordinator)) {
+      _bargeInCoordinator?.attachVadController(null);
+      _bargeInCoordinator = coordinator;
+    }
     if (!identical(_boundController, target)) {
       _detachController();
       _boundController = target;
+      _bargeInCoordinator = coordinator;
       target.addListener(_onControllerChanged);
       _segmentSub = target.segmentStream.listen(_onSpeechSegmentCompleted);
     }
+    coordinator.attachVadController(target);
   }
 
   @override
@@ -110,6 +119,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
   void _detachController() {
     _segmentSub?.cancel();
     _segmentSub = null;
+    _bargeInCoordinator?.attachVadController(null);
     _boundController?.removeListener(_onControllerChanged);
     _boundController = null;
   }
@@ -205,7 +215,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
 
     final updatedTotalPaise = ref.read(cartProvider).totalPaise;
     unawaited(
-      ref.read(counterTtsServiceProvider).speakConfirmedLines(
+      ref.read(bargeInVoiceCoordinatorProvider).enqueueConfirmedLines(
         lines: <CounterTtsLineItem>[
           CounterTtsLineItem(
             name: product.name,
@@ -255,7 +265,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
 
     final updatedTotalPaise = ref.read(cartProvider).totalPaise;
     unawaited(
-      ref.read(counterTtsServiceProvider).speakConfirmedLines(
+      ref.read(bargeInVoiceCoordinatorProvider).enqueueConfirmedLines(
             lines: spoken,
             cartTotalPaise: updatedTotalPaise,
           ),

@@ -42,11 +42,13 @@ import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/conflict_resolution_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
+import 'package:billbench/features/settings/offline_voice_models_screen.dart';
 import 'package:billbench/features/settings/pair_counter_wizard.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
 import 'package:billbench/features/settings/settings_screen.dart';
 import 'package:billbench/features/settings/staff_management_screen.dart';
 import 'package:billbench/features/settings/sync_status_screen.dart';
+import 'package:billbench/features/settings/voice_diagnostics_screen.dart';
 import 'package:billbench/features/settings/voice_vocabulary_screen.dart';
 import 'package:billbench/features/setup/setup_screen.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +95,8 @@ abstract final class AppRoutes {
   static const String pairCounter = '/settings/pair-counter';
   static const String conflictResolution = '/settings/sync-conflicts';
   static const String voiceVocabulary = '/settings/voice-vocabulary';
+  static const String voiceDiagnostics = '/settings/voice-diagnostics';
+  static const String offlineVoiceModels = '/settings/offline-voice-models';
   static const String customerMirror = '/display/mirror';
   static const String about = '/settings/about';
 }
@@ -340,6 +344,12 @@ abstract final class AppRouter {
 
   static Future<T?> goToVoiceVocabulary<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.voiceVocabulary);
+
+  static Future<T?> goToVoiceDiagnostics<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.voiceDiagnostics);
+
+  static Future<T?> goToOfflineVoiceModels<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.offlineVoiceModels);
 }
 
 class _GuardedRouteHost extends ConsumerStatefulWidget {
@@ -534,6 +544,8 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.pairCounter => const PairCounterWizard(),
       AppRoutes.conflictResolution => const ConflictResolutionScreen(),
       AppRoutes.voiceVocabulary => const VoiceVocabularyScreen(),
+      AppRoutes.voiceDiagnostics => const VoiceDiagnosticsScreen(),
+      AppRoutes.offlineVoiceModels => const OfflineVoiceModelsScreen(),
       AppRoutes.customerMirror => const CustomerMirrorScreen(),
       AppRoutes.about => const AboutScreen(),
       _ => const HomeScreen(),

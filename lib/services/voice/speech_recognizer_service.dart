@@ -6,6 +6,7 @@ import 'dart:ui' show AppLifecycleState;
 
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
+import 'package:billbench/services/voice/sherpa_model_manager.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,13 +73,37 @@ abstract interface class SpeechEngineDriver {
   Future<void> dispose();
 }
 
-/// Shared Riverpod provider for offline-first push-to-talk voice recognition (`ADR-008`).
+/// Shared Riverpod provider for offline-first push-to-talk voice recognition (`ADR-008`, `Phase 152`).
 final speechRecognizerServiceProvider =
     Provider.autoDispose<SpeechRecognizerService>((Ref ref) {
+  final initialPaths = ref.read(activeSherpaModelPathsProvider);
+  final initialPref = ref.read(voiceEnginePreferenceProvider);
   final service = SpeechRecognizerService(
-    primaryEngine: OnDeviceSttEngine(),
+    primaryEngine: OnDeviceSttEngine(modelPaths: initialPaths),
     fallbackEngine: OsSttFallbackEngine(),
+    allowOsFallback: initialPref != VoiceEnginePreference.forceOfflineOnly,
+    preferOsFallback: initialPref == VoiceEnginePreference.forceOsFallback,
   );
+
+  ref.listen<SherpaModelPaths?>(
+    activeSherpaModelPathsProvider,
+    (SherpaModelPaths? _, SherpaModelPaths? nextPaths) {
+      service.updateBackendConfiguration(
+        modelPaths: nextPaths,
+        preference: ref.read(voiceEnginePreferenceProvider),
+      );
+    },
+  );
+  ref.listen<VoiceEnginePreference>(
+    voiceEnginePreferenceProvider,
+    (VoiceEnginePreference? _, VoiceEnginePreference nextPref) {
+      service.updateBackendConfiguration(
+        modelPaths: ref.read(activeSherpaModelPathsProvider),
+        preference: nextPref,
+      );
+    },
+  );
+
   ref.onDispose(() {
     unawaited(service.disposeService());
   });
@@ -89,21 +114,30 @@ final speechRecognizerServiceProvider =
 ///
 /// Guarantees:
 /// - Prioritizes [primaryEngine] (`OnDeviceSttEngine`) so voice stays on-device.
+/// - Supports zero-downtime switching between verified Sherpa packs and OS fallback (`Phase 152`).
 /// - Surfaces explicit privacy disclosure whenever [fallbackEngine] (`speech_to_text`)
 ///   is active (`SECURITY.md §3.2`).
 /// - Strictly push-to-talk in RAM (`0` audio files persisted to disk) and auto-cancels
 ///   on app backgrounding.
 class SpeechRecognizerService extends ChangeNotifier {
   SpeechRecognizerService({
-    required this.primaryEngine,
+    SpeechEngineDriver? primaryEngine,
     required this.fallbackEngine,
-  });
+    bool? allowOsFallback,
+    bool? preferOsFallback,
+  })  : _primaryEngine = primaryEngine ?? OnDeviceSttEngine(),
+        _allowOsFallback = allowOsFallback ?? true,
+        _preferOsFallback = preferOsFallback ?? false;
 
   static const String defaultOnlineFallbackNotice =
       'Using Android OS speech service because offline voice model is unavailable. Audio may be processed online by your device provider.';
 
-  final SpeechEngineDriver primaryEngine;
+  SpeechEngineDriver _primaryEngine;
   final SpeechEngineDriver fallbackEngine;
+  bool _allowOsFallback;
+  bool _preferOsFallback;
+  ({SherpaModelPaths? modelPaths, VoiceEnginePreference preference})?
+      _pendingBackendUpdate;
 
   SpeechEngineState _status = SpeechEngineState.idle;
   SpeechEngineDriver? _activeEngine;
@@ -113,13 +147,84 @@ class SpeechRecognizerService extends ChangeNotifier {
 
   SpeechRecognitionOutcome? _lastCompletedOutcome;
 
+  SpeechEngineDriver get primaryEngine => _primaryEngine;
+  bool get allowOsFallback => _allowOsFallback;
+  bool get preferOsFallback => _preferOsFallback;
   SpeechEngineState get status => _status;
   String get partialTranscript => _partialTranscript;
   String? get errorMessage => _errorMessage;
   bool get isListening => _status == SpeechEngineState.listening;
-  bool get isOnlineFallbackActive => _activeEngine?.isOnlineFallback ?? false;
+  bool get isOnlineFallbackActive =>
+      (_activeEngine?.isOnlineFallback ?? false) || _preferOsFallback;
   String? get activePrivacyNotice =>
       isOnlineFallbackActive ? defaultOnlineFallbackNotice : null;
+
+  /// Applies verified model pack or OS-fallback preference without dropping live UI state.
+  void updateBackendConfiguration({
+    required SherpaModelPaths? modelPaths,
+    required VoiceEnginePreference preference,
+  }) {
+    if (_isDisposed) return;
+    if (_status == SpeechEngineState.listening ||
+        _status == SpeechEngineState.initializing ||
+        _status == SpeechEngineState.processing) {
+      _pendingBackendUpdate = (
+        modelPaths: modelPaths,
+        preference: preference,
+      );
+      return;
+    }
+    _applyBackendConfiguration(
+      modelPaths: modelPaths,
+      preference: preference,
+    );
+  }
+
+  void _applyBackendConfiguration({
+    required SherpaModelPaths? modelPaths,
+    required VoiceEnginePreference preference,
+  }) {
+    _pendingBackendUpdate = null;
+    final previousPrimary = _primaryEngine;
+    _allowOsFallback = preference != VoiceEnginePreference.forceOfflineOnly;
+    _preferOsFallback = preference == VoiceEnginePreference.forceOsFallback;
+
+    final currentPaths =
+        previousPrimary is OnDeviceSttEngine ? previousPrimary.modelPaths : null;
+    final pathsChanged = !_sameModelPaths(currentPaths, modelPaths);
+    if (pathsChanged) {
+      _primaryEngine = OnDeviceSttEngine(modelPaths: modelPaths);
+      if (!identical(previousPrimary, _activeEngine)) {
+        unawaited(previousPrimary.dispose());
+      }
+    }
+    notifyListeners();
+  }
+
+  void _flushPendingBackendUpdateIfIdle() {
+    final pending = _pendingBackendUpdate;
+    if (pending == null || _isDisposed) return;
+    if (_status != SpeechEngineState.idle &&
+        _status != SpeechEngineState.unavailable &&
+        _status != SpeechEngineState.error) {
+      return;
+    }
+    _applyBackendConfiguration(
+      modelPaths: pending.modelPaths,
+      preference: pending.preference,
+    );
+  }
+
+  static bool _sameModelPaths(SherpaModelPaths? a, SherpaModelPaths? b) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null) return false;
+    return a.encoderPath == b.encoderPath &&
+        a.decoderPath == b.decoderPath &&
+        a.joinerPath == b.joinerPath &&
+        a.tokensPath == b.tokensPath &&
+        a.sampleRate == b.sampleRate &&
+        a.modelType == b.modelType;
+  }
 
   /// Consumes the outcome captured when OS speech ended automatically on pause.
   SpeechRecognitionOutcome? takeLastCompletedOutcome() {
@@ -150,9 +255,13 @@ class SpeechRecognizerService extends ChangeNotifier {
 
     SpeechEngineDriver? selected;
     try {
-      if (await primaryEngine.isAvailable()) {
-        selected = primaryEngine;
-      } else if (await fallbackEngine.isAvailable()) {
+      if (_preferOsFallback) {
+        if (await fallbackEngine.isAvailable()) {
+          selected = fallbackEngine;
+        }
+      } else if (await _primaryEngine.isAvailable()) {
+        selected = _primaryEngine;
+      } else if (_allowOsFallback && await fallbackEngine.isAvailable()) {
         selected = fallbackEngine;
       }
     } on SpeechPermissionDeniedException catch (error) {
@@ -165,8 +274,9 @@ class SpeechRecognizerService extends ChangeNotifier {
     if (selected == null) {
       _activeEngine = null;
       _status = SpeechEngineState.unavailable;
-      _errorMessage =
-          'Voice recognition is unavailable on this device. Use Search or Quick Items.';
+      _errorMessage = !_allowOsFallback
+          ? 'Offline Sherpa-ONNX model is missing or unverified. Import a voice pack in Settings > Offline Voice Models.'
+          : 'Voice recognition is unavailable on this device. Use Search or Quick Items.';
       notifyListeners();
       return false;
     }
@@ -222,6 +332,7 @@ class SpeechRecognizerService extends ChangeNotifier {
       _partialTranscript = '';
       _status = SpeechEngineState.idle;
       notifyListeners();
+      _flushPendingBackendUpdateIfIdle();
 
       return SpeechRecognitionOutcome(
         transcript: transcript,
@@ -258,6 +369,7 @@ class SpeechRecognizerService extends ChangeNotifier {
     if (_isDisposed) return;
     _status = SpeechEngineState.idle;
     notifyListeners();
+    _flushPendingBackendUpdateIfIdle();
   }
 
   /// Immediately stops mic capture and releases RAM audio state when app backgrounds.
@@ -283,7 +395,7 @@ class SpeechRecognizerService extends ChangeNotifier {
     _status = SpeechEngineState.disposed;
     _partialTranscript = '';
     try {
-      await primaryEngine.dispose();
+      await _primaryEngine.dispose();
     } catch (_) {}
     try {
       await fallbackEngine.dispose();
@@ -353,5 +465,6 @@ class SpeechRecognizerService extends ChangeNotifier {
     );
     _status = SpeechEngineState.idle;
     notifyListeners();
+    _flushPendingBackendUpdateIfIdle();
   }
 }

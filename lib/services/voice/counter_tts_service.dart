@@ -7,6 +7,7 @@ import 'package:billbench/core/logging/app_logger.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/services/voice/tts_config_store.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -37,14 +38,28 @@ abstract interface class CounterTtsDriver {
   Future<void> stop();
 }
 
-/// Production `flutter_tts` wrapper implementing [CounterTtsDriver].
+  /// Production `flutter_tts` wrapper implementing [CounterTtsDriver].
 class FlutterTtsDriver implements CounterTtsDriver {
-  FlutterTtsDriver({FlutterTts? tts}) : _ttsOverride = tts;
+  FlutterTtsDriver({
+    FlutterTts? tts,
+    this.awaitCompletion = true,
+  }) : _ttsOverride = tts;
 
   final FlutterTts? _ttsOverride;
+  final bool awaitCompletion;
   FlutterTts? _instance;
+  bool _completionConfigured = false;
 
-  FlutterTts get _tts => _instance ??= _ttsOverride ?? FlutterTts();
+  FlutterTts get _tts {
+    final instance = _instance ??= _ttsOverride ?? FlutterTts();
+    if (awaitCompletion && !_completionConfigured) {
+      _completionConfigured = true;
+      unawaited(
+        instance.awaitSpeakCompletion(true).catchError((Object _) => null),
+      );
+    }
+    return instance;
+  }
 
   @override
   Future<void> setLanguage(String localeTag) async {
@@ -162,6 +177,23 @@ abstract final class CounterTtsFormatter {
     return '${item.name.trim()}, $qtyText, $amountText';
   }
 
+  /// Formats an explicit on-device spoken quantity & price confirmation (`Phase 154`).
+  static String formatQuantityConfirmation({
+    required String itemName,
+    required int qty,
+    required ProductUnit unit,
+    required int lineTotalPaise,
+    String language = 'en',
+  }) {
+    final cleanName = itemName.trim();
+    final qtyText = formatQty(qty, unit, language: language);
+    final amountText = formatAmount(lineTotalPaise, language: language);
+    if (language == 'hi') {
+      return '$cleanName, $qtyText पक्का, $amountText';
+    }
+    return '$cleanName, $qtyText confirmed, $amountText';
+  }
+
   /// Formats a batch voice confirmation summary ending with the updated bill total.
   static String formatConfirmedBatchSummary({
     required List<CounterTtsLineItem> lines,
@@ -214,11 +246,21 @@ abstract final class CounterTtsFormatter {
   }
 }
 
-/// Non-fatal spoken counter tally coordinator (`U7`).
+/// Gate hook allowing a barge-in coordinator to hold/queue [CounterTtsService]
+/// phrases while microphone capture or VAD speech onset is active (`Phase 154`).
+typedef CounterTtsBargeInGate = Future<bool> Function({
+  required String phrase,
+  required String language,
+  required bool ignoreDisabled,
+  String? coalesceKey,
+  bool isConfirmation,
+});
+
+/// Non-fatal spoken counter tally coordinator (`U7`, `Phase 154`).
 ///
-/// Speech output is strictly opt-in (`isEnabled`) and degrades silently when OS TTS
-/// engines or platform channels are unavailable so manual counter billing (`V5`)
-/// is never blocked.
+/// Speech output is strictly opt-in (`isEnabled`), tracks speaking state via
+/// generation tokens for immediate barge-in preemption, and degrades silently
+/// when OS TTS plugins are unavailable so manual counter billing (`V5`) never stalls.
 class CounterTtsService {
   CounterTtsService({
     required this.driver,
@@ -240,9 +282,42 @@ class CounterTtsService {
   final String Function() _resolveLanguage;
   final AppLogger? logger;
 
+  final List<VoidCallback> _stateListeners = <VoidCallback>[];
+  CounterTtsBargeInGate? _bargeInGate;
   String? _lastLocaleTag;
   double? _lastSpeechRate;
   bool _isDisposed = false;
+  bool _isSpeaking = false;
+  bool _isPausedForBargeIn = false;
+  int _utteranceGeneration = 0;
+
+  bool get isSpeaking => _isSpeaking;
+  bool get isPausedForBargeIn => _isPausedForBargeIn;
+  int get utteranceGeneration => _utteranceGeneration;
+  bool get isTtsEnabled => _isEnabled();
+
+  /// Registers a listener notified when [isSpeaking] or [isPausedForBargeIn] changes.
+  void addStateListener(VoidCallback listener) {
+    if (!_stateListeners.contains(listener)) {
+      _stateListeners.add(listener);
+    }
+  }
+
+  /// Removes a previously registered speaking-state listener.
+  void removeStateListener(VoidCallback listener) {
+    _stateListeners.remove(listener);
+  }
+
+  /// Installs or clears the optional barge-in mutual-exclusion gate (`Phase 154`).
+  void setBargeInGate(CounterTtsBargeInGate? gate) {
+    _bargeInGate = gate;
+  }
+
+  void _notifyStateListeners() {
+    for (final listener in List<VoidCallback>.of(_stateListeners)) {
+      listener();
+    }
+  }
 
   /// Speaks a guided Icon Mode prompt when a visual product tile is tapped (`F19`).
   Future<bool> speakIconItemPrompt({
@@ -256,7 +331,37 @@ class CounterTtsService {
       unit: unit,
       language: effectiveLanguage,
     );
-    return speakPhrase(phrase, language: effectiveLanguage);
+    return speakPhrase(
+      phrase,
+      language: effectiveLanguage,
+      coalesceKey: 'icon_prompt',
+    );
+  }
+
+  /// Speaks an explicit on-device quantity & line-total confirmation (`Phase 154`).
+  Future<bool> speakConfirmedQuantity({
+    required String itemName,
+    required int qty,
+    required ProductUnit unit,
+    required int lineTotalPaise,
+    String? language,
+    bool ignoreDisabled = false,
+  }) {
+    final effectiveLanguage = _normalizedLanguage(language);
+    final phrase = CounterTtsFormatter.formatQuantityConfirmation(
+      itemName: itemName,
+      qty: qty,
+      unit: unit,
+      lineTotalPaise: lineTotalPaise,
+      language: effectiveLanguage,
+    );
+    return speakPhrase(
+      phrase,
+      language: effectiveLanguage,
+      ignoreDisabled: ignoreDisabled,
+      coalesceKey: 'qty_confirmation',
+      isConfirmation: true,
+    );
   }
 
   /// Speaks confirmed voice lines followed by the updated cart total when enabled.
@@ -271,7 +376,12 @@ class CounterTtsService {
       cartTotalPaise: cartTotalPaise,
       language: effectiveLanguage,
     );
-    return speakPhrase(phrase, language: effectiveLanguage);
+    return speakPhrase(
+      phrase,
+      language: effectiveLanguage,
+      coalesceKey: 'cart_confirmation',
+      isConfirmation: true,
+    );
   }
 
   /// Speaks the active bill line count and total when enabled.
@@ -286,7 +396,11 @@ class CounterTtsService {
       totalPaise: totalPaise,
       language: effectiveLanguage,
     );
-    return speakPhrase(phrase, language: effectiveLanguage);
+    return speakPhrase(
+      phrase,
+      language: effectiveLanguage,
+      coalesceKey: 'bill_total',
+    );
   }
 
   /// Speaks a concise [phrase] if counter tally is enabled (or when
@@ -295,6 +409,9 @@ class CounterTtsService {
     String phrase, {
     String? language,
     bool ignoreDisabled = false,
+    String? coalesceKey,
+    bool isConfirmation = false,
+    bool bypassBargeInGate = false,
   }) async {
     final clean = phrase.trim();
     if (_isDisposed || (!ignoreDisabled && !_isEnabled()) || clean.isEmpty) {
@@ -302,6 +419,21 @@ class CounterTtsService {
     }
 
     final effectiveLanguage = _normalizedLanguage(language);
+    if (!bypassBargeInGate && _bargeInGate != null) {
+      return _bargeInGate!(
+        phrase: clean,
+        language: effectiveLanguage,
+        ignoreDisabled: ignoreDisabled,
+        coalesceKey: coalesceKey,
+        isConfirmation: isConfirmation,
+      );
+    }
+
+    final generation = ++_utteranceGeneration;
+    _isPausedForBargeIn = false;
+    _isSpeaking = true;
+    _notifyStateListeners();
+
     final localeTag = CounterTtsFormatter.localeTagFor(effectiveLanguage);
     final rate = _resolveSpeechRate().clamp(
       TtsConfig.minSpeechRate,
@@ -310,16 +442,25 @@ class CounterTtsService {
 
     try {
       await driver.stop();
+      if (_isDisposed || generation != _utteranceGeneration) {
+        return false;
+      }
       if (_lastLocaleTag != localeTag) {
         await driver.setLanguage(localeTag);
         _lastLocaleTag = localeTag;
+      }
+      if (_isDisposed || generation != _utteranceGeneration) {
+        return false;
       }
       if (_lastSpeechRate != rate) {
         await driver.setSpeechRate(rate);
         _lastSpeechRate = rate;
       }
+      if (_isDisposed || generation != _utteranceGeneration) {
+        return false;
+      }
       await driver.speak(clean);
-      return true;
+      return generation == _utteranceGeneration && !_isDisposed;
     } on MissingPluginException {
       return false;
     } on UnimplementedError {
@@ -333,12 +474,50 @@ class CounterTtsService {
         ),
       );
       return false;
+    } finally {
+      if (generation == _utteranceGeneration && _isSpeaking) {
+        _isSpeaking = false;
+        _notifyStateListeners();
+      }
+    }
+  }
+
+  /// Immediately halts TTS output on VAD speech onset / mic start (`Phase 154`).
+  Future<void> pauseForBargeIn() async {
+    if (_isDisposed) return;
+    _utteranceGeneration += 1;
+    final changed = _isSpeaking || !_isPausedForBargeIn;
+    _isSpeaking = false;
+    _isPausedForBargeIn = true;
+    if (changed) {
+      _notifyStateListeners();
+    }
+    try {
+      await driver.stop();
+    } on MissingPluginException {
+      // Ignore in headless tests.
+    } on UnimplementedError {
+      // Ignore on unsupported targets.
+    } on Object catch (error) {
+      unawaited(
+        logger?.warning(
+          'CounterTtsService',
+          'Failed to pause TTS on barge-in.',
+          error: error,
+        ),
+      );
     }
   }
 
   /// Stops any in-flight spoken tally playback safely.
   Future<void> stop() async {
     if (_isDisposed) return;
+    _utteranceGeneration += 1;
+    _isPausedForBargeIn = false;
+    if (_isSpeaking) {
+      _isSpeaking = false;
+      _notifyStateListeners();
+    }
     try {
       await driver.stop();
     } on MissingPluginException {
@@ -360,6 +539,8 @@ class CounterTtsService {
   Future<void> disposeService() async {
     if (_isDisposed) return;
     await stop();
+    _bargeInGate = null;
+    _stateListeners.clear();
     _isDisposed = true;
   }
 

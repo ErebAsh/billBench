@@ -150,10 +150,12 @@ abstract final class VoicePhraseParser {
     'चाहिए',
   };
 
-  /// Parses a single item utterance [rawUtterance] against active [candidates].
+  /// Parses a single item utterance [rawUtterance] against active [candidates],
+  /// optionally using [storeFrequencies] for deterministic tie-breaking (`Phase 153`).
   static VoiceSegmentResult parseSingle(
     String rawUtterance, {
     required List<VoiceProductCandidate> candidates,
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final tokens = VoiceNumberLexicon.tokenize(rawUtterance);
     if (tokens.isEmpty) {
@@ -225,6 +227,7 @@ abstract final class VoicePhraseParser {
         normalizedQuery: productTerm,
         queryTokens: queryTokens,
         candidate: candidate,
+        storeFrequencies: storeFrequencies,
       );
       if (scored == null) continue;
 
@@ -299,9 +302,18 @@ abstract final class VoicePhraseParser {
     ranked.sort((VoiceProductMatch a, VoiceProductMatch b) {
       final byScore = b.score.compareTo(a.score);
       if (byScore != 0) return byScore;
-      return a.candidate.product.name.toLowerCase().compareTo(
+      final byFreq = PhoneticMatcher.frequencyOf(
+        b.candidate.product.id,
+        storeFrequencies,
+      ).compareTo(
+        PhoneticMatcher.frequencyOf(a.candidate.product.id, storeFrequencies),
+      );
+      if (byFreq != 0) return byFreq;
+      final byName = a.candidate.product.name.toLowerCase().compareTo(
             b.candidate.product.name.toLowerCase(),
           );
+      if (byName != 0) return byName;
+      return a.candidate.product.id.compareTo(b.candidate.product.id);
     });
 
     final top = ranked.first;
@@ -355,6 +367,7 @@ abstract final class VoicePhraseParser {
     required String normalizedQuery,
     required List<String> queryTokens,
     required VoiceProductCandidate candidate,
+    Map<int, int> storeFrequencies = const <int, int>{},
   }) {
     final searchTerms = <({String raw, int exactBonus})>[
       (raw: candidate.product.name, exactBonus: 5),
@@ -364,6 +377,10 @@ abstract final class VoicePhraseParser {
       for (final alias in candidate.aliases)
         if (alias.trim().isNotEmpty) (raw: alias, exactBonus: 0),
     ];
+
+    final freqBoost = PhoneticMatcher.frequencyTierBoost(
+      PhoneticMatcher.frequencyOf(candidate.product.id, storeFrequencies),
+    );
 
     ({String term, int score})? best;
 
@@ -380,16 +397,16 @@ abstract final class VoicePhraseParser {
       if (normalizedTerm == normalizedQuery) {
         score = 100 + entry.exactBonus;
       } else if (normalizedTerm.startsWith(normalizedQuery)) {
-        score = 88;
+        score = 88 + freqBoost;
       } else if (_containsAllTokens(termTokens, queryTokens)) {
-        score = 80;
+        score = 80 + freqBoost;
       } else if (normalizedTerm.contains(normalizedQuery) &&
           normalizedQuery.length >= 3) {
-        score = 68;
+        score = 68 + freqBoost;
       } else {
         final overlap = _countTokenOverlap(termTokens, queryTokens);
         if (overlap > 0) {
-          score = 50 + (overlap * 10).clamp(0, 15);
+          score = 50 + (overlap * 10).clamp(0, 15) + freqBoost;
         }
       }
 
@@ -398,13 +415,14 @@ abstract final class VoicePhraseParser {
       }
     }
 
-    if (best == null) {
+    if (best == null || best.score < 95) {
       final phonetic = PhoneticMatcher.scoreCandidate(
         query: normalizedQuery,
         candidate: candidate,
         minimumThreshold: 78,
+        storeFrequencies: storeFrequencies,
       );
-      if (phonetic != null) {
+      if (phonetic != null && (best == null || phonetic.score > best.score)) {
         return (term: phonetic.matchedTerm, score: phonetic.score);
       }
     }

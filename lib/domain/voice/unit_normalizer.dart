@@ -3,6 +3,7 @@
 
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/domain/voice/regional_lexicons.dart';
 import 'package:billbench/domain/voice/voice_number_lexicon.dart';
 
 /// Canonical base-unit result produced by [UnitNormalizer] (`Phase 83`).
@@ -32,7 +33,13 @@ abstract final class UnitNormalizer {
     'dozens': 12,
     'darjan': 12,
     'darzan': 12,
+    'dazan': 12,
+    'dajan': 12,
+    'dajanu': 12,
     'दर्जन': 12,
+    'डझन': 12,
+    'டஜன்': 12,
+    'డజను': 12,
     'kori': 20,
     'kodi': 20,
     'score': 20,
@@ -43,13 +50,18 @@ abstract final class UnitNormalizer {
     'pao',
     'pav',
     'paav',
+    'pavsher',
+    'paavsher',
     'पाव',
+    'पावशेर',
   };
 
   static const Set<String> serWords = <String>{
     'ser',
     'seer',
+    'padi',
     'सेर',
+    'படி',
   };
 
   static const Set<String> _halfWords = <String>{
@@ -294,7 +306,19 @@ abstract final class UnitNormalizer {
     for (var i = 0; i < tokens.length; i++) {
       final token = tokens[i];
 
-      // Case A: "ser" / "seer" (1000 g) optionally preceded by aadha/sava/dedh/dhai/int.
+      // Case 0: Expanded traditional loose measures (`adhpao`, `adpav`, `chhatank`, `achher`).
+      final canonical = RegionalLexicons.rewriteRegionalUnitToken(token);
+      final looseSpec = RegionalLexicons.looseMeasures[canonical];
+      if (looseSpec != null) {
+        return (
+          milliUnits: looseSpec.milliUnits,
+          unitKind: looseSpec.unitKind,
+          consumed: <int>{i},
+          phrase: token,
+        );
+      }
+
+      // Case A: "ser" / "seer" / "padi" (1000 g) optionally preceded by aadha/sava/dedh/dhai/int.
       if (serWords.contains(token)) {
         var bestStart = i;
         var milli = 1000;

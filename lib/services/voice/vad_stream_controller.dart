@@ -7,9 +7,11 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show AppLifecycleState;
 
+import 'package:billbench/domain/voice/noise_floor_calibrator.dart';
 import 'package:billbench/services/voice/audio_denoiser.dart';
 import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
+import 'package:billbench/services/voice/sherpa_model_manager.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter/services.dart';
@@ -419,11 +421,23 @@ class SherpaVadSegmentDecoder implements VadSegmentDecoder {
   }
 }
 
-/// Shared Riverpod provider for push-once continuous VAD billing sessions (`Phase 136`).
+/// Shared Riverpod provider for push-once continuous VAD billing sessions (`Phase 136`, `Phase 152`, `Phase 155`).
 final vadStreamControllerProvider =
     Provider.autoDispose<VadStreamController>((Ref ref) {
   final probe = ref.watch(nativeAudioProbeProvider);
-  final controller = VadStreamController(audioProbe: probe);
+  final calibratedConfig = ref.watch(calibratedVadConfigProvider);
+  final initialPaths = ref.read(activeSherpaModelPathsProvider);
+  final controller = VadStreamController(
+    config: calibratedConfig,
+    audioProbe: probe,
+    decoder: SherpaVadSegmentDecoder(modelPaths: initialPaths),
+  );
+  ref.listen<SherpaModelPaths?>(
+    activeSherpaModelPathsProvider,
+    (SherpaModelPaths? _, SherpaModelPaths? nextPaths) {
+      unawaited(controller.updateDecoderPaths(nextPaths));
+    },
+  );
   ref.onDispose(() {
     unawaited(controller.disposeController());
   });
@@ -456,9 +470,11 @@ class VadStreamController extends ChangeNotifier {
   final VadConfig _config;
   final VoiceActivityDetector _detector;
   final InMemoryAudioCapture _audioCapture;
-  final VadSegmentDecoder _decoder;
+  VadSegmentDecoder _decoder;
   final NativeAudioProbe? audioProbe;
   final AudioDenoiser? denoiser;
+  SherpaModelPaths? _pendingDecoderPaths;
+  bool _hasPendingDecoderSwap = false;
 
   final List<VadSpeechSegment> _segments = <VadSpeechSegment>[];
   final StreamController<VadSpeechSegment> _segmentStreamController =
@@ -490,6 +506,31 @@ class VadStreamController extends ChangeNotifier {
   List<VadSpeechSegment> get segments =>
       List<VadSpeechSegment>.unmodifiable(_segments);
   Stream<VadSpeechSegment> get segmentStream => _segmentStreamController.stream;
+
+  /// Zero-downtime decoder swap; defers automatically if VAD session is active.
+  Future<void> updateDecoderPaths(SherpaModelPaths? nextPaths) async {
+    if (_disposed) return;
+    if (_phase.isActive || _phase == VadSessionPhase.initializing) {
+      _pendingDecoderPaths = nextPaths;
+      _hasPendingDecoderSwap = true;
+      return;
+    }
+    await _swapDecoder(nextPaths);
+  }
+
+  Future<void> _swapDecoder(SherpaModelPaths? nextPaths) async {
+    _hasPendingDecoderSwap = false;
+    _pendingDecoderPaths = null;
+    final previous = _decoder;
+    _decoder = SherpaVadSegmentDecoder(modelPaths: nextPaths);
+    _decoderPrepared = false;
+    try {
+      await previous.dispose();
+    } catch (_) {}
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   /// Queries live native audio status telemetry (`billbench/audio_pcm`).
   Future<AudioCaptureTelemetry?> refreshAudioTelemetry() async {
@@ -622,7 +663,11 @@ class VadStreamController extends ChangeNotifier {
     _phase = VadSessionPhase.idle;
     _currentRms = 0.0;
     _partialTranscript = '';
-    notifyListeners();
+    if (_hasPendingDecoderSwap) {
+      await _swapDecoder(_pendingDecoderPaths);
+    } else {
+      notifyListeners();
+    }
 
     await sub?.cancel();
     try {
