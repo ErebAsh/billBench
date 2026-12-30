@@ -570,6 +570,31 @@ class VadStreamController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final probe = audioProbe;
+      if (probe != null) {
+        var perm = await probe.checkPermission();
+        if (perm == AudioPermissionState.denied) {
+          perm = await probe.requestPermission();
+        }
+        if (_disposed) return false;
+        if (perm == AudioPermissionState.permanentlyDenied) {
+          _phase = VadSessionPhase.permissionDenied;
+          _isPermissionPermanentlyDenied = true;
+          _errorMessage =
+              'Microphone permission is disabled in Android Settings. Open Settings to allow microphone access.';
+          notifyListeners();
+          return false;
+        }
+        if (perm == AudioPermissionState.denied) {
+          _phase = VadSessionPhase.permissionDenied;
+          _isPermissionPermanentlyDenied = false;
+          _errorMessage =
+              'Microphone permission is required for hands-free voice billing.';
+          notifyListeners();
+          return false;
+        }
+      }
+
       _decoderPrepared = await _decoder.prepare();
       final stream = _audioCapture.startPcmStream(
         sampleRate: _config.sampleRate,

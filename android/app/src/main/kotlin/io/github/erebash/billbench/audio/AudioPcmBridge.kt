@@ -133,15 +133,6 @@ class AudioPcmBridge(
 
         val permState = evaluatePermissionState()
         if (permState != PERM_GRANTED) {
-            if (permState == PERM_PERMANENTLY_DENIED) {
-                lastErrorMessage = "Microphone permission permanently denied."
-                result.error(
-                    "permanently_denied",
-                    "Microphone permission is disabled in Android Settings.",
-                    null,
-                )
-                return
-            }
             if (pendingPermResult != null) {
                 result.error("audio_busy", "Microphone permission prompt already active.", null)
                 return
@@ -150,7 +141,6 @@ class AudioPcmBridge(
             pendingPermPurpose = PendingPermPurpose.START_CAPTURE
             pendingStartSampleRate = sampleRate
             pendingStartFrameSamples = frameSamples
-            markPermissionRequested()
             ActivityCompat.requestPermissions(
                 activity,
                 arrayOf(Manifest.permission.RECORD_AUDIO),
@@ -164,7 +154,7 @@ class AudioPcmBridge(
 
     private fun handleRequestPermission(result: MethodChannel.Result) {
         val current = evaluatePermissionState()
-        if (current == PERM_GRANTED || current == PERM_PERMANENTLY_DENIED) {
+        if (current == PERM_GRANTED) {
             result.success(current)
             return
         }
@@ -174,7 +164,6 @@ class AudioPcmBridge(
         }
         pendingPermResult = result
         pendingPermPurpose = PendingPermPurpose.CHECK_ONLY
-        markPermissionRequested()
         ActivityCompat.requestPermissions(
             activity,
             arrayOf(Manifest.permission.RECORD_AUDIO),
@@ -198,17 +187,28 @@ class AudioPcmBridge(
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (!granted) {
-            val state = evaluatePermissionState()
+            val wasDeniedBefore = wasPermissionDeniedBefore()
+            markPermissionDenied()
+            val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                Manifest.permission.RECORD_AUDIO,
+            )
+            val isPermanent = wasDeniedBefore && !showRationale
+            val state = if (isPermanent) PERM_PERMANENTLY_DENIED else PERM_DENIED
             if (purpose == PendingPermPurpose.START_CAPTURE) {
-                lastErrorMessage = "Microphone permission denied."
-                val code = if (state == PERM_PERMANENTLY_DENIED) {
-                    "permanently_denied"
+                lastErrorMessage = if (isPermanent) {
+                    "Microphone permission is disabled in Android Settings."
                 } else {
-                    "permission_denied"
+                    "Microphone permission denied."
                 }
+                val code = if (isPermanent) "permanently_denied" else "permission_denied"
                 pending.error(
                     code,
-                    "Microphone permission is required for voice billing.",
+                    if (isPermanent) {
+                        "Microphone permission is disabled in Android Settings. Open Settings to allow microphone access."
+                    } else {
+                        "Microphone permission is required for voice billing."
+                    },
                     null,
                 )
             } else {
@@ -217,6 +217,7 @@ class AudioPcmBridge(
             return true
         }
 
+        clearPermissionDeniedMarker()
         if (purpose == PendingPermPurpose.START_CAPTURE) {
             startCaptureAfterPermission(targetRate, targetFrameSamples, pending)
         } else {
@@ -317,6 +318,7 @@ class AudioPcmBridge(
         val candidates = listOf(
             MediaRecorder.AudioSource.VOICE_RECOGNITION to "voice_recognition",
             MediaRecorder.AudioSource.MIC to "mic",
+            MediaRecorder.AudioSource.DEFAULT to "default",
         )
         for ((source, label) in candidates) {
             val candidate = try {
@@ -436,10 +438,7 @@ class AudioPcmBridge(
         ) == PackageManager.PERMISSION_GRANTED
         if (granted) return PERM_GRANTED
 
-        val requestedBefore = activity
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_RECORD_AUDIO_REQUESTED, false)
-        if (!requestedBefore) {
+        if (!wasPermissionDeniedBefore()) {
             return PERM_DENIED
         }
         val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(
@@ -449,11 +448,25 @@ class AudioPcmBridge(
         return if (showRationale) PERM_DENIED else PERM_PERMANENTLY_DENIED
     }
 
-    private fun markPermissionRequested() {
+    private fun wasPermissionDeniedBefore(): Boolean {
+        return activity
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_RECORD_AUDIO_REQUESTED, false)
+    }
+
+    private fun markPermissionDenied() {
         activity
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_RECORD_AUDIO_REQUESTED, true)
+            .apply()
+    }
+
+    private fun clearPermissionDeniedMarker() {
+        activity
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_RECORD_AUDIO_REQUESTED)
             .apply()
     }
 

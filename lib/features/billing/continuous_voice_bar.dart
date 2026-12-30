@@ -182,7 +182,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
     if (controller.isSessionActive) {
       await controller.stopSession();
     } else {
-      await _loadCatalogCandidates();
+      unawaited(_loadCatalogCandidates());
       final started = await controller.startSession();
       if (started && mounted) {
         unawaited(controller.refreshAudioTelemetry());

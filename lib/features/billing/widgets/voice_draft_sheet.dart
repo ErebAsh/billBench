@@ -491,13 +491,49 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     final localeId = localeOverride ?? (shopLang == 'hi' ? 'hi_IN' : 'en_IN');
     final started = await service.startListening(localeId: localeId);
     if (!mounted) return;
-    if (!started && service.errorMessage != null) {
-      setState(() {
-        _statusMessage = service.errorMessage;
-      });
+    if (!started) {
+      if (service.status == SpeechEngineState.error ||
+          service.status == SpeechEngineState.unavailable) {
+        final intentText = await service.recognizeViaAndroidSpeechSheet(
+          localeId: localeId,
+        );
+        if (!mounted) return;
+        if (intentText != null && intentText.isNotEmpty) {
+          _privacyNotice = SpeechRecognizerService.defaultOnlineFallbackNotice;
+          _transcriptController.text = intentText;
+          _parseTranscript(intentText);
+          return;
+        }
+      }
+      if (service.errorMessage != null) {
+        setState(() {
+          _statusMessage = service.errorMessage;
+        });
+      }
     } else if (service.activePrivacyNotice != null) {
       setState(() {
         _privacyNotice = service.activePrivacyNotice;
+      });
+    }
+  }
+
+  Future<void> _useAndroidVoiceSheet() async {
+    final service = _speechService;
+    if (service == null) return;
+    final shopLang =
+        ref.read(shopProfileProvider).asData?.value?.language ?? 'hi';
+    final localeId = shopLang == 'hi' ? 'hi_IN' : 'en_IN';
+    final intentText = await service.recognizeViaAndroidSpeechSheet(
+      localeId: localeId,
+    );
+    if (!mounted) return;
+    if (intentText != null && intentText.isNotEmpty) {
+      _privacyNotice = SpeechRecognizerService.defaultOnlineFallbackNotice;
+      _transcriptController.text = intentText;
+      _parseTranscript(intentText);
+    } else if (service.errorMessage != null) {
+      setState(() {
+        _statusMessage = service.errorMessage;
       });
     }
   }
@@ -601,16 +637,53 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
                       ] else if (_statusMessage!.contains('language pack') ||
                           _statusMessage!.contains('offline voice pack')) ...[
                         const SizedBox(height: AppTokens.spaceXs),
+                        Wrap(
+                          spacing: AppTokens.spaceSm,
+                          runSpacing: AppTokens.spaceXs,
+                          children: [
+                            OutlinedButton.icon(
+                              key: const ValueKey<String>(
+                                  'voice_retry_en_mic_btn'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize:
+                                    const Size(0, AppTokens.minTouchTarget),
+                              ),
+                              onPressed: () => unawaited(
+                                _toggleMic(localeOverride: 'en_IN'),
+                              ),
+                              icon: const Icon(Icons.mic_outlined, size: 18),
+                              label: const Text('Try English Mic (en-IN)'),
+                            ),
+                            OutlinedButton.icon(
+                              key: const ValueKey<String>(
+                                  'voice_android_sheet_btn'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize:
+                                    const Size(0, AppTokens.minTouchTarget),
+                              ),
+                              onPressed: () =>
+                                  unawaited(_useAndroidVoiceSheet()),
+                              icon: const Icon(Icons.record_voice_over_outlined,
+                                  size: 18),
+                              label: const Text('Google Voice Input'),
+                            ),
+                          ],
+                        ),
+                      ] else if (service?.status == SpeechEngineState.error ||
+                          service?.status ==
+                              SpeechEngineState.unavailable) ...[
+                        const SizedBox(height: AppTokens.spaceXs),
                         OutlinedButton.icon(
-                          key: const ValueKey<String>('voice_retry_en_mic_btn'),
+                          key: const ValueKey<String>(
+                              'voice_android_sheet_btn'),
                           style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, AppTokens.minTouchTarget),
+                            minimumSize:
+                                const Size(0, AppTokens.minTouchTarget),
                           ),
-                          onPressed: () => unawaited(
-                            _toggleMic(localeOverride: 'en_IN'),
-                          ),
-                          icon: const Icon(Icons.mic_outlined, size: 18),
-                          label: const Text('Try English Mic (en-IN)'),
+                          onPressed: () => unawaited(_useAndroidVoiceSheet()),
+                          icon: const Icon(Icons.record_voice_over_outlined,
+                              size: 18),
+                          label: const Text('Use Google Voice Sheet'),
                         ),
                       ],
                     ],

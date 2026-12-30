@@ -48,10 +48,10 @@ class PluginSpeechToTextAdapter implements SpeechToTextClientAdapter {
           onError(error.errorMsg, error.permanent),
       onStatus: (String status) => onStatus?.call(status),
       options: <SpeechConfigOption>[
+        // Let Android bind the user's configured default RecognitionService
+        // (e.g. GoogleTTSRecognitionService) instead of androidIntentLookup
+        // picking com.google.android.as.AiAiSpeechRecognitionService at index 0.
         SpeechToText.androidNoBluetooth,
-        // Query Android RecognitionService intent so Android 12+ / OEM ROMs
-        // bind the active system speech engine cleanly (`AndroidManifest.xml`).
-        SpeechToText.androidIntentLookup,
       ],
     );
   }

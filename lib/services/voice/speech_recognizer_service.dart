@@ -9,6 +9,7 @@ import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
 import 'package:billbench/services/voice/sherpa_model_manager.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef SpeechPartialCallback = void Function(String partialTranscript);
@@ -171,6 +172,35 @@ class SpeechRecognizerService extends ChangeNotifier {
     final probe = audioProbe;
     if (probe == null) return false;
     return probe.openAppSettings();
+  }
+
+  /// Launches Android's native foreground speech dialog (`RecognizerIntent`)
+  /// when headless `SpeechRecognizer` is blocked on OEM/MIUI ROMs.
+  Future<String?> recognizeViaAndroidSpeechSheet({
+    String localeId = 'hi_IN',
+    String? prompt,
+  }) async {
+    if (_isDisposed) return null;
+    try {
+      final result = await const MethodChannel('billbench/speech_intent')
+          .invokeMethod<String>(
+        'recognizeSpeech',
+        <String, Object?>{
+          'localeId': localeId,
+          if (prompt != null && prompt.isNotEmpty) 'prompt': prompt,
+        },
+      );
+      return result?.trim();
+    } on MissingPluginException {
+      return null;
+    } on PlatformException catch (err) {
+      if (!_isDisposed) {
+        _status = SpeechEngineState.error;
+        _errorMessage = err.message ?? 'Android voice input is unavailable.';
+        notifyListeners();
+      }
+      return null;
+    }
   }
 
   /// Applies verified model pack or OS-fallback preference without dropping live UI state.
