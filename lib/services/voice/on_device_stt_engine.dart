@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:billbench/services/voice/audio_denoiser.dart';
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -58,16 +59,20 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
   MethodChannelAudioCapture([
     this._channel = const MethodChannel('billbench/audio_pcm'),
     this._eventChannel = const EventChannel('billbench/audio_pcm_stream'),
+    this.frameSamples = 320,
   ]);
 
   final MethodChannel _channel;
   final EventChannel _eventChannel;
+  final int frameSamples;
   StreamController<Float32List>? _controller;
   StreamSubscription<dynamic>? _eventSub;
+  int _sessionGeneration = 0;
 
   @override
   Stream<Float32List> startPcmStream({required int sampleRate}) {
     _controller?.close();
+    final generation = ++_sessionGeneration;
     final controller = StreamController<Float32List>();
     _controller = controller;
 
@@ -75,33 +80,55 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
       try {
         final granted = await _channel.invokeMethod<bool>(
           'startCapture',
-          <String, Object?>{'sampleRate': sampleRate},
+          <String, Object?>{
+            'sampleRate': sampleRate,
+            'frameSamples': frameSamples,
+          },
         );
+        if (generation != _sessionGeneration || controller.isClosed) {
+          return;
+        }
         if (granted == false) {
           controller.addError(const SpeechPermissionDeniedException());
           return;
         }
         _eventSub = _eventChannel.receiveBroadcastStream().listen(
           (dynamic event) {
+            if (generation != _sessionGeneration || controller.isClosed) {
+              return;
+            }
+            Float32List? chunk;
             if (event is Float32List) {
-              controller.add(event);
+              chunk = Float32List.fromList(event);
             } else if (event is List<double>) {
-              controller.add(Float32List.fromList(event));
+              chunk = Float32List.fromList(event);
+            } else if (event is List<num>) {
+              chunk = Float32List.fromList(
+                event.map((num e) => e.toDouble()).toList(growable: false),
+              );
+            }
+            if (chunk == null || chunk.isEmpty) return;
+            AudioFrameValidator.sanitizeInPlace(chunk);
+            controller.add(chunk);
+          },
+          onError: (Object err) {
+            if (generation != _sessionGeneration || controller.isClosed) {
+              return;
+            }
+            if (err is PlatformException) {
+              controller.addError(_mapPlatformException(err));
+            } else {
+              controller.addError(err);
             }
           },
-          onError: controller.addError,
         );
       } on MissingPluginException catch (error) {
-        controller.addError(error);
-      } on PlatformException catch (error) {
-        if (error.code == 'permission_denied') {
-          controller.addError(
-            SpeechPermissionDeniedException(
-              error.message ?? 'Microphone permission denied.',
-            ),
-          );
-        } else {
+        if (generation == _sessionGeneration && !controller.isClosed) {
           controller.addError(error);
+        }
+      } on PlatformException catch (error) {
+        if (generation == _sessionGeneration && !controller.isClosed) {
+          controller.addError(_mapPlatformException(error));
         }
       }
     }());
@@ -109,8 +136,32 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
     return controller.stream;
   }
 
+  Object _mapPlatformException(PlatformException error) {
+    final msg = error.message ?? 'Microphone capture failed.';
+    return switch (error.code) {
+      'permanently_denied' => SpeechPermissionDeniedException(msg, true),
+      'permission_denied' => SpeechPermissionDeniedException(msg),
+      'audio_busy' => SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.audioBusy,
+          message: msg,
+          code: error.code,
+        ),
+      'hardware_unavailable' => SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.hardwareUnavailable,
+          message: msg,
+          code: error.code,
+        ),
+      _ => SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.unknown,
+          message: msg,
+          code: error.code,
+        ),
+    };
+  }
+
   @override
   Future<void> stopPcmStream() async {
+    _sessionGeneration += 1;
     await _eventSub?.cancel();
     _eventSub = null;
     try {

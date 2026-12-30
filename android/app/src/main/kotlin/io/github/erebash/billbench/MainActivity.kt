@@ -5,11 +5,13 @@ import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.github.erebash.billbench.audio.AudioPcmBridge
 import io.github.erebash.billbench.hardware.ScaleBridge
 
 class MainActivity : FlutterActivity() {
     private var scaleBridge: ScaleBridge? = null
     private var filePickerBridge: FilePickerBridge? = null
+    private var audioPcmBridge: AudioPcmBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +34,16 @@ class MainActivity : FlutterActivity() {
             activity = this,
             messenger = flutterEngine.dartExecutor.binaryMessenger,
         )
+        audioPcmBridge?.dispose()
+        audioPcmBridge = AudioPcmBridge(
+            activity = this,
+            messenger = flutterEngine.dartExecutor.binaryMessenger,
+        )
+    }
+
+    override fun onPause() {
+        audioPcmBridge?.onHostPause()
+        super.onPause()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -49,10 +61,15 @@ class MainActivity : FlutterActivity() {
         if (scaleBridge?.onRequestPermissionsResult(requestCode, permissions, grantResults) == true) {
             return
         }
+        if (audioPcmBridge?.onRequestPermissionsResult(requestCode, permissions, grantResults) == true) {
+            return
+        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     override fun onDestroy() {
+        audioPcmBridge?.dispose()
+        audioPcmBridge = null
         filePickerBridge?.dispose()
         filePickerBridge = null
         scaleBridge?.dispose()

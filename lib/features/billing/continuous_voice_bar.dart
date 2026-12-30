@@ -173,7 +173,10 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
       await controller.stopSession();
     } else {
       await _loadCatalogCandidates();
-      await controller.startSession();
+      final started = await controller.startSession();
+      if (started && mounted) {
+        unawaited(controller.refreshAudioTelemetry());
+      }
     }
   }
 
@@ -340,9 +343,11 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                           ),
                         ),
                         if (controller != null &&
-                            controller.segments.isNotEmpty)
+                            (controller.segments.isNotEmpty ||
+                                controller.audioTelemetry != null))
                           Text(
-                            '${controller.segments.length} burst(s) segmented in RAM',
+                            _formatSubtitle(controller),
+                            key: const ValueKey<String>('vad_telemetry_label'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -436,17 +441,67 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                   ),
                 ),
                 const SizedBox(height: AppTokens.spaceXs),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    key: const ValueKey<String>('vad_open_ptt_mic_btn'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, AppTokens.minTouchTarget),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceXs,
+                  children: <Widget>[
+                    if (phase == VadSessionPhase.permissionDenied &&
+                        controller.isPermissionPermanentlyDenied)
+                      OutlinedButton.icon(
+                        key: const ValueKey<String>('vad_open_settings_btn'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, AppTokens.minTouchTarget),
+                        ),
+                        onPressed: () =>
+                            unawaited(controller.openMicSettings()),
+                        icon: const Icon(Icons.settings_outlined),
+                        label: const Text('Open Settings'),
+                      )
+                    else if (phase == VadSessionPhase.permissionDenied)
+                      OutlinedButton.icon(
+                        key: const ValueKey<String>('vad_retry_perm_btn'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, AppTokens.minTouchTarget),
+                        ),
+                        onPressed: () => unawaited(_toggleSession()),
+                        icon: const Icon(Icons.mic_outlined),
+                        label: const Text('Grant Mic'),
+                      ),
+                    OutlinedButton.icon(
+                      key: const ValueKey<String>('vad_open_ptt_mic_btn'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, AppTokens.minTouchTarget),
+                      ),
+                      onPressed: () => unawaited(showVoiceDraftSheet(context)),
+                      icon: const Icon(Icons.mic_none_outlined),
+                      label: const Text('Use Push-to-Talk Mic'),
                     ),
-                    onPressed: () => unawaited(showVoiceDraftSheet(context)),
-                    icon: const Icon(Icons.mic_none_outlined),
-                    label: const Text('Use Push-to-Talk Mic'),
-                  ),
+                  ],
+                ),
+              ] else if (isActive && !(controller?.isDecoderPrepared ?? true)) ...<Widget>[
+                const SizedBox(height: AppTokens.spaceXs),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceXs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      'Live RAM mic active; offline Sherpa voice pack not installed yet (Phase 152).',
+                      key: const ValueKey<String>('vad_decoder_missing_note'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey<String>('vad_open_ptt_mic_btn'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, AppTokens.minTouchTarget),
+                      ),
+                      onPressed: () => unawaited(showVoiceDraftSheet(context)),
+                      icon: const Icon(Icons.mic_none_outlined),
+                      label: const Text('Use Push-to-Talk Mic'),
+                    ),
+                  ],
                 ),
               ] else if ((controller?.partialTranscript ?? '').isNotEmpty) ...<Widget>[
                 const SizedBox(height: AppTokens.spaceXs),
@@ -485,6 +540,22 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
         ),
       ),
     );
+  }
+
+  String _formatSubtitle(VadStreamController controller) {
+    final parts = <String>[];
+    if (controller.segments.isNotEmpty) {
+      parts.add('${controller.segments.length} burst(s) in RAM');
+    }
+    final t = controller.audioTelemetry;
+    if (t != null) {
+      final khz = (t.sampleRate / 1000).toStringAsFixed(0);
+      parts.add('${khz}kHz • ${t.framesEmitted} frames');
+      if (t.overrunCount > 0) {
+        parts.add('${t.overrunCount} overruns');
+      }
+    }
+    return parts.join(' • ');
   }
 }
 

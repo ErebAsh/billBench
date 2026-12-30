@@ -1,0 +1,515 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Himanshu Raj and BillBench contributors
+
+package io.github.erebash.billbench.audio
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.util.Arrays
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.max
+
+/**
+ * Native Android `AudioRecord` volatile-RAM PCM streamer for offline VAD & STT (`Phase 151`).
+ *
+ * Guarantees per `SECURITY.md §3.2`:
+ * - `0` `.wav` or `.pcm` files written to storage; all buffers remain strictly in volatile RAM.
+ * - Native `short[]` and `float[]` buffers are explicitly overwritten with zeros on stop, pause,
+ *   error, or activity backgrounding (`onHostPause`).
+ * - Exposes `billbench/audio_pcm` (`MethodChannel`) and `billbench/audio_pcm_stream` (`EventChannel`).
+ */
+class AudioPcmBridge(
+    private val activity: Activity,
+    messenger: BinaryMessenger,
+) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val methodChannel = MethodChannel(messenger, METHOD_CHANNEL)
+    private val eventChannel = EventChannel(messenger, EVENT_CHANNEL)
+
+    @Volatile
+    private var eventSink: EventChannel.EventSink? = null
+
+    private val capturing = AtomicBoolean(false)
+    private val captureLock = Any()
+
+    private var audioRecord: AudioRecord? = null
+    private var captureThread: Thread? = null
+
+    @Volatile
+    private var currentSampleRate: Int = DEFAULT_SAMPLE_RATE
+
+    @Volatile
+    private var currentFrameSamples: Int = DEFAULT_FRAME_SAMPLES
+
+    @Volatile
+    private var currentMinBufferBytes: Int = 0
+
+    @Volatile
+    private var currentAudioSourceLabel: String = "none"
+
+    @Volatile
+    private var lastErrorMessage: String? = null
+
+    private val framesEmitted = AtomicLong(0L)
+    private val samplesEmitted = AtomicLong(0L)
+    private val overrunCount = AtomicLong(0L)
+
+    private enum class PendingPermPurpose {
+        NONE,
+        CHECK_ONLY,
+        START_CAPTURE,
+    }
+
+    private var pendingPermResult: MethodChannel.Result? = null
+    private var pendingPermPurpose: PendingPermPurpose = PendingPermPurpose.NONE
+    private var pendingStartSampleRate: Int = DEFAULT_SAMPLE_RATE
+    private var pendingStartFrameSamples: Int = DEFAULT_FRAME_SAMPLES
+
+    init {
+        methodChannel.setMethodCallHandler { call, result -> handleMethodCall(call, result) }
+        eventChannel.setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                eventSink = events
+            }
+
+            override fun onCancel(arguments: Any?) {
+                eventSink = null
+            }
+        })
+    }
+
+    private fun handleMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "startCapture" -> handleStartCapture(call, result)
+            "stopCapture" -> {
+                stopCaptureInternal()
+                result.success(null)
+            }
+            "checkPermission" -> result.success(evaluatePermissionState())
+            "requestPermission" -> handleRequestPermission(result)
+            "getAudioStatus" -> result.success(buildStatusMap())
+            "openAppSettings" -> result.success(openAppSettingsScreen())
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun handleStartCapture(call: MethodCall, result: MethodChannel.Result) {
+        val sampleRate = call.argument<Int>("sampleRate") ?: DEFAULT_SAMPLE_RATE
+        val frameSamples = call.argument<Int>("frameSamples") ?: DEFAULT_FRAME_SAMPLES
+        if (!SUPPORTED_SAMPLE_RATES.contains(sampleRate)) {
+            result.error(
+                "hardware_unavailable",
+                "Unsupported PCM sample rate: $sampleRate Hz.",
+                null,
+            )
+            return
+        }
+        if (frameSamples < MIN_FRAME_SAMPLES || frameSamples > MAX_FRAME_SAMPLES) {
+            result.error(
+                "hardware_unavailable",
+                "Unsupported PCM frame size: $frameSamples samples.",
+                null,
+            )
+            return
+        }
+
+        val permState = evaluatePermissionState()
+        if (permState != PERM_GRANTED) {
+            if (permState == PERM_PERMANENTLY_DENIED) {
+                lastErrorMessage = "Microphone permission permanently denied."
+                result.error(
+                    "permanently_denied",
+                    "Microphone permission is disabled in Android Settings.",
+                    null,
+                )
+                return
+            }
+            if (pendingPermResult != null) {
+                result.error("audio_busy", "Microphone permission prompt already active.", null)
+                return
+            }
+            pendingPermResult = result
+            pendingPermPurpose = PendingPermPurpose.START_CAPTURE
+            pendingStartSampleRate = sampleRate
+            pendingStartFrameSamples = frameSamples
+            markPermissionRequested()
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                REQUEST_RECORD_AUDIO,
+            )
+            return
+        }
+
+        startCaptureAfterPermission(sampleRate, frameSamples, result)
+    }
+
+    private fun handleRequestPermission(result: MethodChannel.Result) {
+        val current = evaluatePermissionState()
+        if (current == PERM_GRANTED || current == PERM_PERMANENTLY_DENIED) {
+            result.success(current)
+            return
+        }
+        if (pendingPermResult != null) {
+            result.error("audio_busy", "Permission prompt already in progress.", null)
+            return
+        }
+        pendingPermResult = result
+        pendingPermPurpose = PendingPermPurpose.CHECK_ONLY
+        markPermissionRequested()
+        ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.RECORD_AUDIO),
+            REQUEST_RECORD_AUDIO,
+        )
+    }
+
+    fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ): Boolean {
+        if (requestCode != REQUEST_RECORD_AUDIO) return false
+        val pending = pendingPermResult ?: return true
+        val purpose = pendingPermPurpose
+        val targetRate = pendingStartSampleRate
+        val targetFrameSamples = pendingStartFrameSamples
+        pendingPermResult = null
+        pendingPermPurpose = PendingPermPurpose.NONE
+
+        val granted = grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            val state = evaluatePermissionState()
+            if (purpose == PendingPermPurpose.START_CAPTURE) {
+                lastErrorMessage = "Microphone permission denied."
+                val code = if (state == PERM_PERMANENTLY_DENIED) {
+                    "permanently_denied"
+                } else {
+                    "permission_denied"
+                }
+                pending.error(
+                    code,
+                    "Microphone permission is required for voice billing.",
+                    null,
+                )
+            } else {
+                pending.success(state)
+            }
+            return true
+        }
+
+        if (purpose == PendingPermPurpose.START_CAPTURE) {
+            startCaptureAfterPermission(targetRate, targetFrameSamples, pending)
+        } else {
+            pending.success(PERM_GRANTED)
+        }
+        return true
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startCaptureAfterPermission(
+        sampleRate: Int,
+        frameSamples: Int,
+        result: MethodChannel.Result,
+    ) {
+        synchronized(captureLock) {
+            if (capturing.get()) {
+                result.error(
+                    "audio_busy",
+                    "Microphone capture is already running.",
+                    null,
+                )
+                return
+            }
+
+            val minBufBytes = AudioRecord.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+            )
+            if (minBufBytes == AudioRecord.ERROR_BAD_VALUE || minBufBytes <= 0) {
+                lastErrorMessage = "Audio hardware rejected $sampleRate Hz mono PCM."
+                result.error(
+                    "hardware_unavailable",
+                    lastErrorMessage,
+                    null,
+                )
+                return
+            }
+
+            val frameBytes = frameSamples * 2
+            val bufferBytes = max(minBufBytes * 2, frameBytes * 8)
+
+            val created = createAudioRecordWithFallback(sampleRate, bufferBytes)
+            if (created == null) {
+                lastErrorMessage = "Unable to initialize Android AudioRecord."
+                result.error(
+                    "hardware_unavailable",
+                    lastErrorMessage,
+                    null,
+                )
+                return
+            }
+
+            val (recorder, sourceLabel) = created
+            try {
+                recorder.startRecording()
+                if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                    recorder.release()
+                    lastErrorMessage = "Microphone is busy in another app."
+                    result.error("audio_busy", lastErrorMessage, null)
+                    return
+                }
+            } catch (exc: Exception) {
+                runCatching { recorder.release() }
+                lastErrorMessage = exc.localizedMessage ?: "Failed to start AudioRecord."
+                result.error("audio_busy", lastErrorMessage, null)
+                return
+            }
+
+            audioRecord = recorder
+            currentSampleRate = sampleRate
+            currentFrameSamples = frameSamples
+            currentMinBufferBytes = bufferBytes
+            currentAudioSourceLabel = sourceLabel
+            lastErrorMessage = null
+            framesEmitted.set(0L)
+            samplesEmitted.set(0L)
+            overrunCount.set(0L)
+            capturing.set(true)
+
+            val thread = Thread(
+                { runCaptureLoop(recorder, frameSamples) },
+                "billbench-audio-pcm",
+            ).apply {
+                isDaemon = true
+            }
+            captureThread = thread
+            thread.start()
+            result.success(true)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun createAudioRecordWithFallback(
+        sampleRate: Int,
+        bufferBytes: Int,
+    ): Pair<AudioRecord, String>? {
+        val candidates = listOf(
+            MediaRecorder.AudioSource.VOICE_RECOGNITION to "voice_recognition",
+            MediaRecorder.AudioSource.MIC to "mic",
+        )
+        for ((source, label) in candidates) {
+            val candidate = try {
+                AudioRecord(
+                    source,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufferBytes,
+                )
+            } catch (_: Exception) {
+                null
+            }
+            if (candidate != null) {
+                if (candidate.state == AudioRecord.STATE_INITIALIZED) {
+                    return candidate to label
+                }
+                runCatching { candidate.release() }
+            }
+        }
+        return null
+    }
+
+    private fun runCaptureLoop(recorder: AudioRecord, frameSamples: Int) {
+        val shortBuf = ShortArray(frameSamples)
+        try {
+            while (capturing.get()) {
+                val readCount = recorder.read(shortBuf, 0, frameSamples)
+                if (readCount == AudioRecord.ERROR_DEAD_OBJECT ||
+                    readCount == AudioRecord.ERROR_INVALID_OPERATION
+                ) {
+                    overrunCount.incrementAndGet()
+                    lastErrorMessage = "Audio hardware disconnected during capture."
+                    mainHandler.post {
+                        eventSink?.error(
+                            "hardware_unavailable",
+                            lastErrorMessage,
+                            null,
+                        )
+                    }
+                    break
+                }
+                if (readCount <= 0) {
+                    if (readCount < 0) {
+                        overrunCount.incrementAndGet()
+                    }
+                    continue
+                }
+                if (readCount < frameSamples) {
+                    overrunCount.incrementAndGet()
+                }
+
+                // Convert strictly in volatile RAM to symmetric float32 in [-1.0, 1.0].
+                val floatChunk = FloatArray(readCount)
+                for (i in 0 until readCount) {
+                    val norm = shortBuf[i].toFloat() / 32768.0f
+                    floatChunk[i] = norm.coerceIn(-1.0f, 1.0f)
+                    shortBuf[i] = 0
+                }
+                framesEmitted.incrementAndGet()
+                samplesEmitted.addAndGet(readCount.toLong())
+
+                mainHandler.post {
+                    val sink = eventSink
+                    if (sink != null && capturing.get()) {
+                        sink.success(floatChunk)
+                    }
+                    // Scrub float chunk immediately after platform codec copy.
+                    Arrays.fill(floatChunk, 0.0f)
+                }
+            }
+        } catch (exc: Exception) {
+            if (capturing.get()) {
+                lastErrorMessage = exc.localizedMessage ?: "Audio capture loop error."
+                mainHandler.post {
+                    eventSink?.error("hardware_unavailable", lastErrorMessage, null)
+                }
+            }
+        } finally {
+            Arrays.fill(shortBuf, 0)
+            capturing.set(false)
+        }
+    }
+
+    private fun stopCaptureInternal() {
+        val threadToJoin: Thread?
+        synchronized(captureLock) {
+            capturing.set(false)
+            val rec = audioRecord
+            audioRecord = null
+            threadToJoin = captureThread
+            captureThread = null
+            if (rec != null) {
+                runCatching { rec.stop() }
+                runCatching { rec.release() }
+            }
+        }
+        if (threadToJoin != null && threadToJoin !== Thread.currentThread()) {
+            runCatching { threadToJoin.join(350L) }
+        }
+    }
+
+    /**
+     * Immediately halts live microphone capture when the app enters background
+     * or screen locks (`SECURITY.md §3.2`).
+     */
+    fun onHostPause() {
+        if (capturing.get()) {
+            stopCaptureInternal()
+        }
+    }
+
+    private fun evaluatePermissionState(): String {
+        val granted = ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) return PERM_GRANTED
+
+        val requestedBefore = activity
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_RECORD_AUDIO_REQUESTED, false)
+        if (!requestedBefore) {
+            return PERM_DENIED
+        }
+        val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+            activity,
+            Manifest.permission.RECORD_AUDIO,
+        )
+        return if (showRationale) PERM_DENIED else PERM_PERMANENTLY_DENIED
+    }
+
+    private fun markPermissionRequested() {
+        activity
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_RECORD_AUDIO_REQUESTED, true)
+            .apply()
+    }
+
+    private fun openAppSettingsScreen(): Boolean {
+        return try {
+            val intent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", activity.packageName, null),
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            activity.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun buildStatusMap(): Map<String, Any?> {
+        return mapOf(
+            "capturing" to capturing.get(),
+            "sampleRate" to currentSampleRate,
+            "frameSamples" to currentFrameSamples,
+            "minBufferBytes" to currentMinBufferBytes,
+            "audioSource" to currentAudioSourceLabel,
+            "framesEmitted" to framesEmitted.get(),
+            "samplesEmitted" to samplesEmitted.get(),
+            "overrunCount" to overrunCount.get(),
+            "lastError" to lastErrorMessage,
+        )
+    }
+
+    fun dispose() {
+        pendingPermResult = null
+        pendingPermPurpose = PendingPermPurpose.NONE
+        stopCaptureInternal()
+        eventSink = null
+        methodChannel.setMethodCallHandler(null)
+        eventChannel.setStreamHandler(null)
+    }
+
+    companion object {
+        private const val METHOD_CHANNEL = "billbench/audio_pcm"
+        private const val EVENT_CHANNEL = "billbench/audio_pcm_stream"
+        private const val REQUEST_RECORD_AUDIO = 9410
+        private const val PREFS_NAME = "billbench_audio_prefs"
+        private const val KEY_RECORD_AUDIO_REQUESTED = "record_audio_requested"
+
+        private const val DEFAULT_SAMPLE_RATE = 16000
+        private const val DEFAULT_FRAME_SAMPLES = 320
+        private const val MIN_FRAME_SAMPLES = 80
+        private const val MAX_FRAME_SAMPLES = 4096
+        private val SUPPORTED_SAMPLE_RATES = setOf(8000, 16000, 44100, 48000)
+
+        private const val PERM_GRANTED = "granted"
+        private const val PERM_DENIED = "denied"
+        private const val PERM_PERMANENTLY_DENIED = "permanentlyDenied"
+    }
+}

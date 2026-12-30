@@ -28,9 +28,11 @@ class SpeechPermissionDeniedException implements Exception {
   const SpeechPermissionDeniedException([
     this.message =
         'Microphone permission is required for voice billing. You can keep using Search & Quick Items.',
+    this.isPermanent = false,
   ]);
 
   final String message;
+  final bool isPermanent;
 }
 
 /// Completed push-to-talk speech recognition result (`ADR-008`, `SECURITY.md §3.2`).

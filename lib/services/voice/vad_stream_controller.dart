@@ -8,9 +8,11 @@ import 'dart:typed_data';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:billbench/services/voice/audio_denoiser.dart';
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Configuration parameters for [VoiceActivityDetector] & [VadStreamController] (`Phase 136`).
@@ -420,7 +422,8 @@ class SherpaVadSegmentDecoder implements VadSegmentDecoder {
 /// Shared Riverpod provider for push-once continuous VAD billing sessions (`Phase 136`).
 final vadStreamControllerProvider =
     Provider.autoDispose<VadStreamController>((Ref ref) {
-  final controller = VadStreamController();
+  final probe = ref.watch(nativeAudioProbeProvider);
+  final controller = VadStreamController(audioProbe: probe);
   ref.onDispose(() {
     unawaited(controller.disposeController());
   });
@@ -438,16 +441,23 @@ class VadStreamController extends ChangeNotifier {
     VadConfig config = const VadConfig(),
     InMemoryAudioCapture? audioCapture,
     VadSegmentDecoder? decoder,
+    this.audioProbe,
     this.denoiser,
   })  : _config = config,
         _detector = VoiceActivityDetector(config: config),
-        _audioCapture = audioCapture ?? MethodChannelAudioCapture(),
+        _audioCapture = audioCapture ??
+            MethodChannelAudioCapture(
+              const MethodChannel('billbench/audio_pcm'),
+              const EventChannel('billbench/audio_pcm_stream'),
+              config.samplesPerFrame,
+            ),
         _decoder = decoder ?? SherpaVadSegmentDecoder(modelPaths: null);
 
   final VadConfig _config;
   final VoiceActivityDetector _detector;
   final InMemoryAudioCapture _audioCapture;
   final VadSegmentDecoder _decoder;
+  final NativeAudioProbe? audioProbe;
   final AudioDenoiser? denoiser;
 
   final List<VadSpeechSegment> _segments = <VadSpeechSegment>[];
@@ -460,6 +470,8 @@ class VadStreamController extends ChangeNotifier {
   double _currentRms = 0.0;
   String _partialTranscript = '';
   String? _errorMessage;
+  bool _isPermissionPermanentlyDenied = false;
+  AudioCaptureTelemetry? _audioTelemetry;
   bool _decoderPrepared = false;
   bool _segmentStartedInDecoder = false;
   bool _disposed = false;
@@ -472,9 +484,30 @@ class VadStreamController extends ChangeNotifier {
   double get noiseFloorRms => _detector.noiseFloorRms;
   String get partialTranscript => _partialTranscript;
   String? get errorMessage => _errorMessage;
+  bool get isPermissionPermanentlyDenied => _isPermissionPermanentlyDenied;
+  AudioCaptureTelemetry? get audioTelemetry => _audioTelemetry;
+  bool get isDecoderPrepared => _decoderPrepared;
   List<VadSpeechSegment> get segments =>
       List<VadSpeechSegment>.unmodifiable(_segments);
   Stream<VadSpeechSegment> get segmentStream => _segmentStreamController.stream;
+
+  /// Queries live native audio status telemetry (`billbench/audio_pcm`).
+  Future<AudioCaptureTelemetry?> refreshAudioTelemetry() async {
+    final probe = audioProbe;
+    if (probe == null || _disposed) return null;
+    final status = await probe.getAudioStatus();
+    if (_disposed) return null;
+    _audioTelemetry = status;
+    notifyListeners();
+    return status;
+  }
+
+  /// Opens OS App Settings when `RECORD_AUDIO` was permanently denied.
+  Future<bool> openMicSettings() async {
+    final probe = audioProbe;
+    if (probe == null) return false;
+    return probe.openAppSettings();
+  }
 
   /// Exposed for unit verification that transient PCM RAM buffers drop to zero.
   int get currentBufferedSamples =>
@@ -490,6 +523,7 @@ class VadStreamController extends ChangeNotifier {
 
     _phase = VadSessionPhase.initializing;
     _errorMessage = null;
+    _isPermissionPermanentlyDenied = false;
     _partialTranscript = '';
     _currentRms = 0.0;
     notifyListeners();
@@ -507,7 +541,19 @@ class VadStreamController extends ChangeNotifier {
           if (_disposed) return;
           if (err is SpeechPermissionDeniedException) {
             _phase = VadSessionPhase.permissionDenied;
+            _isPermissionPermanentlyDenied = err.isPermanent;
             _errorMessage = err.message;
+          } else if (err is SpeechCaptureException) {
+            if (err.reason == SpeechCaptureFailureReason.permanentlyDenied ||
+                err.reason == SpeechCaptureFailureReason.permissionDenied) {
+              _phase = VadSessionPhase.permissionDenied;
+              _isPermissionPermanentlyDenied =
+                  err.reason == SpeechCaptureFailureReason.permanentlyDenied;
+              _errorMessage = err.message;
+            } else {
+              _phase = VadSessionPhase.unavailable;
+              _errorMessage = err.message;
+            }
           } else {
             _phase = VadSessionPhase.unavailable;
             _errorMessage =
