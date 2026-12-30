@@ -262,4 +262,43 @@ void main() {
     expect(deniedService.status, SpeechEngineState.permissionDenied);
     await deniedService.disposeService();
   });
+
+  test(
+      'Finalizes active OS fallback session automatically on platform done or runtime error',
+      () async {
+    final unavailablePrimary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(
+        p.join(modelDir.path, 'missing_subdir'),
+      ),
+    );
+    final osClient = _FakeOsSpeechClient();
+    final fallback = OsSttFallbackEngine(client: osClient);
+    final service = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: fallback,
+    );
+
+    // 1. OS emits partial/final words and signals session end without Stop tap.
+    expect(await service.startListening(localeId: 'hi_IN'), isTrue);
+    osClient.emitWords('aadha kilo cheeni', isFinal: true);
+    fallback.onPlatformSessionEnded?.call(null);
+    expect(service.status, SpeechEngineState.idle);
+    final autoOutcome = service.takeLastCompletedOutcome();
+    expect(autoOutcome, isNotNull);
+    expect(autoOutcome!.transcript, 'aadha kilo cheeni');
+    expect(service.takeLastCompletedOutcome(), isNull);
+
+    // 2. OS network/timeout errors surface actionable guidance instead of hanging.
+    expect(await service.startListening(localeId: 'hi_IN'), isTrue);
+    fallback.onPlatformSessionEnded?.call('error_network');
+    expect(service.status, SpeechEngineState.error);
+    expect(service.errorMessage, contains('offline voice pack'));
+
+    expect(await service.startListening(localeId: 'hi_IN'), isTrue);
+    fallback.onPlatformSessionEnded?.call('error_no_match');
+    expect(service.status, SpeechEngineState.error);
+    expect(service.errorMessage, contains('Tap Speak'));
+
+    await service.disposeService();
+  });
 }

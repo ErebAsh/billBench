@@ -169,6 +169,7 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   bool _isLoadingCatalog = true;
   String? _privacyNotice;
   String? _statusMessage;
+  bool _wasListening = false;
   ({String spokenTerm, ProductRow product, String language})?
       _autoSuggestPrompt;
   SpeechRecognizerService? _speechService;
@@ -214,13 +215,32 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
   void _onSpeechChanged() {
     if (!mounted) return;
     final service = _speechService;
-    if (service != null && service.isListening) {
-      final partial = service.partialTranscript.trim();
-      if (partial.isNotEmpty && _transcriptController.text != partial) {
-        _transcriptController.text = partial;
-      }
-      if (service.activePrivacyNotice != null) {
-        _privacyNotice = service.activePrivacyNotice;
+    if (service != null) {
+      final listeningNow = service.isListening;
+      if (listeningNow) {
+        _wasListening = true;
+        final partial = service.partialTranscript.trim();
+        if (partial.isNotEmpty && _transcriptController.text != partial) {
+          _transcriptController.text = partial;
+        }
+        if (service.activePrivacyNotice != null) {
+          _privacyNotice = service.activePrivacyNotice;
+        }
+      } else if (_wasListening) {
+        _wasListening = false;
+        final autoOutcome = service.takeLastCompletedOutcome();
+        if (autoOutcome != null) {
+          _privacyNotice = autoOutcome.privacyNotice;
+          if (autoOutcome.transcript.isNotEmpty) {
+            _transcriptController.text = autoOutcome.transcript;
+            _parseTranscript(autoOutcome.transcript);
+            return;
+          }
+          _statusMessage =
+              'No speech detected. Tap Speak clearly or type your order below.';
+        } else if (service.errorMessage != null) {
+          _statusMessage = service.errorMessage;
+        }
       }
     }
     setState(() {});
@@ -437,10 +457,19 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     if (service == null) return;
 
     if (service.isListening) {
+      _wasListening = false;
       final outcome = await service.stopListening();
       if (!mounted || outcome == null) return;
       _privacyNotice = outcome.privacyNotice;
       _transcriptController.text = outcome.transcript;
+      if (outcome.transcript.isEmpty) {
+        setState(() {
+          _drafts = const <_StagedDraftEntry>[];
+          _statusMessage =
+              'No speech detected. Tap Speak clearly or type your order below.';
+        });
+        return;
+      }
       _parseTranscript(outcome.transcript);
       return;
     }

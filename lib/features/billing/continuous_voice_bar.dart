@@ -435,6 +435,19 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: AppTokens.spaceXs),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>('vad_open_ptt_mic_btn'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, AppTokens.minTouchTarget),
+                    ),
+                    onPressed: () => unawaited(showVoiceDraftSheet(context)),
+                    icon: const Icon(Icons.mic_none_outlined),
+                    label: const Text('Use Push-to-Talk Mic'),
+                  ),
+                ),
               ] else if ((controller?.partialTranscript ?? '').isNotEmpty) ...<Widget>[
                 const SizedBox(height: AppTokens.spaceXs),
                 Text(

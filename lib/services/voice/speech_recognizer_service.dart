@@ -109,6 +109,8 @@ class SpeechRecognizerService extends ChangeNotifier {
   String? _errorMessage;
   bool _isDisposed = false;
 
+  SpeechRecognitionOutcome? _lastCompletedOutcome;
+
   SpeechEngineState get status => _status;
   String get partialTranscript => _partialTranscript;
   String? get errorMessage => _errorMessage;
@@ -116,6 +118,13 @@ class SpeechRecognizerService extends ChangeNotifier {
   bool get isOnlineFallbackActive => _activeEngine?.isOnlineFallback ?? false;
   String? get activePrivacyNotice =>
       isOnlineFallbackActive ? defaultOnlineFallbackNotice : null;
+
+  /// Consumes the outcome captured when OS speech ended automatically on pause.
+  SpeechRecognitionOutcome? takeLastCompletedOutcome() {
+    final out = _lastCompletedOutcome;
+    _lastCompletedOutcome = null;
+    return out;
+  }
 
   /// Begins a single push-to-talk recognition session (`localeId`: e.g. `hi_IN` / `en_IN`).
   Future<bool> startListening({String localeId = 'hi_IN'}) async {
@@ -129,7 +138,13 @@ class SpeechRecognizerService extends ChangeNotifier {
     _status = SpeechEngineState.initializing;
     _partialTranscript = '';
     _errorMessage = null;
+    _lastCompletedOutcome = null;
     notifyListeners();
+
+    final fb = fallbackEngine;
+    if (fb is OsSttFallbackEngine) {
+      fb.onPlatformSessionEnded = _handleOsSessionEnded;
+    }
 
     SpeechEngineDriver? selected;
     try {
@@ -287,9 +302,54 @@ class SpeechRecognizerService extends ChangeNotifier {
     if (_isDisposed) return false;
     _activeEngine = null;
     _partialTranscript = '';
+    _lastCompletedOutcome = null;
     _status = SpeechEngineState.permissionDenied;
     _errorMessage = message;
     notifyListeners();
     return false;
+  }
+
+  void _handleOsSessionEnded(String? errorCode) {
+    if (_isDisposed || _status != SpeechEngineState.listening) return;
+    final engine = _activeEngine;
+    if (engine is! OsSttFallbackEngine) return;
+
+    final transcript = engine.latestTranscript.isNotEmpty
+        ? engine.latestTranscript
+        : _partialTranscript.trim();
+
+    if (errorCode == 'error_permission' && transcript.isEmpty) {
+      _failPermission(
+        'Microphone permission is required for voice billing. You can keep using Search & Quick Items.',
+      );
+      return;
+    }
+
+    _partialTranscript = '';
+    if (transcript.isEmpty && errorCode != null && errorCode.isNotEmpty) {
+      _status = SpeechEngineState.error;
+      _errorMessage = switch (errorCode) {
+        'error_network' || 'error_network_timeout' =>
+          'OS speech service needs internet or an offline voice pack on this device. You can type or search items below.',
+        'error_no_match' || 'error_speech_timeout' =>
+          'Didn\'t catch any speech. Tap Speak and talk clearly near the mic.',
+        'error_language_unavailable' || 'error_language_not_supported' =>
+          'Selected voice language pack is missing on this phone. Switch shop language or install it in Android Speech Settings.',
+        _ =>
+          'Voice recognition error ($errorCode). Tap Speak to retry or type below.',
+      };
+      notifyListeners();
+      return;
+    }
+
+    _lastCompletedOutcome = SpeechRecognitionOutcome(
+      transcript: transcript,
+      usedOnlineFallback: engine.isOnlineFallback,
+      engineLabel: engine.engineLabel,
+      privacyNotice:
+          engine.isOnlineFallback ? defaultOnlineFallbackNotice : null,
+    );
+    _status = SpeechEngineState.idle;
+    notifyListeners();
   }
 }
