@@ -355,7 +355,7 @@ class _DailyClosingSheetState extends ConsumerState<DailyClosingSheet> {
                   const SizedBox(height: AppTokens.spaceSm),
                   _SignedLedgerRow(
                     key: const ValueKey<String>('closing_petty_cash_row'),
-                    sign: '−',
+                    sign: '-',
                     signColor: AppColors.danger,
                     label: 'Petty Cash Book Outflows',
                     value: PaiseFormatter.format(preview.pettyCashOutflowsPaise),
@@ -693,19 +693,6 @@ class _SignedLedgerRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Row(
       children: <Widget>[
-        SizedBox(
-          width: 20,
-          child: Text(
-            sign,
-            textAlign: TextAlign.center,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: signColor,
-              fontSize: 16,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppTokens.spaceSm),
         Expanded(
           child: Text(
             label,
@@ -719,11 +706,11 @@ class _SignedLedgerRow extends StatelessWidget {
         ),
         const SizedBox(width: AppTokens.spaceSm),
         Text(
-          value,
+          '$sign$value',
           style: textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 13.5,
-            color: valueColor ?? AppColors.primary,
+            color: valueColor ?? signColor,
             fontFeatures: const <FontFeature>[
               FontFeature.tabularFigures(),
             ],

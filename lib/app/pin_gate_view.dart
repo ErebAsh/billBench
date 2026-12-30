@@ -675,23 +675,31 @@ class _BottomActionButton extends StatelessWidget {
                       color: fgColor,
                     ),
                   )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (icon != null) ...<Widget>[
-                        Icon(icon, size: 18, color: fgColor),
-                        const SizedBox(width: 7),
-                      ],
-                      Text(
-                        label,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: fgColor,
-                            ),
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (icon != null) ...<Widget>[
+                            Icon(icon, size: 18, color: fgColor),
+                            const SizedBox(width: 7),
+                          ],
+                          Text(
+                            label,
+                            maxLines: 1,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: fgColor,
+                                ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
           ),
         ),

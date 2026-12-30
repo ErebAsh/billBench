@@ -424,6 +424,58 @@ class _ReportsBody extends StatelessWidget {
           AppTokens.spaceXl,
         ),
         children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppTokens.spaceSm + 2),
+            child: Text(
+              'Quick Actions',
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+                fontSize: 15.5,
+              ),
+            ),
+          ),
+          _QuickActionsGrid(
+            items: <_QuickActionItem>[
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_daily_closing_btn'),
+                title: l10n.reportsDailyClosingBtn,
+                icon: Icons.receipt_long_outlined,
+                onTap: onDailyClosingTap,
+              ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_shift_handover_btn'),
+                title: 'Shifts',
+                icon: Icons.swap_horiz_rounded,
+                onTap: () => AppRouter.goToShiftHandover(context),
+              ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_expenses_btn'),
+                title: 'Expenses',
+                icon: Icons.account_balance_wallet_outlined,
+                onTap: () => AppRouter.goToExpenses(context),
+              ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_cash_bank_btn'),
+                title: 'Cash/Bank Book',
+                icon: Icons.menu_book_outlined,
+                onTap: () => AppRouter.goToCashBankBook(context),
+              ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_staff_reports_btn'),
+                title: 'Staff',
+                icon: Icons.badge_outlined,
+                onTap: () => AppRouter.goToStaffReports(context),
+              ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_audit_log_btn'),
+                title: 'Audit',
+                icon: Icons.policy_outlined,
+                onTap: () => AppRouter.goToAuditLog(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _HeroNetSalesCard(
             key: const ValueKey<String>('report_net_sales_card'),
             label: l10n.reportsNetFinalizedSales,
@@ -433,13 +485,6 @@ class _ReportsBody extends StatelessWidget {
             upiPaise: summary.upiPaise,
             khataPaise: summary.khataPaise,
           ),
-          const SizedBox(height: AppTokens.cardGap),
-          _TenderBreakdownCard(
-            title: l10n.reportsByTenderMethod,
-            summary: summary,
-          ),
-          const SizedBox(height: AppTokens.cardGap),
-          MarginReportView(summary: summary.marginSummary),
           const SizedBox(height: AppTokens.cardGap),
           _SectionCard(
             title: l10n.reportsTopItemsSold,
@@ -558,59 +603,14 @@ class _ReportsBody extends StatelessWidget {
                     }),
                   ),
           ),
+          const SizedBox(height: AppTokens.cardGap),
+          _TenderBreakdownCard(
+            title: l10n.reportsByTenderMethod,
+            summary: summary,
+          ),
+          const SizedBox(height: AppTokens.cardGap),
+          MarginReportView(summary: summary.marginSummary),
           const SizedBox(height: AppTokens.spaceLg),
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppTokens.spaceSm + 2),
-            child: Text(
-              'Quick Actions',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-                fontSize: 15.5,
-              ),
-            ),
-          ),
-          _QuickActionsGrid(
-            items: <_QuickActionItem>[
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_daily_closing_btn'),
-                title: l10n.reportsDailyClosingBtn,
-                icon: Icons.receipt_long_outlined,
-                onTap: onDailyClosingTap,
-              ),
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_shift_handover_btn'),
-                title: 'Shifts',
-                icon: Icons.swap_horiz_rounded,
-                onTap: () => AppRouter.goToShiftHandover(context),
-              ),
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_expenses_btn'),
-                title: 'Expenses',
-                icon: Icons.account_balance_wallet_outlined,
-                onTap: () => AppRouter.goToExpenses(context),
-              ),
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_cash_bank_btn'),
-                title: 'Cash/Bank Book',
-                icon: Icons.menu_book_outlined,
-                onTap: () => AppRouter.goToCashBankBook(context),
-              ),
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_staff_reports_btn'),
-                title: 'Staff',
-                icon: Icons.badge_outlined,
-                onTap: () => AppRouter.goToStaffReports(context),
-              ),
-              _QuickActionItem(
-                key: const ValueKey<String>('reports_audit_log_btn'),
-                title: 'Audit',
-                icon: Icons.policy_outlined,
-                onTap: () => AppRouter.goToAuditLog(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
           _FeaturedPnlTile(
             key: const ValueKey<String>('reports_pnl_btn'),
             title: 'Profit & Loss + Cashflow',

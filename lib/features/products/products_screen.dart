@@ -350,52 +350,47 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 
   Widget _buildQuickToolsRow({required int lowStockCount}) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _QuickToolPill(
-            key: const ValueKey<String>('products_stock_in_btn'),
-            icon: Icons.inventory_2_outlined,
-            label: 'Stock In',
-            tooltip: context.l10n.navStockInTitle,
-            onTap: () => unawaited(AppRouter.goToStockIn(context)),
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-          _QuickToolPill(
-            key: const ValueKey<String>('products_suppliers_btn'),
-            icon: Icons.local_shipping_outlined,
-            label: 'Suppliers',
-            tooltip: context.l10n.navSuppliersTitle,
-            onTap: () => unawaited(AppRouter.goToSuppliers(context)),
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-          _QuickToolPill(
-            key: const ValueKey<String>('products_schemes_btn'),
-            icon: Icons.local_offer_outlined,
-            label: 'Schemes',
-            tooltip: 'Schemes & Offers',
-            onTap: () => unawaited(AppRouter.goToSchemes(context)),
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-          _QuickToolPill(
-            key: const ValueKey<String>('products_writeoff_btn'),
-            icon: Icons.delete_sweep_outlined,
-            label: 'Write-Off',
-            tooltip: 'Stock Write-Off & Returns',
-            onTap: () => unawaited(AppRouter.goToWriteoff(context)),
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-          _QuickToolPill(
-            key: const ValueKey<String>('products_low_stock_alerts_btn'),
-            icon: Icons.warning_amber_rounded,
-            label: 'Alerts',
-            tooltip: context.l10n.navLowStockAlertsTitle,
-            isWarning: lowStockCount > 0,
-            onTap: () => unawaited(AppRouter.goToLowStock(context)),
-          ),
-        ],
-      ),
+    return Wrap(
+      spacing: AppTokens.spaceSm,
+      runSpacing: AppTokens.spaceSm,
+      children: [
+        _QuickToolPill(
+          key: const ValueKey<String>('products_stock_in_btn'),
+          icon: Icons.inventory_2_outlined,
+          label: 'Stock In',
+          tooltip: context.l10n.navStockInTitle,
+          onTap: () => unawaited(AppRouter.goToStockIn(context)),
+        ),
+        _QuickToolPill(
+          key: const ValueKey<String>('products_suppliers_btn'),
+          icon: Icons.local_shipping_outlined,
+          label: 'Suppliers',
+          tooltip: context.l10n.navSuppliersTitle,
+          onTap: () => unawaited(AppRouter.goToSuppliers(context)),
+        ),
+        _QuickToolPill(
+          key: const ValueKey<String>('products_schemes_btn'),
+          icon: Icons.local_offer_outlined,
+          label: 'Schemes',
+          tooltip: 'Schemes & Offers',
+          onTap: () => unawaited(AppRouter.goToSchemes(context)),
+        ),
+        _QuickToolPill(
+          key: const ValueKey<String>('products_writeoff_btn'),
+          icon: Icons.delete_sweep_outlined,
+          label: 'Write-Off',
+          tooltip: 'Stock Write-Off & Returns',
+          onTap: () => unawaited(AppRouter.goToWriteoff(context)),
+        ),
+        _QuickToolPill(
+          key: const ValueKey<String>('products_low_stock_alerts_btn'),
+          icon: Icons.warning_amber_rounded,
+          label: 'Alerts',
+          tooltip: context.l10n.navLowStockAlertsTitle,
+          isWarning: lowStockCount > 0,
+          onTap: () => unawaited(AppRouter.goToLowStock(context)),
+        ),
+      ],
     );
   }
 
