@@ -116,16 +116,18 @@ See [Architecture Decision Records (ADRs)](docs/06_ADR_Architecture_Decision_Rec
 BillBench/
 ├── README.md                          # Project overview & quickstart
 ├── SECURITY.md                        # Security, privacy, DPDP Rules 2025 & backup policy
-├── IMPLEMENTATION_PLAN.md             # Phases 1–55: V1.0 production coding plan
-├── IMPLEMENTATION_PLAN_2.md           # Phases 56–100: V1.5–V2.0 security & feature upgrades
 ├── LICENSE                            # GNU Affero General Public License v3.0 (AGPL-3.0)
-├── docs/                              # Technical specifications suite
+├── docs/                              # Technical specifications & implementation plans
 │   ├── 01_PRD_Product_Requirements_Document.md
 │   ├── 02_SRS_Software_Requirements_Specification.md
 │   ├── 03_ADD_Architecture_Design_Document.md
 │   ├── 04_TST_Testing_Strategy.md
 │   ├── 05_RPM_Project_Roadmap_Sprint_Plan.md
-│   └── 06_ADR_Architecture_Decision_Records.md
+│   ├── 06_ADR_Architecture_Decision_Records.md
+│   ├── IMPLEMENTATION_PLAN.md         # Phases 1–55: V1.0 production coding plan
+│   ├── IMPLEMENTATION_PLAN_2.md       # Phases 56–100: V1.5–V2.0 security & feature upgrades
+│   ├── IMPLEMENTATION_PLAN_3.md       # Phases 101–150: V3.0 offline POS & multi-store plan
+│   └── IMPLEMENTATION_PLAN_4.md       # Phases 151–200: V1.0.2 native voice & multi-branch plan
 ├── lib/
 │   ├── main.dart                      # Application entry point
 │   ├── app/                           # Routes, theme, minimum 48 dp touch tokens

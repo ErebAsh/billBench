@@ -2,7 +2,7 @@
 
 > **Scope:** Pure engineering tasks required to implement **BillBench** to production stage—covering the Flutter Android application, 11-table Drift SQLite database, on-device offline voice engine, static `#`-fragment Digital Bill web app, AES-256-GCM encrypted backup/restore, automated tests, CI/CD, and signed release packaging. Zero seed/demo datasets are bundled; all catalog, customer, and transaction state starts clean for real store deployment.
 >
-> **Authoritative Specs:** [README.md](README.md) • [PRD](docs/01_PRD_Product_Requirements_Document.md) • [SRS](docs/02_SRS_Software_Requirements_Specification.md) • [ADD](docs/03_ADD_Architecture_Design_Document.md) • [TST](docs/04_TST_Testing_Strategy.md) • [ADRs](docs/06_ADR_Architecture_Decision_Records.md) • [SECURITY.md](SECURITY.md) • [Plan 2 (Phases 56–100)](IMPLEMENTATION_PLAN_2.md)
+> **Authoritative Specs:** [README.md](../README.md) • [PRD](01_PRD_Product_Requirements_Document.md) • [SRS](02_SRS_Software_Requirements_Specification.md) • [ADD](03_ADD_Architecture_Design_Document.md) • [TST](04_TST_Testing_Strategy.md) • [ADRs](06_ADR_Architecture_Decision_Records.md) • [SECURITY.md](../SECURITY.md) • [Plan 2 (Phases 56–100)](IMPLEMENTATION_PLAN_2.md) • [Plan 3 (Phases 101–150)](IMPLEMENTATION_PLAN_3.md) • [Plan 4 (Phases 151–200)](IMPLEMENTATION_PLAN_4.md)
 
 ---
 

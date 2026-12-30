@@ -2,7 +2,7 @@
 
 > **Scope:** Continuation of [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (Phases 1–55). Every phase in **Phases 56–100** is a **substantial, production-grade capability (500+ LOC per phase)** covering full-stack vertical slices (Drift schema/migrations, domain logic, services, UI screens, and automated tests).
 >
-> **Authoritative Specs:** [README.md](README.md) • [PRD](docs/01_PRD_Product_Requirements_Document.md) • [SRS](docs/02_SRS_Software_Requirements_Specification.md) • [ADD](docs/03_ADD_Architecture_Design_Document.md) • [TST](docs/04_TST_Testing_Strategy.md) • [ADRs](docs/06_ADR_Architecture_Decision_Records.md) • [SECURITY.md](SECURITY.md)
+> **Authoritative Specs:** [README.md](../README.md) • [PRD](01_PRD_Product_Requirements_Document.md) • [SRS](02_SRS_Software_Requirements_Specification.md) • [ADD](03_ADD_Architecture_Design_Document.md) • [TST](04_TST_Testing_Strategy.md) • [ADRs](06_ADR_Architecture_Decision_Records.md) • [SECURITY.md](../SECURITY.md)
 
 ---
 
