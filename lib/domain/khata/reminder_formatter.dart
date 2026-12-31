@@ -18,6 +18,13 @@ enum ReminderChannel {
   shareSheet,
 }
 
+/// Escalation tone for polite recovery reminders (`Phase 166`).
+enum ReminderTone {
+  gentle,
+  overdue,
+  urgent,
+}
+
 /// Immutable reminder message + deep links built strictly from integer paise.
 class ReminderPayload {
   const ReminderPayload({
@@ -33,12 +40,20 @@ class ReminderPayload {
   final Uri? smsUri;
 }
 
-/// Pure Khata payment reminder text and WhatsApp/SMS/UPI link builder (`Phase 76`).
+/// Pure Khata payment reminder text and WhatsApp/SMS/UPI link builder (`Phase 76`, `Phase 166`).
 abstract final class ReminderFormatter {
   static final RegExp _nonDigits = RegExp(r'[^0-9]');
 
-  /// Formats a polite Hindi or English reminder containing exact `₹` balance and
-  /// an optional RFC-3986 encoded `upi://pay` deep link.
+  /// Resolves [ReminderTone] from [daysPastDue] when not specified explicitly.
+  static ReminderTone inferTone(int? daysPastDue) {
+    if (daysPastDue == null || daysPastDue <= 7) return ReminderTone.gentle;
+    if (daysPastDue <= 30) return ReminderTone.overdue;
+    return ReminderTone.urgent;
+  }
+
+  /// Formats a polite Hindi or English reminder containing exact `₹` balance,
+  /// optional overdue days context (`Phase 166`), and an optional RFC-3986
+  /// encoded `upi://pay` deep link.
   static ReminderPayload build({
     required String customerName,
     required String shopName,
@@ -46,6 +61,8 @@ abstract final class ReminderFormatter {
     required ReminderLanguage language,
     String? customerPhone,
     String? shopUpiId,
+    int? daysPastDue,
+    ReminderTone? tone,
   }) {
     if (duePaise <= 0) {
       throw const ValidationFailure(
@@ -56,6 +73,8 @@ abstract final class ReminderFormatter {
     final cleanCustomer = customerName.trim().isEmpty ? 'Customer' : customerName.trim();
     final cleanShop = shopName.trim().isEmpty ? 'BillBench Shop' : shopName.trim();
     final dueFormatted = PaiseFormatter.format(duePaise);
+    final effectiveDays = (daysPastDue != null && daysPastDue > 0) ? daysPastDue : null;
+    final resolvedTone = tone ?? inferTone(effectiveDays);
 
     String? upiUri;
     final cleanUpi = shopUpiId?.trim();
@@ -71,18 +90,36 @@ abstract final class ReminderFormatter {
     final buffer = StringBuffer();
     if (language == ReminderLanguage.hindi) {
       buffer.writeln('नमस्ते $cleanCustomer जी,');
-      buffer.writeln(
-        '$cleanShop पर आपका कुल बकाया खाता राशि $dueFormatted है।',
-      );
+      if (effectiveDays == null) {
+        buffer.writeln(
+          '$cleanShop पर आपका कुल बकाया खाता राशि $dueFormatted है।',
+        );
+      } else {
+        final suffix = resolvedTone == ReminderTone.urgent
+            ? 'कृपया शीघ्र भुगतान करने की कृपा करें।'
+            : 'कृपया अपनी सुविधा अनुसार भुगतान करें।';
+        buffer.writeln(
+          '$cleanShop पर आपका $dueFormatted खाता बकाया पिछले $effectiveDays दिनों से लंबित है। $suffix',
+        );
+      }
       if (upiUri != null) {
         buffer.writeln('सीधे UPI से भुगतान करें: $upiUri');
       }
       buffer.write('धन्यवाद — $cleanShop');
     } else {
       buffer.writeln('Namaste $cleanCustomer,');
-      buffer.writeln(
-        'Gentle reminder from $cleanShop: your pending Khata balance is $dueFormatted.',
-      );
+      if (effectiveDays == null) {
+        buffer.writeln(
+          'Gentle reminder from $cleanShop: your pending Khata balance is $dueFormatted.',
+        );
+      } else {
+        final prefix = resolvedTone == ReminderTone.urgent
+            ? 'Priority recovery reminder'
+            : 'Friendly overdue reminder';
+        buffer.writeln(
+          '$prefix from $cleanShop: your Khata balance of $dueFormatted has been pending for $effectiveDays days. Kindly clear at your earliest convenience.',
+        );
+      }
       if (upiUri != null) {
         buffer.writeln('Pay directly via UPI: $upiUri');
       }

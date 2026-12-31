@@ -15,6 +15,7 @@ import 'package:billbench/features/bills/bill_detail_screen.dart';
 import 'package:billbench/features/display/customer_mirror_screen.dart';
 import 'package:billbench/features/home/home_screen.dart';
 import 'package:billbench/features/khata/customer_ledger_screen.dart';
+import 'package:billbench/features/khata/khata_aging_screen.dart';
 import 'package:billbench/features/khata/khata_list_screen.dart';
 import 'package:billbench/features/labels/label_designer_screen.dart';
 import 'package:billbench/features/labels/label_maker_screen.dart';
@@ -81,6 +82,7 @@ abstract final class AppRoutes {
   static const String billDetail = '/bills/detail';
   static const String salesReturn = '/bills/return';
   static const String khataList = '/khata';
+  static const String khataAging = '/khata/aging';
   static const String customerLedger = '/khata/customer';
   static const String reports = '/reports';
   static const String gstrSummary = '/reports/gst';
@@ -162,6 +164,7 @@ abstract final class AppRouter {
   /// Routes requiring shopkeeper PIN unlock before rendering.
   static const Set<String> pinProtectedRoutes = <String>{
     AppRoutes.khataList,
+    AppRoutes.khataAging,
     AppRoutes.customerLedger,
     AppRoutes.reports,
     AppRoutes.gstrSummary,
@@ -296,6 +299,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToKhataList<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.khataList);
+
+  static Future<T?> goToKhataAging<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.khataAging);
 
   static Future<T?> goToCustomerLedger<T>(
     BuildContext context, {
@@ -473,7 +479,10 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
     String? routeName,
   ) {
     final StaffAction? requiredAction = switch (routeName) {
-      AppRoutes.khataList || AppRoutes.customerLedger => StaffAction.viewKhata,
+      AppRoutes.khataList ||
+      AppRoutes.khataAging ||
+      AppRoutes.customerLedger =>
+        StaffAction.viewKhata,
       AppRoutes.gstSettings => StaffAction.editPrices,
       AppRoutes.reports ||
       AppRoutes.gstrSummary ||
@@ -499,6 +508,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
 
   String _pinDestinationLabel(String? routeName) => switch (routeName) {
         AppRoutes.khataList => 'Khata',
+        AppRoutes.khataAging => 'Khata Aging & Risk',
         AppRoutes.customerLedger => 'Customer Ledger',
         AppRoutes.reports => 'Reports',
         AppRoutes.gstrSummary => 'GST Summary',
@@ -555,6 +565,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
           return SalesReturnScreen(billId: returnArgs?.billId);
         }(),
       AppRoutes.khataList => const KhataListScreen(),
+      AppRoutes.khataAging => const KhataAgingScreen(),
       AppRoutes.customerLedger => () {
           final ledgerArgs = args is CustomerLedgerArgs ? args : null;
           return CustomerLedgerScreen(customerId: ledgerArgs?.customerId);

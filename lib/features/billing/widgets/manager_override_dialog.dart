@@ -18,7 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Sensitive counter action requiring live Manager/Owner PIN approval (`Phase 124`).
 enum ManagerOverrideAction {
   highDiscount('High Discount Override'),
-  voidBill('Finalized Bill Void Override');
+  voidBill('Finalized Bill Void Override'),
+  khataLimitOverride('Khata Credit Limit Override');
 
   const ManagerOverrideAction(this.title);
 
@@ -33,6 +34,11 @@ class ManagerOverrideRequest {
     this.subtotalPaise,
     this.discountPaise,
     this.billNo,
+    this.customerName,
+    this.projectedBalancePaise,
+    this.creditLimitPaise,
+    this.maxDaysPastDue,
+    this.riskTierLabel,
   });
 
   final ManagerOverrideAction action;
@@ -40,6 +46,11 @@ class ManagerOverrideRequest {
   final int? subtotalPaise;
   final int? discountPaise;
   final String? billNo;
+  final String? customerName;
+  final int? projectedBalancePaise;
+  final int? creditLimitPaise;
+  final int? maxDaysPastDue;
+  final String? riskTierLabel;
 
   String describeRequest() {
     switch (action) {
@@ -52,6 +63,18 @@ class ManagerOverrideRequest {
         final label = billNo == null ? 'finalized bill' : 'Bill $billNo';
         return '${requestedBy.name} (${requestedBy.role.displayLabel}) requested '
             'void/cancellation for $label.';
+      case ManagerOverrideAction.khataLimitOverride:
+        final who = customerName ?? 'customer';
+        final proj = PaiseFormatter.format(projectedBalancePaise ?? 0);
+        final limitStr = creditLimitPaise == null
+            ? 'no limit'
+            : 'limit ${PaiseFormatter.format(creditLimitPaise!)}';
+        final daysStr = (maxDaysPastDue ?? 0) > 0
+            ? ', $maxDaysPastDue days overdue'
+            : '';
+        final tierStr = riskTierLabel != null ? ' [$riskTierLabel]' : '';
+        return '${requestedBy.name} (${requestedBy.role.displayLabel}) requested '
+            'Khata credit for $who ($proj vs $limitStr$daysStr$tierStr).';
     }
   }
 }
@@ -127,6 +150,16 @@ abstract final class ManagerOverrideVerifier {
             reason:
                 '${candidate.name} (${candidate.role.displayLabel}, limit '
                 '${candidate.formatDiscountCapLabel()}) cannot approve this discount.',
+          );
+        }
+        return const RbacDecision.allow();
+
+      case ManagerOverrideAction.khataLimitOverride:
+        final decision = RbacPolicy.canPerform(candidate, StaffAction.viewKhata);
+        if (!decision.allowed) {
+          return RbacDecision.deny(
+            reason:
+                '${candidate.name} (${candidate.role.displayLabel}) lacks Khata override permission.',
           );
         }
         return const RbacDecision.allow();

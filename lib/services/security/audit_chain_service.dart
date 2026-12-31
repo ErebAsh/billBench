@@ -460,6 +460,51 @@ class AuditChainService {
     );
   }
 
+  /// Convenience logger for supervisor Khata credit-limit / overdue overrides (`Phase 166`).
+  Future<SecurityAuditLogRow> recordKhataOverrideInTx({
+    required int billId,
+    required String billNo,
+    required int customerId,
+    required String customerName,
+    required int projectedBalancePaise,
+    int? creditLimitPaise,
+    int? maxDaysPastDue,
+    String? riskTierLabel,
+    StaffActor? actor,
+    int? approverStaffId,
+    String? approverName,
+    String? approverRole,
+    String? reason,
+  }) {
+    final cleanReason = reason?.trim();
+    return appendEventInTx(
+      eventType: SecurityAuditEventType.discountOverride,
+      severity: AuditSeverity.high,
+      actor: actor,
+      entityType: 'khata',
+      entityId: customerId,
+      summary:
+          'Khata credit override on Bill $billNo for $customerName '
+          '(projected $projectedBalancePaise paise'
+          '${approverName != null ? ', approved by $approverName' : ''}).',
+      payload: <String, Object?>{
+        'overrideKind': 'khata_limit_override',
+        'billId': billId,
+        'billNo': billNo,
+        'customerId': customerId,
+        'customerName': customerName,
+        'projectedBalancePaise': projectedBalancePaise,
+        'creditLimitPaise': ?creditLimitPaise,
+        'maxDaysPastDue': ?maxDaysPastDue,
+        'riskTier': ?riskTierLabel,
+        'approverStaffId': ?approverStaffId,
+        'approverName': ?approverName,
+        'approverRole': ?approverRole,
+        if (cleanReason != null && cleanReason.isNotEmpty) 'reason': cleanReason,
+      },
+    );
+  }
+
   /// Convenience logger for catalog price/cost mutations (in active transaction).
   Future<SecurityAuditLogRow> recordPriceEditInTx({
     required int productId,

@@ -68,6 +68,8 @@ class CustomerLedgerScreen extends ConsumerWidget {
     final ledgerAsync = ref.watch(customerLedgerProvider(targetId));
     final ledger = ledgerAsync.asData?.value;
     final wallet = ref.watch(customerLoyaltyWalletProvider(targetId)).asData?.value;
+    final riskProfile =
+        ref.watch(customerRiskProfileProvider(targetId)).asData?.value;
     final shop = ref.watch(shopProfileProvider).asData?.value;
     final title = ledger != null ? ledger.customer.name : 'Customer #$targetId';
     final textTheme = Theme.of(context).textTheme;
@@ -522,6 +524,8 @@ class CustomerLedgerScreen extends ConsumerWidget {
                           : ReminderLanguage.english,
                       customerPhone: ledger.customer.phone,
                       shopUpiId: shop?.upiId,
+                      daysPastDue: riskProfile?.maxDaysPastDue,
+                      riskTierLabel: riskProfile?.riskTier.displayLabel,
                     ),
                   ),
                   icon: const Icon(

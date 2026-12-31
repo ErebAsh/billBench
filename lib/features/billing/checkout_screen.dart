@@ -11,9 +11,11 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/khata_repository.dart';
 import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
 import 'package:billbench/domain/pricing/loyalty_calculator.dart';
@@ -472,6 +474,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     final creditLimitExceeded = selectedCustomer != null &&
         selectedCustomer.wouldExceedCreditLimit(khataPaise);
+    final riskProfile = _selectedCustomerId == null
+        ? null
+        : ref
+            .watch(customerRiskProfileProvider(_selectedCustomerId!))
+            .asData
+            ?.value;
+    final khataGate = (riskProfile != null && khataPaise > 0)
+        ? KhataRiskScorer.evaluateCreditGate(
+            profile: riskProfile,
+            additionalKhataPaise: khataPaise,
+            actor: ref.watch(effectiveStaffActorProvider),
+          )
+        : null;
 
     return AppShell(
       title: 'Checkout',
@@ -617,6 +632,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   selectedCustomer: selectedCustomer,
                   khataPaise: khataPaise,
                   creditLimitExceeded: creditLimitExceeded,
+                  khataGate: khataGate,
                   onSelectCustomer: (int? customerId) {
                     CustomerSummary? match;
                     for (final c in customers) {
@@ -824,6 +840,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
+    final activeStaff = ref.read(effectiveStaffActorProvider);
+    ManagerOverrideApproval? khataOverrideApproval;
     if (khataPaise > 0 && _selectedCustomerId != null) {
       CustomerSummary? customer;
       for (final c in customers) {
@@ -832,7 +850,50 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           break;
         }
       }
-      if (customer != null) {
+      final riskProfile = ref
+              .read(customerRiskProfileProvider(_selectedCustomerId!))
+              .asData
+              ?.value ??
+          await ref
+              .read(khataRepositoryProvider)
+              .getCustomerRiskProfile(_selectedCustomerId!);
+      if (!mounted) return;
+      if (riskProfile != null) {
+        final gate = KhataRiskScorer.evaluateCreditGate(
+          profile: riskProfile,
+          additionalKhataPaise: khataPaise,
+          actor: activeStaff,
+        );
+        if (gate.requiresManagerPin) {
+          final approval = await showManagerOverrideDialog(
+            context,
+            request: ManagerOverrideRequest(
+              action: ManagerOverrideAction.khataLimitOverride,
+              requestedBy: activeStaff,
+              customerName: riskProfile.customerName,
+              projectedBalancePaise: gate.projectedBalancePaise,
+              creditLimitPaise: gate.creditLimitPaise,
+              maxDaysPastDue: gate.maxDaysPastDue,
+              riskTierLabel: gate.riskTier.displayLabel,
+            ),
+          );
+          if (!mounted || approval == null) return;
+          khataOverrideApproval = approval;
+        } else if (gate.requiresSoftConfirm && customer != null) {
+          final limitEval = CreditLimitChecker.evaluate(
+            currentBalancePaise: customer.balancePaise,
+            additionalKhataPaise: khataPaise,
+            creditLimitPaise: customer.creditLimitPaise,
+          );
+          if (limitEval.isExceeded) {
+            final allowed = await _confirmCreditLimitOverride(
+              customer: customer,
+              eval: limitEval,
+            );
+            if (!mounted || !allowed) return;
+          }
+        }
+      } else if (customer != null) {
         final limitEval = CreditLimitChecker.evaluate(
           currentBalancePaise: customer.balancePaise,
           additionalKhataPaise: khataPaise,
@@ -884,7 +945,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
 
     try {
-      final activeStaff = ref.read(effectiveStaffActorProvider);
+      final hasDiscountOverride = _hasMatchingOverride(
+        cart.subtotalPaise,
+        discountEval.discountPaise,
+      );
+      final Map<String, Object?>? mergedOverridePayload;
+      if (khataOverrideApproval != null) {
+        mergedOverridePayload = khataOverrideApproval.toAuditPayload();
+      } else if (hasDiscountOverride) {
+        mergedOverridePayload = _approvedDiscountOverride?.toAuditPayload();
+      } else {
+        mergedOverridePayload = null;
+      }
       final draft = CheckoutDraft(
         lines: cart.lines.map((CartLineEntry e) => e.toCartLine()).toList(),
         discountPaise: discountEval.discountPaise,
@@ -898,12 +970,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         storeCreditPaise: storeCreditPaise,
         customerId: _selectedCustomerId,
         staffId: activeStaff.id > 0 ? activeStaff.id : null,
-        overrideAuditPayload: _hasMatchingOverride(
-          cart.subtotalPaise,
-          discountEval.discountPaise,
-        )
-            ? _approvedDiscountOverride?.toAuditPayload()
-            : null,
+        overrideAuditPayload: mergedOverridePayload,
       );
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);
 
@@ -1341,6 +1408,7 @@ class _CustomerSection extends StatelessWidget {
     required this.selectedCustomer,
     required this.khataPaise,
     required this.creditLimitExceeded,
+    this.khataGate,
     required this.onSelectCustomer,
     required this.onCreateCustomer,
   });
@@ -1351,6 +1419,7 @@ class _CustomerSection extends StatelessWidget {
   final CustomerSummary? selectedCustomer;
   final int khataPaise;
   final bool creditLimitExceeded;
+  final KhataCreditGateResult? khataGate;
   final ValueChanged<int?> onSelectCustomer;
   final VoidCallback onCreateCustomer;
 
@@ -1438,20 +1507,29 @@ class _CustomerSection extends StatelessWidget {
               ),
             ),
           ],
-          if (creditLimitExceeded) ...[
+          if (creditLimitExceeded || (khataGate != null && !khataGate!.isClear)) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Container(
               key: const ValueKey<String>('checkout_credit_limit_warning'),
               padding: const EdgeInsets.all(AppTokens.spaceSm),
               decoration: BoxDecoration(
-                color: AppColors.warningSoft,
+                color: (khataGate?.requiresManagerPin ?? false)
+                    ? AppColors.dangerSoft
+                    : AppColors.warningSoft,
                 borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                border: Border.all(color: AppColors.warningBorder),
+                border: Border.all(
+                  color: (khataGate?.requiresManagerPin ?? false)
+                      ? AppColors.dangerBorder
+                      : AppColors.warningBorder,
+                ),
               ),
               child: Text(
-                'Credit limit warning: Projected due '
-                '${PaiseFormatter.format(selectedCustomer!.balancePaise + khataPaise)} '
-                'exceeds limit ${PaiseFormatter.format(selectedCustomer!.creditLimitPaise!)}.',
+                (khataGate != null && khataGate!.reasons.isNotEmpty)
+                    ? '${khataGate!.reasons.join(' ')}'
+                        '${khataGate!.requiresManagerPin ? ' (Manager/Owner PIN required)' : ''}'
+                    : 'Credit limit warning: Projected due '
+                        '${PaiseFormatter.format(selectedCustomer!.balancePaise + khataPaise)} '
+                        'exceeds limit ${PaiseFormatter.format(selectedCustomer!.creditLimitPaise!)}.',
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,

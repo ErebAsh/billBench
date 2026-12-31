@@ -13,6 +13,7 @@ import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/inventory/fefo_allocator.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
@@ -327,12 +328,69 @@ class BillRepository {
 
     return db.transaction<SavedBillSummary>(() async {
       CustomerRow? customer;
+      KhataCreditGateResult? khataGate;
       if (split.customerId != null) {
         customer = await (db.select(db.customers)
               ..where(($CustomersTable t) => t.id.equals(split.customerId!)))
             .getSingleOrNull();
         if (customer == null) {
           throw StorageFailure('Customer #${split.customerId} was not found.');
+        }
+
+        if (split.khataPaise > 0) {
+          final existingKhataRows = await (db.select(db.khataEntries)
+                ..where(
+                  ($KhataEntriesTable t) =>
+                      t.customerId.equals(split.customerId!),
+                )
+                ..orderBy(<OrderingTerm Function($KhataEntriesTable)>[
+                  ($KhataEntriesTable t) => OrderingTerm.asc(t.createdAt),
+                  ($KhataEntriesTable t) => OrderingTerm.asc(t.id),
+                ]))
+              .get();
+          final riskProfile = KhataRiskScorer.scoreCustomer(
+            customer: KhataCustomerInput(
+              customerId: customer.id,
+              name: customer.name,
+              phone: customer.phone,
+              creditLimitPaise: customer.creditLimitPaise,
+              entries: <KhataLedgerInputEntry>[
+                for (final e in existingKhataRows)
+                  KhataLedgerInputEntry(
+                    id: e.id,
+                    amountPaise: e.amountPaise,
+                    createdAtIso: e.createdAt,
+                    billId: e.billId,
+                    paymentId: e.paymentId,
+                  ),
+              ],
+            ),
+            asOf: clock.now(),
+          );
+          StaffActor activeActor = StaffActor.legacyOwner();
+          if (draft.staffId != null) {
+            final row = await activeStaffRepo.getById(draft.staffId!);
+            if (row != null) {
+              activeActor = StaffRepository.toActor(row);
+            }
+          }
+          khataGate = KhataRiskScorer.evaluateCreditGate(
+            profile: riskProfile,
+            additionalKhataPaise: split.khataPaise,
+            actor: activeActor,
+          );
+          if (khataGate.requiresManagerPin &&
+              draft.overrideAuditPayload == null) {
+            await AuditChainService(db: db, clock: clock).recordPinFailure(
+              actor: activeActor,
+              contextLabel: 'checkout.khata_limit#${customer.id}',
+            );
+            throw AuthFailure(
+              khataGate.reasons.isNotEmpty
+                  ? '${khataGate.reasons.first} Manager/Owner PIN override required.'
+                  : 'Manager or Owner PIN override is required to extend Khata credit.',
+            );
+          }
         }
       }
 
@@ -559,17 +617,38 @@ class BillRepository {
 
       if (draft.overrideAuditPayload != null) {
         final ov = draft.overrideAuditPayload!;
-        await AuditChainService(db: db, clock: clock)
-            .recordDiscountOverrideInTx(
-          billId: billId,
-          billNo: billNo,
-          subtotalPaise: totals.subtotalPaise,
-          discountPaise: totals.discountPaise,
-          approverStaffId: ov['approverStaffId'] as int?,
-          approverName: ov['approverName'] as String?,
-          approverRole: ov['approverRole'] as String?,
-          reason: ov['overrideReason'] as String?,
-        );
+        final isKhataAction =
+            ov['overrideAction'] == 'khataLimitOverride' ||
+                (khataGate != null && khataGate.requiresManagerPin);
+        if (isKhataAction && customer != null && khataGate != null) {
+          await AuditChainService(db: db, clock: clock).recordKhataOverrideInTx(
+            billId: billId,
+            billNo: billNo,
+            customerId: customer.id,
+            customerName: customer.name,
+            projectedBalancePaise: khataGate.projectedBalancePaise,
+            creditLimitPaise: khataGate.creditLimitPaise,
+            maxDaysPastDue: khataGate.maxDaysPastDue,
+            riskTierLabel: khataGate.riskTier.displayLabel,
+            approverStaffId: ov['approverStaffId'] as int?,
+            approverName: ov['approverName'] as String?,
+            approverRole: ov['approverRole'] as String?,
+            reason: ov['overrideReason'] as String?,
+          );
+        }
+        if (ov['overrideAction'] != 'khataLimitOverride') {
+          await AuditChainService(db: db, clock: clock)
+              .recordDiscountOverrideInTx(
+            billId: billId,
+            billNo: billNo,
+            subtotalPaise: totals.subtotalPaise,
+            discountPaise: totals.discountPaise,
+            approverStaffId: ov['approverStaffId'] as int?,
+            approverName: ov['approverName'] as String?,
+            approverRole: ov['approverRole'] as String?,
+            reason: ov['overrideReason'] as String?,
+          );
+        }
       }
 
       if (onBeforeCommit != null) {

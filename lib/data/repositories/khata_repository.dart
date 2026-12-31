@@ -8,6 +8,7 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
+import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/payments/upi_uri_builder.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,18 @@ final customerLedgerProvider =
     StreamProvider.autoDispose.family<CustomerLedgerSnapshot?, int>(
   (Ref ref, int customerId) =>
       ref.watch(khataRepositoryProvider).watchCustomerLedger(customerId),
+);
+
+/// Reactive portfolio-wide Khata aging buckets & customer risk scores (`Phase 166`).
+final khataAgingPortfolioProvider = StreamProvider<KhataAgingPortfolio>(
+  (Ref ref) => ref.watch(khataRepositoryProvider).watchAgingPortfolio(),
+);
+
+/// Reactive per-customer Khata risk & aging profile (`Phase 166`).
+final customerRiskProfileProvider =
+    StreamProvider.autoDispose.family<CustomerRiskProfile?, int>(
+  (Ref ref, int customerId) =>
+      ref.watch(khataRepositoryProvider).watchCustomerRiskProfile(customerId),
 );
 
 /// Itemized line summary attached to a bill credit entry (`U6`, `T18`).
@@ -221,6 +234,135 @@ class KhataRepository {
       customer: customer,
       balancePaise: balancePaise,
       entries: details,
+    );
+  }
+
+  /// Watches portfolio-wide FIFO aging buckets (`0–7d`, `8–30d`, `31–60d`, `61+d`)
+  /// and deterministic customer risk scores live (`Phase 166`).
+  Stream<KhataAgingPortfolio> watchAgingPortfolio({
+    DateTime? asOf,
+    KhataRiskPolicy policy = const KhataRiskPolicy(),
+  }) {
+    final trigger = db.customSelect(
+      'SELECT COUNT(*) AS c FROM khata_entries;',
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        db.customers,
+        db.khataEntries,
+      },
+    );
+    return trigger.watch().asyncMap(
+          (List<QueryRow> _) =>
+              fetchAgingPortfolio(asOf: asOf, policy: policy),
+        );
+  }
+
+  /// Computes deterministic FIFO aging & risk scores across all Khata customers (`Phase 166`).
+  Future<KhataAgingPortfolio> fetchAgingPortfolio({
+    DateTime? asOf,
+    KhataRiskPolicy policy = const KhataRiskPolicy(),
+  }) async {
+    final customers = await db.select(db.customers).get();
+    final entries = await (db.select(db.khataEntries)
+          ..orderBy(<OrderingTerm Function($KhataEntriesTable)>[
+            ($KhataEntriesTable t) => OrderingTerm.asc(t.createdAt),
+            ($KhataEntriesTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    final byCustomer = <int, List<KhataLedgerInputEntry>>{};
+    for (final row in entries) {
+      byCustomer
+          .putIfAbsent(row.customerId, () => <KhataLedgerInputEntry>[])
+          .add(
+            KhataLedgerInputEntry(
+              id: row.id,
+              amountPaise: row.amountPaise,
+              createdAtIso: row.createdAt,
+              billId: row.billId,
+              paymentId: row.paymentId,
+            ),
+          );
+    }
+
+    final inputs = <KhataCustomerInput>[
+      for (final c in customers)
+        KhataCustomerInput(
+          customerId: c.id,
+          name: c.name,
+          phone: c.phone,
+          creditLimitPaise: c.creditLimitPaise,
+          entries: byCustomer[c.id] ?? const <KhataLedgerInputEntry>[],
+        ),
+    ];
+
+    return KhataRiskScorer.scorePortfolio(
+      customers: inputs,
+      asOf: asOf ?? clock.now(),
+      policy: policy,
+    );
+  }
+
+  /// Watches [customerId]'s live risk & aging profile (`Phase 166`).
+  Stream<CustomerRiskProfile?> watchCustomerRiskProfile(
+    int customerId, {
+    DateTime? asOf,
+    KhataRiskPolicy policy = const KhataRiskPolicy(),
+  }) {
+    final trigger = db.customSelect(
+      'SELECT COUNT(*) AS c FROM khata_entries WHERE customer_id = ?;',
+      variables: <Variable<Object>>[Variable.withInt(customerId)],
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        db.customers,
+        db.khataEntries,
+      },
+    );
+    return trigger.watch().asyncMap(
+          (List<QueryRow> _) => getCustomerRiskProfile(
+            customerId,
+            asOf: asOf,
+            policy: policy,
+          ),
+        );
+  }
+
+  /// Scores a single customer's Khata aging & repayment regularity (`Phase 166`).
+  Future<CustomerRiskProfile?> getCustomerRiskProfile(
+    int customerId, {
+    DateTime? asOf,
+    KhataRiskPolicy policy = const KhataRiskPolicy(),
+  }) async {
+    final customer = await (db.select(db.customers)
+          ..where(($CustomersTable t) => t.id.equals(customerId)))
+        .getSingleOrNull();
+    if (customer == null) return null;
+
+    final entries = await (db.select(db.khataEntries)
+          ..where(($KhataEntriesTable t) => t.customerId.equals(customerId))
+          ..orderBy(<OrderingTerm Function($KhataEntriesTable)>[
+            ($KhataEntriesTable t) => OrderingTerm.asc(t.createdAt),
+            ($KhataEntriesTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    return KhataRiskScorer.scoreCustomer(
+      customer: KhataCustomerInput(
+        customerId: customer.id,
+        name: customer.name,
+        phone: customer.phone,
+        creditLimitPaise: customer.creditLimitPaise,
+        entries: <KhataLedgerInputEntry>[
+          for (final e in entries)
+            KhataLedgerInputEntry(
+              id: e.id,
+              amountPaise: e.amountPaise,
+              createdAtIso: e.createdAt,
+              billId: e.billId,
+              paymentId: e.paymentId,
+            ),
+        ],
+      ),
+      asOf: asOf ?? clock.now(),
+      policy: policy,
     );
   }
 

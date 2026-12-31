@@ -71,6 +71,20 @@ class _KhataListScreenState extends ConsumerState<KhataListScreen> {
         ),
         actions: <Widget>[
           IconButton(
+            key: const ValueKey<String>('khata_aging_btn'),
+            tooltip: 'Aging & Risk',
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            icon: const Icon(
+              Icons.analytics_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
+            onPressed: () => unawaited(AppRouter.goToKhataAging(context)),
+          ),
+          IconButton(
             key: const ValueKey<String>('khata_voice_lookup_btn'),
             tooltip: 'Voice Khata Lookup',
             constraints: const BoxConstraints(

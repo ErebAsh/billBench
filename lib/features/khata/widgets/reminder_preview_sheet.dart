@@ -41,6 +41,8 @@ Future<void> showReminderPreviewSheet(
   required ReminderLanguage initialLanguage,
   String? customerPhone,
   String? shopUpiId,
+  int? daysPastDue,
+  String? riskTierLabel,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -59,11 +61,13 @@ Future<void> showReminderPreviewSheet(
       initialLanguage: initialLanguage,
       customerPhone: customerPhone,
       shopUpiId: shopUpiId,
+      daysPastDue: daysPastDue,
+      riskTierLabel: riskTierLabel,
     ),
   );
 }
 
-/// Interactive Hindi/English Khata reminder preview modal (`Phase 76`).
+/// Interactive Hindi/English Khata reminder preview modal (`Phase 76`, `Phase 166`).
 class ReminderPreviewSheet extends ConsumerStatefulWidget {
   const ReminderPreviewSheet({
     required this.customerName,
@@ -72,6 +76,8 @@ class ReminderPreviewSheet extends ConsumerStatefulWidget {
     required this.initialLanguage,
     this.customerPhone,
     this.shopUpiId,
+    this.daysPastDue,
+    this.riskTierLabel,
     super.key,
   });
 
@@ -81,6 +87,8 @@ class ReminderPreviewSheet extends ConsumerStatefulWidget {
   final ReminderLanguage initialLanguage;
   final String? customerPhone;
   final String? shopUpiId;
+  final int? daysPastDue;
+  final String? riskTierLabel;
 
   @override
   ConsumerState<ReminderPreviewSheet> createState() =>
@@ -99,6 +107,7 @@ class _ReminderPreviewSheetState extends ConsumerState<ReminderPreviewSheet> {
       language: _language,
       customerPhone: widget.customerPhone,
       shopUpiId: widget.shopUpiId,
+      daysPastDue: widget.daysPastDue,
     );
   }
 
@@ -138,6 +147,18 @@ class _ReminderPreviewSheetState extends ConsumerState<ReminderPreviewSheet> {
                 .titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
+          if (widget.daysPastDue != null && widget.daysPastDue! > 0) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              'Overdue: ${widget.daysPastDue} days'
+              '${widget.riskTierLabel != null ? ' • ${widget.riskTierLabel}' : ''}',
+              key: const ValueKey<String>('reminder_overdue_badge'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
           const SizedBox(height: AppTokens.spaceSm),
           Wrap(
             spacing: AppTokens.spaceSm,
