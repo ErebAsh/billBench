@@ -167,9 +167,19 @@ class PaginatedBillsRepository {
       'CREATE INDEX IF NOT EXISTS idx_payments_bill_id '
       'ON payments (bill_id);',
     );
+    // Covering indexes let the per-page cash/UPI/khata totals stay index-only
+    // instead of visiting the table for each of the visible bills.
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_payments_bill_method_amount '
+      'ON payments (bill_id, method, amount_paise);',
+    );
     await db.customStatement(
       'CREATE INDEX IF NOT EXISTS idx_khata_entries_bill_id '
       'ON khata_entries (bill_id);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_khata_bill_amount '
+      'ON khata_entries (bill_id, amount_paise);',
     );
     await db.customStatement(
       'CREATE INDEX IF NOT EXISTS idx_khata_customer_entry_id '
@@ -245,13 +255,29 @@ class PaginatedBillsRepository {
           '  $whereSql '
           '  ORDER BY b.id DESC '
           '  LIMIT ?'
+          '), '
+          'pay AS ('
+          '  SELECT bill_id, '
+          "    SUM(CASE WHEN method = 'cash' THEN amount_paise ELSE 0 END) AS cash_paise, "
+          "    SUM(CASE WHEN method = 'upi' THEN amount_paise ELSE 0 END) AS upi_paise "
+          '  FROM payments '
+          '  WHERE bill_id IN (SELECT id FROM page) '
+          '  GROUP BY bill_id'
+          '), '
+          'kh AS ('
+          '  SELECT bill_id, SUM(amount_paise) AS khata_paise '
+          '  FROM khata_entries '
+          '  WHERE bill_id IN (SELECT id FROM page) AND amount_paise > 0 '
+          '  GROUP BY bill_id'
           ') '
           'SELECT p.*, c.name AS customer_name, '
-          "  COALESCE((SELECT SUM(amount_paise) FROM payments WHERE bill_id = p.id AND method = 'cash'), 0) AS cash_paise, "
-          "  COALESCE((SELECT SUM(amount_paise) FROM payments WHERE bill_id = p.id AND method = 'upi'), 0) AS upi_paise, "
-          '  COALESCE((SELECT SUM(amount_paise) FROM khata_entries WHERE bill_id = p.id AND amount_paise > 0), 0) AS khata_paise '
+          '  COALESCE(pay.cash_paise, 0) AS cash_paise, '
+          '  COALESCE(pay.upi_paise, 0) AS upi_paise, '
+          '  COALESCE(kh.khata_paise, 0) AS khata_paise '
           'FROM page p '
           'LEFT JOIN customers c ON c.id = p.customer_id '
+          'LEFT JOIN pay ON pay.bill_id = p.id '
+          'LEFT JOIN kh ON kh.bill_id = p.id '
           'ORDER BY p.id DESC;',
           variables: variables,
           readsFrom: <TableInfo<Table, Object?>>{

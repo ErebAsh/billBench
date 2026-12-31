@@ -19627,6 +19627,1476 @@ class FiscalYearOpeningBalancesCompanion
   }
 }
 
+class $ProductBatchesTable extends ProductBatches
+    with TableInfo<$ProductBatchesTable, ProductBatchRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductBatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _batchNoMeta = const VerificationMeta(
+    'batchNo',
+  );
+  @override
+  late final GeneratedColumn<String> batchNo = GeneratedColumn<String>(
+    'batch_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mrpPaiseMeta = const VerificationMeta(
+    'mrpPaise',
+  );
+  @override
+  late final GeneratedColumn<int> mrpPaise = GeneratedColumn<int>(
+    'mrp_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _costPaiseMeta = const VerificationMeta(
+    'costPaise',
+  );
+  @override
+  late final GeneratedColumn<int> costPaise = GeneratedColumn<int>(
+    'cost_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyInitialMeta = const VerificationMeta(
+    'qtyInitial',
+  );
+  @override
+  late final GeneratedColumn<int> qtyInitial = GeneratedColumn<int>(
+    'qty_initial',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyRemainingMeta = const VerificationMeta(
+    'qtyRemaining',
+  );
+  @override
+  late final GeneratedColumn<int> qtyRemaining = GeneratedColumn<int>(
+    'qty_remaining',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiryDateMeta = const VerificationMeta(
+    'expiryDate',
+  );
+  @override
+  late final GeneratedColumn<String> expiryDate = GeneratedColumn<String>(
+    'expiry_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _purchaseEntryIdMeta = const VerificationMeta(
+    'purchaseEntryId',
+  );
+  @override
+  late final GeneratedColumn<int> purchaseEntryId = GeneratedColumn<int>(
+    'purchase_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES purchase_entries (id)',
+    ),
+  );
+  static const VerificationMeta _isOpeningBackfillMeta = const VerificationMeta(
+    'isOpeningBackfill',
+  );
+  @override
+  late final GeneratedColumn<bool> isOpeningBackfill = GeneratedColumn<bool>(
+    'is_opening_backfill',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_opening_backfill" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    batchNo,
+    mrpPaise,
+    costPaise,
+    qtyInitial,
+    qtyRemaining,
+    expiryDate,
+    purchaseEntryId,
+    isOpeningBackfill,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_batches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductBatchRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('batch_no')) {
+      context.handle(
+        _batchNoMeta,
+        batchNo.isAcceptableOrUnknown(data['batch_no']!, _batchNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_batchNoMeta);
+    }
+    if (data.containsKey('mrp_paise')) {
+      context.handle(
+        _mrpPaiseMeta,
+        mrpPaise.isAcceptableOrUnknown(data['mrp_paise']!, _mrpPaiseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mrpPaiseMeta);
+    }
+    if (data.containsKey('cost_paise')) {
+      context.handle(
+        _costPaiseMeta,
+        costPaise.isAcceptableOrUnknown(data['cost_paise']!, _costPaiseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_costPaiseMeta);
+    }
+    if (data.containsKey('qty_initial')) {
+      context.handle(
+        _qtyInitialMeta,
+        qtyInitial.isAcceptableOrUnknown(data['qty_initial']!, _qtyInitialMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyInitialMeta);
+    }
+    if (data.containsKey('qty_remaining')) {
+      context.handle(
+        _qtyRemainingMeta,
+        qtyRemaining.isAcceptableOrUnknown(
+          data['qty_remaining']!,
+          _qtyRemainingMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyRemainingMeta);
+    }
+    if (data.containsKey('expiry_date')) {
+      context.handle(
+        _expiryDateMeta,
+        expiryDate.isAcceptableOrUnknown(data['expiry_date']!, _expiryDateMeta),
+      );
+    }
+    if (data.containsKey('purchase_entry_id')) {
+      context.handle(
+        _purchaseEntryIdMeta,
+        purchaseEntryId.isAcceptableOrUnknown(
+          data['purchase_entry_id']!,
+          _purchaseEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_opening_backfill')) {
+      context.handle(
+        _isOpeningBackfillMeta,
+        isOpeningBackfill.isAcceptableOrUnknown(
+          data['is_opening_backfill']!,
+          _isOpeningBackfillMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductBatchRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductBatchRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      batchNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_no'],
+      )!,
+      mrpPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mrp_paise'],
+      )!,
+      costPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_paise'],
+      )!,
+      qtyInitial: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty_initial'],
+      )!,
+      qtyRemaining: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty_remaining'],
+      )!,
+      expiryDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expiry_date'],
+      ),
+      purchaseEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purchase_entry_id'],
+      ),
+      isOpeningBackfill: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_opening_backfill'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductBatchesTable createAlias(String alias) {
+    return $ProductBatchesTable(attachedDatabase, alias);
+  }
+}
+
+class ProductBatchRow extends DataClass implements Insertable<ProductBatchRow> {
+  final int id;
+  final int productId;
+  final String batchNo;
+  final int mrpPaise;
+  final int costPaise;
+  final int qtyInitial;
+  final int qtyRemaining;
+  final String? expiryDate;
+  final int? purchaseEntryId;
+  final bool isOpeningBackfill;
+  final String createdAt;
+  const ProductBatchRow({
+    required this.id,
+    required this.productId,
+    required this.batchNo,
+    required this.mrpPaise,
+    required this.costPaise,
+    required this.qtyInitial,
+    required this.qtyRemaining,
+    this.expiryDate,
+    this.purchaseEntryId,
+    required this.isOpeningBackfill,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['product_id'] = Variable<int>(productId);
+    map['batch_no'] = Variable<String>(batchNo);
+    map['mrp_paise'] = Variable<int>(mrpPaise);
+    map['cost_paise'] = Variable<int>(costPaise);
+    map['qty_initial'] = Variable<int>(qtyInitial);
+    map['qty_remaining'] = Variable<int>(qtyRemaining);
+    if (!nullToAbsent || expiryDate != null) {
+      map['expiry_date'] = Variable<String>(expiryDate);
+    }
+    if (!nullToAbsent || purchaseEntryId != null) {
+      map['purchase_entry_id'] = Variable<int>(purchaseEntryId);
+    }
+    map['is_opening_backfill'] = Variable<bool>(isOpeningBackfill);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  ProductBatchesCompanion toCompanion(bool nullToAbsent) {
+    return ProductBatchesCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      batchNo: Value(batchNo),
+      mrpPaise: Value(mrpPaise),
+      costPaise: Value(costPaise),
+      qtyInitial: Value(qtyInitial),
+      qtyRemaining: Value(qtyRemaining),
+      expiryDate: expiryDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiryDate),
+      purchaseEntryId: purchaseEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseEntryId),
+      isOpeningBackfill: Value(isOpeningBackfill),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ProductBatchRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductBatchRow(
+      id: serializer.fromJson<int>(json['id']),
+      productId: serializer.fromJson<int>(json['productId']),
+      batchNo: serializer.fromJson<String>(json['batchNo']),
+      mrpPaise: serializer.fromJson<int>(json['mrpPaise']),
+      costPaise: serializer.fromJson<int>(json['costPaise']),
+      qtyInitial: serializer.fromJson<int>(json['qtyInitial']),
+      qtyRemaining: serializer.fromJson<int>(json['qtyRemaining']),
+      expiryDate: serializer.fromJson<String?>(json['expiryDate']),
+      purchaseEntryId: serializer.fromJson<int?>(json['purchaseEntryId']),
+      isOpeningBackfill: serializer.fromJson<bool>(json['isOpeningBackfill']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'productId': serializer.toJson<int>(productId),
+      'batchNo': serializer.toJson<String>(batchNo),
+      'mrpPaise': serializer.toJson<int>(mrpPaise),
+      'costPaise': serializer.toJson<int>(costPaise),
+      'qtyInitial': serializer.toJson<int>(qtyInitial),
+      'qtyRemaining': serializer.toJson<int>(qtyRemaining),
+      'expiryDate': serializer.toJson<String?>(expiryDate),
+      'purchaseEntryId': serializer.toJson<int?>(purchaseEntryId),
+      'isOpeningBackfill': serializer.toJson<bool>(isOpeningBackfill),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  ProductBatchRow copyWith({
+    int? id,
+    int? productId,
+    String? batchNo,
+    int? mrpPaise,
+    int? costPaise,
+    int? qtyInitial,
+    int? qtyRemaining,
+    Value<String?> expiryDate = const Value.absent(),
+    Value<int?> purchaseEntryId = const Value.absent(),
+    bool? isOpeningBackfill,
+    String? createdAt,
+  }) => ProductBatchRow(
+    id: id ?? this.id,
+    productId: productId ?? this.productId,
+    batchNo: batchNo ?? this.batchNo,
+    mrpPaise: mrpPaise ?? this.mrpPaise,
+    costPaise: costPaise ?? this.costPaise,
+    qtyInitial: qtyInitial ?? this.qtyInitial,
+    qtyRemaining: qtyRemaining ?? this.qtyRemaining,
+    expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
+    purchaseEntryId: purchaseEntryId.present
+        ? purchaseEntryId.value
+        : this.purchaseEntryId,
+    isOpeningBackfill: isOpeningBackfill ?? this.isOpeningBackfill,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ProductBatchRow copyWithCompanion(ProductBatchesCompanion data) {
+    return ProductBatchRow(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      batchNo: data.batchNo.present ? data.batchNo.value : this.batchNo,
+      mrpPaise: data.mrpPaise.present ? data.mrpPaise.value : this.mrpPaise,
+      costPaise: data.costPaise.present ? data.costPaise.value : this.costPaise,
+      qtyInitial: data.qtyInitial.present
+          ? data.qtyInitial.value
+          : this.qtyInitial,
+      qtyRemaining: data.qtyRemaining.present
+          ? data.qtyRemaining.value
+          : this.qtyRemaining,
+      expiryDate: data.expiryDate.present
+          ? data.expiryDate.value
+          : this.expiryDate,
+      purchaseEntryId: data.purchaseEntryId.present
+          ? data.purchaseEntryId.value
+          : this.purchaseEntryId,
+      isOpeningBackfill: data.isOpeningBackfill.present
+          ? data.isOpeningBackfill.value
+          : this.isOpeningBackfill,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductBatchRow(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('batchNo: $batchNo, ')
+          ..write('mrpPaise: $mrpPaise, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('qtyInitial: $qtyInitial, ')
+          ..write('qtyRemaining: $qtyRemaining, ')
+          ..write('expiryDate: $expiryDate, ')
+          ..write('purchaseEntryId: $purchaseEntryId, ')
+          ..write('isOpeningBackfill: $isOpeningBackfill, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    batchNo,
+    mrpPaise,
+    costPaise,
+    qtyInitial,
+    qtyRemaining,
+    expiryDate,
+    purchaseEntryId,
+    isOpeningBackfill,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductBatchRow &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.batchNo == this.batchNo &&
+          other.mrpPaise == this.mrpPaise &&
+          other.costPaise == this.costPaise &&
+          other.qtyInitial == this.qtyInitial &&
+          other.qtyRemaining == this.qtyRemaining &&
+          other.expiryDate == this.expiryDate &&
+          other.purchaseEntryId == this.purchaseEntryId &&
+          other.isOpeningBackfill == this.isOpeningBackfill &&
+          other.createdAt == this.createdAt);
+}
+
+class ProductBatchesCompanion extends UpdateCompanion<ProductBatchRow> {
+  final Value<int> id;
+  final Value<int> productId;
+  final Value<String> batchNo;
+  final Value<int> mrpPaise;
+  final Value<int> costPaise;
+  final Value<int> qtyInitial;
+  final Value<int> qtyRemaining;
+  final Value<String?> expiryDate;
+  final Value<int?> purchaseEntryId;
+  final Value<bool> isOpeningBackfill;
+  final Value<String> createdAt;
+  const ProductBatchesCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.batchNo = const Value.absent(),
+    this.mrpPaise = const Value.absent(),
+    this.costPaise = const Value.absent(),
+    this.qtyInitial = const Value.absent(),
+    this.qtyRemaining = const Value.absent(),
+    this.expiryDate = const Value.absent(),
+    this.purchaseEntryId = const Value.absent(),
+    this.isOpeningBackfill = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ProductBatchesCompanion.insert({
+    this.id = const Value.absent(),
+    required int productId,
+    required String batchNo,
+    required int mrpPaise,
+    required int costPaise,
+    required int qtyInitial,
+    required int qtyRemaining,
+    this.expiryDate = const Value.absent(),
+    this.purchaseEntryId = const Value.absent(),
+    this.isOpeningBackfill = const Value.absent(),
+    required String createdAt,
+  }) : productId = Value(productId),
+       batchNo = Value(batchNo),
+       mrpPaise = Value(mrpPaise),
+       costPaise = Value(costPaise),
+       qtyInitial = Value(qtyInitial),
+       qtyRemaining = Value(qtyRemaining),
+       createdAt = Value(createdAt);
+  static Insertable<ProductBatchRow> custom({
+    Expression<int>? id,
+    Expression<int>? productId,
+    Expression<String>? batchNo,
+    Expression<int>? mrpPaise,
+    Expression<int>? costPaise,
+    Expression<int>? qtyInitial,
+    Expression<int>? qtyRemaining,
+    Expression<String>? expiryDate,
+    Expression<int>? purchaseEntryId,
+    Expression<bool>? isOpeningBackfill,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (batchNo != null) 'batch_no': batchNo,
+      if (mrpPaise != null) 'mrp_paise': mrpPaise,
+      if (costPaise != null) 'cost_paise': costPaise,
+      if (qtyInitial != null) 'qty_initial': qtyInitial,
+      if (qtyRemaining != null) 'qty_remaining': qtyRemaining,
+      if (expiryDate != null) 'expiry_date': expiryDate,
+      if (purchaseEntryId != null) 'purchase_entry_id': purchaseEntryId,
+      if (isOpeningBackfill != null) 'is_opening_backfill': isOpeningBackfill,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ProductBatchesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? productId,
+    Value<String>? batchNo,
+    Value<int>? mrpPaise,
+    Value<int>? costPaise,
+    Value<int>? qtyInitial,
+    Value<int>? qtyRemaining,
+    Value<String?>? expiryDate,
+    Value<int?>? purchaseEntryId,
+    Value<bool>? isOpeningBackfill,
+    Value<String>? createdAt,
+  }) {
+    return ProductBatchesCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      batchNo: batchNo ?? this.batchNo,
+      mrpPaise: mrpPaise ?? this.mrpPaise,
+      costPaise: costPaise ?? this.costPaise,
+      qtyInitial: qtyInitial ?? this.qtyInitial,
+      qtyRemaining: qtyRemaining ?? this.qtyRemaining,
+      expiryDate: expiryDate ?? this.expiryDate,
+      purchaseEntryId: purchaseEntryId ?? this.purchaseEntryId,
+      isOpeningBackfill: isOpeningBackfill ?? this.isOpeningBackfill,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (batchNo.present) {
+      map['batch_no'] = Variable<String>(batchNo.value);
+    }
+    if (mrpPaise.present) {
+      map['mrp_paise'] = Variable<int>(mrpPaise.value);
+    }
+    if (costPaise.present) {
+      map['cost_paise'] = Variable<int>(costPaise.value);
+    }
+    if (qtyInitial.present) {
+      map['qty_initial'] = Variable<int>(qtyInitial.value);
+    }
+    if (qtyRemaining.present) {
+      map['qty_remaining'] = Variable<int>(qtyRemaining.value);
+    }
+    if (expiryDate.present) {
+      map['expiry_date'] = Variable<String>(expiryDate.value);
+    }
+    if (purchaseEntryId.present) {
+      map['purchase_entry_id'] = Variable<int>(purchaseEntryId.value);
+    }
+    if (isOpeningBackfill.present) {
+      map['is_opening_backfill'] = Variable<bool>(isOpeningBackfill.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductBatchesCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('batchNo: $batchNo, ')
+          ..write('mrpPaise: $mrpPaise, ')
+          ..write('costPaise: $costPaise, ')
+          ..write('qtyInitial: $qtyInitial, ')
+          ..write('qtyRemaining: $qtyRemaining, ')
+          ..write('expiryDate: $expiryDate, ')
+          ..write('purchaseEntryId: $purchaseEntryId, ')
+          ..write('isOpeningBackfill: $isOpeningBackfill, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BatchAllocationsTable extends BatchAllocations
+    with TableInfo<$BatchAllocationsTable, BatchAllocationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BatchAllocationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<int> batchId = GeneratedColumn<int>(
+    'batch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES product_batches (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _allocationTypeMeta = const VerificationMeta(
+    'allocationType',
+  );
+  @override
+  late final GeneratedColumn<String> allocationType = GeneratedColumn<String>(
+    'allocation_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyDeltaMeta = const VerificationMeta(
+    'qtyDelta',
+  );
+  @override
+  late final GeneratedColumn<int> qtyDelta = GeneratedColumn<int>(
+    'qty_delta',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitCostPaiseSnapshotMeta =
+      const VerificationMeta('unitCostPaiseSnapshot');
+  @override
+  late final GeneratedColumn<int> unitCostPaiseSnapshot = GeneratedColumn<int>(
+    'unit_cost_paise_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mrpPaiseSnapshotMeta = const VerificationMeta(
+    'mrpPaiseSnapshot',
+  );
+  @override
+  late final GeneratedColumn<int> mrpPaiseSnapshot = GeneratedColumn<int>(
+    'mrp_paise_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _billIdMeta = const VerificationMeta('billId');
+  @override
+  late final GeneratedColumn<int> billId = GeneratedColumn<int>(
+    'bill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _billItemIdMeta = const VerificationMeta(
+    'billItemId',
+  );
+  @override
+  late final GeneratedColumn<int> billItemId = GeneratedColumn<int>(
+    'bill_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bill_items (id)',
+    ),
+  );
+  static const VerificationMeta _salesReturnIdMeta = const VerificationMeta(
+    'salesReturnId',
+  );
+  @override
+  late final GeneratedColumn<int> salesReturnId = GeneratedColumn<int>(
+    'sales_return_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sales_returns (id)',
+    ),
+  );
+  static const VerificationMeta _writeoffIdMeta = const VerificationMeta(
+    'writeoffId',
+  );
+  @override
+  late final GeneratedColumn<int> writeoffId = GeneratedColumn<int>(
+    'writeoff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_writeoffs (id)',
+    ),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    batchId,
+    productId,
+    allocationType,
+    qtyDelta,
+    unitCostPaiseSnapshot,
+    mrpPaiseSnapshot,
+    billId,
+    billItemId,
+    salesReturnId,
+    writeoffId,
+    note,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'batch_allocations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BatchAllocationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_batchIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('allocation_type')) {
+      context.handle(
+        _allocationTypeMeta,
+        allocationType.isAcceptableOrUnknown(
+          data['allocation_type']!,
+          _allocationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_allocationTypeMeta);
+    }
+    if (data.containsKey('qty_delta')) {
+      context.handle(
+        _qtyDeltaMeta,
+        qtyDelta.isAcceptableOrUnknown(data['qty_delta']!, _qtyDeltaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyDeltaMeta);
+    }
+    if (data.containsKey('unit_cost_paise_snapshot')) {
+      context.handle(
+        _unitCostPaiseSnapshotMeta,
+        unitCostPaiseSnapshot.isAcceptableOrUnknown(
+          data['unit_cost_paise_snapshot']!,
+          _unitCostPaiseSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCostPaiseSnapshotMeta);
+    }
+    if (data.containsKey('mrp_paise_snapshot')) {
+      context.handle(
+        _mrpPaiseSnapshotMeta,
+        mrpPaiseSnapshot.isAcceptableOrUnknown(
+          data['mrp_paise_snapshot']!,
+          _mrpPaiseSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_mrpPaiseSnapshotMeta);
+    }
+    if (data.containsKey('bill_id')) {
+      context.handle(
+        _billIdMeta,
+        billId.isAcceptableOrUnknown(data['bill_id']!, _billIdMeta),
+      );
+    }
+    if (data.containsKey('bill_item_id')) {
+      context.handle(
+        _billItemIdMeta,
+        billItemId.isAcceptableOrUnknown(
+          data['bill_item_id']!,
+          _billItemIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sales_return_id')) {
+      context.handle(
+        _salesReturnIdMeta,
+        salesReturnId.isAcceptableOrUnknown(
+          data['sales_return_id']!,
+          _salesReturnIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('writeoff_id')) {
+      context.handle(
+        _writeoffIdMeta,
+        writeoffId.isAcceptableOrUnknown(data['writeoff_id']!, _writeoffIdMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BatchAllocationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BatchAllocationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}batch_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      allocationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}allocation_type'],
+      )!,
+      qtyDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty_delta'],
+      )!,
+      unitCostPaiseSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost_paise_snapshot'],
+      )!,
+      mrpPaiseSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mrp_paise_snapshot'],
+      )!,
+      billId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_id'],
+      ),
+      billItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_item_id'],
+      ),
+      salesReturnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_return_id'],
+      ),
+      writeoffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}writeoff_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BatchAllocationsTable createAlias(String alias) {
+    return $BatchAllocationsTable(attachedDatabase, alias);
+  }
+}
+
+class BatchAllocationRow extends DataClass
+    implements Insertable<BatchAllocationRow> {
+  final int id;
+  final int batchId;
+  final int productId;
+  final String allocationType;
+  final int qtyDelta;
+  final int unitCostPaiseSnapshot;
+  final int mrpPaiseSnapshot;
+  final int? billId;
+  final int? billItemId;
+  final int? salesReturnId;
+  final int? writeoffId;
+  final String? note;
+  final String createdAt;
+  const BatchAllocationRow({
+    required this.id,
+    required this.batchId,
+    required this.productId,
+    required this.allocationType,
+    required this.qtyDelta,
+    required this.unitCostPaiseSnapshot,
+    required this.mrpPaiseSnapshot,
+    this.billId,
+    this.billItemId,
+    this.salesReturnId,
+    this.writeoffId,
+    this.note,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['batch_id'] = Variable<int>(batchId);
+    map['product_id'] = Variable<int>(productId);
+    map['allocation_type'] = Variable<String>(allocationType);
+    map['qty_delta'] = Variable<int>(qtyDelta);
+    map['unit_cost_paise_snapshot'] = Variable<int>(unitCostPaiseSnapshot);
+    map['mrp_paise_snapshot'] = Variable<int>(mrpPaiseSnapshot);
+    if (!nullToAbsent || billId != null) {
+      map['bill_id'] = Variable<int>(billId);
+    }
+    if (!nullToAbsent || billItemId != null) {
+      map['bill_item_id'] = Variable<int>(billItemId);
+    }
+    if (!nullToAbsent || salesReturnId != null) {
+      map['sales_return_id'] = Variable<int>(salesReturnId);
+    }
+    if (!nullToAbsent || writeoffId != null) {
+      map['writeoff_id'] = Variable<int>(writeoffId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  BatchAllocationsCompanion toCompanion(bool nullToAbsent) {
+    return BatchAllocationsCompanion(
+      id: Value(id),
+      batchId: Value(batchId),
+      productId: Value(productId),
+      allocationType: Value(allocationType),
+      qtyDelta: Value(qtyDelta),
+      unitCostPaiseSnapshot: Value(unitCostPaiseSnapshot),
+      mrpPaiseSnapshot: Value(mrpPaiseSnapshot),
+      billId: billId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billId),
+      billItemId: billItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billItemId),
+      salesReturnId: salesReturnId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(salesReturnId),
+      writeoffId: writeoffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(writeoffId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BatchAllocationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BatchAllocationRow(
+      id: serializer.fromJson<int>(json['id']),
+      batchId: serializer.fromJson<int>(json['batchId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      allocationType: serializer.fromJson<String>(json['allocationType']),
+      qtyDelta: serializer.fromJson<int>(json['qtyDelta']),
+      unitCostPaiseSnapshot: serializer.fromJson<int>(
+        json['unitCostPaiseSnapshot'],
+      ),
+      mrpPaiseSnapshot: serializer.fromJson<int>(json['mrpPaiseSnapshot']),
+      billId: serializer.fromJson<int?>(json['billId']),
+      billItemId: serializer.fromJson<int?>(json['billItemId']),
+      salesReturnId: serializer.fromJson<int?>(json['salesReturnId']),
+      writeoffId: serializer.fromJson<int?>(json['writeoffId']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'batchId': serializer.toJson<int>(batchId),
+      'productId': serializer.toJson<int>(productId),
+      'allocationType': serializer.toJson<String>(allocationType),
+      'qtyDelta': serializer.toJson<int>(qtyDelta),
+      'unitCostPaiseSnapshot': serializer.toJson<int>(unitCostPaiseSnapshot),
+      'mrpPaiseSnapshot': serializer.toJson<int>(mrpPaiseSnapshot),
+      'billId': serializer.toJson<int?>(billId),
+      'billItemId': serializer.toJson<int?>(billItemId),
+      'salesReturnId': serializer.toJson<int?>(salesReturnId),
+      'writeoffId': serializer.toJson<int?>(writeoffId),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  BatchAllocationRow copyWith({
+    int? id,
+    int? batchId,
+    int? productId,
+    String? allocationType,
+    int? qtyDelta,
+    int? unitCostPaiseSnapshot,
+    int? mrpPaiseSnapshot,
+    Value<int?> billId = const Value.absent(),
+    Value<int?> billItemId = const Value.absent(),
+    Value<int?> salesReturnId = const Value.absent(),
+    Value<int?> writeoffId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? createdAt,
+  }) => BatchAllocationRow(
+    id: id ?? this.id,
+    batchId: batchId ?? this.batchId,
+    productId: productId ?? this.productId,
+    allocationType: allocationType ?? this.allocationType,
+    qtyDelta: qtyDelta ?? this.qtyDelta,
+    unitCostPaiseSnapshot: unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+    mrpPaiseSnapshot: mrpPaiseSnapshot ?? this.mrpPaiseSnapshot,
+    billId: billId.present ? billId.value : this.billId,
+    billItemId: billItemId.present ? billItemId.value : this.billItemId,
+    salesReturnId: salesReturnId.present
+        ? salesReturnId.value
+        : this.salesReturnId,
+    writeoffId: writeoffId.present ? writeoffId.value : this.writeoffId,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BatchAllocationRow copyWithCompanion(BatchAllocationsCompanion data) {
+    return BatchAllocationRow(
+      id: data.id.present ? data.id.value : this.id,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      allocationType: data.allocationType.present
+          ? data.allocationType.value
+          : this.allocationType,
+      qtyDelta: data.qtyDelta.present ? data.qtyDelta.value : this.qtyDelta,
+      unitCostPaiseSnapshot: data.unitCostPaiseSnapshot.present
+          ? data.unitCostPaiseSnapshot.value
+          : this.unitCostPaiseSnapshot,
+      mrpPaiseSnapshot: data.mrpPaiseSnapshot.present
+          ? data.mrpPaiseSnapshot.value
+          : this.mrpPaiseSnapshot,
+      billId: data.billId.present ? data.billId.value : this.billId,
+      billItemId: data.billItemId.present
+          ? data.billItemId.value
+          : this.billItemId,
+      salesReturnId: data.salesReturnId.present
+          ? data.salesReturnId.value
+          : this.salesReturnId,
+      writeoffId: data.writeoffId.present
+          ? data.writeoffId.value
+          : this.writeoffId,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BatchAllocationRow(')
+          ..write('id: $id, ')
+          ..write('batchId: $batchId, ')
+          ..write('productId: $productId, ')
+          ..write('allocationType: $allocationType, ')
+          ..write('qtyDelta: $qtyDelta, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot, ')
+          ..write('mrpPaiseSnapshot: $mrpPaiseSnapshot, ')
+          ..write('billId: $billId, ')
+          ..write('billItemId: $billItemId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('writeoffId: $writeoffId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    batchId,
+    productId,
+    allocationType,
+    qtyDelta,
+    unitCostPaiseSnapshot,
+    mrpPaiseSnapshot,
+    billId,
+    billItemId,
+    salesReturnId,
+    writeoffId,
+    note,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BatchAllocationRow &&
+          other.id == this.id &&
+          other.batchId == this.batchId &&
+          other.productId == this.productId &&
+          other.allocationType == this.allocationType &&
+          other.qtyDelta == this.qtyDelta &&
+          other.unitCostPaiseSnapshot == this.unitCostPaiseSnapshot &&
+          other.mrpPaiseSnapshot == this.mrpPaiseSnapshot &&
+          other.billId == this.billId &&
+          other.billItemId == this.billItemId &&
+          other.salesReturnId == this.salesReturnId &&
+          other.writeoffId == this.writeoffId &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class BatchAllocationsCompanion extends UpdateCompanion<BatchAllocationRow> {
+  final Value<int> id;
+  final Value<int> batchId;
+  final Value<int> productId;
+  final Value<String> allocationType;
+  final Value<int> qtyDelta;
+  final Value<int> unitCostPaiseSnapshot;
+  final Value<int> mrpPaiseSnapshot;
+  final Value<int?> billId;
+  final Value<int?> billItemId;
+  final Value<int?> salesReturnId;
+  final Value<int?> writeoffId;
+  final Value<String?> note;
+  final Value<String> createdAt;
+  const BatchAllocationsCompanion({
+    this.id = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.allocationType = const Value.absent(),
+    this.qtyDelta = const Value.absent(),
+    this.unitCostPaiseSnapshot = const Value.absent(),
+    this.mrpPaiseSnapshot = const Value.absent(),
+    this.billId = const Value.absent(),
+    this.billItemId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.writeoffId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BatchAllocationsCompanion.insert({
+    this.id = const Value.absent(),
+    required int batchId,
+    required int productId,
+    required String allocationType,
+    required int qtyDelta,
+    required int unitCostPaiseSnapshot,
+    required int mrpPaiseSnapshot,
+    this.billId = const Value.absent(),
+    this.billItemId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.writeoffId = const Value.absent(),
+    this.note = const Value.absent(),
+    required String createdAt,
+  }) : batchId = Value(batchId),
+       productId = Value(productId),
+       allocationType = Value(allocationType),
+       qtyDelta = Value(qtyDelta),
+       unitCostPaiseSnapshot = Value(unitCostPaiseSnapshot),
+       mrpPaiseSnapshot = Value(mrpPaiseSnapshot),
+       createdAt = Value(createdAt);
+  static Insertable<BatchAllocationRow> custom({
+    Expression<int>? id,
+    Expression<int>? batchId,
+    Expression<int>? productId,
+    Expression<String>? allocationType,
+    Expression<int>? qtyDelta,
+    Expression<int>? unitCostPaiseSnapshot,
+    Expression<int>? mrpPaiseSnapshot,
+    Expression<int>? billId,
+    Expression<int>? billItemId,
+    Expression<int>? salesReturnId,
+    Expression<int>? writeoffId,
+    Expression<String>? note,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (batchId != null) 'batch_id': batchId,
+      if (productId != null) 'product_id': productId,
+      if (allocationType != null) 'allocation_type': allocationType,
+      if (qtyDelta != null) 'qty_delta': qtyDelta,
+      if (unitCostPaiseSnapshot != null)
+        'unit_cost_paise_snapshot': unitCostPaiseSnapshot,
+      if (mrpPaiseSnapshot != null) 'mrp_paise_snapshot': mrpPaiseSnapshot,
+      if (billId != null) 'bill_id': billId,
+      if (billItemId != null) 'bill_item_id': billItemId,
+      if (salesReturnId != null) 'sales_return_id': salesReturnId,
+      if (writeoffId != null) 'writeoff_id': writeoffId,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BatchAllocationsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? batchId,
+    Value<int>? productId,
+    Value<String>? allocationType,
+    Value<int>? qtyDelta,
+    Value<int>? unitCostPaiseSnapshot,
+    Value<int>? mrpPaiseSnapshot,
+    Value<int?>? billId,
+    Value<int?>? billItemId,
+    Value<int?>? salesReturnId,
+    Value<int?>? writeoffId,
+    Value<String?>? note,
+    Value<String>? createdAt,
+  }) {
+    return BatchAllocationsCompanion(
+      id: id ?? this.id,
+      batchId: batchId ?? this.batchId,
+      productId: productId ?? this.productId,
+      allocationType: allocationType ?? this.allocationType,
+      qtyDelta: qtyDelta ?? this.qtyDelta,
+      unitCostPaiseSnapshot:
+          unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+      mrpPaiseSnapshot: mrpPaiseSnapshot ?? this.mrpPaiseSnapshot,
+      billId: billId ?? this.billId,
+      billItemId: billItemId ?? this.billItemId,
+      salesReturnId: salesReturnId ?? this.salesReturnId,
+      writeoffId: writeoffId ?? this.writeoffId,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<int>(batchId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (allocationType.present) {
+      map['allocation_type'] = Variable<String>(allocationType.value);
+    }
+    if (qtyDelta.present) {
+      map['qty_delta'] = Variable<int>(qtyDelta.value);
+    }
+    if (unitCostPaiseSnapshot.present) {
+      map['unit_cost_paise_snapshot'] = Variable<int>(
+        unitCostPaiseSnapshot.value,
+      );
+    }
+    if (mrpPaiseSnapshot.present) {
+      map['mrp_paise_snapshot'] = Variable<int>(mrpPaiseSnapshot.value);
+    }
+    if (billId.present) {
+      map['bill_id'] = Variable<int>(billId.value);
+    }
+    if (billItemId.present) {
+      map['bill_item_id'] = Variable<int>(billItemId.value);
+    }
+    if (salesReturnId.present) {
+      map['sales_return_id'] = Variable<int>(salesReturnId.value);
+    }
+    if (writeoffId.present) {
+      map['writeoff_id'] = Variable<int>(writeoffId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BatchAllocationsCompanion(')
+          ..write('id: $id, ')
+          ..write('batchId: $batchId, ')
+          ..write('productId: $productId, ')
+          ..write('allocationType: $allocationType, ')
+          ..write('qtyDelta: $qtyDelta, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot, ')
+          ..write('mrpPaiseSnapshot: $mrpPaiseSnapshot, ')
+          ..write('billId: $billId, ')
+          ..write('billItemId: $billItemId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('writeoffId: $writeoffId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -19678,6 +21148,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FiscalYearClosingsTable(this);
   late final $FiscalYearOpeningBalancesTable fiscalYearOpeningBalances =
       $FiscalYearOpeningBalancesTable(this);
+  late final $ProductBatchesTable productBatches = $ProductBatchesTable(this);
+  late final $BatchAllocationsTable batchAllocations = $BatchAllocationsTable(
+    this,
+  );
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -19810,6 +21284,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_fy_openings_date_entity',
     'CREATE INDEX idx_fy_openings_date_entity ON fiscal_year_opening_balances (carried_forward_date, entity_type, entity_id)',
   );
+  late final Index idxProductBatchesFefo = Index(
+    'idx_product_batches_fefo',
+    'CREATE INDEX idx_product_batches_fefo ON product_batches (product_id, expiry_date, id)',
+  );
+  late final Index idxProductBatchesBatchNo = Index(
+    'idx_product_batches_batch_no',
+    'CREATE INDEX idx_product_batches_batch_no ON product_batches (product_id, batch_no)',
+  );
+  late final Index idxProductBatchesPurchase = Index(
+    'idx_product_batches_purchase',
+    'CREATE INDEX idx_product_batches_purchase ON product_batches (purchase_entry_id)',
+  );
+  late final Index idxBatchAllocationsBatch = Index(
+    'idx_batch_allocations_batch',
+    'CREATE INDEX idx_batch_allocations_batch ON batch_allocations (batch_id, created_at)',
+  );
+  late final Index idxBatchAllocationsBill = Index(
+    'idx_batch_allocations_bill',
+    'CREATE INDEX idx_batch_allocations_bill ON batch_allocations (bill_id, bill_item_id)',
+  );
+  late final Index idxBatchAllocationsProduct = Index(
+    'idx_batch_allocations_product',
+    'CREATE INDEX idx_batch_allocations_product ON batch_allocations (product_id, created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -19848,6 +21346,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vendorLedgerEntries,
     fiscalYearClosings,
     fiscalYearOpeningBalances,
+    productBatches,
+    batchAllocations,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -19881,6 +21381,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxFyClosingsDates,
     idxFyOpeningsClosing,
     idxFyOpeningsDateEntity,
+    idxProductBatchesFefo,
+    idxProductBatchesBatchNo,
+    idxProductBatchesPurchase,
+    idxBatchAllocationsBatch,
+    idxBatchAllocationsBill,
+    idxBatchAllocationsProduct,
   ];
 }
 
@@ -20338,6 +21844,44 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ProductBatchesTable, List<ProductBatchRow>>
+  _productBatchesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productBatches,
+    aliasName: 'products__id__product_batches__product_id',
+  );
+
+  $$ProductBatchesTableProcessedTableManager get productBatchesRefs {
+    final manager = $$ProductBatchesTableTableManager(
+      $_db,
+      $_db.productBatches,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productBatchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'products__id__batch_allocations__product_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -20646,6 +22190,56 @@ class $$ProductsTableFilterComposer
           }) => $$PriceHistoryTableFilterComposer(
             $db: $db,
             $table: $db.priceHistory,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> productBatchesRefs(
+    Expression<bool> Function($$ProductBatchesTableFilterComposer f) f,
+  ) {
+    final $$ProductBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -21017,6 +22611,56 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> productBatchesRefs<T extends Object>(
+    Expression<T> Function($$ProductBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$ProductBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -21043,6 +22687,8 @@ class $$ProductsTableTableManager
             bool salesReturnItemsRefs,
             bool stockWriteoffsRefs,
             bool priceHistoryRefs,
+            bool productBatchesRefs,
+            bool batchAllocationsRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -21128,6 +22774,8 @@ class $$ProductsTableTableManager
                 salesReturnItemsRefs = false,
                 stockWriteoffsRefs = false,
                 priceHistoryRefs = false,
+                productBatchesRefs = false,
+                batchAllocationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -21142,6 +22790,8 @@ class $$ProductsTableTableManager
                     if (salesReturnItemsRefs) db.salesReturnItems,
                     if (stockWriteoffsRefs) db.stockWriteoffs,
                     if (priceHistoryRefs) db.priceHistory,
+                    if (productBatchesRefs) db.productBatches,
+                    if (batchAllocationsRefs) db.batchAllocations,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -21346,6 +22996,46 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (productBatchesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          ProductBatchRow,
+                          $ProductBatchesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._productBatchesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productBatchesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -21377,6 +23067,8 @@ typedef $$ProductsTableProcessedTableManager =
         bool salesReturnItemsRefs,
         bool stockWriteoffsRefs,
         bool priceHistoryRefs,
+        bool productBatchesRefs,
+        bool batchAllocationsRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -22515,6 +24207,26 @@ final class $$BillsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'bills__id__batch_allocations__bill_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.billId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
@@ -22744,6 +24456,31 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
           }) => $$SalesReturnsTableFilterComposer(
             $db: $db,
             $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.billId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -23068,6 +24805,31 @@ class $$BillsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.billId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BillsTableTableManager
@@ -23091,6 +24853,7 @@ class $$BillsTableTableManager
             bool khataEntriesRefs,
             bool stockMovementsRefs,
             bool salesReturnsRefs,
+            bool batchAllocationsRefs,
           })
         > {
   $$BillsTableTableManager(_$AppDatabase db, $BillsTable table)
@@ -23177,6 +24940,7 @@ class $$BillsTableTableManager
                 khataEntriesRefs = false,
                 stockMovementsRefs = false,
                 salesReturnsRefs = false,
+                batchAllocationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -23187,6 +24951,7 @@ class $$BillsTableTableManager
                     if (khataEntriesRefs) db.khataEntries,
                     if (stockMovementsRefs) db.stockMovements,
                     if (salesReturnsRefs) db.salesReturns,
+                    if (batchAllocationsRefs) db.batchAllocations,
                   ],
                   addJoins:
                       <
@@ -23336,6 +25101,26 @@ class $$BillsTableTableManager
                           referencedColumn: 'original_bill_id',
                           typedResults: items,
                         ),
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -23364,6 +25149,7 @@ typedef $$BillsTableProcessedTableManager =
         bool khataEntriesRefs,
         bool stockMovementsRefs,
         bool salesReturnsRefs,
+        bool batchAllocationsRefs,
       })
     >;
 typedef $$LabelsTableCreateCompanionBuilder = LabelsCompanion Function({
@@ -23990,6 +25776,26 @@ final class $$BillItemsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'bill_items__id__batch_allocations__bill_item_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.billItemId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BillItemsTableFilterComposer
@@ -24111,6 +25917,31 @@ class $$BillItemsTableFilterComposer
           }) => $$SalesReturnItemsTableFilterComposer(
             $db: $db,
             $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.billItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -24348,6 +26179,31 @@ class $$BillItemsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.billItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BillItemsTableTableManager
@@ -24368,6 +26224,7 @@ class $$BillItemsTableTableManager
             bool productId,
             bool labelId,
             bool salesReturnItemsRefs,
+            bool batchAllocationsRefs,
           })
         > {
   $$BillItemsTableTableManager(_$AppDatabase db, $BillItemsTable table)
@@ -24435,11 +26292,13 @@ class $$BillItemsTableTableManager
                 productId = false,
                 labelId = false,
                 salesReturnItemsRefs = false,
+                batchAllocationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (salesReturnItemsRefs) db.salesReturnItems,
+                    if (batchAllocationsRefs) db.batchAllocations,
                   ],
                   addJoins:
                       <
@@ -24515,6 +26374,26 @@ class $$BillItemsTableTableManager
                           referencedColumn: 'bill_item_id',
                           typedResults: items,
                         ),
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillItemRow,
+                          $BillItemsTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillItemsTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_item_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -24540,6 +26419,7 @@ typedef $$BillItemsTableProcessedTableManager =
         bool productId,
         bool labelId,
         bool salesReturnItemsRefs,
+        bool batchAllocationsRefs,
       })
     >;
 typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
@@ -26918,6 +28798,24 @@ final class $$PurchaseEntriesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ProductBatchesTable, List<ProductBatchRow>>
+  _productBatchesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productBatches,
+    aliasName: 'purchase_entries__id__product_batches__purchase_entry_id',
+  );
+
+  $$ProductBatchesTableProcessedTableManager get productBatchesRefs {
+    final manager = $$ProductBatchesTableTableManager(
+      $_db,
+      $_db.productBatches,
+    ).filter((f) => f.purchaseEntryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_productBatchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PurchaseEntriesTableFilterComposer
@@ -27041,6 +28939,31 @@ class $$PurchaseEntriesTableFilterComposer
           }) => $$VendorLedgerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.vendorLedgerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> productBatchesRefs(
+    Expression<bool> Function($$ProductBatchesTableFilterComposer f) f,
+  ) {
+    final $$ProductBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.purchaseEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.productBatches,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -27254,6 +29177,31 @@ class $$PurchaseEntriesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> productBatchesRefs<T extends Object>(
+    Expression<T> Function($$ProductBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$ProductBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.purchaseEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PurchaseEntriesTableTableManager
@@ -27274,6 +29222,7 @@ class $$PurchaseEntriesTableTableManager
             bool productId,
             bool stockWriteoffsRefs,
             bool vendorLedgerEntriesRefs,
+            bool productBatchesRefs,
           })
         > {
   $$PurchaseEntriesTableTableManager(
@@ -27339,12 +29288,14 @@ class $$PurchaseEntriesTableTableManager
                 productId = false,
                 stockWriteoffsRefs = false,
                 vendorLedgerEntriesRefs = false,
+                productBatchesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (stockWriteoffsRefs) db.stockWriteoffs,
                     if (vendorLedgerEntriesRefs) db.vendorLedgerEntries,
+                    if (productBatchesRefs) db.productBatches,
                   ],
                   addJoins:
                       <
@@ -27429,6 +29380,26 @@ class $$PurchaseEntriesTableTableManager
                           referencedColumn: 'purchase_entry_id',
                           typedResults: items,
                         ),
+                      if (productBatchesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PurchaseEntryRow,
+                          $PurchaseEntriesTable,
+                          ProductBatchRow,
+                          $ProductBatchesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PurchaseEntriesTableReferences
+                              ._productBatchesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PurchaseEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productBatchesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'purchase_entry_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -27454,6 +29425,7 @@ typedef $$PurchaseEntriesTableProcessedTableManager =
         bool productId,
         bool stockWriteoffsRefs,
         bool vendorLedgerEntriesRefs,
+        bool productBatchesRefs,
       })
     >;
 typedef $$EventLogTableCreateCompanionBuilder = EventLogCompanion Function({
@@ -30936,6 +32908,26 @@ final class $$SalesReturnsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'sales_returns__id__batch_allocations__sales_return_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.salesReturnId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SalesReturnsTableFilterComposer
@@ -31054,6 +33046,31 @@ class $$SalesReturnsTableFilterComposer
           }) => $$SalesReturnItemsTableFilterComposer(
             $db: $db,
             $table: $db.salesReturnItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -31283,6 +33300,31 @@ class $$SalesReturnsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SalesReturnsTableTableManager
@@ -31302,6 +33344,7 @@ class $$SalesReturnsTableTableManager
             bool originalBillId,
             bool customerId,
             bool salesReturnItemsRefs,
+            bool batchAllocationsRefs,
           })
         > {
   $$SalesReturnsTableTableManager(_$AppDatabase db, $SalesReturnsTable table)
@@ -31380,11 +33423,13 @@ class $$SalesReturnsTableTableManager
                 originalBillId = false,
                 customerId = false,
                 salesReturnItemsRefs = false,
+                batchAllocationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (salesReturnItemsRefs) db.salesReturnItems,
+                    if (batchAllocationsRefs) db.batchAllocations,
                   ],
                   addJoins:
                       <
@@ -31449,6 +33494,26 @@ class $$SalesReturnsTableTableManager
                           referencedColumn: 'sales_return_id',
                           typedResults: items,
                         ),
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SalesReturnRow,
+                          $SalesReturnsTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SalesReturnsTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SalesReturnsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sales_return_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -31473,6 +33538,7 @@ typedef $$SalesReturnsTableProcessedTableManager =
         bool originalBillId,
         bool customerId,
         bool salesReturnItemsRefs,
+        bool batchAllocationsRefs,
       })
     >;
 typedef $$SalesReturnItemsTableCreateCompanionBuilder =
@@ -32157,6 +34223,26 @@ final class $$StockWriteoffsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'stock_writeoffs__id__batch_allocations__writeoff_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.writeoffId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StockWriteoffsTableFilterComposer
@@ -32303,6 +34389,31 @@ class $$StockWriteoffsTableFilterComposer
           }) => $$VendorLedgerEntriesTableFilterComposer(
             $db: $db,
             $table: $db.vendorLedgerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.writeoffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -32587,6 +34698,31 @@ class $$StockWriteoffsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.writeoffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StockWriteoffsTableTableManager
@@ -32607,6 +34743,7 @@ class $$StockWriteoffsTableTableManager
             bool supplierId,
             bool purchaseEntryId,
             bool vendorLedgerEntriesRefs,
+            bool batchAllocationsRefs,
           })
         > {
   $$StockWriteoffsTableTableManager(
@@ -32696,11 +34833,13 @@ class $$StockWriteoffsTableTableManager
                 supplierId = false,
                 purchaseEntryId = false,
                 vendorLedgerEntriesRefs = false,
+                batchAllocationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (vendorLedgerEntriesRefs) db.vendorLedgerEntries,
+                    if (batchAllocationsRefs) db.batchAllocations,
                   ],
                   addJoins:
                       <
@@ -32776,6 +34915,26 @@ class $$StockWriteoffsTableTableManager
                           referencedColumn: 'writeoff_id',
                           typedResults: items,
                         ),
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockWriteoffRow,
+                          $StockWriteoffsTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StockWriteoffsTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockWriteoffsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'writeoff_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -32801,6 +34960,7 @@ typedef $$StockWriteoffsTableProcessedTableManager =
         bool supplierId,
         bool purchaseEntryId,
         bool vendorLedgerEntriesRefs,
+        bool batchAllocationsRefs,
       })
     >;
 typedef $$PriceHistoryTableCreateCompanionBuilder =
@@ -37138,6 +39298,1560 @@ typedef $$FiscalYearOpeningBalancesTableProcessedTableManager =
       FiscalYearOpeningBalanceRow,
       PrefetchHooks Function({bool closingId})
     >;
+typedef $$ProductBatchesTableCreateCompanionBuilder =
+    ProductBatchesCompanion Function({
+      Value<int> id,
+      required int productId,
+      required String batchNo,
+      required int mrpPaise,
+      required int costPaise,
+      required int qtyInitial,
+      required int qtyRemaining,
+      Value<String?> expiryDate,
+      Value<int?> purchaseEntryId,
+      Value<bool> isOpeningBackfill,
+      required String createdAt,
+    });
+typedef $$ProductBatchesTableUpdateCompanionBuilder =
+    ProductBatchesCompanion Function({
+      Value<int> id,
+      Value<int> productId,
+      Value<String> batchNo,
+      Value<int> mrpPaise,
+      Value<int> costPaise,
+      Value<int> qtyInitial,
+      Value<int> qtyRemaining,
+      Value<String?> expiryDate,
+      Value<int?> purchaseEntryId,
+      Value<bool> isOpeningBackfill,
+      Value<String> createdAt,
+    });
+
+final class $$ProductBatchesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ProductBatchesTable, ProductBatchRow> {
+  $$ProductBatchesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('product_batches__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PurchaseEntriesTable _purchaseEntryIdTable(_$AppDatabase db) => db
+      .purchaseEntries
+      .createAlias('product_batches__purchase_entry_id__purchase_entries__id');
+
+  $$PurchaseEntriesTableProcessedTableManager? get purchaseEntryId {
+    final $_column = $_itemColumn<int>('purchase_entry_id');
+    if ($_column == null) return null;
+    final manager = $$PurchaseEntriesTableTableManager(
+      $_db,
+      $_db.purchaseEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_purchaseEntryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$BatchAllocationsTable, List<BatchAllocationRow>>
+  _batchAllocationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.batchAllocations,
+    aliasName: 'product_batches__id__batch_allocations__batch_id',
+  );
+
+  $$BatchAllocationsTableProcessedTableManager get batchAllocationsRefs {
+    final manager = $$BatchAllocationsTableTableManager(
+      $_db,
+      $_db.batchAllocations,
+    ).filter((f) => f.batchId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ProductBatchesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductBatchesTable> {
+  $$ProductBatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get batchNo => $composableBuilder(
+    column: $table.batchNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mrpPaise => $composableBuilder(
+    column: $table.mrpPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qtyInitial => $composableBuilder(
+    column: $table.qtyInitial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qtyRemaining => $composableBuilder(
+    column: $table.qtyRemaining,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isOpeningBackfill => $composableBuilder(
+    column: $table.isOpeningBackfill,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableFilterComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> batchAllocationsRefs(
+    Expression<bool> Function($$BatchAllocationsTableFilterComposer f) f,
+  ) {
+    final $$BatchAllocationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableFilterComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ProductBatchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductBatchesTable> {
+  $$ProductBatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get batchNo => $composableBuilder(
+    column: $table.batchNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mrpPaise => $composableBuilder(
+    column: $table.mrpPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costPaise => $composableBuilder(
+    column: $table.costPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qtyInitial => $composableBuilder(
+    column: $table.qtyInitial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qtyRemaining => $composableBuilder(
+    column: $table.qtyRemaining,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isOpeningBackfill => $composableBuilder(
+    column: $table.isOpeningBackfill,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableOrderingComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductBatchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductBatchesTable> {
+  $$ProductBatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get batchNo =>
+      $composableBuilder(column: $table.batchNo, builder: (column) => column);
+
+  GeneratedColumn<int> get mrpPaise =>
+      $composableBuilder(column: $table.mrpPaise, builder: (column) => column);
+
+  GeneratedColumn<int> get costPaise =>
+      $composableBuilder(column: $table.costPaise, builder: (column) => column);
+
+  GeneratedColumn<int> get qtyInitial => $composableBuilder(
+    column: $table.qtyInitial,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qtyRemaining => $composableBuilder(
+    column: $table.qtyRemaining,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isOpeningBackfill => $composableBuilder(
+    column: $table.isOpeningBackfill,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PurchaseEntriesTableAnnotationComposer get purchaseEntryId {
+    final $$PurchaseEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.purchaseEntryId,
+      referencedTable: $db.purchaseEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PurchaseEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.purchaseEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> batchAllocationsRefs<T extends Object>(
+    Expression<T> Function($$BatchAllocationsTableAnnotationComposer a) f,
+  ) {
+    final $$BatchAllocationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batchAllocations,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchAllocationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ProductBatchesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductBatchesTable,
+          ProductBatchRow,
+          $$ProductBatchesTableFilterComposer,
+          $$ProductBatchesTableOrderingComposer,
+          $$ProductBatchesTableAnnotationComposer,
+          $$ProductBatchesTableCreateCompanionBuilder,
+          $$ProductBatchesTableUpdateCompanionBuilder,
+          (ProductBatchRow, $$ProductBatchesTableReferences),
+          ProductBatchRow,
+          PrefetchHooks Function({
+            bool productId,
+            bool purchaseEntryId,
+            bool batchAllocationsRefs,
+          })
+        > {
+  $$ProductBatchesTableTableManager(
+    _$AppDatabase db,
+    $ProductBatchesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductBatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductBatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductBatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> batchNo = const Value.absent(),
+                Value<int> mrpPaise = const Value.absent(),
+                Value<int> costPaise = const Value.absent(),
+                Value<int> qtyInitial = const Value.absent(),
+                Value<int> qtyRemaining = const Value.absent(),
+                Value<String?> expiryDate = const Value.absent(),
+                Value<int?> purchaseEntryId = const Value.absent(),
+                Value<bool> isOpeningBackfill = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => ProductBatchesCompanion(
+                id: id,
+                productId: productId,
+                batchNo: batchNo,
+                mrpPaise: mrpPaise,
+                costPaise: costPaise,
+                qtyInitial: qtyInitial,
+                qtyRemaining: qtyRemaining,
+                expiryDate: expiryDate,
+                purchaseEntryId: purchaseEntryId,
+                isOpeningBackfill: isOpeningBackfill,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int productId,
+                required String batchNo,
+                required int mrpPaise,
+                required int costPaise,
+                required int qtyInitial,
+                required int qtyRemaining,
+                Value<String?> expiryDate = const Value.absent(),
+                Value<int?> purchaseEntryId = const Value.absent(),
+                Value<bool> isOpeningBackfill = const Value.absent(),
+                required String createdAt,
+              }) => ProductBatchesCompanion.insert(
+                id: id,
+                productId: productId,
+                batchNo: batchNo,
+                mrpPaise: mrpPaise,
+                costPaise: costPaise,
+                qtyInitial: qtyInitial,
+                qtyRemaining: qtyRemaining,
+                expiryDate: expiryDate,
+                purchaseEntryId: purchaseEntryId,
+                isOpeningBackfill: isOpeningBackfill,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductBatchesTable, ProductBatchRow>(table),
+                  $$ProductBatchesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                productId = false,
+                purchaseEntryId = false,
+                batchAllocationsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (batchAllocationsRefs) db.batchAllocations,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$ProductBatchesTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$ProductBatchesTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (purchaseEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.purchaseEntryId,
+                            referencedTable: $$ProductBatchesTableReferences
+                                ._purchaseEntryIdTable(db),
+                            referencedColumn: $$ProductBatchesTableReferences
+                                ._purchaseEntryIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (batchAllocationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductBatchRow,
+                          $ProductBatchesTable,
+                          BatchAllocationRow,
+                          $BatchAllocationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductBatchesTableReferences
+                              ._batchAllocationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductBatchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).batchAllocationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'batch_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ProductBatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductBatchesTable,
+      ProductBatchRow,
+      $$ProductBatchesTableFilterComposer,
+      $$ProductBatchesTableOrderingComposer,
+      $$ProductBatchesTableAnnotationComposer,
+      $$ProductBatchesTableCreateCompanionBuilder,
+      $$ProductBatchesTableUpdateCompanionBuilder,
+      (ProductBatchRow, $$ProductBatchesTableReferences),
+      ProductBatchRow,
+      PrefetchHooks Function({
+        bool productId,
+        bool purchaseEntryId,
+        bool batchAllocationsRefs,
+      })
+    >;
+typedef $$BatchAllocationsTableCreateCompanionBuilder =
+    BatchAllocationsCompanion Function({
+      Value<int> id,
+      required int batchId,
+      required int productId,
+      required String allocationType,
+      required int qtyDelta,
+      required int unitCostPaiseSnapshot,
+      required int mrpPaiseSnapshot,
+      Value<int?> billId,
+      Value<int?> billItemId,
+      Value<int?> salesReturnId,
+      Value<int?> writeoffId,
+      Value<String?> note,
+      required String createdAt,
+    });
+typedef $$BatchAllocationsTableUpdateCompanionBuilder =
+    BatchAllocationsCompanion Function({
+      Value<int> id,
+      Value<int> batchId,
+      Value<int> productId,
+      Value<String> allocationType,
+      Value<int> qtyDelta,
+      Value<int> unitCostPaiseSnapshot,
+      Value<int> mrpPaiseSnapshot,
+      Value<int?> billId,
+      Value<int?> billItemId,
+      Value<int?> salesReturnId,
+      Value<int?> writeoffId,
+      Value<String?> note,
+      Value<String> createdAt,
+    });
+
+final class $$BatchAllocationsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $BatchAllocationsTable,
+          BatchAllocationRow
+        > {
+  $$BatchAllocationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProductBatchesTable _batchIdTable(_$AppDatabase db) => db
+      .productBatches
+      .createAlias('batch_allocations__batch_id__product_batches__id');
+
+  $$ProductBatchesTableProcessedTableManager get batchId {
+    final $_column = $_itemColumn<int>('batch_id')!;
+
+    final manager = $$ProductBatchesTableTableManager(
+      $_db,
+      $_db.productBatches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_batchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('batch_allocations__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillsTable _billIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('batch_allocations__bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager? get billId {
+    final $_column = $_itemColumn<int>('bill_id');
+    if ($_column == null) return null;
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillItemsTable _billItemIdTable(_$AppDatabase db) => db.billItems
+      .createAlias('batch_allocations__bill_item_id__bill_items__id');
+
+  $$BillItemsTableProcessedTableManager? get billItemId {
+    final $_column = $_itemColumn<int>('bill_item_id');
+    if ($_column == null) return null;
+    final manager = $$BillItemsTableTableManager(
+      $_db,
+      $_db.billItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SalesReturnsTable _salesReturnIdTable(_$AppDatabase db) => db
+      .salesReturns
+      .createAlias('batch_allocations__sales_return_id__sales_returns__id');
+
+  $$SalesReturnsTableProcessedTableManager? get salesReturnId {
+    final $_column = $_itemColumn<int>('sales_return_id');
+    if ($_column == null) return null;
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_salesReturnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $StockWriteoffsTable _writeoffIdTable(_$AppDatabase db) => db
+      .stockWriteoffs
+      .createAlias('batch_allocations__writeoff_id__stock_writeoffs__id');
+
+  $$StockWriteoffsTableProcessedTableManager? get writeoffId {
+    final $_column = $_itemColumn<int>('writeoff_id');
+    if ($_column == null) return null;
+    final manager = $$StockWriteoffsTableTableManager(
+      $_db,
+      $_db.stockWriteoffs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_writeoffIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BatchAllocationsTableFilterComposer
+    extends Composer<_$AppDatabase, $BatchAllocationsTable> {
+  $$BatchAllocationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get allocationType => $composableBuilder(
+    column: $table.allocationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qtyDelta => $composableBuilder(
+    column: $table.qtyDelta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mrpPaiseSnapshot => $composableBuilder(
+    column: $table.mrpPaiseSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductBatchesTableFilterComposer get batchId {
+    final $$ProductBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableFilterComposer get billId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableFilterComposer get billItemId {
+    final $$BillItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableFilterComposer get salesReturnId {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableFilterComposer get writeoffId {
+    final $$StockWriteoffsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BatchAllocationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BatchAllocationsTable> {
+  $$BatchAllocationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allocationType => $composableBuilder(
+    column: $table.allocationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qtyDelta => $composableBuilder(
+    column: $table.qtyDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mrpPaiseSnapshot => $composableBuilder(
+    column: $table.mrpPaiseSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductBatchesTableOrderingComposer get batchId {
+    final $$ProductBatchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableOrderingComposer get billId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableOrderingComposer get billItemId {
+    final $$BillItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableOrderingComposer get salesReturnId {
+    final $$SalesReturnsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableOrderingComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableOrderingComposer get writeoffId {
+    final $$StockWriteoffsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BatchAllocationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BatchAllocationsTable> {
+  $$BatchAllocationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get allocationType => $composableBuilder(
+    column: $table.allocationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qtyDelta =>
+      $composableBuilder(column: $table.qtyDelta, builder: (column) => column);
+
+  GeneratedColumn<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get mrpPaiseSnapshot => $composableBuilder(
+    column: $table.mrpPaiseSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ProductBatchesTableAnnotationComposer get batchId {
+    final $$ProductBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.productBatches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableAnnotationComposer get billId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillItemsTableAnnotationComposer get billItemId {
+    final $$BillItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billItemId,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableAnnotationComposer get salesReturnId {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableAnnotationComposer get writeoffId {
+    final $$StockWriteoffsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BatchAllocationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BatchAllocationsTable,
+          BatchAllocationRow,
+          $$BatchAllocationsTableFilterComposer,
+          $$BatchAllocationsTableOrderingComposer,
+          $$BatchAllocationsTableAnnotationComposer,
+          $$BatchAllocationsTableCreateCompanionBuilder,
+          $$BatchAllocationsTableUpdateCompanionBuilder,
+          (BatchAllocationRow, $$BatchAllocationsTableReferences),
+          BatchAllocationRow,
+          PrefetchHooks Function({
+            bool batchId,
+            bool productId,
+            bool billId,
+            bool billItemId,
+            bool salesReturnId,
+            bool writeoffId,
+          })
+        > {
+  $$BatchAllocationsTableTableManager(
+    _$AppDatabase db,
+    $BatchAllocationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BatchAllocationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BatchAllocationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BatchAllocationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> batchId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> allocationType = const Value.absent(),
+                Value<int> qtyDelta = const Value.absent(),
+                Value<int> unitCostPaiseSnapshot = const Value.absent(),
+                Value<int> mrpPaiseSnapshot = const Value.absent(),
+                Value<int?> billId = const Value.absent(),
+                Value<int?> billItemId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<int?> writeoffId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => BatchAllocationsCompanion(
+                id: id,
+                batchId: batchId,
+                productId: productId,
+                allocationType: allocationType,
+                qtyDelta: qtyDelta,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+                mrpPaiseSnapshot: mrpPaiseSnapshot,
+                billId: billId,
+                billItemId: billItemId,
+                salesReturnId: salesReturnId,
+                writeoffId: writeoffId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int batchId,
+                required int productId,
+                required String allocationType,
+                required int qtyDelta,
+                required int unitCostPaiseSnapshot,
+                required int mrpPaiseSnapshot,
+                Value<int?> billId = const Value.absent(),
+                Value<int?> billItemId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<int?> writeoffId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String createdAt,
+              }) => BatchAllocationsCompanion.insert(
+                id: id,
+                batchId: batchId,
+                productId: productId,
+                allocationType: allocationType,
+                qtyDelta: qtyDelta,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+                mrpPaiseSnapshot: mrpPaiseSnapshot,
+                billId: billId,
+                billItemId: billItemId,
+                salesReturnId: salesReturnId,
+                writeoffId: writeoffId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BatchAllocationsTable, BatchAllocationRow>(
+                    table,
+                  ),
+                  $$BatchAllocationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                batchId = false,
+                productId = false,
+                billId = false,
+                billItemId = false,
+                salesReturnId = false,
+                writeoffId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (batchId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.batchId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._batchIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._batchIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (billId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.billId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._billIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._billIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (billItemId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.billItemId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._billItemIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._billItemIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (salesReturnId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.salesReturnId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._salesReturnIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._salesReturnIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (writeoffId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.writeoffId,
+                            referencedTable: $$BatchAllocationsTableReferences
+                                ._writeoffIdTable(db),
+                            referencedColumn: $$BatchAllocationsTableReferences
+                                ._writeoffIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BatchAllocationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BatchAllocationsTable,
+      BatchAllocationRow,
+      $$BatchAllocationsTableFilterComposer,
+      $$BatchAllocationsTableOrderingComposer,
+      $$BatchAllocationsTableAnnotationComposer,
+      $$BatchAllocationsTableCreateCompanionBuilder,
+      $$BatchAllocationsTableUpdateCompanionBuilder,
+      (BatchAllocationRow, $$BatchAllocationsTableReferences),
+      BatchAllocationRow,
+      PrefetchHooks Function({
+        bool batchId,
+        bool productId,
+        bool billId,
+        bool billItemId,
+        bool salesReturnId,
+        bool writeoffId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -37211,4 +40925,8 @@ class $AppDatabaseManager {
         _db,
         _db.fiscalYearOpeningBalances,
       );
+  $$ProductBatchesTableTableManager get productBatches =>
+      $$ProductBatchesTableTableManager(_db, _db.productBatches);
+  $$BatchAllocationsTableTableManager get batchAllocations =>
+      $$BatchAllocationsTableTableManager(_db, _db.batchAllocations);
 }

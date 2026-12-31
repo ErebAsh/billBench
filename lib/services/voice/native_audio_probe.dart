@@ -252,6 +252,13 @@ class NativeAudioProbe {
       if (err.code == 'permission_denied') {
         return AudioPermissionState.denied;
       }
+      if (err.code == 'audio_busy') {
+        throw SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.audioBusy,
+          message: err.message ?? 'Microphone permission prompt already active.',
+          code: err.code,
+        );
+      }
       return AudioPermissionState.unavailable;
     }
   }

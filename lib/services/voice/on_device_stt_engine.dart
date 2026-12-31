@@ -54,8 +54,17 @@ abstract interface class InMemoryAudioCapture {
   Future<void> stopPcmStream();
 }
 
+/// Optional readiness signal for captures that may wait on a runtime Android
+/// `RECORD_AUDIO` permission dialog before recording starts.
+abstract interface class AudioCaptureStartSignal {
+  /// Completes with `null` when native capture is running, or with the mapped
+  /// error object when capture could not start (e.g. permission denied).
+  Future<Object?> get captureStartResult;
+}
+
 /// Default method-channel PCM bridge gracefully unavailable when unimplemented.
-class MethodChannelAudioCapture implements InMemoryAudioCapture {
+class MethodChannelAudioCapture
+    implements InMemoryAudioCapture, AudioCaptureStartSignal {
   MethodChannelAudioCapture([
     this._channel = const MethodChannel('billbench/audio_pcm'),
     this._eventChannel = const EventChannel('billbench/audio_pcm_stream'),
@@ -67,13 +76,36 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
   final int frameSamples;
   StreamController<Float32List>? _controller;
   StreamSubscription<dynamic>? _eventSub;
+  Completer<Object?>? _captureStartCompleter;
   int _sessionGeneration = 0;
+
+  @override
+  Future<Object?> get captureStartResult =>
+      _captureStartCompleter?.future ?? Future<Object?>.value();
+
+  void _completeCaptureStart(Completer<Object?> completer, Object? result) {
+    if (!completer.isCompleted) {
+      completer.complete(result);
+    }
+  }
 
   @override
   Stream<Float32List> startPcmStream({required int sampleRate}) {
     unawaited(_eventSub?.cancel());
     _eventSub = null;
     _controller?.close();
+    final previousStart = _captureStartCompleter;
+    if (previousStart != null && !previousStart.isCompleted) {
+      previousStart.complete(
+        const SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.unknown,
+          message: 'Microphone capture was restarted.',
+          code: 'capture_cancelled',
+        ),
+      );
+    }
+    final startCompleter = Completer<Object?>();
+    _captureStartCompleter = startCompleter;
     final generation = ++_sessionGeneration;
     final controller = StreamController<Float32List>();
     _controller = controller;
@@ -126,24 +158,39 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
               await _channel.invokeMethod<void>('stopCapture');
             } catch (_) {}
           }
+          _completeCaptureStart(
+            startCompleter,
+            const SpeechCaptureException(
+              reason: SpeechCaptureFailureReason.unknown,
+              message: 'Microphone capture was cancelled.',
+              code: 'capture_cancelled',
+            ),
+          );
           return;
         }
         if (granted == false) {
           await _eventSub?.cancel();
           _eventSub = null;
-          controller.addError(const SpeechPermissionDeniedException());
+          const permissionError = SpeechPermissionDeniedException();
+          controller.addError(permissionError);
+          _completeCaptureStart(startCompleter, permissionError);
+        } else {
+          _completeCaptureStart(startCompleter, null);
         }
       } on MissingPluginException catch (error) {
         await _eventSub?.cancel();
         _eventSub = null;
+        _completeCaptureStart(startCompleter, error);
         if (generation == _sessionGeneration && !controller.isClosed) {
           controller.addError(error);
         }
       } on PlatformException catch (error) {
         await _eventSub?.cancel();
         _eventSub = null;
+        final mapped = _mapPlatformException(error);
+        _completeCaptureStart(startCompleter, mapped);
         if (generation == _sessionGeneration && !controller.isClosed) {
-          controller.addError(_mapPlatformException(error));
+          controller.addError(mapped);
         }
       }
     }());
@@ -177,6 +224,17 @@ class MethodChannelAudioCapture implements InMemoryAudioCapture {
   @override
   Future<void> stopPcmStream() async {
     _sessionGeneration += 1;
+    final pendingStart = _captureStartCompleter;
+    if (pendingStart != null && !pendingStart.isCompleted) {
+      pendingStart.complete(
+        const SpeechCaptureException(
+          reason: SpeechCaptureFailureReason.unknown,
+          message: 'Microphone capture was cancelled.',
+          code: 'capture_cancelled',
+        ),
+      );
+    }
+    _captureStartCompleter = null;
     await _eventSub?.cancel();
     _eventSub = null;
     try {
@@ -345,6 +403,9 @@ class OnDeviceSttEngine implements SpeechEngineDriver {
 
     final sampleRate = modelPaths?.sampleRate ?? 16000;
     final completer = Completer<void>();
+    // Consume late stream errors once startup has resolved so they never leak
+    // as unhandled async errors while the session is being torn down.
+    unawaited(completer.future.then<void>((_) {}, onError: (Object _) {}));
 
     _pcmSubscription = _audioCapture
         .startPcmStream(sampleRate: sampleRate)
@@ -380,11 +441,34 @@ class OnDeviceSttEngine implements SpeechEngineDriver {
       },
     );
 
-    // Wait briefly if synchronous capture throws MissingPlugin / permission right away.
-    await Future.any<void>(<Future<void>>[
-      completer.future,
-      Future<void>.delayed(const Duration(milliseconds: 20)),
-    ]);
+    try {
+      final capture = _audioCapture;
+      if (capture is AudioCaptureStartSignal) {
+        // Wait for native capture/permission resolution before reporting
+        // `listening`, so denial surfaces as permissionDenied instead of
+        // leaving the mic silently stuck or falsely active.
+        final startError =
+            await (capture as AudioCaptureStartSignal).captureStartResult;
+        if (startError != null) {
+          throw startError;
+        }
+      } else {
+        // Lightweight capture fakes in unit tests have no separate readiness
+        // signal; let the first synchronous tick settle.
+        await Future.any<void>(<Future<void>>[
+          completer.future,
+          Future<void>.delayed(const Duration(milliseconds: 20)),
+        ]);
+      }
+    } catch (_) {
+      await _pcmSubscription?.cancel();
+      _pcmSubscription = null;
+      await _audioCapture.stopPcmStream();
+      _backend.finishUtterance();
+      _latestTranscript = '';
+      _clearRamAudioBuffers();
+      rethrow;
+    }
   }
 
   @override

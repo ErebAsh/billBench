@@ -6,6 +6,7 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/stock_repository.dart';
 import 'package:billbench/data/repositories/vendor_ledger_repository.dart';
@@ -58,6 +59,8 @@ class PurchaseInput {
     required this.costPaise,
     this.supplierId,
     this.expiryDate,
+    this.batchNo,
+    this.mrpPaise,
     this.updateProductCost = true,
     this.onCredit = false,
     this.dueDate,
@@ -71,6 +74,12 @@ class PurchaseInput {
 
   /// Optional ISO-8601 calendar date (`YYYY-MM-DD`).
   final String? expiryDate;
+
+  /// Optional supplier lot/batch number (`Phase 158`, defaults to `LOT-PE-<id>`).
+  final String? batchNo;
+
+  /// Optional lot MRP in integer paise (defaults to product selling price).
+  final int? mrpPaise;
 
   /// When `true`, also updates `products.cost_paise` to [costPaise].
   final bool updateProductCost;
@@ -182,6 +191,11 @@ class PurchaseRepository {
     if (input.costPaise < 0) {
       throw const ValidationFailure(
         'Purchase cost cannot be negative.',
+      );
+    }
+    if (input.mrpPaise != null && input.mrpPaise! < 0) {
+      throw const ValidationFailure(
+        'Batch MRP cannot be negative.',
       );
     }
     if (input.onCredit && input.supplierId == null) {
@@ -451,6 +465,17 @@ class PurchaseRepository {
             createdAt: createdAt,
           ),
         );
+
+    await BatchRepository(db: db, clock: clock).syncPurchaseBatchInTx(
+      productId: input.productId,
+      purchaseEntryId: purchaseId,
+      qty: input.qty,
+      costPaise: input.costPaise,
+      mrpPaise: input.mrpPaise ?? existingProduct.pricePaise,
+      batchNo: input.batchNo,
+      expiryDate: normalizedExpiry,
+      createdAt: createdAt,
+    );
 
     final lineTotalPaise = input.qty * input.costPaise;
     if (input.onCredit && supplierId != null && lineTotalPaise > 0) {

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:math' as math;
+
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/batch_tables.dart';
 import 'package:drift/drift.dart';
 
 /// Signature for a single incremental schema upgrade targeting version `N`
@@ -14,8 +17,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V18 FY closing & opening balances.
-  static const int currentSchemaVersion = 18;
+  /// Active production schema version including V19 batch/lot & MRP tracking.
+  static const int currentSchemaVersion = 19;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -36,6 +39,7 @@ abstract final class AppDatabaseMigrations {
     16: _upgradeToV16,
     17: _upgradeToV17,
     18: _upgradeToV18,
+    19: _upgradeToV19,
   };
 
   static Future<void> _upgradeToV2(
@@ -581,6 +585,241 @@ abstract final class AppDatabaseMigrations {
     }
   }
 
+  static Future<void> _upgradeToV19(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('product_batches', 'batch_allocations');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('product_batches')) {
+      await migrator.createTable(appDb.productBatches);
+    }
+    if (!tableNames.contains('batch_allocations')) {
+      await migrator.createTable(appDb.batchAllocations);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          'AND name IN ('
+          "'idx_product_batches_fefo', "
+          "'idx_product_batches_batch_no', "
+          "'idx_product_batches_purchase', "
+          "'idx_batch_allocations_batch', "
+          "'idx_batch_allocations_bill', "
+          "'idx_batch_allocations_product'"
+          ');',
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      ('idx_product_batches_fefo', appDb.idxProductBatchesFefo),
+      ('idx_product_batches_batch_no', appDb.idxProductBatchesBatchNo),
+      ('idx_product_batches_purchase', appDb.idxProductBatchesPurchase),
+      ('idx_batch_allocations_batch', appDb.idxBatchAllocationsBatch),
+      ('idx_batch_allocations_bill', appDb.idxBatchAllocationsBill),
+      ('idx_batch_allocations_product', appDb.idxBatchAllocationsProduct),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+
+    // Backfill opening stock safely per product (idempotent if batches already exist).
+    final migrationTs = DateTime.now().toUtc().toIso8601String();
+    final productRows = await db
+        .customSelect(
+          'SELECT id, price_paise, cost_paise, stock_qty FROM products ORDER BY id ASC;',
+        )
+        .get();
+
+    for (final prod in productRows) {
+      final productId = prod.read<int>('id');
+      final pricePaise = prod.read<int>('price_paise');
+      final costPaise = prod.readNullable<int>('cost_paise') ?? 0;
+      final stockQty = prod.read<int>('stock_qty');
+
+      final existingBatchCountRow = await db
+          .customSelect(
+            'SELECT COUNT(*) AS c FROM product_batches WHERE product_id = ?;',
+            variables: <Variable<Object>>[Variable.withInt(productId)],
+          )
+          .getSingle();
+      if (existingBatchCountRow.read<int>('c') > 0 || stockQty == 0) {
+        continue;
+      }
+
+      if (stockQty < 0) {
+        await db.customInsert(
+          'INSERT INTO product_batches '
+          '(product_id, batch_no, mrp_paise, cost_paise, qty_initial, qty_remaining, '
+          'expiry_date, purchase_entry_id, is_opening_backfill, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, 1, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(productId),
+            Variable.withString(ProductBatches.openingDeficitBatchNo),
+            Variable.withInt(pricePaise),
+            Variable.withInt(costPaise),
+            Variable.withInt(stockQty),
+            Variable.withInt(stockQty),
+            Variable.withString(migrationTs),
+          ],
+        );
+        final batchIdRow = await db
+            .customSelect('SELECT last_insert_rowid() AS id;')
+            .getSingle();
+        final batchId = batchIdRow.read<int>('id');
+        await db.customInsert(
+          'INSERT INTO batch_allocations '
+          '(batch_id, product_id, allocation_type, qty_delta, '
+          'unit_cost_paise_snapshot, mrp_paise_snapshot, note, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(batchId),
+            Variable.withInt(productId),
+            Variable.withString(BatchAllocationType.opening.dbValue),
+            Variable.withInt(stockQty),
+            Variable.withInt(costPaise),
+            Variable.withInt(pricePaise),
+            Variable.withString('v18 -> v19 legacy negative stock backfill'),
+            Variable.withString(migrationTs),
+          ],
+        );
+        continue;
+      }
+
+      var remaining = stockQty;
+      final purchaseRows = await db
+          .customSelect(
+            'SELECT id, qty, cost_paise, expiry_date, created_at '
+            'FROM purchase_entries '
+            'WHERE product_id = ? '
+            'ORDER BY created_at DESC, id DESC;',
+            variables: <Variable<Object>>[Variable.withInt(productId)],
+          )
+          .get();
+
+      for (final pe in purchaseRows) {
+        if (remaining <= 0) break;
+        final peId = pe.read<int>('id');
+        final peQty = pe.read<int>('qty');
+        if (peQty <= 0) continue;
+
+        final take = math.min(remaining, peQty);
+        final peCost = pe.read<int>('cost_paise');
+        final peExpiry = pe.readNullable<String>('expiry_date');
+        final peCreatedAt = pe.read<String>('created_at');
+
+        await db.customInsert(
+          'INSERT INTO product_batches '
+          '(product_id, batch_no, mrp_paise, cost_paise, qty_initial, qty_remaining, '
+          'expiry_date, purchase_entry_id, is_opening_backfill, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(productId),
+            Variable.withString('LOT-PE-$peId'),
+            Variable.withInt(pricePaise),
+            Variable.withInt(peCost),
+            Variable.withInt(peQty),
+            Variable.withInt(take),
+            peExpiry == null
+                ? const Variable<Object>(null)
+                : Variable.withString(peExpiry),
+            Variable.withInt(peId),
+            Variable.withString(peCreatedAt),
+          ],
+        );
+        final batchIdRow = await db
+            .customSelect('SELECT last_insert_rowid() AS id;')
+            .getSingle();
+        final batchId = batchIdRow.read<int>('id');
+        await db.customInsert(
+          'INSERT INTO batch_allocations '
+          '(batch_id, product_id, allocation_type, qty_delta, '
+          'unit_cost_paise_snapshot, mrp_paise_snapshot, note, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(batchId),
+            Variable.withInt(productId),
+            Variable.withString(BatchAllocationType.opening.dbValue),
+            Variable.withInt(take),
+            Variable.withInt(peCost),
+            Variable.withInt(pricePaise),
+            Variable.withString('v18 -> v19 backfill from purchase #$peId'),
+            Variable.withString(migrationTs),
+          ],
+        );
+        remaining -= take;
+      }
+
+      if (remaining > 0) {
+        await db.customInsert(
+          'INSERT INTO product_batches '
+          '(product_id, batch_no, mrp_paise, cost_paise, qty_initial, qty_remaining, '
+          'expiry_date, purchase_entry_id, is_opening_backfill, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, 1, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(productId),
+            Variable.withString(ProductBatches.openingUnbatchedBatchNo),
+            Variable.withInt(pricePaise),
+            Variable.withInt(costPaise),
+            Variable.withInt(remaining),
+            Variable.withInt(remaining),
+            Variable.withString(migrationTs),
+          ],
+        );
+        final batchIdRow = await db
+            .customSelect('SELECT last_insert_rowid() AS id;')
+            .getSingle();
+        final batchId = batchIdRow.read<int>('id');
+        await db.customInsert(
+          'INSERT INTO batch_allocations '
+          '(batch_id, product_id, allocation_type, qty_delta, '
+          'unit_cost_paise_snapshot, mrp_paise_snapshot, note, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+          variables: <Variable<Object>>[
+            Variable.withInt(batchId),
+            Variable.withInt(productId),
+            Variable.withString(BatchAllocationType.opening.dbValue),
+            Variable.withInt(remaining),
+            Variable.withInt(costPaise),
+            Variable.withInt(pricePaise),
+            Variable.withString('v18 -> v19 unbatched opening stock backfill'),
+            Variable.withString(migrationTs),
+          ],
+        );
+      }
+    }
+
+    // Verify 100% inventory conservation post-backfill.
+    final driftRows = await db
+        .customSelect(
+          'SELECT p.id, p.stock_qty, COALESCE(SUM(pb.qty_remaining), 0) AS batch_sum '
+          'FROM products p '
+          'LEFT JOIN product_batches pb ON pb.product_id = p.id '
+          'GROUP BY p.id, p.stock_qty '
+          'HAVING COALESCE(SUM(pb.qty_remaining), 0) != p.stock_qty;',
+        )
+        .get();
+    if (driftRows.isNotEmpty) {
+      final first = driftRows.first;
+      throw StorageFailure(
+        'v18 -> v19 batch backfill failed conservation for product '
+        '#${first.read<int>('id')} '
+        '(stock=${first.read<int>('stock_qty')}, '
+        'batches=${first.read<int>('batch_sum')}).',
+      );
+    }
+  }
+
   /// Builds Drift's [MigrationStrategy] with step-by-step upgrade routing and
   /// WAL / foreign-key PRAGMAs applied on every database open.
   static MigrationStrategy buildMigrationStrategy(
@@ -625,23 +864,25 @@ abstract final class AppDatabaseMigrations {
     }
     if (from == to) return;
 
-    for (var targetVersion = from + 1; targetVersion <= to; targetVersion++) {
-      final step = stepsOverride[targetVersion];
-      if (step == null) {
+    await db.transaction(() async {
+      for (var targetVersion = from + 1; targetVersion <= to; targetVersion++) {
+        final step = stepsOverride[targetVersion];
+        if (step == null) {
+          throw StorageFailure(
+            'Missing schema migration step for version $targetVersion.',
+          );
+        }
+        await step(migrator, db);
+      }
+
+      final fkViolations =
+          await db.customSelect('PRAGMA foreign_key_check;').get();
+      if (fkViolations.isNotEmpty) {
         throw StorageFailure(
-          'Missing schema migration step for version $targetVersion.',
+          'Database migration v$from -> v$to left '
+          '${fkViolations.length} foreign-key violation(s).',
         );
       }
-      await step(migrator, db);
-    }
-
-    final fkViolations =
-        await db.customSelect('PRAGMA foreign_key_check;').get();
-    if (fkViolations.isNotEmpty) {
-      throw StorageFailure(
-        'Database migration v$from -> v$to left '
-        '${fkViolations.length} foreign-key violation(s).',
-      );
-    }
+    });
   }
 }

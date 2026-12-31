@@ -427,6 +427,7 @@ class _ContinuousVoiceBarState extends ConsumerState<ContinuousVoiceBar>
                     variant: isActive
                         ? CounterButtonVariant.danger
                         : CounterButtonVariant.primary,
+                    isLoading: phase == VadSessionPhase.initializing,
                     onPressed: () => unawaited(_toggleSession()),
                   ),
                   if (isActive)

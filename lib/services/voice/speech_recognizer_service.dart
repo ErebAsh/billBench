@@ -174,6 +174,27 @@ class SpeechRecognizerService extends ChangeNotifier {
     return probe.openAppSettings();
   }
 
+  /// Prompts for `RECORD_AUDIO` (or verifies an existing grant) before any
+  /// engine starts, so the Android permission dialog appears even when the
+  /// offline model path is selected.
+  Future<void> _ensureMicPermission() async {
+    final probe = audioProbe;
+    if (probe == null) return;
+    var permission = await probe.checkPermission();
+    if (permission == AudioPermissionState.denied) {
+      permission = await probe.requestPermission();
+    }
+    if (permission == AudioPermissionState.permanentlyDenied) {
+      throw const SpeechPermissionDeniedException(
+        'Microphone permission is disabled in Android Settings. Open Settings to allow microphone access.',
+        true,
+      );
+    }
+    if (permission == AudioPermissionState.denied) {
+      throw const SpeechPermissionDeniedException();
+    }
+  }
+
   /// Launches Android's native foreground speech dialog (`RecognizerIntent`)
   /// when headless `SpeechRecognizer` is blocked on OEM/MIUI ROMs.
   Future<String?> recognizeViaAndroidSpeechSheet({
@@ -301,6 +322,8 @@ class SpeechRecognizerService extends ChangeNotifier {
     SpeechEngineDriver? selected;
     String? availabilityError;
     try {
+      await _ensureMicPermission();
+      if (_isDisposed) return false;
       if (_preferOsFallback) {
         if (await fallbackEngine.isAvailable()) {
           selected = fallbackEngine;
@@ -343,7 +366,7 @@ class SpeechRecognizerService extends ChangeNotifier {
       _errorMessage = availabilityError ??
           (!_allowOsFallback
               ? 'Offline Sherpa-ONNX model is missing or unverified. Import a voice pack in Settings > Offline Voice Models.'
-              : 'Voice recognition is unavailable on this device. Use Search or Quick Items.');
+              : 'Android Speech Recognition is unavailable (${fallbackEngine is OsSttFallbackEngine ? (fallbackEngine as OsSttFallbackEngine).lastErrorCode ?? 'no_service' : 'no_service'}). Tap Use Google Voice Sheet or check App Permissions.');
       notifyListeners();
       return false;
     }
@@ -453,13 +476,14 @@ class SpeechRecognizerService extends ChangeNotifier {
   Future<void> handleLifecycleState(AppLifecycleState lifecycleState) async {
     switch (lifecycleState) {
       case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
-        if (_status == SpeechEngineState.listening ||
-            _status == SpeechEngineState.initializing) {
+        // Ignore `inactive` and `initializing` so Android permission prompts or
+        // system speech sheets do not cancel mic startup mid-flight.
+        if (_status == SpeechEngineState.listening) {
           await cancelListening();
         }
+      case AppLifecycleState.inactive:
       case AppLifecycleState.resumed:
         break;
     }

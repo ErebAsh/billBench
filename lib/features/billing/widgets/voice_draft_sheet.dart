@@ -489,6 +489,9 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
     final shopLang =
         ref.read(shopProfileProvider).asData?.value?.language ?? 'hi';
     final localeId = localeOverride ?? (shopLang == 'hi' ? 'hi_IN' : 'en_IN');
+    setState(() {
+      _statusMessage = null;
+    });
     final started = await service.startListening(localeId: localeId);
     if (!mounted) return;
     if (!started) {
@@ -505,11 +508,10 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
           return;
         }
       }
-      if (service.errorMessage != null) {
-        setState(() {
-          _statusMessage = service.errorMessage;
-        });
-      }
+      setState(() {
+        _statusMessage = service.errorMessage ??
+            'Voice recognition unavailable (${service.status.name}).';
+      });
     } else if (service.activePrivacyNotice != null) {
       setState(() {
         _privacyNotice = service.activePrivacyNotice;
@@ -622,17 +624,39 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
                         ),
                       ),
                       if (service?.status ==
-                              SpeechEngineState.permissionDenied &&
-                          (service?.isPermissionPermanentlyDenied ?? false)) ...[
+                          SpeechEngineState.permissionDenied) ...[
                         const SizedBox(height: AppTokens.spaceXs),
-                        OutlinedButton.icon(
-                          key: const ValueKey<String>('voice_open_settings_btn'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, AppTokens.minTouchTarget),
-                          ),
-                          onPressed: () => unawaited(service!.openMicSettings()),
-                          icon: const Icon(Icons.settings_outlined, size: 18),
-                          label: const Text('Open Mic Settings'),
+                        Wrap(
+                          spacing: AppTokens.spaceSm,
+                          runSpacing: AppTokens.spaceXs,
+                          children: [
+                            if (!(service?.isPermissionPermanentlyDenied ??
+                                false))
+                              OutlinedButton.icon(
+                                key: const ValueKey<String>(
+                                    'voice_retry_perm_btn'),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize:
+                                      const Size(0, AppTokens.minTouchTarget),
+                                ),
+                                onPressed: () => unawaited(_toggleMic()),
+                                icon: const Icon(Icons.mic_outlined, size: 18),
+                                label: const Text('Allow Mic'),
+                              ),
+                            OutlinedButton.icon(
+                              key: const ValueKey<String>(
+                                  'voice_open_settings_btn'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize:
+                                    const Size(0, AppTokens.minTouchTarget),
+                              ),
+                              onPressed: () =>
+                                  unawaited(service!.openMicSettings()),
+                              icon: const Icon(Icons.settings_outlined,
+                                  size: 18),
+                              label: const Text('Open Mic Settings'),
+                            ),
+                          ],
                         ),
                       ] else if (_statusMessage!.contains('language pack') ||
                           _statusMessage!.contains('offline voice pack')) ...[
@@ -764,6 +788,9 @@ class _VoiceDraftSheetState extends ConsumerState<VoiceDraftSheet>
                     variant: isListening
                         ? CounterButtonVariant.danger
                         : CounterButtonVariant.primary,
+                    isLoading: service?.status ==
+                            SpeechEngineState.initializing ||
+                        service?.status == SpeechEngineState.processing,
                     onPressed: () => unawaited(_toggleMic()),
                   ),
                   const SizedBox(width: AppTokens.spaceXs),

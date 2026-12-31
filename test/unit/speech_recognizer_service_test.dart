@@ -10,6 +10,7 @@ import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
 import 'package:billbench/services/voice/os_stt_fallback_engine.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -38,6 +39,22 @@ class _FakeAudioProbe extends NativeAudioProbe {
   Future<bool> openAppSettings() async {
     openSettingsCalls += 1;
     return true;
+  }
+}
+
+class _GatedAudioProbe extends NativeAudioProbe {
+  final Completer<AudioPermissionState> permissionCompleter =
+      Completer<AudioPermissionState>();
+  int requestCalls = 0;
+
+  @override
+  Future<AudioPermissionState> checkPermission() async =>
+      AudioPermissionState.denied;
+
+  @override
+  Future<AudioPermissionState> requestPermission() {
+    requestCalls += 1;
+    return permissionCompleter.future;
   }
 }
 
@@ -104,11 +121,13 @@ class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
     this.initSuccess = true,
     this.emitPermissionError = false,
     this.initErrorCode,
+    this.throwOnInit,
   });
 
   final bool initSuccess;
   final bool emitPermissionError;
   final String? initErrorCode;
+  final Object? throwOnInit;
   void Function(String recognizedWords, bool finalResult)? _onResult;
   int stopCalls = 0;
   int cancelCalls = 0;
@@ -117,6 +136,9 @@ class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
   Future<bool> initialize({
     required void Function(String errorMsg, bool permanent) onError,
   }) async {
+    if (throwOnInit != null) {
+      throw throwOnInit!;
+    }
     if (emitPermissionError) {
       onError('error_permission', true);
     } else if (initErrorCode != null) {
@@ -149,6 +171,7 @@ class _FakeOsSpeechClient implements SpeechToTextClientAdapter {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory modelDir;
 
   setUp(() async {
@@ -396,5 +419,143 @@ void main() {
     expect(brokenOsService.status, SpeechEngineState.unavailable);
     expect(brokenOsService.errorMessage, contains('recognizerNotAvailable'));
     await brokenOsService.disposeService();
+
+    // 4. Plugin initialize PlatformException is mapped to an actionable message.
+    final missingRecognizerService = SpeechRecognizerService(
+      primaryEngine: unavailablePrimary,
+      fallbackEngine: OsSttFallbackEngine(
+        client: _FakeOsSpeechClient(
+          throwOnInit: PlatformException(
+            code: 'recognizerNotAvailable',
+            message: 'Speech recognition not available on this device',
+          ),
+        ),
+        audioProbe: _FakeAudioProbe(initialState: AudioPermissionState.granted),
+      ),
+      audioProbe: _FakeAudioProbe(initialState: AudioPermissionState.granted),
+    );
+    expect(
+      await missingRecognizerService.startListening(localeId: 'en_IN'),
+      isFalse,
+    );
+    expect(missingRecognizerService.status, SpeechEngineState.unavailable);
+    expect(
+      missingRecognizerService.errorMessage,
+      contains('Use Google Voice Sheet'),
+    );
+    await missingRecognizerService.disposeService();
+  });
+
+  test(
+      'Requests RECORD_AUDIO before starting offline primary and ignores paused lifecycle during permission prompt',
+      () async {
+    final backend = _FakeSherpaBackend();
+    final primary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(modelDir.path),
+      backend: backend,
+      audioCapture: _FakeAudioCapture(),
+    );
+    final probe = _FakeAudioProbe(
+      initialState: AudioPermissionState.denied,
+      requestedState: AudioPermissionState.granted,
+    );
+    final service = SpeechRecognizerService(
+      primaryEngine: primary,
+      fallbackEngine: OsSttFallbackEngine(client: _FakeOsSpeechClient()),
+      audioProbe: probe,
+    );
+    expect(await service.startListening(localeId: 'hi_IN'), isTrue);
+    expect(probe.requestCalls, 1);
+    expect(backend.beginCalls, 1);
+    expect(service.status, SpeechEngineState.listening);
+    await service.cancelListening();
+    await service.disposeService();
+
+    // Permanently denied permission blocks engine startup before capture begins.
+    final deniedBackend = _FakeSherpaBackend();
+    final deniedPrimary = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(modelDir.path),
+      backend: deniedBackend,
+      audioCapture: _FakeAudioCapture(),
+    );
+    final deniedProbe = _FakeAudioProbe(
+      initialState: AudioPermissionState.permanentlyDenied,
+    );
+    final deniedService = SpeechRecognizerService(
+      primaryEngine: deniedPrimary,
+      fallbackEngine: OsSttFallbackEngine(client: _FakeOsSpeechClient()),
+      audioProbe: deniedProbe,
+    );
+    expect(await deniedService.startListening(localeId: 'hi_IN'), isFalse);
+    expect(deniedService.status, SpeechEngineState.permissionDenied);
+    expect(deniedService.isPermissionPermanentlyDenied, isTrue);
+    expect(deniedBackend.beginCalls, 0);
+    await deniedService.disposeService();
+
+    // Android pauses the activity while the runtime dialog is visible; that
+    // must not cancel an in-flight initializing session.
+    final gatedProbe = _GatedAudioProbe();
+    final gatedService = SpeechRecognizerService(
+      primaryEngine: deniedPrimary,
+      fallbackEngine: OsSttFallbackEngine(client: _FakeOsSpeechClient()),
+      audioProbe: gatedProbe,
+    );
+    final startFuture = gatedService.startListening(localeId: 'en_IN');
+    await Future<void>.delayed(Duration.zero);
+    expect(gatedProbe.requestCalls, 1);
+    await gatedService.handleLifecycleState(AppLifecycleState.paused);
+    expect(gatedService.status, SpeechEngineState.initializing);
+    gatedProbe.permissionCompleter.complete(AudioPermissionState.granted);
+    expect(await startFuture, isTrue);
+    expect(gatedService.status, SpeechEngineState.listening);
+    await gatedService.cancelListening();
+    await gatedService.disposeService();
+  });
+
+  test(
+      'OnDeviceSttEngine waits for native capture permission result instead of reporting listening on denial',
+      () async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const audioChannel = MethodChannel('billbench/audio_pcm');
+    const eventChannel = MethodChannel('billbench/audio_pcm_stream');
+    messenger.setMockMethodCallHandler(audioChannel, (MethodCall call) async {
+      if (call.method == 'startCapture') {
+        throw PlatformException(
+          code: 'permanently_denied',
+          message: 'Microphone permission is disabled in Android Settings.',
+        );
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(eventChannel, (MethodCall call) async {
+      return null;
+    });
+    addTearDown(() async {
+      messenger.setMockMethodCallHandler(audioChannel, null);
+      messenger.setMockMethodCallHandler(eventChannel, null);
+    });
+
+    final backend = _FakeSherpaBackend();
+    final engine = OnDeviceSttEngine(
+      modelPaths: SherpaModelPaths.fromDirectory(modelDir.path),
+      backend: backend,
+      audioCapture: MethodChannelAudioCapture(),
+    );
+    await expectLater(
+      engine.startListening(
+        localeId: 'hi_IN',
+        onPartialResult: (String _) {},
+      ),
+      throwsA(
+        isA<SpeechPermissionDeniedException>().having(
+          (SpeechPermissionDeniedException e) => e.isPermanent,
+          'isPermanent',
+          isTrue,
+        ),
+      ),
+    );
+    expect(engine.activeBufferedSampleCount, 0);
+    await engine.dispose();
   });
 }

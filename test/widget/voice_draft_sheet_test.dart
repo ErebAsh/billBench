@@ -11,6 +11,7 @@ import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/services/security/pin_hasher.dart';
+import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -76,6 +77,37 @@ class _FakeSpeechDriver implements SpeechEngineDriver {
 
   @override
   Future<void> dispose() async {}
+}
+
+class _FakeAudioProbe extends NativeAudioProbe {
+  _FakeAudioProbe({
+    required this.state,
+    this.nextState,
+  });
+
+  AudioPermissionState state;
+  AudioPermissionState? nextState;
+  int requestCalls = 0;
+  int openSettingsCalls = 0;
+
+  @override
+  Future<AudioPermissionState> checkPermission() async => state;
+
+  @override
+  Future<AudioPermissionState> requestPermission() async {
+    requestCalls += 1;
+    final next = nextState;
+    if (next != null) {
+      state = next;
+    }
+    return state;
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    openSettingsCalls += 1;
+    return true;
+  }
 }
 
 void main() {
@@ -370,6 +402,101 @@ void main() {
         find.byKey(const ValueKey<String>('product_name_field')),
       );
       expect(nameField.controller?.text, 'gud');
+    },
+  );
+
+  testWidgets(
+    'prompts for mic permission on Speak, retries after denial, and opens settings when permanently denied',
+    (WidgetTester tester) async {
+      final probe = _FakeAudioProbe(
+        state: AudioPermissionState.denied,
+        nextState: AudioPermissionState.denied,
+      );
+      final speechService = SpeechRecognizerService(
+        primaryEngine: _FakeSpeechDriver(nextTranscript: '1 kilo cheeni'),
+        fallbackEngine: _UnavailableEngine(),
+        audioProbe: probe,
+      );
+      addTearDown(speechService.disposeService);
+
+      await openBillingWithSpeech(tester, speechService: speechService);
+      await tester.tap(find.byKey(const ValueKey<String>('billing_mic_btn')));
+      await tester.pumpAndSettle();
+
+      // First Speak tap asks Android for RECORD_AUDIO and shows the denial
+      // banner with a retry action instead of a misleading unavailable state.
+      await tester.tap(find.byKey(const ValueKey<String>('voice_mic_btn')));
+      await tester.pumpAndSettle();
+      expect(probe.requestCalls, 1);
+      expect(speechService.status, SpeechEngineState.permissionDenied);
+      expect(
+        find.byKey(const ValueKey<String>('voice_status_banner')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('voice_retry_perm_btn')),
+        findsOneWidget,
+      );
+
+      // Granting on retry starts listening and clears the stale error banner.
+      probe.nextState = AudioPermissionState.granted;
+      await tester.tap(find.byKey(const ValueKey<String>('voice_retry_perm_btn')));
+      await tester.pumpAndSettle();
+      expect(probe.requestCalls, 2);
+      expect(speechService.status, SpeechEngineState.listening);
+      expect(
+        find.byKey(const ValueKey<String>('voice_status_banner')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('voice_mic_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('voice_draft_close_btn')),
+      );
+      await tester.pumpAndSettle();
+
+      // Permanently denied permission offers Open Mic Settings instead of retry.
+      final permanentProbe = _FakeAudioProbe(
+        state: AudioPermissionState.permanentlyDenied,
+      );
+      final permanentService = SpeechRecognizerService(
+        primaryEngine: _FakeSpeechDriver(),
+        fallbackEngine: _UnavailableEngine(),
+        audioProbe: permanentProbe,
+      );
+      addTearDown(permanentService.disposeService);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            shopConfiguredProvider.overrideWithValue(true),
+            speechRecognizerServiceProvider.overrideWithValue(permanentService),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            home: const BillingScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('billing_mic_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('voice_mic_btn')));
+      await tester.pumpAndSettle();
+
+      expect(permanentService.isPermissionPermanentlyDenied, isTrue);
+      expect(
+        find.byKey(const ValueKey<String>('voice_retry_perm_btn')),
+        findsNothing,
+      );
+      final settingsBtn = find.byKey(
+        const ValueKey<String>('voice_open_settings_btn'),
+      );
+      expect(settingsBtn, findsOneWidget);
+      await tester.tap(settingsBtn);
+      await tester.pumpAndSettle();
+      expect(permanentProbe.openSettingsCalls, 1);
     },
   );
 }

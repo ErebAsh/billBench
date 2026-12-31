@@ -198,11 +198,20 @@ abstract final class AppRouter {
   static Future<T?> goToProductForm<T>(
     BuildContext context, {
     ProductFormArgs? args,
-  }) =>
-      Navigator.of(context).pushNamed<T>(
-        AppRoutes.productForm,
-        arguments: args,
-      );
+  }) {
+    final settings = RouteSettings(
+      name: AppRoutes.productForm,
+      arguments: args,
+    );
+    return Navigator.of(context).push<T>(
+      MaterialPageRoute<T>(
+        settings: settings,
+        builder: (BuildContext context) {
+          return _GuardedRouteHost(settings: settings);
+        },
+      ),
+    );
+  }
 
   static Future<T?> goToStockIn<T>(
     BuildContext context, {

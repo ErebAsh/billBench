@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.BinaryMessenger
@@ -80,6 +81,7 @@ class AudioPcmBridge(
 
     private var pendingPermResult: MethodChannel.Result? = null
     private var pendingPermPurpose: PendingPermPurpose = PendingPermPurpose.NONE
+    private var pendingPermRequestedAtMs: Long = 0L
     private var pendingStartSampleRate: Int = DEFAULT_SAMPLE_RATE
     private var pendingStartFrameSamples: Int = DEFAULT_FRAME_SAMPLES
 
@@ -114,6 +116,7 @@ class AudioPcmBridge(
     private fun handleStartCapture(call: MethodCall, result: MethodChannel.Result) {
         val sampleRate = call.argument<Int>("sampleRate") ?: DEFAULT_SAMPLE_RATE
         val frameSamples = call.argument<Int>("frameSamples") ?: DEFAULT_FRAME_SAMPLES
+        Log.i(TAG, "handleStartCapture rate=$sampleRate frame=$frameSamples")
         if (!SUPPORTED_SAMPLE_RATES.contains(sampleRate)) {
             result.error(
                 "hardware_unavailable",
@@ -131,16 +134,18 @@ class AudioPcmBridge(
             return
         }
 
-        val permState = evaluatePermissionState()
-        if (permState != PERM_GRANTED) {
+        if (!hasRecordAudioPermission()) {
+            expireStalePendingPermission()
             if (pendingPermResult != null) {
                 result.error("audio_busy", "Microphone permission prompt already active.", null)
                 return
             }
             pendingPermResult = result
             pendingPermPurpose = PendingPermPurpose.START_CAPTURE
+            pendingPermRequestedAtMs = System.currentTimeMillis()
             pendingStartSampleRate = sampleRate
             pendingStartFrameSamples = frameSamples
+            Log.i(TAG, "Requesting RECORD_AUDIO permission for startCapture")
             ActivityCompat.requestPermissions(
                 activity,
                 arrayOf(Manifest.permission.RECORD_AUDIO),
@@ -153,22 +158,35 @@ class AudioPcmBridge(
     }
 
     private fun handleRequestPermission(result: MethodChannel.Result) {
-        val current = evaluatePermissionState()
-        if (current == PERM_GRANTED) {
-            result.success(current)
+        if (hasRecordAudioPermission()) {
+            Log.i(TAG, "handleRequestPermission: already granted")
+            result.success(PERM_GRANTED)
             return
         }
+        expireStalePendingPermission()
         if (pendingPermResult != null) {
             result.error("audio_busy", "Permission prompt already in progress.", null)
             return
         }
         pendingPermResult = result
         pendingPermPurpose = PendingPermPurpose.CHECK_ONLY
+        pendingPermRequestedAtMs = System.currentTimeMillis()
+        Log.i(TAG, "handleRequestPermission: calling ActivityCompat.requestPermissions")
         ActivityCompat.requestPermissions(
             activity,
             arrayOf(Manifest.permission.RECORD_AUDIO),
             REQUEST_RECORD_AUDIO,
         )
+    }
+
+    private fun expireStalePendingPermission() {
+        val stale = pendingPermResult ?: return
+        val ageMs = System.currentTimeMillis() - pendingPermRequestedAtMs
+        if (ageMs < 15_000L) return
+        pendingPermResult = null
+        pendingPermPurpose = PendingPermPurpose.NONE
+        pendingPermRequestedAtMs = 0L
+        runCatching { stale.success(evaluatePermissionState()) }
     }
 
     fun onRequestPermissionsResult(
@@ -177,15 +195,18 @@ class AudioPcmBridge(
         grantResults: IntArray,
     ): Boolean {
         if (requestCode != REQUEST_RECORD_AUDIO) return false
+        val elapsedMs = System.currentTimeMillis() - pendingPermRequestedAtMs
         val pending = pendingPermResult ?: return true
         val purpose = pendingPermPurpose
         val targetRate = pendingStartSampleRate
         val targetFrameSamples = pendingStartFrameSamples
         pendingPermResult = null
         pendingPermPurpose = PendingPermPurpose.NONE
+        pendingPermRequestedAtMs = 0L
 
-        val granted = grantResults.isNotEmpty() &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        val granted = hasRecordAudioPermission() ||
+            (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
+        Log.i(TAG, "onRequestPermissionsResult granted=$granted elapsedMs=$elapsedMs purpose=$purpose")
         if (!granted) {
             val wasDeniedBefore = wasPermissionDeniedBefore()
             markPermissionDenied()
@@ -193,7 +214,7 @@ class AudioPcmBridge(
                 activity,
                 Manifest.permission.RECORD_AUDIO,
             )
-            val isPermanent = wasDeniedBefore && !showRationale
+            val isPermanent = !showRationale && (wasDeniedBefore || elapsedMs < 350L)
             val state = if (isPermanent) PERM_PERMANENTLY_DENIED else PERM_DENIED
             if (purpose == PendingPermPurpose.START_CAPTURE) {
                 lastErrorMessage = if (isPermanent) {
@@ -404,6 +425,17 @@ class AudioPcmBridge(
     }
 
     private fun stopCaptureInternal() {
+        if (pendingPermPurpose == PendingPermPurpose.START_CAPTURE) {
+            val pending = pendingPermResult
+            pendingPermResult = null
+            pendingPermPurpose = PendingPermPurpose.NONE
+            pendingPermRequestedAtMs = 0L
+            pending?.error(
+                "capture_cancelled",
+                "Microphone capture was cancelled.",
+                null,
+            )
+        }
         val threadToJoin: Thread?
         synchronized(captureLock) {
             capturing.set(false)
@@ -431,21 +463,17 @@ class AudioPcmBridge(
         }
     }
 
-    private fun evaluatePermissionState(): String {
-        val granted = ContextCompat.checkSelfPermission(
+    private fun hasRecordAudioPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
             activity,
             Manifest.permission.RECORD_AUDIO,
         ) == PackageManager.PERMISSION_GRANTED
-        if (granted) return PERM_GRANTED
+    }
 
-        if (!wasPermissionDeniedBefore()) {
-            return PERM_DENIED
-        }
-        val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(
-            activity,
-            Manifest.permission.RECORD_AUDIO,
-        )
-        return if (showRationale) PERM_DENIED else PERM_PERMANENTLY_DENIED
+    private fun evaluatePermissionState(): String {
+        // Never block requestPermission() from checkPermission() using a stale
+        // flag; always let requestPermission() invoke the OS prompt first.
+        return if (hasRecordAudioPermission()) PERM_GRANTED else PERM_DENIED
     }
 
     private fun wasPermissionDeniedBefore(): Boolean {
@@ -509,6 +537,7 @@ class AudioPcmBridge(
     }
 
     companion object {
+        private const val TAG = "BillBenchAudioPcm"
         private const val METHOD_CHANNEL = "billbench/audio_pcm"
         private const val EVENT_CHANNEL = "billbench/audio_pcm_stream"
         private const val REQUEST_RECORD_AUDIO = 9410

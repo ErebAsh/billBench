@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/speech_recognizer_service.dart';
+import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -153,26 +154,66 @@ class OsSttFallbackEngine implements SpeechEngineDriver {
         }
       });
     }
-    final ready = await _client.initialize(
-      onError: (String errorMsg, bool _) {
-        _lastErrorCode = errorMsg;
-        if (errorMsg == 'error_permission') {
-          _hasPermissionError = true;
-          _initialized = false;
-        }
-        if (_finalCompleter != null && !_finalCompleter!.isCompleted) {
-          _finalCompleter!.complete(_latestWords);
-        }
-        if (_isListeningSession) {
-          _isListeningSession = false;
-          onPlatformSessionEnded?.call(errorMsg);
-        }
-      },
-    );
+    final bool ready;
+    try {
+      ready = await _client.initialize(
+        onError: (String errorMsg, bool _) {
+          _lastErrorCode = errorMsg;
+          if (errorMsg == 'error_permission') {
+            _hasPermissionError = true;
+            _initialized = false;
+          }
+          if (_finalCompleter != null && !_finalCompleter!.isCompleted) {
+            _finalCompleter!.complete(_latestWords);
+          }
+          if (_isListeningSession) {
+            _isListeningSession = false;
+            onPlatformSessionEnded?.call(errorMsg);
+          }
+        },
+      );
+    } on MissingPluginException {
+      _initialized = false;
+      _lastErrorCode = 'missing_plugin';
+      throw const SpeechCaptureException(
+        reason: SpeechCaptureFailureReason.hardwareUnavailable,
+        message:
+            'Android speech service is not available in this build. Tap Use Google Voice Sheet or import an offline voice pack.',
+        code: 'missing_plugin',
+      );
+    } on PlatformException catch (error) {
+      _initialized = false;
+      _lastErrorCode = error.code.isEmpty ? 'init_failed' : error.code;
+      final isRecognizerMissing = _lastErrorCode == 'recognizerNotAvailable';
+      throw SpeechCaptureException(
+        reason: SpeechCaptureFailureReason.hardwareUnavailable,
+        message: isRecognizerMissing
+            ? 'No Android speech recognition service is enabled on this device. Tap Use Google Voice Sheet or enable Google Speech Services.'
+            : 'Android speech service failed to initialize (${error.message ?? _lastErrorCode}). Tap Speak to retry or use the Google Voice Sheet.',
+        code: _lastErrorCode!,
+      );
+    }
     if (!ready) {
       _initialized = false;
       if (_hasPermissionError) {
         throw const SpeechPermissionDeniedException();
+      }
+      // The plugin can return false without emitting an error when the
+      // microphone permission was denied while it was initializing. Re-check
+      // the runtime grant so we surface permission recovery instead of a
+      // misleading "voice recognition unavailable" message.
+      final probe = audioProbe;
+      if (probe != null) {
+        final permission = await probe.checkPermission();
+        if (permission == AudioPermissionState.permanentlyDenied) {
+          throw const SpeechPermissionDeniedException(
+            'Microphone permission is disabled in Android Settings. Open Settings to allow microphone access.',
+            true,
+          );
+        }
+        if (permission == AudioPermissionState.denied) {
+          throw const SpeechPermissionDeniedException();
+        }
       }
       if (_lastErrorCode != null && _lastErrorCode!.isNotEmpty) {
         throw SpeechCaptureException(

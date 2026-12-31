@@ -7,7 +7,9 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/audit_log_table.dart';
+import 'package:billbench/data/database/tables/batch_tables.dart';
 import 'package:billbench/data/database/tables/price_history_table.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/price_history_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
@@ -284,6 +286,15 @@ class ProductRepository {
                     createdAt: nowIso,
                   ),
                 );
+            await BatchRepository(db: db, clock: clock).syncStockDeltaInTx(
+              productId: createdId,
+              qtyDelta: openingStock,
+              mrpPaise: input.pricePaise,
+              costPaise: input.costPaise ?? 0,
+              allocationType: BatchAllocationType.opening,
+              note: 'Initial product opening stock',
+              createdAt: nowIso,
+            );
           }
 
           return (await getById(createdId))!;
@@ -353,6 +364,15 @@ class ProductRepository {
                   createdAt: nowIso,
                 ),
               );
+          await BatchRepository(db: db, clock: clock).syncStockDeltaInTx(
+            productId: existing.id,
+            qtyDelta: stockDelta,
+            mrpPaise: input.pricePaise,
+            costPaise: nextCostPaise ?? 0,
+            allocationType: BatchAllocationType.cycleAdjust,
+            note: 'Catalog stock update',
+            createdAt: nowIso,
+          );
         }
 
         return (await getById(existing.id))!;

@@ -6,6 +6,8 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/batch_tables.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,14 +76,29 @@ class StockRepository {
             ..where(($ProductsTable t) => t.id.equals(productId)))
           .write(ProductsCompanion(stockQty: Value<int>(nextStock)));
 
+      final adjustmentTs = clock.nowIsoTimestamp();
       await db.into(db.stockMovements).insert(
             StockMovementsCompanion.insert(
               productId: productId,
               qtyChange: qtyDelta,
               reason: reason.dbValue,
-              createdAt: clock.nowIsoTimestamp(),
+              createdAt: adjustmentTs,
             ),
           );
+
+      await BatchRepository(db: db, clock: clock).syncStockDeltaInTx(
+        productId: productId,
+        qtyDelta: qtyDelta,
+        mrpPaise: existing.pricePaise,
+        costPaise: existing.costPaise ?? 0,
+        allocationType: switch (reason) {
+          StockAdjustmentReason.opening => BatchAllocationType.opening,
+          StockAdjustmentReason.purchase => BatchAllocationType.purchase,
+          StockAdjustmentReason.adjustment => BatchAllocationType.cycleAdjust,
+        },
+        note: 'Stock adjustment (${reason.dbValue})',
+        createdAt: adjustmentTs,
+      );
 
       await _eventLog.appendEvent(
         entityType: 'stock',

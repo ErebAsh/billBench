@@ -678,6 +678,22 @@ const List<String> _expectedV18Indexes = <String>[
   'idx_fy_openings_date_entity',
 ];
 
+const List<String> _expectedV19Tables = <String>[
+  ..._expectedV18Tables,
+  'product_batches',
+  'batch_allocations',
+];
+
+const List<String> _expectedV19Indexes = <String>[
+  ..._expectedV18Indexes,
+  'idx_product_batches_fefo',
+  'idx_product_batches_batch_no',
+  'idx_product_batches_purchase',
+  'idx_batch_allocations_batch',
+  'idx_batch_allocations_bill',
+  'idx_batch_allocations_product',
+];
+
 void main() {
   late Directory tempDir;
 
@@ -693,12 +709,12 @@ void main() {
   });
 
   group(
-    'Phase 148 Group 1: Complete Direct Schema Upgrade Matrix (v1..v17 -> v18)',
+    'Phase 148 Group 1: Complete Direct Schema Upgrade Matrix (v1..v18 -> v19)',
     () {
       test(
-        'upgrades every historical schema version 1 through 17 directly to v18 preserving 100% row counts and paise sums',
+        'upgrades every historical schema version 1 through 18 directly to v19 preserving 100% row counts and paise sums',
         () async {
-          expect(AppDatabaseMigrations.currentSchemaVersion, 18);
+          expect(AppDatabaseMigrations.currentSchemaVersion, 19);
 
           for (var fromVersion = 1;
               fromVersion < AppDatabaseMigrations.currentSchemaVersion;
@@ -737,22 +753,22 @@ void main() {
                 contextLabel: 'Direct v$fromVersion -> v18',
               );
 
-              // Verify all 33 V18 tables & 33 indexes exist.
+              // Verify all V19 tables & indexes exist.
               final tables = await _readTables(upgradedDb);
               expect(
                 tables,
-                containsAll(_expectedV18Tables),
-                reason: 'Missing tables after v$fromVersion -> v18',
+                containsAll(_expectedV19Tables),
+                reason: 'Missing tables after v$fromVersion -> v19',
               );
               final indexes = await _readIndexes(upgradedDb);
               expect(
                 indexes,
-                containsAll(_expectedV18Indexes),
-                reason: 'Missing indexes after v$fromVersion -> v18',
+                containsAll(_expectedV19Indexes),
+                reason: 'Missing indexes after v$fromVersion -> v19',
               );
 
-              // Idempotency: re-running every migration step 2..18 preserves zero drift.
-              for (var s = 2; s <= 18; s++) {
+              // Idempotency: re-running every migration step 2..19 preserves zero drift.
+              for (var s = 2; s <= 19; s++) {
                 await AppDatabaseMigrations.steps[s]!(
                   upgradedDb.createMigrator(),
                   upgradedDb,
@@ -761,7 +777,7 @@ void main() {
               _assertVectorsEqual(
                 preVector,
                 await _captureConservationVector(upgradedDb),
-                contextLabel: 'Idempotent re-run v$fromVersion -> v18',
+                contextLabel: 'Idempotent re-run v$fromVersion -> v19',
               );
 
               // Structural integrity & FK check must pass cleanly.
@@ -920,10 +936,10 @@ void main() {
           final preFinalVector = await _captureConservationVector(v15Inspect);
           await v15Inspect.close();
 
-          // Final Hop: V15 -> V18 production AppDatabase.
+          // Final Hop: V15 -> V19 production AppDatabase.
           final v18 = AppDatabase(NativeDatabase(dbFile));
           try {
-            expect(await _readUserVersion(v18), 18);
+            expect(await _readUserVersion(v18), 19);
             final postFinalVector = await _captureConservationVector(v18);
             _assertVectorsEqual(
               preFinalVector,
@@ -1103,7 +1119,7 @@ void main() {
 
           final failedUpgradeDb = _MatrixTargetDatabase(
             NativeDatabase(dbFile),
-            targetVersion: 18,
+            targetVersion: 19,
             stepsOverride: failingSteps,
           );
           try {
@@ -1131,10 +1147,10 @@ void main() {
             await inspectUnchanged.close();
           }
 
-          // Retry upgrade to V18 cleanly -> succeeds with 100% conservation.
+          // Retry upgrade to V19 cleanly -> succeeds with 100% conservation.
           final retryDb = AppDatabase(NativeDatabase(dbFile));
           try {
-            expect(await _readUserVersion(retryDb), 18);
+            expect(await _readUserVersion(retryDb), 19);
             _assertVectorsEqual(
               preVector,
               await _captureConservationVector(retryDb),

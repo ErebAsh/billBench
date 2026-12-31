@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:billbench/data/database/database_executor_factory.dart';
 import 'package:billbench/data/database/migrations.dart';
 import 'package:billbench/data/database/tables/audit_log_table.dart';
+import 'package:billbench/data/database/tables/batch_tables.dart';
 import 'package:billbench/data/database/tables/cart_tables.dart';
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/event_log_table.dart';
@@ -78,6 +79,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     VendorLedgerEntries,
     FiscalYearClosings,
     FiscalYearOpeningBalances,
+    ProductBatches,
+    BatchAllocations,
   ],
 )
 class AppDatabase extends _$AppDatabase {

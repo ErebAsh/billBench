@@ -3,6 +3,7 @@
 
 import 'package:billbench/app/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Visual variant for [CounterButton] matching retail counter semantics.
 enum CounterButtonVariant {
@@ -58,7 +59,13 @@ class CounterButton extends StatelessWidget {
     final effectiveHeight = minHeight < AppTokens.minTouchTarget
         ? AppTokens.minTouchTarget
         : minHeight;
-    final effectiveCallback = isLoading ? null : onPressed;
+    final rawCallback = isLoading ? null : onPressed;
+    final effectiveCallback = rawCallback == null
+        ? null
+        : () {
+            HapticFeedback.selectionClick();
+            rawCallback();
+          };
 
     final content = isLoading
         ? SizedBox(
@@ -127,6 +134,19 @@ class CounterButton extends StatelessWidget {
             foregroundColor: _foregroundColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+            ),
+          ).copyWith(
+            overlayColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.pressed)) {
+                  return AppColors.textOnAccent.withValues(alpha: 0.20);
+                }
+                return null;
+              },
+            ),
+            elevation: WidgetStateProperty.resolveWith<double>(
+              (Set<WidgetState> states) =>
+                  states.contains(WidgetState.pressed) ? 0 : 1,
             ),
           ),
           child: content,

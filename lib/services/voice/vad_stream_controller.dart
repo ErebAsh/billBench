@@ -630,7 +630,7 @@ class VadStreamController extends ChangeNotifier {
         },
         cancelOnError: false,
       );
-      if (_disposed) return false;
+      if (_disposed || _phase != VadSessionPhase.initializing) return false;
       _phase = VadSessionPhase.listening;
       notifyListeners();
       return true;
@@ -704,12 +704,14 @@ class VadStreamController extends ChangeNotifier {
   Future<void> handleLifecycleState(AppLifecycleState state) async {
     switch (state) {
       case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
-        if (_phase.isActive || _phase == VadSessionPhase.initializing) {
+        // Ignore `inactive` and `initializing` so Android permission dialogs or
+        // foreground voice overlays do not abort startup before capture begins.
+        if (_phase.isActive) {
           await stopSession();
         }
+      case AppLifecycleState.inactive:
       case AppLifecycleState.resumed:
         break;
     }
