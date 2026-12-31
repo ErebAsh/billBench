@@ -67,13 +67,15 @@ class BillTotals {
   final int totalPaise;
 }
 
-/// Validated Cash + UPI + Khata tender breakdown equal to [totalPaise].
+/// Validated Cash + UPI + Khata + Loyalty + Store-Credit tender breakdown equal to [totalPaise].
 class SplitTenderValidation {
   const SplitTenderValidation({
     required this.totalPaise,
     required this.cashPaise,
     required this.upiPaise,
     required this.khataPaise,
+    this.loyaltyPaise = 0,
+    this.storeCreditPaise = 0,
     required this.customerId,
   });
 
@@ -81,6 +83,8 @@ class SplitTenderValidation {
   final int cashPaise;
   final int upiPaise;
   final int khataPaise;
+  final int loyaltyPaise;
+  final int storeCreditPaise;
   final int? customerId;
 }
 
@@ -131,30 +135,41 @@ BillTotals computeBillTotals(
 }
 
 /// Validates split-tender payment conservation (`T7`) and mandatory customer
-/// selection whenever `khataPaise > 0` (`T6`).
+/// selection whenever `khataPaise > 0`, `loyaltyPaise > 0`, or `storeCreditPaise > 0` (`T6`, `Phase 165`).
 SplitTenderValidation validateSplitTender({
   required int totalPaise,
   required int cashPaise,
   required int upiPaise,
   required int khataPaise,
+  int loyaltyPaise = 0,
+  int storeCreditPaise = 0,
   required int? customerId,
 }) {
   if (totalPaise < 0 ||
       cashPaise < 0 ||
       upiPaise < 0 ||
-      khataPaise < 0) {
+      khataPaise < 0 ||
+      loyaltyPaise < 0 ||
+      storeCreditPaise < 0) {
     throw const ValidationFailure(
       'Bill total and payment amounts cannot be negative.',
     );
   }
-  if (cashPaise + upiPaise + khataPaise != totalPaise) {
+  if (cashPaise + upiPaise + khataPaise + loyaltyPaise + storeCreditPaise !=
+      totalPaise) {
     throw const ValidationFailure(
-      'Cash, UPI, and Khata amounts must equal the bill total.',
+      'Cash, UPI, Khata, and wallet amounts must equal the bill total.',
     );
   }
   if (khataPaise > 0 && (customerId == null || customerId <= 0)) {
     throw const ValidationFailure(
       'Select a customer before adding credit to Khata.',
+    );
+  }
+  if ((loyaltyPaise > 0 || storeCreditPaise > 0) &&
+      (customerId == null || customerId <= 0)) {
+    throw const ValidationFailure(
+      'Select a customer before redeeming loyalty points or store credit.',
     );
   }
 
@@ -163,6 +178,8 @@ SplitTenderValidation validateSplitTender({
     cashPaise: cashPaise,
     upiPaise: upiPaise,
     khataPaise: khataPaise,
+    loyaltyPaise: loyaltyPaise,
+    storeCreditPaise: storeCreditPaise,
     customerId: customerId,
   );
 }

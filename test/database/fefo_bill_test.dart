@@ -33,7 +33,10 @@ class _PreV19Db extends AppDatabase {
         onCreate: (Migrator m) async {
           for (final table in allTables) {
             if (table.actualTableName == 'product_batches' ||
-                table.actualTableName == 'batch_allocations') {
+                table.actualTableName == 'batch_allocations' ||
+                table.actualTableName == 'loyalty_configs' ||
+                table.actualTableName == 'loyalty_entries' ||
+                table.actualTableName == 'store_credit_entries') {
               continue;
             }
             await m.createTable(table);

@@ -10,6 +10,7 @@ import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
+import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
@@ -47,6 +48,8 @@ class CheckoutDraft {
     required this.cashPaise,
     required this.upiPaise,
     required this.khataPaise,
+    this.loyaltyPointsToRedeem = 0,
+    this.storeCreditPaise = 0,
     this.customerId,
     this.staffId,
     this.miscChargesPaise = 0,
@@ -60,6 +63,8 @@ class CheckoutDraft {
   final int cashPaise;
   final int upiPaise;
   final int khataPaise;
+  final int loyaltyPointsToRedeem;
+  final int storeCreditPaise;
   final int? customerId;
   final int? staffId;
   final int miscChargesPaise;
@@ -92,6 +97,9 @@ class CancellationSummary {
     required this.cashRefundPaise,
     required this.upiRefundPaise,
     required this.khataReversedPaise,
+    this.loyaltyClawedBackPoints = 0,
+    this.loyaltyRestoredPoints = 0,
+    this.storeCreditRestoredPaise = 0,
   });
 
   final int billId;
@@ -100,6 +108,9 @@ class CancellationSummary {
   final int cashRefundPaise;
   final int upiRefundPaise;
   final int khataReversedPaise;
+  final int loyaltyClawedBackPoints;
+  final int loyaltyRestoredPoints;
+  final int storeCreditRestoredPaise;
 }
 
 /// Complete persisted bill snapshot including items, payments, and Khata entry.
@@ -111,6 +122,10 @@ class SavedBillSummary {
     this.unitByProductId = const <int, ProductUnit>{},
     this.khataEntry,
     this.customer,
+    this.loyaltyRedeemedPoints = 0,
+    this.loyaltyRedeemedPaise = 0,
+    this.storeCreditRedeemedPaise = 0,
+    this.loyaltyEarnedPoints = 0,
   });
 
   final BillRow bill;
@@ -119,6 +134,10 @@ class SavedBillSummary {
   final Map<int, ProductUnit> unitByProductId;
   final KhataEntryRow? khataEntry;
   final CustomerRow? customer;
+  final int loyaltyRedeemedPoints;
+  final int loyaltyRedeemedPaise;
+  final int storeCreditRedeemedPaise;
+  final int loyaltyEarnedPoints;
 
   bool get isCancelled => bill.status == 'cancelled';
 
@@ -268,11 +287,29 @@ class BillRepository {
       miscChargesPaise: draft.miscChargesPaise,
       roundOffPaise: draft.roundOffPaise,
     );
+    if (draft.loyaltyPointsToRedeem < 0 || draft.storeCreditPaise < 0) {
+      throw const ValidationFailure(
+        'Loyalty points and store credit amounts cannot be negative.',
+      );
+    }
+    final loyaltyRepo = LoyaltyRepository(
+      db: db,
+      clock: clock,
+      eventLogRepository: _eventLog,
+    );
+    final prePolicy = draft.loyaltyPointsToRedeem > 0
+        ? await loyaltyRepo.getConfig()
+        : null;
+    final preLoyaltyPaise = prePolicy == null
+        ? 0
+        : draft.loyaltyPointsToRedeem * prePolicy.pointValuePaise;
     final split = validateSplitTender(
       totalPaise: totals.totalPaise,
       cashPaise: draft.cashPaise,
       upiPaise: draft.upiPaise,
       khataPaise: draft.khataPaise,
+      loyaltyPaise: preLoyaltyPaise,
+      storeCreditPaise: draft.storeCreditPaise,
       customerId: draft.customerId,
     );
 
@@ -476,6 +513,19 @@ class BillRepository {
             );
       }
 
+      final loyaltyApplied = await loyaltyRepo.applyBillLoyaltyInTx(
+        billId: billId,
+        billNo: billNo,
+        customerId: split.customerId,
+        billTotalPaise: totals.totalPaise,
+        cashPaise: split.cashPaise,
+        upiPaise: split.upiPaise,
+        khataPaise: split.khataPaise,
+        pointsToRedeem: draft.loyaltyPointsToRedeem,
+        storeCreditPaise: draft.storeCreditPaise,
+        createdAtIso: createdAt,
+      );
+
       await _eventLog.appendEvent(
         entityType: 'bill',
         entityId: billId,
@@ -493,6 +543,15 @@ class BillRepository {
           'cashPaise': split.cashPaise,
           'upiPaise': split.upiPaise,
           'khataPaise': split.khataPaise,
+          if (loyaltyApplied.redeemedPoints > 0)
+            'loyaltyRedeemedPoints': loyaltyApplied.redeemedPoints,
+          if (loyaltyApplied.redeemedPaise > 0)
+            'loyaltyRedeemedPaise': loyaltyApplied.redeemedPaise,
+          if (loyaltyApplied.storeCreditRedeemedPaise > 0)
+            'storeCreditRedeemedPaise':
+                loyaltyApplied.storeCreditRedeemedPaise,
+          if (loyaltyApplied.earnedPoints > 0)
+            'loyaltyEarnedPoints': loyaltyApplied.earnedPoints,
           'itemCount': draft.lines.length,
           if (draft.overrideAuditPayload != null) ...draft.overrideAuditPayload!,
         },
@@ -697,11 +756,28 @@ class BillRepository {
             );
       }
 
+      final loyaltyReversal = await LoyaltyRepository(
+        db: db,
+        clock: clock,
+        eventLogRepository: _eventLog,
+      ).reverseBillLoyaltyInTx(
+        billId: billId,
+        billNo: summary.bill.billNo,
+        cancelledAtIso: cancelledAt,
+      );
+
       final cancelPayload = <String, Object?>{
         'billId': billId,
         'billNo': summary.bill.billNo,
         'restoredItemCount': restoredByProduct.length,
         'khataReversedPaise': khataReversedPaise,
+        if (loyaltyReversal.clawedBackPoints > 0)
+          'loyaltyClawedBackPoints': loyaltyReversal.clawedBackPoints,
+        if (loyaltyReversal.restoredPoints > 0)
+          'loyaltyRestoredPoints': loyaltyReversal.restoredPoints,
+        if (loyaltyReversal.restoredStoreCreditPaise > 0)
+          'storeCreditRestoredPaise':
+              loyaltyReversal.restoredStoreCreditPaise,
       };
       if (effectiveOverrideAudit != null) {
         cancelPayload.addAll(effectiveOverrideAudit);
@@ -734,6 +810,9 @@ class BillRepository {
         cashRefundPaise: summary.cashPaise,
         upiRefundPaise: summary.upiPaise,
         khataReversedPaise: khataReversedPaise,
+        loyaltyClawedBackPoints: loyaltyReversal.clawedBackPoints,
+        loyaltyRestoredPoints: loyaltyReversal.restoredPoints,
+        storeCreditRestoredPaise: loyaltyReversal.restoredStoreCreditPaise,
       );
     });
   }
@@ -798,6 +877,9 @@ class BillRepository {
           .getSingleOrNull();
     }
 
+    final loyaltyTotals =
+        await LoyaltyRepository(db: db, clock: clock).loadBillLoyaltyTotals(billId);
+
     return SavedBillSummary(
       bill: bill,
       items: items,
@@ -805,6 +887,10 @@ class BillRepository {
       unitByProductId: unitByProductId,
       khataEntry: khataEntry,
       customer: customer,
+      loyaltyRedeemedPoints: loyaltyTotals.redeemedPoints,
+      loyaltyRedeemedPaise: loyaltyTotals.redeemedPaise,
+      storeCreditRedeemedPaise: loyaltyTotals.storeCreditRedeemedPaise,
+      loyaltyEarnedPoints: loyaltyTotals.earnedPoints,
     );
   }
 }

@@ -465,6 +465,15 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                key: const ValueKey<String>('settings_loyalty_tile'),
+                leading: const Icon(Icons.card_giftcard_outlined),
+                title: const Text('Loyalty Points & Store Credit'),
+                subtitle: const Text('Points rate, redemption cap & expiry rules'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(AppRouter.goToLoyaltySettings(context)),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 key: const ValueKey<String>('settings_staff_tile'),
                 leading: const Icon(Icons.badge_outlined),
                 title: const Text('Staff & Roles (RBAC)'),

@@ -11,10 +11,12 @@ import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
+import 'package:billbench/domain/pricing/loyalty_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
 import 'package:billbench/features/billing/state/cart_state.dart';
@@ -67,6 +69,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final TextEditingController _cashController = TextEditingController();
   final TextEditingController _upiController = TextEditingController();
   final TextEditingController _khataController = TextEditingController();
+  final TextEditingController _loyaltyPtsController = TextEditingController();
+  final TextEditingController _storeCreditController = TextEditingController();
 
   CheckoutPaymentMode _mode = CheckoutPaymentMode.cash;
   RoundOffMode _roundOffMode = RoundOffMode.none;
@@ -98,13 +102,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _cashController.dispose();
     _upiController.dispose();
     _khataController.dispose();
+    _loyaltyPtsController.dispose();
+    _storeCreditController.dispose();
     super.dispose();
   }
 
-  void _applySingleTenderPrefill(CheckoutPaymentMode mode, int billTotalPaise) {
-    final formatted = billTotalPaise == 0
-        ? '0.00'
-        : PaiseFormatter.formatPlain(billTotalPaise);
+  void _applySingleTenderPrefill(
+    CheckoutPaymentMode mode,
+    int billTotalPaise, {
+    int walletAppliedPaise = 0,
+  }) {
+    final targetPaise =
+        (billTotalPaise - walletAppliedPaise).clamp(0, billTotalPaise);
+    final formatted =
+        targetPaise == 0 ? '0.00' : PaiseFormatter.formatPlain(targetPaise);
     switch (mode) {
       case CheckoutPaymentMode.cash:
         _cashController.text = formatted;
@@ -127,6 +138,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return 0;
     return PaiseFormatter.parseInput(trimmed);
+  }
+
+  int? _parseOptionalPoints(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return 0;
+    return int.tryParse(trimmed);
+  }
+
+  int _currentWalletAppliedPaise(LoyaltyWalletSnapshot? wallet) {
+    final pts = _parseOptionalPoints(_loyaltyPtsController.text) ?? 0;
+    final pointVal = wallet?.policy.pointValuePaise ?? 0;
+    final loyaltyPaise = (pts > 0 && pointVal > 0) ? (pts * pointVal) : 0;
+    final storeCreditPaise =
+        _parseOptionalAmount(_storeCreditController.text) ?? 0;
+    return loyaltyPaise + (storeCreditPaise > 0 ? storeCreditPaise : 0);
+  }
+
+  void _onWalletFieldChanged(
+    int billTotalPaise,
+    LoyaltyWalletSnapshot? wallet,
+  ) {
+    setState(() {
+      _errorMessage = null;
+      if (_mode != CheckoutPaymentMode.split) {
+        _applySingleTenderPrefill(
+          _mode,
+          billTotalPaise,
+          walletAppliedPaise: _currentWalletAppliedPaise(wallet),
+        );
+      }
+    });
+    _publishCheckoutPreview(ref.read(cartProvider));
   }
 
   bool _hasMatchingOverride(int subtotalPaise, int discountPaise) {
@@ -401,7 +444,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final cashPaise = _parseOptionalAmount(_cashController.text) ?? 0;
     final upiPaise = _parseOptionalAmount(_upiController.text) ?? 0;
     final khataPaise = _parseOptionalAmount(_khataController.text) ?? 0;
-    final splitSumPaise = cashPaise + upiPaise + khataPaise;
+    final walletAsync = _selectedCustomerId == null
+        ? null
+        : ref.watch(customerLoyaltyWalletProvider(_selectedCustomerId!));
+    final loyaltyWallet = walletAsync?.asData?.value;
+    final loyaltyPtsRequested =
+        _parseOptionalPoints(_loyaltyPtsController.text) ?? 0;
+    final loyaltyPaise = loyaltyWallet != null && loyaltyPtsRequested > 0
+        ? loyaltyPtsRequested * loyaltyWallet.policy.pointValuePaise
+        : 0;
+    final storeCreditPaise =
+        _parseOptionalAmount(_storeCreditController.text) ?? 0;
+    final splitSumPaise = cashPaise +
+        upiPaise +
+        khataPaise +
+        loyaltyPaise +
+        storeCreditPaise;
     final remainingPaise = billTotalPaise - splitSumPaise;
 
     CustomerSummary? selectedCustomer;
@@ -521,6 +579,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   remainingPaise: remainingPaise,
                   onChanged: _onTenderFieldChanged,
                 ),
+                if (loyaltyWallet != null &&
+                    (loyaltyWallet.policy.enabled ||
+                        loyaltyWallet.redeemablePoints > 0 ||
+                        loyaltyWallet.storeCreditPaise > 0)) ...[
+                  const SizedBox(height: AppTokens.cardGap),
+                  _LoyaltyRedemptionCard(
+                    wallet: loyaltyWallet,
+                    billTotalPaise: billTotalPaise,
+                    cashPaise: cashPaise,
+                    upiPaise: upiPaise,
+                    khataPaise: khataPaise,
+                    pointsController: _loyaltyPtsController,
+                    storeCreditController: _storeCreditController,
+                    onChanged: () =>
+                        _onWalletFieldChanged(billTotalPaise, loyaltyWallet),
+                  ),
+                ],
                 const SizedBox(height: AppTokens.cardGap),
                 _AdjustmentsCard(
                   miscController: _miscController,
@@ -552,7 +627,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     }
                     setState(() {
                       _selectedCustomerId = customerId;
+                      _loyaltyPtsController.clear();
+                      _storeCreditController.clear();
                       _errorMessage = null;
+                      if (_mode != CheckoutPaymentMode.split) {
+                        _applySingleTenderPrefill(_mode, billTotalPaise);
+                      }
                     });
                     ref.read(cartProvider.notifier).selectCustomer(
                           customerId,
@@ -656,11 +736,70 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final cashPaise = _parseOptionalAmount(_cashController.text);
     final upiPaise = _parseOptionalAmount(_upiController.text);
     final khataPaise = _parseOptionalAmount(_khataController.text);
-    if (cashPaise == null || upiPaise == null || khataPaise == null) {
+    final loyaltyPts = _parseOptionalPoints(_loyaltyPtsController.text);
+    final storeCreditPaise =
+        _parseOptionalAmount(_storeCreditController.text);
+    if (cashPaise == null ||
+        upiPaise == null ||
+        khataPaise == null ||
+        loyaltyPts == null ||
+        storeCreditPaise == null ||
+        loyaltyPts < 0 ||
+        storeCreditPaise < 0) {
       setState(() {
-        _errorMessage = 'Enter valid non-negative rupee amounts for all split fields.';
+        _errorMessage =
+            'Enter valid non-negative amounts for all payment and wallet fields.';
       });
       return;
+    }
+
+    final wallet = _selectedCustomerId == null
+        ? null
+        : ref
+            .read(customerLoyaltyWalletProvider(_selectedCustomerId!))
+            .asData
+            ?.value;
+    var loyaltyPaise = 0;
+    if (loyaltyPts > 0 || storeCreditPaise > 0) {
+      if (_selectedCustomerId == null) {
+        setState(() {
+          _errorMessage =
+              'Select a customer before redeeming loyalty points or store credit.';
+        });
+        return;
+      }
+      if (wallet == null) {
+        setState(() {
+          _errorMessage = 'Customer wallet is still loading; try again.';
+        });
+        return;
+      }
+      try {
+        final billTotalPreview = _computeSummaryQuote(
+          cart.subtotalPaise,
+          discountEval.discountPaise,
+          miscEval.miscPaise,
+        ).totalPaise;
+        final quote = LoyaltyCalculator.validateAndQuoteRedemption(
+          policy: wallet.policy,
+          pointsToRedeem: loyaltyPts,
+          availablePoints: wallet.redeemablePoints,
+          billTotalPaise: billTotalPreview,
+          hasCustomer: true,
+        );
+        loyaltyPaise = quote.redeemedPaise;
+        LoyaltyCalculator.validateStoreCreditRedemption(
+          requestedPaise: storeCreditPaise,
+          availableStoreCreditPaise: wallet.storeCreditPaise,
+          remainingBillPaise: billTotalPreview - loyaltyPaise,
+          hasCustomer: true,
+        );
+      } on AppFailure catch (err) {
+        setState(() {
+          _errorMessage = err.message;
+        });
+        return;
+      }
     }
 
     final quote = _computeSummaryQuote(
@@ -669,10 +808,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       miscEval.miscPaise,
     );
     final billTotalPaise = quote.totalPaise;
-    if (cashPaise + upiPaise + khataPaise != billTotalPaise) {
+    if (cashPaise + upiPaise + khataPaise + loyaltyPaise + storeCreditPaise !=
+        billTotalPaise) {
       setState(() {
         _errorMessage =
-            'Cash, UPI, and Khata must add up to ${PaiseFormatter.format(billTotalPaise)}.';
+            'Cash, UPI, Khata, and wallet amounts must add up to ${PaiseFormatter.format(billTotalPaise)}.';
       });
       return;
     }
@@ -754,6 +894,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         cashPaise: cashPaise,
         upiPaise: upiPaise,
         khataPaise: khataPaise,
+        loyaltyPointsToRedeem: loyaltyPts,
+        storeCreditPaise: storeCreditPaise,
         customerId: _selectedCustomerId,
         staffId: activeStaff.id > 0 ? activeStaff.id : null,
         overrideAuditPayload: _hasMatchingOverride(
@@ -1444,6 +1586,176 @@ class _CreateCustomerDialogState extends State<_CreateCustomerDialog> {
           child: const Text('Save'),
         ),
       ],
+    );
+  }
+}
+
+class _LoyaltyRedemptionCard extends StatelessWidget {
+  const _LoyaltyRedemptionCard({
+    required this.wallet,
+    required this.billTotalPaise,
+    required this.cashPaise,
+    required this.upiPaise,
+    required this.khataPaise,
+    required this.pointsController,
+    required this.storeCreditController,
+    required this.onChanged,
+  });
+
+  final LoyaltyWalletSnapshot wallet;
+  final int billTotalPaise;
+  final int cashPaise;
+  final int upiPaise;
+  final int khataPaise;
+  final TextEditingController pointsController;
+  final TextEditingController storeCreditController;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final maxPoints = LoyaltyCalculator.maxRedeemablePoints(
+      policy: wallet.policy,
+      availablePoints: wallet.redeemablePoints,
+      billTotalPaise: billTotalPaise,
+    );
+    final earnPreview = LoyaltyCalculator.computeEarnQuote(
+      policy: wallet.policy,
+      cashPaise: cashPaise,
+      upiPaise: upiPaise,
+      khataPaise: khataPaise,
+      billTimestamp: DateTime.now(),
+      hasCustomer: true,
+    );
+
+    return Container(
+      key: const ValueKey<String>('checkout_loyalty_card'),
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        border: Border.all(
+          color: AppColors.borderSubtle,
+          width: AppTokens.borderWidth,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Loyalty & Store Credit',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (earnPreview.earnedPoints > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.spaceSm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.successSoft,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                  ),
+                  child: Text(
+                    '+${earnPreview.earnedPoints} pts on bill',
+                    key: const ValueKey<String>('checkout_loyalty_earn_preview'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Text(
+            'Available: ${wallet.redeemablePoints} pts '
+            '(${PaiseFormatter.format(wallet.pointsValuePaise)}) • '
+            'Store Credit: ${PaiseFormatter.format(wallet.storeCreditPaise)}',
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (wallet.policy.enabled && maxPoints > 0) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey<String>('checkout_loyalty_pts_input'),
+                    controller: pointsController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Redeem Points (max $maxPoints)',
+                      hintText: '0',
+                    ),
+                    onChanged: (_) => onChanged(),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                SizedBox(
+                  height: AppTokens.minTouchTarget,
+                  child: OutlinedButton(
+                    key: const ValueKey<String>('checkout_loyalty_max_btn'),
+                    onPressed: () {
+                      pointsController.text = '$maxPoints';
+                      onChanged();
+                    },
+                    child: const Text('Max Pts'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (wallet.storeCreditPaise > 0) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey<String>('checkout_store_credit_input'),
+                    controller: storeCreditController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Use Store Credit (₹)',
+                      hintText: '0.00',
+                    ),
+                    onChanged: (_) => onChanged(),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                SizedBox(
+                  height: AppTokens.minTouchTarget,
+                  child: OutlinedButton(
+                    key: const ValueKey<String>('checkout_store_credit_max_btn'),
+                    onPressed: () {
+                      final pts = int.tryParse(pointsController.text.trim()) ?? 0;
+                      final loyaltyPaise =
+                          pts > 0 ? pts * wallet.policy.pointValuePaise : 0;
+                      final remaining = (billTotalPaise - loyaltyPaise)
+                          .clamp(0, billTotalPaise);
+                      final usable = wallet.storeCreditPaise < remaining
+                          ? wallet.storeCreditPaise
+                          : remaining;
+                      storeCreditController.text =
+                          usable == 0 ? '0.00' : PaiseFormatter.formatPlain(usable);
+                      onChanged();
+                    },
+                    child: const Text('Use Credit'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

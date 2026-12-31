@@ -9,8 +9,11 @@ import 'package:billbench/app/tokens.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/loyalty_tables.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
 import 'package:billbench/data/repositories/khata_repository.dart';
+import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/khata/reminder_formatter.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
@@ -64,6 +67,7 @@ class CustomerLedgerScreen extends ConsumerWidget {
 
     final ledgerAsync = ref.watch(customerLedgerProvider(targetId));
     final ledger = ledgerAsync.asData?.value;
+    final wallet = ref.watch(customerLoyaltyWalletProvider(targetId)).asData?.value;
     final shop = ref.watch(shopProfileProvider).asData?.value;
     final title = ledger != null ? ledger.customer.name : 'Customer #$targetId';
     final textTheme = Theme.of(context).textTheme;
@@ -565,6 +569,18 @@ class CustomerLedgerScreen extends ConsumerWidget {
                 if (i > 0) const SizedBox(height: AppTokens.spaceSm),
                 _LedgerEntryCard(detail: ledger.entries[i]),
               ],
+            if (wallet != null) ...<Widget>[
+              const SizedBox(height: AppTokens.spaceLg),
+              _LoyaltyWalletSummaryCard(
+                wallet: wallet,
+                onTopUpStoreCredit: () =>
+                    unawaited(_openStoreCreditAdvanceDialog(context, ref, ledger)),
+                onConvertPoints: () =>
+                    unawaited(_openConvertPointsDialog(context, ref, wallet)),
+                onViewHistory: () =>
+                    unawaited(_openWalletHistorySheet(context, wallet)),
+              ),
+            ],
           ],
         ),
       ),
@@ -580,6 +596,280 @@ class CustomerLedgerScreen extends ConsumerWidget {
       context,
       repository: ref.read(customerRepositoryProvider),
       existing: ledger.customer,
+    );
+  }
+
+  Future<void> _openStoreCreditAdvanceDialog(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerLedgerSnapshot ledger,
+  ) async {
+    final amountCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
+    var method = 'cash';
+    String? error;
+    var busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setState) {
+            return AlertDialog(
+              key: const ValueKey<String>('wallet_topup_dialog'),
+              title: Text('Top Up Store Credit — ${ledger.customer.name}'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextField(
+                      key: const ValueKey<String>('wallet_topup_amount_input'),
+                      controller: amountCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Advance Amount (₹) *',
+                        hintText: '100.00',
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    SegmentedButton<String>(
+                      segments: const <ButtonSegment<String>>[
+                        ButtonSegment<String>(value: 'cash', label: Text('Cash')),
+                        ButtonSegment<String>(value: 'upi', label: Text('UPI')),
+                      ],
+                      selected: <String>{method},
+                      onSelectionChanged: (Set<String> s) =>
+                          setState(() => method = s.first),
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    TextField(
+                      controller: noteCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Note (optional)',
+                      ),
+                    ),
+                    if (error != null) ...<Widget>[
+                      const SizedBox(height: AppTokens.spaceSm),
+                      Text(
+                        error!,
+                        style: const TextStyle(color: AppColors.danger),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  key: const ValueKey<String>('wallet_topup_save_btn'),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          final paise = PaiseFormatter.parseInput(
+                            amountCtrl.text.trim(),
+                          );
+                          if (paise == null || paise <= 0) {
+                            setState(
+                              () => error = 'Enter a positive rupee amount.',
+                            );
+                            return;
+                          }
+                          setState(() => busy = true);
+                          try {
+                            await ref
+                                .read(loyaltyRepositoryProvider)
+                                .issueStoreCreditAdvance(
+                                  customerId: ledger.customer.id,
+                                  amountPaise: paise,
+                                  method: method,
+                                  note: noteCtrl.text,
+                                );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          } on AppFailure catch (err) {
+                            setState(() {
+                              busy = false;
+                              error = err.message;
+                            });
+                          }
+                        },
+                  child: const Text('Add Credit'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    amountCtrl.dispose();
+    noteCtrl.dispose();
+  }
+
+  Future<void> _openConvertPointsDialog(
+    BuildContext context,
+    WidgetRef ref,
+    LoyaltyWalletSnapshot wallet,
+  ) async {
+    final ptsCtrl = TextEditingController(
+      text: wallet.redeemablePoints > 0 ? '${wallet.redeemablePoints}' : '',
+    );
+    String? error;
+    var busy = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setState) {
+            return AlertDialog(
+              key: const ValueKey<String>('wallet_convert_pts_dialog'),
+              title: const Text('Convert Points to Store Credit'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Available: ${wallet.redeemablePoints} pts '
+                    '(1 pt = ${PaiseFormatter.format(wallet.policy.pointValuePaise)})',
+                  ),
+                  const SizedBox(height: AppTokens.spaceSm),
+                  TextField(
+                    key: const ValueKey<String>('wallet_convert_pts_input'),
+                    controller: ptsCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Points to Convert',
+                    ),
+                  ),
+                  if (error != null) ...<Widget>[
+                    const SizedBox(height: AppTokens.spaceSm),
+                    Text(
+                      error!,
+                      style: const TextStyle(color: AppColors.danger),
+                    ),
+                  ],
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  key: const ValueKey<String>('wallet_convert_pts_save_btn'),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          final pts = int.tryParse(ptsCtrl.text.trim());
+                          if (pts == null || pts <= 0) {
+                            setState(() => error = 'Enter valid points > 0.');
+                            return;
+                          }
+                          setState(() => busy = true);
+                          try {
+                            await ref
+                                .read(loyaltyRepositoryProvider)
+                                .convertPointsToStoreCredit(
+                                  customerId: wallet.customer.id,
+                                  points: pts,
+                                );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          } on AppFailure catch (err) {
+                            setState(() {
+                              busy = false;
+                              error = err.message;
+                            });
+                          }
+                        },
+                  child: const Text('Convert'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    ptsCtrl.dispose();
+  }
+
+  Future<void> _openWalletHistorySheet(
+    BuildContext context,
+    LoyaltyWalletSnapshot wallet,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.screenMargin),
+            child: ListView(
+              shrinkWrap: true,
+              children: <Widget>[
+                Text(
+                  'Loyalty & Store Credit History',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                if (wallet.loyaltyEntries.isEmpty &&
+                    wallet.storeCreditEntries.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text('No loyalty or store-credit movements yet.'),
+                  ),
+                for (final LoyaltyEntryRow entry in wallet.loyaltyEntries)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      LoyaltyEntryType.fromDbValue(entry.entryType).displayLabel,
+                    ),
+                    subtitle: Text(entry.note ?? entry.createdAt),
+                    trailing: Text(
+                      '${entry.signedPoints >= 0 ? '+' : ''}${entry.signedPoints} pts',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: entry.signedPoints >= 0
+                            ? AppColors.success
+                            : AppColors.danger,
+                      ),
+                    ),
+                  ),
+                for (final StoreCreditEntryRow sc in wallet.storeCreditEntries)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      StoreCreditEntryType.fromDbValue(sc.entryType)
+                          .displayLabel,
+                    ),
+                    subtitle: Text(sc.note ?? sc.createdAt),
+                    trailing: Text(
+                      '${sc.signedPaise >= 0 ? '+' : '-'}${PaiseFormatter.format(sc.signedPaise.abs())}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: sc.signedPaise >= 0
+                            ? AppColors.success
+                            : AppColors.danger,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1364,6 +1654,173 @@ class _ItemizedSlipDialog extends StatelessWidget {
           child: const Text('Share'),
         ),
       ],
+    );
+  }
+}
+
+class _LoyaltyWalletSummaryCard extends StatelessWidget {
+  const _LoyaltyWalletSummaryCard({
+    required this.wallet,
+    required this.onTopUpStoreCredit,
+    required this.onConvertPoints,
+    required this.onViewHistory,
+  });
+
+  final LoyaltyWalletSnapshot wallet;
+  final VoidCallback onTopUpStoreCredit;
+  final VoidCallback onConvertPoints;
+  final VoidCallback onViewHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      key: const ValueKey<String>('ledger_loyalty_wallet_card'),
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.card_giftcard_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Loyalty & Store Credit Wallet',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey<String>('ledger_wallet_history_btn'),
+                onPressed: onViewHistory,
+                child: const Text('History'),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceXs),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceSm),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Loyalty Points',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        '${wallet.pointsBalance} pts',
+                        key: const ValueKey<String>('ledger_loyalty_points_text'),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      Text(
+                        'Worth ${PaiseFormatter.format(wallet.pointsValuePaise)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppTokens.spaceSm),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceSm),
+                  decoration: BoxDecoration(
+                    color: AppColors.successSoft,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Store Credit',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        PaiseFormatter.format(wallet.storeCreditPaise),
+                        key: const ValueKey<String>('ledger_store_credit_text'),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.success,
+                        ),
+                      ),
+                      Text(
+                        wallet.expiringSoonPoints > 0
+                            ? '${wallet.expiringSoonPoints} pts expiring soon'
+                            : 'Prepaid / Return balance',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceSm),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: SizedBox(
+                  height: AppTokens.minTouchTarget,
+                  child: OutlinedButton(
+                    key: const ValueKey<String>('ledger_topup_credit_btn'),
+                    onPressed: onTopUpStoreCredit,
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Top Up Credit'),
+                    ),
+                  ),
+                ),
+              ),
+              if (wallet.redeemablePoints > 0) ...<Widget>[
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('ledger_convert_pts_btn'),
+                      onPressed: onConvertPoints,
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Convert Pts'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

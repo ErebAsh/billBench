@@ -22693,6 +22693,2013 @@ class StockAuditLinesCompanion extends UpdateCompanion<StockAuditLineRow> {
   }
 }
 
+class $LoyaltyConfigsTable extends LoyaltyConfigs
+    with TableInfo<$LoyaltyConfigsTable, LoyaltyConfigRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LoyaltyConfigsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _earnSpendStepPaiseMeta =
+      const VerificationMeta('earnSpendStepPaise');
+  @override
+  late final GeneratedColumn<int> earnSpendStepPaise = GeneratedColumn<int>(
+    'earn_spend_step_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(10000),
+  );
+  static const VerificationMeta _earnPointsPerStepMeta = const VerificationMeta(
+    'earnPointsPerStep',
+  );
+  @override
+  late final GeneratedColumn<int> earnPointsPerStep = GeneratedColumn<int>(
+    'earn_points_per_step',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(1),
+  );
+  static const VerificationMeta _minBillPaiseForEarnMeta =
+      const VerificationMeta('minBillPaiseForEarn');
+  @override
+  late final GeneratedColumn<int> minBillPaiseForEarn = GeneratedColumn<int>(
+    'min_bill_paise_for_earn',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(10000),
+  );
+  static const VerificationMeta _pointValuePaiseMeta = const VerificationMeta(
+    'pointValuePaise',
+  );
+  @override
+  late final GeneratedColumn<int> pointValuePaise = GeneratedColumn<int>(
+    'point_value_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(100),
+  );
+  static const VerificationMeta _maxRedeemBpsMeta = const VerificationMeta(
+    'maxRedeemBps',
+  );
+  @override
+  late final GeneratedColumn<int> maxRedeemBps = GeneratedColumn<int>(
+    'max_redeem_bps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(5000),
+  );
+  static const VerificationMeta _minRedeemPointsMeta = const VerificationMeta(
+    'minRedeemPoints',
+  );
+  @override
+  late final GeneratedColumn<int> minRedeemPoints = GeneratedColumn<int>(
+    'min_redeem_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(1),
+  );
+  static const VerificationMeta _expiryDaysMeta = const VerificationMeta(
+    'expiryDays',
+  );
+  @override
+  late final GeneratedColumn<int> expiryDays = GeneratedColumn<int>(
+    'expiry_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allowEarnOnKhataMeta = const VerificationMeta(
+    'allowEarnOnKhata',
+  );
+  @override
+  late final GeneratedColumn<bool> allowEarnOnKhata = GeneratedColumn<bool>(
+    'allow_earn_on_khata',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("allow_earn_on_khata" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    enabled,
+    earnSpendStepPaise,
+    earnPointsPerStep,
+    minBillPaiseForEarn,
+    pointValuePaise,
+    maxRedeemBps,
+    minRedeemPoints,
+    expiryDays,
+    allowEarnOnKhata,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'loyalty_configs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LoyaltyConfigRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('earn_spend_step_paise')) {
+      context.handle(
+        _earnSpendStepPaiseMeta,
+        earnSpendStepPaise.isAcceptableOrUnknown(
+          data['earn_spend_step_paise']!,
+          _earnSpendStepPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('earn_points_per_step')) {
+      context.handle(
+        _earnPointsPerStepMeta,
+        earnPointsPerStep.isAcceptableOrUnknown(
+          data['earn_points_per_step']!,
+          _earnPointsPerStepMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_bill_paise_for_earn')) {
+      context.handle(
+        _minBillPaiseForEarnMeta,
+        minBillPaiseForEarn.isAcceptableOrUnknown(
+          data['min_bill_paise_for_earn']!,
+          _minBillPaiseForEarnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('point_value_paise')) {
+      context.handle(
+        _pointValuePaiseMeta,
+        pointValuePaise.isAcceptableOrUnknown(
+          data['point_value_paise']!,
+          _pointValuePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_redeem_bps')) {
+      context.handle(
+        _maxRedeemBpsMeta,
+        maxRedeemBps.isAcceptableOrUnknown(
+          data['max_redeem_bps']!,
+          _maxRedeemBpsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_redeem_points')) {
+      context.handle(
+        _minRedeemPointsMeta,
+        minRedeemPoints.isAcceptableOrUnknown(
+          data['min_redeem_points']!,
+          _minRedeemPointsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expiry_days')) {
+      context.handle(
+        _expiryDaysMeta,
+        expiryDays.isAcceptableOrUnknown(data['expiry_days']!, _expiryDaysMeta),
+      );
+    }
+    if (data.containsKey('allow_earn_on_khata')) {
+      context.handle(
+        _allowEarnOnKhataMeta,
+        allowEarnOnKhata.isAcceptableOrUnknown(
+          data['allow_earn_on_khata']!,
+          _allowEarnOnKhataMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LoyaltyConfigRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LoyaltyConfigRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      earnSpendStepPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earn_spend_step_paise'],
+      )!,
+      earnPointsPerStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earn_points_per_step'],
+      )!,
+      minBillPaiseForEarn: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_bill_paise_for_earn'],
+      )!,
+      pointValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}point_value_paise'],
+      )!,
+      maxRedeemBps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_redeem_bps'],
+      )!,
+      minRedeemPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_redeem_points'],
+      )!,
+      expiryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expiry_days'],
+      ),
+      allowEarnOnKhata: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}allow_earn_on_khata'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LoyaltyConfigsTable createAlias(String alias) {
+    return $LoyaltyConfigsTable(attachedDatabase, alias);
+  }
+}
+
+class LoyaltyConfigRow extends DataClass
+    implements Insertable<LoyaltyConfigRow> {
+  final int id;
+  final bool enabled;
+
+  /// Minimum eligible spend step in paise required to earn [earnPointsPerStep]
+  /// (default `10000` == ₹100.00).
+  final int earnSpendStepPaise;
+
+  /// Integer loyalty points awarded per completed [earnSpendStepPaise] step.
+  final int earnPointsPerStep;
+
+  /// Minimum eligible bill spend in paise before points accrue (default `10000` == ₹100).
+  final int minBillPaiseForEarn;
+
+  /// Exact integer-paise monetary value of `1` loyalty point (`1 pt = N paise`).
+  final int pointValuePaise;
+
+  /// Maximum bill proportion redeemable via loyalty points in basis points (`5000` == 50%).
+  final int maxRedeemBps;
+
+  /// Minimum whole points per redemption transaction.
+  final int minRedeemPoints;
+
+  /// Optional FIFO point expiry window in days (`null` = points never expire).
+  final int? expiryDays;
+
+  /// Whether Khata credit tender counts toward eligible spend for earning points.
+  final bool allowEarnOnKhata;
+  final String updatedAt;
+  const LoyaltyConfigRow({
+    required this.id,
+    required this.enabled,
+    required this.earnSpendStepPaise,
+    required this.earnPointsPerStep,
+    required this.minBillPaiseForEarn,
+    required this.pointValuePaise,
+    required this.maxRedeemBps,
+    required this.minRedeemPoints,
+    this.expiryDays,
+    required this.allowEarnOnKhata,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['enabled'] = Variable<bool>(enabled);
+    map['earn_spend_step_paise'] = Variable<int>(earnSpendStepPaise);
+    map['earn_points_per_step'] = Variable<int>(earnPointsPerStep);
+    map['min_bill_paise_for_earn'] = Variable<int>(minBillPaiseForEarn);
+    map['point_value_paise'] = Variable<int>(pointValuePaise);
+    map['max_redeem_bps'] = Variable<int>(maxRedeemBps);
+    map['min_redeem_points'] = Variable<int>(minRedeemPoints);
+    if (!nullToAbsent || expiryDays != null) {
+      map['expiry_days'] = Variable<int>(expiryDays);
+    }
+    map['allow_earn_on_khata'] = Variable<bool>(allowEarnOnKhata);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  LoyaltyConfigsCompanion toCompanion(bool nullToAbsent) {
+    return LoyaltyConfigsCompanion(
+      id: Value(id),
+      enabled: Value(enabled),
+      earnSpendStepPaise: Value(earnSpendStepPaise),
+      earnPointsPerStep: Value(earnPointsPerStep),
+      minBillPaiseForEarn: Value(minBillPaiseForEarn),
+      pointValuePaise: Value(pointValuePaise),
+      maxRedeemBps: Value(maxRedeemBps),
+      minRedeemPoints: Value(minRedeemPoints),
+      expiryDays: expiryDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiryDays),
+      allowEarnOnKhata: Value(allowEarnOnKhata),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LoyaltyConfigRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LoyaltyConfigRow(
+      id: serializer.fromJson<int>(json['id']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      earnSpendStepPaise: serializer.fromJson<int>(json['earnSpendStepPaise']),
+      earnPointsPerStep: serializer.fromJson<int>(json['earnPointsPerStep']),
+      minBillPaiseForEarn: serializer.fromJson<int>(
+        json['minBillPaiseForEarn'],
+      ),
+      pointValuePaise: serializer.fromJson<int>(json['pointValuePaise']),
+      maxRedeemBps: serializer.fromJson<int>(json['maxRedeemBps']),
+      minRedeemPoints: serializer.fromJson<int>(json['minRedeemPoints']),
+      expiryDays: serializer.fromJson<int?>(json['expiryDays']),
+      allowEarnOnKhata: serializer.fromJson<bool>(json['allowEarnOnKhata']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'enabled': serializer.toJson<bool>(enabled),
+      'earnSpendStepPaise': serializer.toJson<int>(earnSpendStepPaise),
+      'earnPointsPerStep': serializer.toJson<int>(earnPointsPerStep),
+      'minBillPaiseForEarn': serializer.toJson<int>(minBillPaiseForEarn),
+      'pointValuePaise': serializer.toJson<int>(pointValuePaise),
+      'maxRedeemBps': serializer.toJson<int>(maxRedeemBps),
+      'minRedeemPoints': serializer.toJson<int>(minRedeemPoints),
+      'expiryDays': serializer.toJson<int?>(expiryDays),
+      'allowEarnOnKhata': serializer.toJson<bool>(allowEarnOnKhata),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  LoyaltyConfigRow copyWith({
+    int? id,
+    bool? enabled,
+    int? earnSpendStepPaise,
+    int? earnPointsPerStep,
+    int? minBillPaiseForEarn,
+    int? pointValuePaise,
+    int? maxRedeemBps,
+    int? minRedeemPoints,
+    Value<int?> expiryDays = const Value.absent(),
+    bool? allowEarnOnKhata,
+    String? updatedAt,
+  }) => LoyaltyConfigRow(
+    id: id ?? this.id,
+    enabled: enabled ?? this.enabled,
+    earnSpendStepPaise: earnSpendStepPaise ?? this.earnSpendStepPaise,
+    earnPointsPerStep: earnPointsPerStep ?? this.earnPointsPerStep,
+    minBillPaiseForEarn: minBillPaiseForEarn ?? this.minBillPaiseForEarn,
+    pointValuePaise: pointValuePaise ?? this.pointValuePaise,
+    maxRedeemBps: maxRedeemBps ?? this.maxRedeemBps,
+    minRedeemPoints: minRedeemPoints ?? this.minRedeemPoints,
+    expiryDays: expiryDays.present ? expiryDays.value : this.expiryDays,
+    allowEarnOnKhata: allowEarnOnKhata ?? this.allowEarnOnKhata,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LoyaltyConfigRow copyWithCompanion(LoyaltyConfigsCompanion data) {
+    return LoyaltyConfigRow(
+      id: data.id.present ? data.id.value : this.id,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      earnSpendStepPaise: data.earnSpendStepPaise.present
+          ? data.earnSpendStepPaise.value
+          : this.earnSpendStepPaise,
+      earnPointsPerStep: data.earnPointsPerStep.present
+          ? data.earnPointsPerStep.value
+          : this.earnPointsPerStep,
+      minBillPaiseForEarn: data.minBillPaiseForEarn.present
+          ? data.minBillPaiseForEarn.value
+          : this.minBillPaiseForEarn,
+      pointValuePaise: data.pointValuePaise.present
+          ? data.pointValuePaise.value
+          : this.pointValuePaise,
+      maxRedeemBps: data.maxRedeemBps.present
+          ? data.maxRedeemBps.value
+          : this.maxRedeemBps,
+      minRedeemPoints: data.minRedeemPoints.present
+          ? data.minRedeemPoints.value
+          : this.minRedeemPoints,
+      expiryDays: data.expiryDays.present
+          ? data.expiryDays.value
+          : this.expiryDays,
+      allowEarnOnKhata: data.allowEarnOnKhata.present
+          ? data.allowEarnOnKhata.value
+          : this.allowEarnOnKhata,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltyConfigRow(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('earnSpendStepPaise: $earnSpendStepPaise, ')
+          ..write('earnPointsPerStep: $earnPointsPerStep, ')
+          ..write('minBillPaiseForEarn: $minBillPaiseForEarn, ')
+          ..write('pointValuePaise: $pointValuePaise, ')
+          ..write('maxRedeemBps: $maxRedeemBps, ')
+          ..write('minRedeemPoints: $minRedeemPoints, ')
+          ..write('expiryDays: $expiryDays, ')
+          ..write('allowEarnOnKhata: $allowEarnOnKhata, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    enabled,
+    earnSpendStepPaise,
+    earnPointsPerStep,
+    minBillPaiseForEarn,
+    pointValuePaise,
+    maxRedeemBps,
+    minRedeemPoints,
+    expiryDays,
+    allowEarnOnKhata,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LoyaltyConfigRow &&
+          other.id == this.id &&
+          other.enabled == this.enabled &&
+          other.earnSpendStepPaise == this.earnSpendStepPaise &&
+          other.earnPointsPerStep == this.earnPointsPerStep &&
+          other.minBillPaiseForEarn == this.minBillPaiseForEarn &&
+          other.pointValuePaise == this.pointValuePaise &&
+          other.maxRedeemBps == this.maxRedeemBps &&
+          other.minRedeemPoints == this.minRedeemPoints &&
+          other.expiryDays == this.expiryDays &&
+          other.allowEarnOnKhata == this.allowEarnOnKhata &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LoyaltyConfigsCompanion extends UpdateCompanion<LoyaltyConfigRow> {
+  final Value<int> id;
+  final Value<bool> enabled;
+  final Value<int> earnSpendStepPaise;
+  final Value<int> earnPointsPerStep;
+  final Value<int> minBillPaiseForEarn;
+  final Value<int> pointValuePaise;
+  final Value<int> maxRedeemBps;
+  final Value<int> minRedeemPoints;
+  final Value<int?> expiryDays;
+  final Value<bool> allowEarnOnKhata;
+  final Value<String> updatedAt;
+  const LoyaltyConfigsCompanion({
+    this.id = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.earnSpendStepPaise = const Value.absent(),
+    this.earnPointsPerStep = const Value.absent(),
+    this.minBillPaiseForEarn = const Value.absent(),
+    this.pointValuePaise = const Value.absent(),
+    this.maxRedeemBps = const Value.absent(),
+    this.minRedeemPoints = const Value.absent(),
+    this.expiryDays = const Value.absent(),
+    this.allowEarnOnKhata = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  LoyaltyConfigsCompanion.insert({
+    this.id = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.earnSpendStepPaise = const Value.absent(),
+    this.earnPointsPerStep = const Value.absent(),
+    this.minBillPaiseForEarn = const Value.absent(),
+    this.pointValuePaise = const Value.absent(),
+    this.maxRedeemBps = const Value.absent(),
+    this.minRedeemPoints = const Value.absent(),
+    this.expiryDays = const Value.absent(),
+    this.allowEarnOnKhata = const Value.absent(),
+    required String updatedAt,
+  }) : updatedAt = Value(updatedAt);
+  static Insertable<LoyaltyConfigRow> custom({
+    Expression<int>? id,
+    Expression<bool>? enabled,
+    Expression<int>? earnSpendStepPaise,
+    Expression<int>? earnPointsPerStep,
+    Expression<int>? minBillPaiseForEarn,
+    Expression<int>? pointValuePaise,
+    Expression<int>? maxRedeemBps,
+    Expression<int>? minRedeemPoints,
+    Expression<int>? expiryDays,
+    Expression<bool>? allowEarnOnKhata,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (enabled != null) 'enabled': enabled,
+      if (earnSpendStepPaise != null)
+        'earn_spend_step_paise': earnSpendStepPaise,
+      if (earnPointsPerStep != null) 'earn_points_per_step': earnPointsPerStep,
+      if (minBillPaiseForEarn != null)
+        'min_bill_paise_for_earn': minBillPaiseForEarn,
+      if (pointValuePaise != null) 'point_value_paise': pointValuePaise,
+      if (maxRedeemBps != null) 'max_redeem_bps': maxRedeemBps,
+      if (minRedeemPoints != null) 'min_redeem_points': minRedeemPoints,
+      if (expiryDays != null) 'expiry_days': expiryDays,
+      if (allowEarnOnKhata != null) 'allow_earn_on_khata': allowEarnOnKhata,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  LoyaltyConfigsCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? enabled,
+    Value<int>? earnSpendStepPaise,
+    Value<int>? earnPointsPerStep,
+    Value<int>? minBillPaiseForEarn,
+    Value<int>? pointValuePaise,
+    Value<int>? maxRedeemBps,
+    Value<int>? minRedeemPoints,
+    Value<int?>? expiryDays,
+    Value<bool>? allowEarnOnKhata,
+    Value<String>? updatedAt,
+  }) {
+    return LoyaltyConfigsCompanion(
+      id: id ?? this.id,
+      enabled: enabled ?? this.enabled,
+      earnSpendStepPaise: earnSpendStepPaise ?? this.earnSpendStepPaise,
+      earnPointsPerStep: earnPointsPerStep ?? this.earnPointsPerStep,
+      minBillPaiseForEarn: minBillPaiseForEarn ?? this.minBillPaiseForEarn,
+      pointValuePaise: pointValuePaise ?? this.pointValuePaise,
+      maxRedeemBps: maxRedeemBps ?? this.maxRedeemBps,
+      minRedeemPoints: minRedeemPoints ?? this.minRedeemPoints,
+      expiryDays: expiryDays ?? this.expiryDays,
+      allowEarnOnKhata: allowEarnOnKhata ?? this.allowEarnOnKhata,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (earnSpendStepPaise.present) {
+      map['earn_spend_step_paise'] = Variable<int>(earnSpendStepPaise.value);
+    }
+    if (earnPointsPerStep.present) {
+      map['earn_points_per_step'] = Variable<int>(earnPointsPerStep.value);
+    }
+    if (minBillPaiseForEarn.present) {
+      map['min_bill_paise_for_earn'] = Variable<int>(minBillPaiseForEarn.value);
+    }
+    if (pointValuePaise.present) {
+      map['point_value_paise'] = Variable<int>(pointValuePaise.value);
+    }
+    if (maxRedeemBps.present) {
+      map['max_redeem_bps'] = Variable<int>(maxRedeemBps.value);
+    }
+    if (minRedeemPoints.present) {
+      map['min_redeem_points'] = Variable<int>(minRedeemPoints.value);
+    }
+    if (expiryDays.present) {
+      map['expiry_days'] = Variable<int>(expiryDays.value);
+    }
+    if (allowEarnOnKhata.present) {
+      map['allow_earn_on_khata'] = Variable<bool>(allowEarnOnKhata.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltyConfigsCompanion(')
+          ..write('id: $id, ')
+          ..write('enabled: $enabled, ')
+          ..write('earnSpendStepPaise: $earnSpendStepPaise, ')
+          ..write('earnPointsPerStep: $earnPointsPerStep, ')
+          ..write('minBillPaiseForEarn: $minBillPaiseForEarn, ')
+          ..write('pointValuePaise: $pointValuePaise, ')
+          ..write('maxRedeemBps: $maxRedeemBps, ')
+          ..write('minRedeemPoints: $minRedeemPoints, ')
+          ..write('expiryDays: $expiryDays, ')
+          ..write('allowEarnOnKhata: $allowEarnOnKhata, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LoyaltyEntriesTable extends LoyaltyEntries
+    with TableInfo<$LoyaltyEntriesTable, LoyaltyEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LoyaltyEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _entryTypeMeta = const VerificationMeta(
+    'entryType',
+  );
+  @override
+  late final GeneratedColumn<String> entryType = GeneratedColumn<String>(
+    'entry_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _signedPointsMeta = const VerificationMeta(
+    'signedPoints',
+  );
+  @override
+  late final GeneratedColumn<int> signedPoints = GeneratedColumn<int>(
+    'signed_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pointValuePaiseSnapshotMeta =
+      const VerificationMeta('pointValuePaiseSnapshot');
+  @override
+  late final GeneratedColumn<int> pointValuePaiseSnapshot =
+      GeneratedColumn<int>(
+        'point_value_paise_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _paiseEquivalentMeta = const VerificationMeta(
+    'paiseEquivalent',
+  );
+  @override
+  late final GeneratedColumn<int> paiseEquivalent = GeneratedColumn<int>(
+    'paise_equivalent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _billIdMeta = const VerificationMeta('billId');
+  @override
+  late final GeneratedColumn<int> billId = GeneratedColumn<int>(
+    'bill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _salesReturnIdMeta = const VerificationMeta(
+    'salesReturnId',
+  );
+  @override
+  late final GeneratedColumn<int> salesReturnId = GeneratedColumn<int>(
+    'sales_return_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sales_returns (id)',
+    ),
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<String> expiresAt = GeneratedColumn<String>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceEarnEntryIdMeta = const VerificationMeta(
+    'sourceEarnEntryId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceEarnEntryId = GeneratedColumn<int>(
+    'source_earn_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    customerId,
+    entryType,
+    signedPoints,
+    pointValuePaiseSnapshot,
+    paiseEquivalent,
+    billId,
+    salesReturnId,
+    expiresAt,
+    sourceEarnEntryId,
+    note,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'loyalty_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LoyaltyEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('entry_type')) {
+      context.handle(
+        _entryTypeMeta,
+        entryType.isAcceptableOrUnknown(data['entry_type']!, _entryTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryTypeMeta);
+    }
+    if (data.containsKey('signed_points')) {
+      context.handle(
+        _signedPointsMeta,
+        signedPoints.isAcceptableOrUnknown(
+          data['signed_points']!,
+          _signedPointsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_signedPointsMeta);
+    }
+    if (data.containsKey('point_value_paise_snapshot')) {
+      context.handle(
+        _pointValuePaiseSnapshotMeta,
+        pointValuePaiseSnapshot.isAcceptableOrUnknown(
+          data['point_value_paise_snapshot']!,
+          _pointValuePaiseSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pointValuePaiseSnapshotMeta);
+    }
+    if (data.containsKey('paise_equivalent')) {
+      context.handle(
+        _paiseEquivalentMeta,
+        paiseEquivalent.isAcceptableOrUnknown(
+          data['paise_equivalent']!,
+          _paiseEquivalentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paiseEquivalentMeta);
+    }
+    if (data.containsKey('bill_id')) {
+      context.handle(
+        _billIdMeta,
+        billId.isAcceptableOrUnknown(data['bill_id']!, _billIdMeta),
+      );
+    }
+    if (data.containsKey('sales_return_id')) {
+      context.handle(
+        _salesReturnIdMeta,
+        salesReturnId.isAcceptableOrUnknown(
+          data['sales_return_id']!,
+          _salesReturnIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('source_earn_entry_id')) {
+      context.handle(
+        _sourceEarnEntryIdMeta,
+        sourceEarnEntryId.isAcceptableOrUnknown(
+          data['source_earn_entry_id']!,
+          _sourceEarnEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LoyaltyEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LoyaltyEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      entryType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entry_type'],
+      )!,
+      signedPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}signed_points'],
+      )!,
+      pointValuePaiseSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}point_value_paise_snapshot'],
+      )!,
+      paiseEquivalent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paise_equivalent'],
+      )!,
+      billId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_id'],
+      ),
+      salesReturnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_return_id'],
+      ),
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expires_at'],
+      ),
+      sourceEarnEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_earn_entry_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LoyaltyEntriesTable createAlias(String alias) {
+    return $LoyaltyEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class LoyaltyEntryRow extends DataClass implements Insertable<LoyaltyEntryRow> {
+  final int id;
+  final int customerId;
+  final String entryType;
+  final int signedPoints;
+  final int pointValuePaiseSnapshot;
+  final int paiseEquivalent;
+  final int? billId;
+  final int? salesReturnId;
+  final String? expiresAt;
+  final int? sourceEarnEntryId;
+  final String? note;
+  final String createdAt;
+  const LoyaltyEntryRow({
+    required this.id,
+    required this.customerId,
+    required this.entryType,
+    required this.signedPoints,
+    required this.pointValuePaiseSnapshot,
+    required this.paiseEquivalent,
+    this.billId,
+    this.salesReturnId,
+    this.expiresAt,
+    this.sourceEarnEntryId,
+    this.note,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['customer_id'] = Variable<int>(customerId);
+    map['entry_type'] = Variable<String>(entryType);
+    map['signed_points'] = Variable<int>(signedPoints);
+    map['point_value_paise_snapshot'] = Variable<int>(pointValuePaiseSnapshot);
+    map['paise_equivalent'] = Variable<int>(paiseEquivalent);
+    if (!nullToAbsent || billId != null) {
+      map['bill_id'] = Variable<int>(billId);
+    }
+    if (!nullToAbsent || salesReturnId != null) {
+      map['sales_return_id'] = Variable<int>(salesReturnId);
+    }
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<String>(expiresAt);
+    }
+    if (!nullToAbsent || sourceEarnEntryId != null) {
+      map['source_earn_entry_id'] = Variable<int>(sourceEarnEntryId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  LoyaltyEntriesCompanion toCompanion(bool nullToAbsent) {
+    return LoyaltyEntriesCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      entryType: Value(entryType),
+      signedPoints: Value(signedPoints),
+      pointValuePaiseSnapshot: Value(pointValuePaiseSnapshot),
+      paiseEquivalent: Value(paiseEquivalent),
+      billId: billId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billId),
+      salesReturnId: salesReturnId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(salesReturnId),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      sourceEarnEntryId: sourceEarnEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceEarnEntryId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LoyaltyEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LoyaltyEntryRow(
+      id: serializer.fromJson<int>(json['id']),
+      customerId: serializer.fromJson<int>(json['customerId']),
+      entryType: serializer.fromJson<String>(json['entryType']),
+      signedPoints: serializer.fromJson<int>(json['signedPoints']),
+      pointValuePaiseSnapshot: serializer.fromJson<int>(
+        json['pointValuePaiseSnapshot'],
+      ),
+      paiseEquivalent: serializer.fromJson<int>(json['paiseEquivalent']),
+      billId: serializer.fromJson<int?>(json['billId']),
+      salesReturnId: serializer.fromJson<int?>(json['salesReturnId']),
+      expiresAt: serializer.fromJson<String?>(json['expiresAt']),
+      sourceEarnEntryId: serializer.fromJson<int?>(json['sourceEarnEntryId']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'customerId': serializer.toJson<int>(customerId),
+      'entryType': serializer.toJson<String>(entryType),
+      'signedPoints': serializer.toJson<int>(signedPoints),
+      'pointValuePaiseSnapshot': serializer.toJson<int>(
+        pointValuePaiseSnapshot,
+      ),
+      'paiseEquivalent': serializer.toJson<int>(paiseEquivalent),
+      'billId': serializer.toJson<int?>(billId),
+      'salesReturnId': serializer.toJson<int?>(salesReturnId),
+      'expiresAt': serializer.toJson<String?>(expiresAt),
+      'sourceEarnEntryId': serializer.toJson<int?>(sourceEarnEntryId),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  LoyaltyEntryRow copyWith({
+    int? id,
+    int? customerId,
+    String? entryType,
+    int? signedPoints,
+    int? pointValuePaiseSnapshot,
+    int? paiseEquivalent,
+    Value<int?> billId = const Value.absent(),
+    Value<int?> salesReturnId = const Value.absent(),
+    Value<String?> expiresAt = const Value.absent(),
+    Value<int?> sourceEarnEntryId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? createdAt,
+  }) => LoyaltyEntryRow(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    entryType: entryType ?? this.entryType,
+    signedPoints: signedPoints ?? this.signedPoints,
+    pointValuePaiseSnapshot:
+        pointValuePaiseSnapshot ?? this.pointValuePaiseSnapshot,
+    paiseEquivalent: paiseEquivalent ?? this.paiseEquivalent,
+    billId: billId.present ? billId.value : this.billId,
+    salesReturnId: salesReturnId.present
+        ? salesReturnId.value
+        : this.salesReturnId,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    sourceEarnEntryId: sourceEarnEntryId.present
+        ? sourceEarnEntryId.value
+        : this.sourceEarnEntryId,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  LoyaltyEntryRow copyWithCompanion(LoyaltyEntriesCompanion data) {
+    return LoyaltyEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      entryType: data.entryType.present ? data.entryType.value : this.entryType,
+      signedPoints: data.signedPoints.present
+          ? data.signedPoints.value
+          : this.signedPoints,
+      pointValuePaiseSnapshot: data.pointValuePaiseSnapshot.present
+          ? data.pointValuePaiseSnapshot.value
+          : this.pointValuePaiseSnapshot,
+      paiseEquivalent: data.paiseEquivalent.present
+          ? data.paiseEquivalent.value
+          : this.paiseEquivalent,
+      billId: data.billId.present ? data.billId.value : this.billId,
+      salesReturnId: data.salesReturnId.present
+          ? data.salesReturnId.value
+          : this.salesReturnId,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      sourceEarnEntryId: data.sourceEarnEntryId.present
+          ? data.sourceEarnEntryId.value
+          : this.sourceEarnEntryId,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltyEntryRow(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('entryType: $entryType, ')
+          ..write('signedPoints: $signedPoints, ')
+          ..write('pointValuePaiseSnapshot: $pointValuePaiseSnapshot, ')
+          ..write('paiseEquivalent: $paiseEquivalent, ')
+          ..write('billId: $billId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('sourceEarnEntryId: $sourceEarnEntryId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    customerId,
+    entryType,
+    signedPoints,
+    pointValuePaiseSnapshot,
+    paiseEquivalent,
+    billId,
+    salesReturnId,
+    expiresAt,
+    sourceEarnEntryId,
+    note,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LoyaltyEntryRow &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.entryType == this.entryType &&
+          other.signedPoints == this.signedPoints &&
+          other.pointValuePaiseSnapshot == this.pointValuePaiseSnapshot &&
+          other.paiseEquivalent == this.paiseEquivalent &&
+          other.billId == this.billId &&
+          other.salesReturnId == this.salesReturnId &&
+          other.expiresAt == this.expiresAt &&
+          other.sourceEarnEntryId == this.sourceEarnEntryId &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class LoyaltyEntriesCompanion extends UpdateCompanion<LoyaltyEntryRow> {
+  final Value<int> id;
+  final Value<int> customerId;
+  final Value<String> entryType;
+  final Value<int> signedPoints;
+  final Value<int> pointValuePaiseSnapshot;
+  final Value<int> paiseEquivalent;
+  final Value<int?> billId;
+  final Value<int?> salesReturnId;
+  final Value<String?> expiresAt;
+  final Value<int?> sourceEarnEntryId;
+  final Value<String?> note;
+  final Value<String> createdAt;
+  const LoyaltyEntriesCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.entryType = const Value.absent(),
+    this.signedPoints = const Value.absent(),
+    this.pointValuePaiseSnapshot = const Value.absent(),
+    this.paiseEquivalent = const Value.absent(),
+    this.billId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.sourceEarnEntryId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  LoyaltyEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int customerId,
+    required String entryType,
+    required int signedPoints,
+    required int pointValuePaiseSnapshot,
+    required int paiseEquivalent,
+    this.billId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.sourceEarnEntryId = const Value.absent(),
+    this.note = const Value.absent(),
+    required String createdAt,
+  }) : customerId = Value(customerId),
+       entryType = Value(entryType),
+       signedPoints = Value(signedPoints),
+       pointValuePaiseSnapshot = Value(pointValuePaiseSnapshot),
+       paiseEquivalent = Value(paiseEquivalent),
+       createdAt = Value(createdAt);
+  static Insertable<LoyaltyEntryRow> custom({
+    Expression<int>? id,
+    Expression<int>? customerId,
+    Expression<String>? entryType,
+    Expression<int>? signedPoints,
+    Expression<int>? pointValuePaiseSnapshot,
+    Expression<int>? paiseEquivalent,
+    Expression<int>? billId,
+    Expression<int>? salesReturnId,
+    Expression<String>? expiresAt,
+    Expression<int>? sourceEarnEntryId,
+    Expression<String>? note,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (entryType != null) 'entry_type': entryType,
+      if (signedPoints != null) 'signed_points': signedPoints,
+      if (pointValuePaiseSnapshot != null)
+        'point_value_paise_snapshot': pointValuePaiseSnapshot,
+      if (paiseEquivalent != null) 'paise_equivalent': paiseEquivalent,
+      if (billId != null) 'bill_id': billId,
+      if (salesReturnId != null) 'sales_return_id': salesReturnId,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (sourceEarnEntryId != null) 'source_earn_entry_id': sourceEarnEntryId,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  LoyaltyEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? customerId,
+    Value<String>? entryType,
+    Value<int>? signedPoints,
+    Value<int>? pointValuePaiseSnapshot,
+    Value<int>? paiseEquivalent,
+    Value<int?>? billId,
+    Value<int?>? salesReturnId,
+    Value<String?>? expiresAt,
+    Value<int?>? sourceEarnEntryId,
+    Value<String?>? note,
+    Value<String>? createdAt,
+  }) {
+    return LoyaltyEntriesCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      entryType: entryType ?? this.entryType,
+      signedPoints: signedPoints ?? this.signedPoints,
+      pointValuePaiseSnapshot:
+          pointValuePaiseSnapshot ?? this.pointValuePaiseSnapshot,
+      paiseEquivalent: paiseEquivalent ?? this.paiseEquivalent,
+      billId: billId ?? this.billId,
+      salesReturnId: salesReturnId ?? this.salesReturnId,
+      expiresAt: expiresAt ?? this.expiresAt,
+      sourceEarnEntryId: sourceEarnEntryId ?? this.sourceEarnEntryId,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (entryType.present) {
+      map['entry_type'] = Variable<String>(entryType.value);
+    }
+    if (signedPoints.present) {
+      map['signed_points'] = Variable<int>(signedPoints.value);
+    }
+    if (pointValuePaiseSnapshot.present) {
+      map['point_value_paise_snapshot'] = Variable<int>(
+        pointValuePaiseSnapshot.value,
+      );
+    }
+    if (paiseEquivalent.present) {
+      map['paise_equivalent'] = Variable<int>(paiseEquivalent.value);
+    }
+    if (billId.present) {
+      map['bill_id'] = Variable<int>(billId.value);
+    }
+    if (salesReturnId.present) {
+      map['sales_return_id'] = Variable<int>(salesReturnId.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<String>(expiresAt.value);
+    }
+    if (sourceEarnEntryId.present) {
+      map['source_earn_entry_id'] = Variable<int>(sourceEarnEntryId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoyaltyEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('entryType: $entryType, ')
+          ..write('signedPoints: $signedPoints, ')
+          ..write('pointValuePaiseSnapshot: $pointValuePaiseSnapshot, ')
+          ..write('paiseEquivalent: $paiseEquivalent, ')
+          ..write('billId: $billId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('sourceEarnEntryId: $sourceEarnEntryId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StoreCreditEntriesTable extends StoreCreditEntries
+    with TableInfo<$StoreCreditEntriesTable, StoreCreditEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoreCreditEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _entryTypeMeta = const VerificationMeta(
+    'entryType',
+  );
+  @override
+  late final GeneratedColumn<String> entryType = GeneratedColumn<String>(
+    'entry_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _signedPaiseMeta = const VerificationMeta(
+    'signedPaise',
+  );
+  @override
+  late final GeneratedColumn<int> signedPaise = GeneratedColumn<int>(
+    'signed_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _billIdMeta = const VerificationMeta('billId');
+  @override
+  late final GeneratedColumn<int> billId = GeneratedColumn<int>(
+    'bill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _salesReturnIdMeta = const VerificationMeta(
+    'salesReturnId',
+  );
+  @override
+  late final GeneratedColumn<int> salesReturnId = GeneratedColumn<int>(
+    'sales_return_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sales_returns (id)',
+    ),
+  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
+    'paymentId',
+  );
+  @override
+  late final GeneratedColumn<int> paymentId = GeneratedColumn<int>(
+    'payment_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES payments (id)',
+    ),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    customerId,
+    entryType,
+    signedPaise,
+    billId,
+    salesReturnId,
+    paymentId,
+    note,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'store_credit_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StoreCreditEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('entry_type')) {
+      context.handle(
+        _entryTypeMeta,
+        entryType.isAcceptableOrUnknown(data['entry_type']!, _entryTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entryTypeMeta);
+    }
+    if (data.containsKey('signed_paise')) {
+      context.handle(
+        _signedPaiseMeta,
+        signedPaise.isAcceptableOrUnknown(
+          data['signed_paise']!,
+          _signedPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_signedPaiseMeta);
+    }
+    if (data.containsKey('bill_id')) {
+      context.handle(
+        _billIdMeta,
+        billId.isAcceptableOrUnknown(data['bill_id']!, _billIdMeta),
+      );
+    }
+    if (data.containsKey('sales_return_id')) {
+      context.handle(
+        _salesReturnIdMeta,
+        salesReturnId.isAcceptableOrUnknown(
+          data['sales_return_id']!,
+          _salesReturnIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('payment_id')) {
+      context.handle(
+        _paymentIdMeta,
+        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StoreCreditEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoreCreditEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      entryType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entry_type'],
+      )!,
+      signedPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}signed_paise'],
+      )!,
+      billId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_id'],
+      ),
+      salesReturnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sales_return_id'],
+      ),
+      paymentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}payment_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StoreCreditEntriesTable createAlias(String alias) {
+    return $StoreCreditEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class StoreCreditEntryRow extends DataClass
+    implements Insertable<StoreCreditEntryRow> {
+  final int id;
+  final int customerId;
+  final String entryType;
+  final int signedPaise;
+  final int? billId;
+  final int? salesReturnId;
+  final int? paymentId;
+  final String? note;
+  final String createdAt;
+  const StoreCreditEntryRow({
+    required this.id,
+    required this.customerId,
+    required this.entryType,
+    required this.signedPaise,
+    this.billId,
+    this.salesReturnId,
+    this.paymentId,
+    this.note,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['customer_id'] = Variable<int>(customerId);
+    map['entry_type'] = Variable<String>(entryType);
+    map['signed_paise'] = Variable<int>(signedPaise);
+    if (!nullToAbsent || billId != null) {
+      map['bill_id'] = Variable<int>(billId);
+    }
+    if (!nullToAbsent || salesReturnId != null) {
+      map['sales_return_id'] = Variable<int>(salesReturnId);
+    }
+    if (!nullToAbsent || paymentId != null) {
+      map['payment_id'] = Variable<int>(paymentId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  StoreCreditEntriesCompanion toCompanion(bool nullToAbsent) {
+    return StoreCreditEntriesCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      entryType: Value(entryType),
+      signedPaise: Value(signedPaise),
+      billId: billId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billId),
+      salesReturnId: salesReturnId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(salesReturnId),
+      paymentId: paymentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StoreCreditEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoreCreditEntryRow(
+      id: serializer.fromJson<int>(json['id']),
+      customerId: serializer.fromJson<int>(json['customerId']),
+      entryType: serializer.fromJson<String>(json['entryType']),
+      signedPaise: serializer.fromJson<int>(json['signedPaise']),
+      billId: serializer.fromJson<int?>(json['billId']),
+      salesReturnId: serializer.fromJson<int?>(json['salesReturnId']),
+      paymentId: serializer.fromJson<int?>(json['paymentId']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'customerId': serializer.toJson<int>(customerId),
+      'entryType': serializer.toJson<String>(entryType),
+      'signedPaise': serializer.toJson<int>(signedPaise),
+      'billId': serializer.toJson<int?>(billId),
+      'salesReturnId': serializer.toJson<int?>(salesReturnId),
+      'paymentId': serializer.toJson<int?>(paymentId),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  StoreCreditEntryRow copyWith({
+    int? id,
+    int? customerId,
+    String? entryType,
+    int? signedPaise,
+    Value<int?> billId = const Value.absent(),
+    Value<int?> salesReturnId = const Value.absent(),
+    Value<int?> paymentId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? createdAt,
+  }) => StoreCreditEntryRow(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    entryType: entryType ?? this.entryType,
+    signedPaise: signedPaise ?? this.signedPaise,
+    billId: billId.present ? billId.value : this.billId,
+    salesReturnId: salesReturnId.present
+        ? salesReturnId.value
+        : this.salesReturnId,
+    paymentId: paymentId.present ? paymentId.value : this.paymentId,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StoreCreditEntryRow copyWithCompanion(StoreCreditEntriesCompanion data) {
+    return StoreCreditEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      entryType: data.entryType.present ? data.entryType.value : this.entryType,
+      signedPaise: data.signedPaise.present
+          ? data.signedPaise.value
+          : this.signedPaise,
+      billId: data.billId.present ? data.billId.value : this.billId,
+      salesReturnId: data.salesReturnId.present
+          ? data.salesReturnId.value
+          : this.salesReturnId,
+      paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreCreditEntryRow(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('entryType: $entryType, ')
+          ..write('signedPaise: $signedPaise, ')
+          ..write('billId: $billId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    customerId,
+    entryType,
+    signedPaise,
+    billId,
+    salesReturnId,
+    paymentId,
+    note,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoreCreditEntryRow &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.entryType == this.entryType &&
+          other.signedPaise == this.signedPaise &&
+          other.billId == this.billId &&
+          other.salesReturnId == this.salesReturnId &&
+          other.paymentId == this.paymentId &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class StoreCreditEntriesCompanion extends UpdateCompanion<StoreCreditEntryRow> {
+  final Value<int> id;
+  final Value<int> customerId;
+  final Value<String> entryType;
+  final Value<int> signedPaise;
+  final Value<int?> billId;
+  final Value<int?> salesReturnId;
+  final Value<int?> paymentId;
+  final Value<String?> note;
+  final Value<String> createdAt;
+  const StoreCreditEntriesCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.entryType = const Value.absent(),
+    this.signedPaise = const Value.absent(),
+    this.billId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  StoreCreditEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int customerId,
+    required String entryType,
+    required int signedPaise,
+    this.billId = const Value.absent(),
+    this.salesReturnId = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    this.note = const Value.absent(),
+    required String createdAt,
+  }) : customerId = Value(customerId),
+       entryType = Value(entryType),
+       signedPaise = Value(signedPaise),
+       createdAt = Value(createdAt);
+  static Insertable<StoreCreditEntryRow> custom({
+    Expression<int>? id,
+    Expression<int>? customerId,
+    Expression<String>? entryType,
+    Expression<int>? signedPaise,
+    Expression<int>? billId,
+    Expression<int>? salesReturnId,
+    Expression<int>? paymentId,
+    Expression<String>? note,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (entryType != null) 'entry_type': entryType,
+      if (signedPaise != null) 'signed_paise': signedPaise,
+      if (billId != null) 'bill_id': billId,
+      if (salesReturnId != null) 'sales_return_id': salesReturnId,
+      if (paymentId != null) 'payment_id': paymentId,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  StoreCreditEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? customerId,
+    Value<String>? entryType,
+    Value<int>? signedPaise,
+    Value<int?>? billId,
+    Value<int?>? salesReturnId,
+    Value<int?>? paymentId,
+    Value<String?>? note,
+    Value<String>? createdAt,
+  }) {
+    return StoreCreditEntriesCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      entryType: entryType ?? this.entryType,
+      signedPaise: signedPaise ?? this.signedPaise,
+      billId: billId ?? this.billId,
+      salesReturnId: salesReturnId ?? this.salesReturnId,
+      paymentId: paymentId ?? this.paymentId,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (entryType.present) {
+      map['entry_type'] = Variable<String>(entryType.value);
+    }
+    if (signedPaise.present) {
+      map['signed_paise'] = Variable<int>(signedPaise.value);
+    }
+    if (billId.present) {
+      map['bill_id'] = Variable<int>(billId.value);
+    }
+    if (salesReturnId.present) {
+      map['sales_return_id'] = Variable<int>(salesReturnId.value);
+    }
+    if (paymentId.present) {
+      map['payment_id'] = Variable<int>(paymentId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoreCreditEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('entryType: $entryType, ')
+          ..write('signedPaise: $signedPaise, ')
+          ..write('billId: $billId, ')
+          ..write('salesReturnId: $salesReturnId, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -22753,6 +24760,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StockAuditLinesTable stockAuditLines = $StockAuditLinesTable(
     this,
   );
+  late final $LoyaltyConfigsTable loyaltyConfigs = $LoyaltyConfigsTable(this);
+  late final $LoyaltyEntriesTable loyaltyEntries = $LoyaltyEntriesTable(this);
+  late final $StoreCreditEntriesTable storeCreditEntries =
+      $StoreCreditEntriesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -22917,6 +24928,26 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_stock_audit_lines_session',
     'CREATE INDEX idx_stock_audit_lines_session ON stock_audit_lines (session_id, product_id)',
   );
+  late final Index idxLoyaltyEntriesCustomerTime = Index(
+    'idx_loyalty_entries_customer_time',
+    'CREATE INDEX idx_loyalty_entries_customer_time ON loyalty_entries (customer_id, created_at, id)',
+  );
+  late final Index idxLoyaltyEntriesBill = Index(
+    'idx_loyalty_entries_bill',
+    'CREATE INDEX idx_loyalty_entries_bill ON loyalty_entries (bill_id)',
+  );
+  late final Index idxLoyaltyEntriesExpiry = Index(
+    'idx_loyalty_entries_expiry',
+    'CREATE INDEX idx_loyalty_entries_expiry ON loyalty_entries (customer_id, expires_at)',
+  );
+  late final Index idxStoreCreditCustomerTime = Index(
+    'idx_store_credit_customer_time',
+    'CREATE INDEX idx_store_credit_customer_time ON store_credit_entries (customer_id, created_at, id)',
+  );
+  late final Index idxStoreCreditBill = Index(
+    'idx_store_credit_bill',
+    'CREATE INDEX idx_store_credit_bill ON store_credit_entries (bill_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -22959,6 +24990,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     batchAllocations,
     stockAuditSessions,
     stockAuditLines,
+    loyaltyConfigs,
+    loyaltyEntries,
+    storeCreditEntries,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -23000,6 +25034,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxBatchAllocationsProduct,
     idxStockAuditSessionsStatus,
     idxStockAuditLinesSession,
+    idxLoyaltyEntriesCustomerTime,
+    idxLoyaltyEntriesBill,
+    idxLoyaltyEntriesExpiry,
+    idxStoreCreditCustomerTime,
+    idxStoreCreditBill,
   ];
 }
 
@@ -25190,6 +27229,48 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$LoyaltyEntriesTable, List<LoyaltyEntryRow>>
+  _loyaltyEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.loyaltyEntries,
+    aliasName: 'customers__id__loyalty_entries__customer_id',
+  );
+
+  $$LoyaltyEntriesTableProcessedTableManager get loyaltyEntriesRefs {
+    final manager = $$LoyaltyEntriesTableTableManager(
+      $_db,
+      $_db.loyaltyEntries,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_loyaltyEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StoreCreditEntriesTable,
+    List<StoreCreditEntryRow>
+  >
+  _storeCreditEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.storeCreditEntries,
+        aliasName: 'customers__id__store_credit_entries__customer_id',
+      );
+
+  $$StoreCreditEntriesTableProcessedTableManager get storeCreditEntriesRefs {
+    final manager = $$StoreCreditEntriesTableTableManager(
+      $_db,
+      $_db.storeCreditEntries,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _storeCreditEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -25342,6 +27423,56 @@ class $$CustomersTableFilterComposer
           }) => $$SalesReturnsTableFilterComposer(
             $db: $db,
             $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> loyaltyEntriesRefs(
+    Expression<bool> Function($$LoyaltyEntriesTableFilterComposer f) f,
+  ) {
+    final $$LoyaltyEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> storeCreditEntriesRefs(
+    Expression<bool> Function($$StoreCreditEntriesTableFilterComposer f) f,
+  ) {
+    final $$StoreCreditEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeCreditEntries,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoreCreditEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.storeCreditEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -25538,6 +27669,57 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> loyaltyEntriesRefs<T extends Object>(
+    Expression<T> Function($$LoyaltyEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$LoyaltyEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> storeCreditEntriesRefs<T extends Object>(
+    Expression<T> Function($$StoreCreditEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$StoreCreditEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.storeCreditEntries,
+          getReferencedColumn: (t) => t.customerId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StoreCreditEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.storeCreditEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -25559,6 +27741,8 @@ class $$CustomersTableTableManager
             bool khataEntriesRefs,
             bool customerPriceListsRefs,
             bool salesReturnsRefs,
+            bool loyaltyEntriesRefs,
+            bool storeCreditEntriesRefs,
           })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
@@ -25615,6 +27799,8 @@ class $$CustomersTableTableManager
                 khataEntriesRefs = false,
                 customerPriceListsRefs = false,
                 salesReturnsRefs = false,
+                loyaltyEntriesRefs = false,
+                storeCreditEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -25624,6 +27810,8 @@ class $$CustomersTableTableManager
                     if (khataEntriesRefs) db.khataEntries,
                     if (customerPriceListsRefs) db.customerPriceLists,
                     if (salesReturnsRefs) db.salesReturns,
+                    if (loyaltyEntriesRefs) db.loyaltyEntries,
+                    if (storeCreditEntriesRefs) db.storeCreditEntries,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -25728,6 +27916,46 @@ class $$CustomersTableTableManager
                           referencedColumn: 'customer_id',
                           typedResults: items,
                         ),
+                      if (loyaltyEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          LoyaltyEntryRow,
+                          $LoyaltyEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._loyaltyEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loyaltyEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (storeCreditEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          StoreCreditEntryRow,
+                          $StoreCreditEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._storeCreditEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).storeCreditEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -25754,6 +27982,8 @@ typedef $$CustomersTableProcessedTableManager =
         bool khataEntriesRefs,
         bool customerPriceListsRefs,
         bool salesReturnsRefs,
+        bool loyaltyEntriesRefs,
+        bool storeCreditEntriesRefs,
       })
     >;
 typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
@@ -25929,6 +28159,48 @@ final class $$BillsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _batchAllocationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LoyaltyEntriesTable, List<LoyaltyEntryRow>>
+  _loyaltyEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.loyaltyEntries,
+    aliasName: 'bills__id__loyalty_entries__bill_id',
+  );
+
+  $$LoyaltyEntriesTableProcessedTableManager get loyaltyEntriesRefs {
+    final manager = $$LoyaltyEntriesTableTableManager(
+      $_db,
+      $_db.loyaltyEntries,
+    ).filter((f) => f.billId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_loyaltyEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StoreCreditEntriesTable,
+    List<StoreCreditEntryRow>
+  >
+  _storeCreditEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.storeCreditEntries,
+        aliasName: 'bills__id__store_credit_entries__bill_id',
+      );
+
+  $$StoreCreditEntriesTableProcessedTableManager get storeCreditEntriesRefs {
+    final manager = $$StoreCreditEntriesTableTableManager(
+      $_db,
+      $_db.storeCreditEntries,
+    ).filter((f) => f.billId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _storeCreditEntriesRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -26188,6 +28460,56 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
           }) => $$BatchAllocationsTableFilterComposer(
             $db: $db,
             $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> loyaltyEntriesRefs(
+    Expression<bool> Function($$LoyaltyEntriesTableFilterComposer f) f,
+  ) {
+    final $$LoyaltyEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.billId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> storeCreditEntriesRefs(
+    Expression<bool> Function($$StoreCreditEntriesTableFilterComposer f) f,
+  ) {
+    final $$StoreCreditEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeCreditEntries,
+      getReferencedColumn: (t) => t.billId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoreCreditEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.storeCreditEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26537,6 +28859,57 @@ class $$BillsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> loyaltyEntriesRefs<T extends Object>(
+    Expression<T> Function($$LoyaltyEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$LoyaltyEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.billId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> storeCreditEntriesRefs<T extends Object>(
+    Expression<T> Function($$StoreCreditEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$StoreCreditEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.storeCreditEntries,
+          getReferencedColumn: (t) => t.billId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StoreCreditEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.storeCreditEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$BillsTableTableManager
@@ -26561,6 +28934,8 @@ class $$BillsTableTableManager
             bool stockMovementsRefs,
             bool salesReturnsRefs,
             bool batchAllocationsRefs,
+            bool loyaltyEntriesRefs,
+            bool storeCreditEntriesRefs,
           })
         > {
   $$BillsTableTableManager(_$AppDatabase db, $BillsTable table)
@@ -26648,6 +29023,8 @@ class $$BillsTableTableManager
                 stockMovementsRefs = false,
                 salesReturnsRefs = false,
                 batchAllocationsRefs = false,
+                loyaltyEntriesRefs = false,
+                storeCreditEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -26659,6 +29036,8 @@ class $$BillsTableTableManager
                     if (stockMovementsRefs) db.stockMovements,
                     if (salesReturnsRefs) db.salesReturns,
                     if (batchAllocationsRefs) db.batchAllocations,
+                    if (loyaltyEntriesRefs) db.loyaltyEntries,
+                    if (storeCreditEntriesRefs) db.storeCreditEntries,
                   ],
                   addJoins:
                       <
@@ -26828,6 +29207,46 @@ class $$BillsTableTableManager
                           referencedColumn: 'bill_id',
                           typedResults: items,
                         ),
+                      if (loyaltyEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          LoyaltyEntryRow,
+                          $LoyaltyEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._loyaltyEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loyaltyEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
+                          typedResults: items,
+                        ),
+                      if (storeCreditEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          StoreCreditEntryRow,
+                          $StoreCreditEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._storeCreditEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).storeCreditEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -26857,6 +29276,8 @@ typedef $$BillsTableProcessedTableManager =
         bool stockMovementsRefs,
         bool salesReturnsRefs,
         bool batchAllocationsRefs,
+        bool loyaltyEntriesRefs,
+        bool storeCreditEntriesRefs,
       })
     >;
 typedef $$LabelsTableCreateCompanionBuilder = LabelsCompanion Function({
@@ -28201,6 +30622,30 @@ final class $$PaymentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StoreCreditEntriesTable,
+    List<StoreCreditEntryRow>
+  >
+  _storeCreditEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.storeCreditEntries,
+        aliasName: 'payments__id__store_credit_entries__payment_id',
+      );
+
+  $$StoreCreditEntriesTableProcessedTableManager get storeCreditEntriesRefs {
+    final manager = $$StoreCreditEntriesTableTableManager(
+      $_db,
+      $_db.storeCreditEntries,
+    ).filter((f) => f.paymentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _storeCreditEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PaymentsTableFilterComposer
@@ -28294,6 +30739,31 @@ class $$PaymentsTableFilterComposer
           }) => $$KhataEntriesTableFilterComposer(
             $db: $db,
             $table: $db.khataEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> storeCreditEntriesRefs(
+    Expression<bool> Function($$StoreCreditEntriesTableFilterComposer f) f,
+  ) {
+    final $$StoreCreditEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeCreditEntries,
+      getReferencedColumn: (t) => t.paymentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoreCreditEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.storeCreditEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -28473,6 +30943,32 @@ class $$PaymentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> storeCreditEntriesRefs<T extends Object>(
+    Expression<T> Function($$StoreCreditEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$StoreCreditEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.storeCreditEntries,
+          getReferencedColumn: (t) => t.paymentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StoreCreditEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.storeCreditEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PaymentsTableTableManager
@@ -28492,6 +30988,7 @@ class $$PaymentsTableTableManager
             bool billId,
             bool customerId,
             bool khataEntriesRefs,
+            bool storeCreditEntriesRefs,
           })
         > {
   $$PaymentsTableTableManager(_$AppDatabase db, $PaymentsTable table)
@@ -28546,11 +31043,17 @@ class $$PaymentsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({billId = false, customerId = false, khataEntriesRefs = false}) {
+              ({
+                billId = false,
+                customerId = false,
+                khataEntriesRefs = false,
+                storeCreditEntriesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (khataEntriesRefs) db.khataEntries,
+                    if (storeCreditEntriesRefs) db.storeCreditEntries,
                   ],
                   addJoins:
                       <
@@ -28615,6 +31118,26 @@ class $$PaymentsTableTableManager
                           referencedColumn: 'payment_id',
                           typedResults: items,
                         ),
+                      if (storeCreditEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PaymentRow,
+                          $PaymentsTable,
+                          StoreCreditEntryRow,
+                          $StoreCreditEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PaymentsTableReferences
+                              ._storeCreditEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PaymentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).storeCreditEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'payment_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -28639,6 +31162,7 @@ typedef $$PaymentsTableProcessedTableManager =
         bool billId,
         bool customerId,
         bool khataEntriesRefs,
+        bool storeCreditEntriesRefs,
       })
     >;
 typedef $$KhataEntriesTableCreateCompanionBuilder =
@@ -34635,6 +37159,48 @@ final class $$SalesReturnsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$LoyaltyEntriesTable, List<LoyaltyEntryRow>>
+  _loyaltyEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.loyaltyEntries,
+    aliasName: 'sales_returns__id__loyalty_entries__sales_return_id',
+  );
+
+  $$LoyaltyEntriesTableProcessedTableManager get loyaltyEntriesRefs {
+    final manager = $$LoyaltyEntriesTableTableManager(
+      $_db,
+      $_db.loyaltyEntries,
+    ).filter((f) => f.salesReturnId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_loyaltyEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StoreCreditEntriesTable,
+    List<StoreCreditEntryRow>
+  >
+  _storeCreditEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.storeCreditEntries,
+        aliasName: 'sales_returns__id__store_credit_entries__sales_return_id',
+      );
+
+  $$StoreCreditEntriesTableProcessedTableManager get storeCreditEntriesRefs {
+    final manager = $$StoreCreditEntriesTableTableManager(
+      $_db,
+      $_db.storeCreditEntries,
+    ).filter((f) => f.salesReturnId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _storeCreditEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SalesReturnsTableFilterComposer
@@ -34778,6 +37344,56 @@ class $$SalesReturnsTableFilterComposer
           }) => $$BatchAllocationsTableFilterComposer(
             $db: $db,
             $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> loyaltyEntriesRefs(
+    Expression<bool> Function($$LoyaltyEntriesTableFilterComposer f) f,
+  ) {
+    final $$LoyaltyEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> storeCreditEntriesRefs(
+    Expression<bool> Function($$StoreCreditEntriesTableFilterComposer f) f,
+  ) {
+    final $$StoreCreditEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.storeCreditEntries,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StoreCreditEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.storeCreditEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -35032,6 +37648,57 @@ class $$SalesReturnsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> loyaltyEntriesRefs<T extends Object>(
+    Expression<T> Function($$LoyaltyEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$LoyaltyEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loyaltyEntries,
+      getReferencedColumn: (t) => t.salesReturnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoyaltyEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loyaltyEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> storeCreditEntriesRefs<T extends Object>(
+    Expression<T> Function($$StoreCreditEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$StoreCreditEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.storeCreditEntries,
+          getReferencedColumn: (t) => t.salesReturnId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StoreCreditEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.storeCreditEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SalesReturnsTableTableManager
@@ -35052,6 +37719,8 @@ class $$SalesReturnsTableTableManager
             bool customerId,
             bool salesReturnItemsRefs,
             bool batchAllocationsRefs,
+            bool loyaltyEntriesRefs,
+            bool storeCreditEntriesRefs,
           })
         > {
   $$SalesReturnsTableTableManager(_$AppDatabase db, $SalesReturnsTable table)
@@ -35131,12 +37800,16 @@ class $$SalesReturnsTableTableManager
                 customerId = false,
                 salesReturnItemsRefs = false,
                 batchAllocationsRefs = false,
+                loyaltyEntriesRefs = false,
+                storeCreditEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (salesReturnItemsRefs) db.salesReturnItems,
                     if (batchAllocationsRefs) db.batchAllocations,
+                    if (loyaltyEntriesRefs) db.loyaltyEntries,
+                    if (storeCreditEntriesRefs) db.storeCreditEntries,
                   ],
                   addJoins:
                       <
@@ -35221,6 +37894,46 @@ class $$SalesReturnsTableTableManager
                           referencedColumn: 'sales_return_id',
                           typedResults: items,
                         ),
+                      if (loyaltyEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SalesReturnRow,
+                          $SalesReturnsTable,
+                          LoyaltyEntryRow,
+                          $LoyaltyEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SalesReturnsTableReferences
+                              ._loyaltyEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SalesReturnsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loyaltyEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sales_return_id',
+                          typedResults: items,
+                        ),
+                      if (storeCreditEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SalesReturnRow,
+                          $SalesReturnsTable,
+                          StoreCreditEntryRow,
+                          $StoreCreditEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SalesReturnsTableReferences
+                              ._storeCreditEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SalesReturnsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).storeCreditEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'sales_return_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -35246,6 +37959,8 @@ typedef $$SalesReturnsTableProcessedTableManager =
         bool customerId,
         bool salesReturnItemsRefs,
         bool batchAllocationsRefs,
+        bool loyaltyEntriesRefs,
+        bool storeCreditEntriesRefs,
       })
     >;
 typedef $$SalesReturnItemsTableCreateCompanionBuilder =
@@ -43795,6 +46510,1652 @@ typedef $$StockAuditLinesTableProcessedTableManager =
       StockAuditLineRow,
       PrefetchHooks Function({bool sessionId, bool productId, bool writeoffId})
     >;
+typedef $$LoyaltyConfigsTableCreateCompanionBuilder =
+    LoyaltyConfigsCompanion Function({
+      Value<int> id,
+      Value<bool> enabled,
+      Value<int> earnSpendStepPaise,
+      Value<int> earnPointsPerStep,
+      Value<int> minBillPaiseForEarn,
+      Value<int> pointValuePaise,
+      Value<int> maxRedeemBps,
+      Value<int> minRedeemPoints,
+      Value<int?> expiryDays,
+      Value<bool> allowEarnOnKhata,
+      required String updatedAt,
+    });
+typedef $$LoyaltyConfigsTableUpdateCompanionBuilder =
+    LoyaltyConfigsCompanion Function({
+      Value<int> id,
+      Value<bool> enabled,
+      Value<int> earnSpendStepPaise,
+      Value<int> earnPointsPerStep,
+      Value<int> minBillPaiseForEarn,
+      Value<int> pointValuePaise,
+      Value<int> maxRedeemBps,
+      Value<int> minRedeemPoints,
+      Value<int?> expiryDays,
+      Value<bool> allowEarnOnKhata,
+      Value<String> updatedAt,
+    });
+
+class $$LoyaltyConfigsTableFilterComposer
+    extends Composer<_$AppDatabase, $LoyaltyConfigsTable> {
+  $$LoyaltyConfigsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get earnSpendStepPaise => $composableBuilder(
+    column: $table.earnSpendStepPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get earnPointsPerStep => $composableBuilder(
+    column: $table.earnPointsPerStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minBillPaiseForEarn => $composableBuilder(
+    column: $table.minBillPaiseForEarn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointValuePaise => $composableBuilder(
+    column: $table.pointValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxRedeemBps => $composableBuilder(
+    column: $table.maxRedeemBps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minRedeemPoints => $composableBuilder(
+    column: $table.minRedeemPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expiryDays => $composableBuilder(
+    column: $table.expiryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowEarnOnKhata => $composableBuilder(
+    column: $table.allowEarnOnKhata,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LoyaltyConfigsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LoyaltyConfigsTable> {
+  $$LoyaltyConfigsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get earnSpendStepPaise => $composableBuilder(
+    column: $table.earnSpendStepPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get earnPointsPerStep => $composableBuilder(
+    column: $table.earnPointsPerStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minBillPaiseForEarn => $composableBuilder(
+    column: $table.minBillPaiseForEarn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointValuePaise => $composableBuilder(
+    column: $table.pointValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxRedeemBps => $composableBuilder(
+    column: $table.maxRedeemBps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minRedeemPoints => $composableBuilder(
+    column: $table.minRedeemPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expiryDays => $composableBuilder(
+    column: $table.expiryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowEarnOnKhata => $composableBuilder(
+    column: $table.allowEarnOnKhata,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LoyaltyConfigsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LoyaltyConfigsTable> {
+  $$LoyaltyConfigsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get earnSpendStepPaise => $composableBuilder(
+    column: $table.earnSpendStepPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get earnPointsPerStep => $composableBuilder(
+    column: $table.earnPointsPerStep,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minBillPaiseForEarn => $composableBuilder(
+    column: $table.minBillPaiseForEarn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pointValuePaise => $composableBuilder(
+    column: $table.pointValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxRedeemBps => $composableBuilder(
+    column: $table.maxRedeemBps,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minRedeemPoints => $composableBuilder(
+    column: $table.minRedeemPoints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expiryDays => $composableBuilder(
+    column: $table.expiryDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get allowEarnOnKhata => $composableBuilder(
+    column: $table.allowEarnOnKhata,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LoyaltyConfigsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LoyaltyConfigsTable,
+          LoyaltyConfigRow,
+          $$LoyaltyConfigsTableFilterComposer,
+          $$LoyaltyConfigsTableOrderingComposer,
+          $$LoyaltyConfigsTableAnnotationComposer,
+          $$LoyaltyConfigsTableCreateCompanionBuilder,
+          $$LoyaltyConfigsTableUpdateCompanionBuilder,
+          (
+            LoyaltyConfigRow,
+            BaseReferences<
+              _$AppDatabase,
+              $LoyaltyConfigsTable,
+              LoyaltyConfigRow
+            >,
+          ),
+          LoyaltyConfigRow,
+          PrefetchHooks Function()
+        > {
+  $$LoyaltyConfigsTableTableManager(
+    _$AppDatabase db,
+    $LoyaltyConfigsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LoyaltyConfigsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LoyaltyConfigsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LoyaltyConfigsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> earnSpendStepPaise = const Value.absent(),
+                Value<int> earnPointsPerStep = const Value.absent(),
+                Value<int> minBillPaiseForEarn = const Value.absent(),
+                Value<int> pointValuePaise = const Value.absent(),
+                Value<int> maxRedeemBps = const Value.absent(),
+                Value<int> minRedeemPoints = const Value.absent(),
+                Value<int?> expiryDays = const Value.absent(),
+                Value<bool> allowEarnOnKhata = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => LoyaltyConfigsCompanion(
+                id: id,
+                enabled: enabled,
+                earnSpendStepPaise: earnSpendStepPaise,
+                earnPointsPerStep: earnPointsPerStep,
+                minBillPaiseForEarn: minBillPaiseForEarn,
+                pointValuePaise: pointValuePaise,
+                maxRedeemBps: maxRedeemBps,
+                minRedeemPoints: minRedeemPoints,
+                expiryDays: expiryDays,
+                allowEarnOnKhata: allowEarnOnKhata,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int> earnSpendStepPaise = const Value.absent(),
+                Value<int> earnPointsPerStep = const Value.absent(),
+                Value<int> minBillPaiseForEarn = const Value.absent(),
+                Value<int> pointValuePaise = const Value.absent(),
+                Value<int> maxRedeemBps = const Value.absent(),
+                Value<int> minRedeemPoints = const Value.absent(),
+                Value<int?> expiryDays = const Value.absent(),
+                Value<bool> allowEarnOnKhata = const Value.absent(),
+                required String updatedAt,
+              }) => LoyaltyConfigsCompanion.insert(
+                id: id,
+                enabled: enabled,
+                earnSpendStepPaise: earnSpendStepPaise,
+                earnPointsPerStep: earnPointsPerStep,
+                minBillPaiseForEarn: minBillPaiseForEarn,
+                pointValuePaise: pointValuePaise,
+                maxRedeemBps: maxRedeemBps,
+                minRedeemPoints: minRedeemPoints,
+                expiryDays: expiryDays,
+                allowEarnOnKhata: allowEarnOnKhata,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LoyaltyConfigsTable, LoyaltyConfigRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LoyaltyConfigsTable,
+                    LoyaltyConfigRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LoyaltyConfigsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LoyaltyConfigsTable,
+      LoyaltyConfigRow,
+      $$LoyaltyConfigsTableFilterComposer,
+      $$LoyaltyConfigsTableOrderingComposer,
+      $$LoyaltyConfigsTableAnnotationComposer,
+      $$LoyaltyConfigsTableCreateCompanionBuilder,
+      $$LoyaltyConfigsTableUpdateCompanionBuilder,
+      (
+        LoyaltyConfigRow,
+        BaseReferences<_$AppDatabase, $LoyaltyConfigsTable, LoyaltyConfigRow>,
+      ),
+      LoyaltyConfigRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LoyaltyEntriesTableCreateCompanionBuilder =
+    LoyaltyEntriesCompanion Function({
+      Value<int> id,
+      required int customerId,
+      required String entryType,
+      required int signedPoints,
+      required int pointValuePaiseSnapshot,
+      required int paiseEquivalent,
+      Value<int?> billId,
+      Value<int?> salesReturnId,
+      Value<String?> expiresAt,
+      Value<int?> sourceEarnEntryId,
+      Value<String?> note,
+      required String createdAt,
+    });
+typedef $$LoyaltyEntriesTableUpdateCompanionBuilder =
+    LoyaltyEntriesCompanion Function({
+      Value<int> id,
+      Value<int> customerId,
+      Value<String> entryType,
+      Value<int> signedPoints,
+      Value<int> pointValuePaiseSnapshot,
+      Value<int> paiseEquivalent,
+      Value<int?> billId,
+      Value<int?> salesReturnId,
+      Value<String?> expiresAt,
+      Value<int?> sourceEarnEntryId,
+      Value<String?> note,
+      Value<String> createdAt,
+    });
+
+final class $$LoyaltyEntriesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $LoyaltyEntriesTable, LoyaltyEntryRow> {
+  $$LoyaltyEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) =>
+      db.customers.createAlias('loyalty_entries__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillsTable _billIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('loyalty_entries__bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager? get billId {
+    final $_column = $_itemColumn<int>('bill_id');
+    if ($_column == null) return null;
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SalesReturnsTable _salesReturnIdTable(_$AppDatabase db) => db
+      .salesReturns
+      .createAlias('loyalty_entries__sales_return_id__sales_returns__id');
+
+  $$SalesReturnsTableProcessedTableManager? get salesReturnId {
+    final $_column = $_itemColumn<int>('sales_return_id');
+    if ($_column == null) return null;
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_salesReturnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LoyaltyEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $LoyaltyEntriesTable> {
+  $$LoyaltyEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entryType => $composableBuilder(
+    column: $table.entryType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signedPoints => $composableBuilder(
+    column: $table.signedPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointValuePaiseSnapshot => $composableBuilder(
+    column: $table.pointValuePaiseSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paiseEquivalent => $composableBuilder(
+    column: $table.paiseEquivalent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourceEarnEntryId => $composableBuilder(
+    column: $table.sourceEarnEntryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableFilterComposer get billId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableFilterComposer get salesReturnId {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LoyaltyEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LoyaltyEntriesTable> {
+  $$LoyaltyEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entryType => $composableBuilder(
+    column: $table.entryType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get signedPoints => $composableBuilder(
+    column: $table.signedPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointValuePaiseSnapshot => $composableBuilder(
+    column: $table.pointValuePaiseSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get paiseEquivalent => $composableBuilder(
+    column: $table.paiseEquivalent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourceEarnEntryId => $composableBuilder(
+    column: $table.sourceEarnEntryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableOrderingComposer get billId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableOrderingComposer get salesReturnId {
+    final $$SalesReturnsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableOrderingComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LoyaltyEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LoyaltyEntriesTable> {
+  $$LoyaltyEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entryType =>
+      $composableBuilder(column: $table.entryType, builder: (column) => column);
+
+  GeneratedColumn<int> get signedPoints => $composableBuilder(
+    column: $table.signedPoints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pointValuePaiseSnapshot => $composableBuilder(
+    column: $table.pointValuePaiseSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get paiseEquivalent => $composableBuilder(
+    column: $table.paiseEquivalent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sourceEarnEntryId => $composableBuilder(
+    column: $table.sourceEarnEntryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableAnnotationComposer get billId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableAnnotationComposer get salesReturnId {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LoyaltyEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LoyaltyEntriesTable,
+          LoyaltyEntryRow,
+          $$LoyaltyEntriesTableFilterComposer,
+          $$LoyaltyEntriesTableOrderingComposer,
+          $$LoyaltyEntriesTableAnnotationComposer,
+          $$LoyaltyEntriesTableCreateCompanionBuilder,
+          $$LoyaltyEntriesTableUpdateCompanionBuilder,
+          (LoyaltyEntryRow, $$LoyaltyEntriesTableReferences),
+          LoyaltyEntryRow,
+          PrefetchHooks Function({
+            bool customerId,
+            bool billId,
+            bool salesReturnId,
+          })
+        > {
+  $$LoyaltyEntriesTableTableManager(
+    _$AppDatabase db,
+    $LoyaltyEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LoyaltyEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LoyaltyEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LoyaltyEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> customerId = const Value.absent(),
+                Value<String> entryType = const Value.absent(),
+                Value<int> signedPoints = const Value.absent(),
+                Value<int> pointValuePaiseSnapshot = const Value.absent(),
+                Value<int> paiseEquivalent = const Value.absent(),
+                Value<int?> billId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<String?> expiresAt = const Value.absent(),
+                Value<int?> sourceEarnEntryId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => LoyaltyEntriesCompanion(
+                id: id,
+                customerId: customerId,
+                entryType: entryType,
+                signedPoints: signedPoints,
+                pointValuePaiseSnapshot: pointValuePaiseSnapshot,
+                paiseEquivalent: paiseEquivalent,
+                billId: billId,
+                salesReturnId: salesReturnId,
+                expiresAt: expiresAt,
+                sourceEarnEntryId: sourceEarnEntryId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int customerId,
+                required String entryType,
+                required int signedPoints,
+                required int pointValuePaiseSnapshot,
+                required int paiseEquivalent,
+                Value<int?> billId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<String?> expiresAt = const Value.absent(),
+                Value<int?> sourceEarnEntryId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String createdAt,
+              }) => LoyaltyEntriesCompanion.insert(
+                id: id,
+                customerId: customerId,
+                entryType: entryType,
+                signedPoints: signedPoints,
+                pointValuePaiseSnapshot: pointValuePaiseSnapshot,
+                paiseEquivalent: paiseEquivalent,
+                billId: billId,
+                salesReturnId: salesReturnId,
+                expiresAt: expiresAt,
+                sourceEarnEntryId: sourceEarnEntryId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LoyaltyEntriesTable, LoyaltyEntryRow>(table),
+                  $$LoyaltyEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({customerId = false, billId = false, salesReturnId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (customerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.customerId,
+                            referencedTable: $$LoyaltyEntriesTableReferences
+                                ._customerIdTable(db),
+                            referencedColumn: $$LoyaltyEntriesTableReferences
+                                ._customerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (billId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.billId,
+                            referencedTable: $$LoyaltyEntriesTableReferences
+                                ._billIdTable(db),
+                            referencedColumn: $$LoyaltyEntriesTableReferences
+                                ._billIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (salesReturnId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.salesReturnId,
+                            referencedTable: $$LoyaltyEntriesTableReferences
+                                ._salesReturnIdTable(db),
+                            referencedColumn: $$LoyaltyEntriesTableReferences
+                                ._salesReturnIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$LoyaltyEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LoyaltyEntriesTable,
+      LoyaltyEntryRow,
+      $$LoyaltyEntriesTableFilterComposer,
+      $$LoyaltyEntriesTableOrderingComposer,
+      $$LoyaltyEntriesTableAnnotationComposer,
+      $$LoyaltyEntriesTableCreateCompanionBuilder,
+      $$LoyaltyEntriesTableUpdateCompanionBuilder,
+      (LoyaltyEntryRow, $$LoyaltyEntriesTableReferences),
+      LoyaltyEntryRow,
+      PrefetchHooks Function({bool customerId, bool billId, bool salesReturnId})
+    >;
+typedef $$StoreCreditEntriesTableCreateCompanionBuilder =
+    StoreCreditEntriesCompanion Function({
+      Value<int> id,
+      required int customerId,
+      required String entryType,
+      required int signedPaise,
+      Value<int?> billId,
+      Value<int?> salesReturnId,
+      Value<int?> paymentId,
+      Value<String?> note,
+      required String createdAt,
+    });
+typedef $$StoreCreditEntriesTableUpdateCompanionBuilder =
+    StoreCreditEntriesCompanion Function({
+      Value<int> id,
+      Value<int> customerId,
+      Value<String> entryType,
+      Value<int> signedPaise,
+      Value<int?> billId,
+      Value<int?> salesReturnId,
+      Value<int?> paymentId,
+      Value<String?> note,
+      Value<String> createdAt,
+    });
+
+final class $$StoreCreditEntriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StoreCreditEntriesTable,
+          StoreCreditEntryRow
+        > {
+  $$StoreCreditEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) => db.customers
+      .createAlias('store_credit_entries__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillsTable _billIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('store_credit_entries__bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager? get billId {
+    final $_column = $_itemColumn<int>('bill_id');
+    if ($_column == null) return null;
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SalesReturnsTable _salesReturnIdTable(_$AppDatabase db) => db
+      .salesReturns
+      .createAlias('store_credit_entries__sales_return_id__sales_returns__id');
+
+  $$SalesReturnsTableProcessedTableManager? get salesReturnId {
+    final $_column = $_itemColumn<int>('sales_return_id');
+    if ($_column == null) return null;
+    final manager = $$SalesReturnsTableTableManager(
+      $_db,
+      $_db.salesReturns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_salesReturnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PaymentsTable _paymentIdTable(_$AppDatabase db) =>
+      db.payments.createAlias('store_credit_entries__payment_id__payments__id');
+
+  $$PaymentsTableProcessedTableManager? get paymentId {
+    final $_column = $_itemColumn<int>('payment_id');
+    if ($_column == null) return null;
+    final manager = $$PaymentsTableTableManager(
+      $_db,
+      $_db.payments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_paymentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StoreCreditEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $StoreCreditEntriesTable> {
+  $$StoreCreditEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entryType => $composableBuilder(
+    column: $table.entryType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signedPaise => $composableBuilder(
+    column: $table.signedPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableFilterComposer get billId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableFilterComposer get salesReturnId {
+    final $$SalesReturnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableFilterComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentsTableFilterComposer get paymentId {
+    final $$PaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreCreditEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StoreCreditEntriesTable> {
+  $$StoreCreditEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entryType => $composableBuilder(
+    column: $table.entryType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get signedPaise => $composableBuilder(
+    column: $table.signedPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableOrderingComposer get billId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableOrderingComposer get salesReturnId {
+    final $$SalesReturnsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableOrderingComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentsTableOrderingComposer get paymentId {
+    final $$PaymentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreCreditEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StoreCreditEntriesTable> {
+  $$StoreCreditEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entryType =>
+      $composableBuilder(column: $table.entryType, builder: (column) => column);
+
+  GeneratedColumn<int> get signedPaise => $composableBuilder(
+    column: $table.signedPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableAnnotationComposer get billId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SalesReturnsTableAnnotationComposer get salesReturnId {
+    final $$SalesReturnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.salesReturnId,
+      referencedTable: $db.salesReturns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SalesReturnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.salesReturns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentsTableAnnotationComposer get paymentId {
+    final $$PaymentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StoreCreditEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StoreCreditEntriesTable,
+          StoreCreditEntryRow,
+          $$StoreCreditEntriesTableFilterComposer,
+          $$StoreCreditEntriesTableOrderingComposer,
+          $$StoreCreditEntriesTableAnnotationComposer,
+          $$StoreCreditEntriesTableCreateCompanionBuilder,
+          $$StoreCreditEntriesTableUpdateCompanionBuilder,
+          (StoreCreditEntryRow, $$StoreCreditEntriesTableReferences),
+          StoreCreditEntryRow,
+          PrefetchHooks Function({
+            bool customerId,
+            bool billId,
+            bool salesReturnId,
+            bool paymentId,
+          })
+        > {
+  $$StoreCreditEntriesTableTableManager(
+    _$AppDatabase db,
+    $StoreCreditEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StoreCreditEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StoreCreditEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StoreCreditEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> customerId = const Value.absent(),
+                Value<String> entryType = const Value.absent(),
+                Value<int> signedPaise = const Value.absent(),
+                Value<int?> billId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<int?> paymentId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => StoreCreditEntriesCompanion(
+                id: id,
+                customerId: customerId,
+                entryType: entryType,
+                signedPaise: signedPaise,
+                billId: billId,
+                salesReturnId: salesReturnId,
+                paymentId: paymentId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int customerId,
+                required String entryType,
+                required int signedPaise,
+                Value<int?> billId = const Value.absent(),
+                Value<int?> salesReturnId = const Value.absent(),
+                Value<int?> paymentId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String createdAt,
+              }) => StoreCreditEntriesCompanion.insert(
+                id: id,
+                customerId: customerId,
+                entryType: entryType,
+                signedPaise: signedPaise,
+                billId: billId,
+                salesReturnId: salesReturnId,
+                paymentId: paymentId,
+                note: note,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StoreCreditEntriesTable, StoreCreditEntryRow>(
+                    table,
+                  ),
+                  $$StoreCreditEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                customerId = false,
+                billId = false,
+                salesReturnId = false,
+                paymentId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (customerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.customerId,
+                            referencedTable: $$StoreCreditEntriesTableReferences
+                                ._customerIdTable(db),
+                            referencedColumn:
+                                $$StoreCreditEntriesTableReferences
+                                    ._customerIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (billId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.billId,
+                            referencedTable: $$StoreCreditEntriesTableReferences
+                                ._billIdTable(db),
+                            referencedColumn:
+                                $$StoreCreditEntriesTableReferences
+                                    ._billIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (salesReturnId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.salesReturnId,
+                            referencedTable: $$StoreCreditEntriesTableReferences
+                                ._salesReturnIdTable(db),
+                            referencedColumn:
+                                $$StoreCreditEntriesTableReferences
+                                    ._salesReturnIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (paymentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.paymentId,
+                            referencedTable: $$StoreCreditEntriesTableReferences
+                                ._paymentIdTable(db),
+                            referencedColumn:
+                                $$StoreCreditEntriesTableReferences
+                                    ._paymentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StoreCreditEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StoreCreditEntriesTable,
+      StoreCreditEntryRow,
+      $$StoreCreditEntriesTableFilterComposer,
+      $$StoreCreditEntriesTableOrderingComposer,
+      $$StoreCreditEntriesTableAnnotationComposer,
+      $$StoreCreditEntriesTableCreateCompanionBuilder,
+      $$StoreCreditEntriesTableUpdateCompanionBuilder,
+      (StoreCreditEntryRow, $$StoreCreditEntriesTableReferences),
+      StoreCreditEntryRow,
+      PrefetchHooks Function({
+        bool customerId,
+        bool billId,
+        bool salesReturnId,
+        bool paymentId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -43876,4 +48237,10 @@ class $AppDatabaseManager {
       $$StockAuditSessionsTableTableManager(_db, _db.stockAuditSessions);
   $$StockAuditLinesTableTableManager get stockAuditLines =>
       $$StockAuditLinesTableTableManager(_db, _db.stockAuditLines);
+  $$LoyaltyConfigsTableTableManager get loyaltyConfigs =>
+      $$LoyaltyConfigsTableTableManager(_db, _db.loyaltyConfigs);
+  $$LoyaltyEntriesTableTableManager get loyaltyEntries =>
+      $$LoyaltyEntriesTableTableManager(_db, _db.loyaltyEntries);
+  $$StoreCreditEntriesTableTableManager get storeCreditEntries =>
+      $$StoreCreditEntriesTableTableManager(_db, _db.storeCreditEntries);
 }

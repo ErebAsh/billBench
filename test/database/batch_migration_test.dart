@@ -31,7 +31,10 @@ class _AuthenticV18Db extends AppDatabase {
         onCreate: (Migrator m) async {
           for (final table in allTables) {
             if (table.actualTableName == 'product_batches' ||
-                table.actualTableName == 'batch_allocations') {
+                table.actualTableName == 'batch_allocations' ||
+                table.actualTableName == 'loyalty_configs' ||
+                table.actualTableName == 'loyalty_entries' ||
+                table.actualTableName == 'store_credit_entries') {
               continue;
             }
             await m.createTable(table);
@@ -146,8 +149,8 @@ void main() {
         try {
           final versionRow =
               await v19.customSelect('PRAGMA user_version;').getSingle();
-          expect(versionRow.read<int>('user_version'), 19);
-          expect(AppDatabaseMigrations.currentSchemaVersion, 19);
+          expect(versionRow.read<int>('user_version'), 20);
+          expect(AppDatabaseMigrations.currentSchemaVersion, 20);
 
           final fkViolations =
               await v19.customSelect('PRAGMA foreign_key_check;').get();

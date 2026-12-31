@@ -45,6 +45,7 @@ import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/conflict_resolution_screen.dart';
 import 'package:billbench/features/settings/gst_settings_screen.dart';
 import 'package:billbench/features/settings/hardware_diagnostics_screen.dart';
+import 'package:billbench/features/settings/loyalty_settings_screen.dart';
 import 'package:billbench/features/settings/offline_voice_models_screen.dart';
 import 'package:billbench/features/settings/pair_counter_wizard.dart';
 import 'package:billbench/features/settings/printer_settings_screen.dart';
@@ -93,6 +94,7 @@ abstract final class AppRoutes {
   static const String billsArchive = '/reports/bills-archive';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
+  static const String loyaltySettings = '/settings/loyalty';
   static const String backupRestore = '/settings/backup';
   static const String printerSettings = '/settings/printer';
   static const String hardwareDiagnostics = '/settings/hardware-diagnostics';
@@ -340,6 +342,9 @@ abstract final class AppRouter {
   static Future<T?> goToGstSettings<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.gstSettings);
 
+  static Future<T?> goToLoyaltySettings<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.loyaltySettings);
+
   static Future<T?> goToBackupRestore<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.backupRestore);
 
@@ -566,6 +571,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.billsArchive => const BillsArchiveScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
+      AppRoutes.loyaltySettings => const LoyaltySettingsScreen(),
       AppRoutes.backupRestore => const BackupSettingsScreen(),
       AppRoutes.printerSettings => const PrinterSettingsScreen(),
       AppRoutes.hardwareDiagnostics => const HardwareDiagnosticsScreen(),

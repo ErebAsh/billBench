@@ -555,8 +555,11 @@ class _TotalsAndPaymentCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final bill = summary.bill;
 
-    final hasTenders =
-        summary.cashPaise > 0 || summary.upiPaise > 0 || summary.khataPaise > 0;
+    final hasTenders = summary.cashPaise > 0 ||
+        summary.upiPaise > 0 ||
+        summary.khataPaise > 0 ||
+        summary.loyaltyRedeemedPaise > 0 ||
+        summary.storeCreditRedeemedPaise > 0;
 
     return Container(
       padding: const EdgeInsets.all(AppTokens.spaceMd),
@@ -629,6 +632,17 @@ class _TotalsAndPaymentCard extends StatelessWidget {
               style: textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (summary.loyaltyEarnedPoints > 0) ...[
+            const SizedBox(height: AppTokens.spaceXs),
+            Text(
+              'Loyalty Points Earned: +${summary.loyaltyEarnedPoints} pts',
+              key: const ValueKey<String>('bill_detail_loyalty_earned_text'),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.success,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

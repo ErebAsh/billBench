@@ -24,6 +24,7 @@ enum LedgerAccount {
     AccountNormalSide.credit,
     isControlBook: true,
   ),
+  storeCreditLiability('2200', 'Store Credit & Loyalty', AccountNormalSide.credit),
   salesRevenue('4010', 'Sales Revenue', AccountNormalSide.credit),
   salesReturns('4020', 'Sales Returns', AccountNormalSide.debit),
   purchases('5010', 'Purchases / Stock', AccountNormalSide.debit),
@@ -218,6 +219,8 @@ class LedgerSaleInput {
     required this.cashPaise,
     required this.upiPaise,
     required this.khataPaise,
+    this.loyaltyPaise = 0,
+    this.storeCreditPaise = 0,
     this.customerName,
   });
 
@@ -228,6 +231,8 @@ class LedgerSaleInput {
   final int cashPaise;
   final int upiPaise;
   final int khataPaise;
+  final int loyaltyPaise;
+  final int storeCreditPaise;
   final String? customerName;
 }
 
@@ -450,7 +455,11 @@ abstract final class LedgerEngine {
 
     for (final sale in sales) {
       if (sale.totalPaise <= 0) continue;
-      final splitSum = sale.cashPaise + sale.upiPaise + sale.khataPaise;
+      final splitSum = sale.cashPaise +
+          sale.upiPaise +
+          sale.khataPaise +
+          sale.loyaltyPaise +
+          sale.storeCreditPaise;
       if (splitSum != sale.totalPaise) {
         throw ValidationFailure(
           'Sale ${sale.billNo} tender sum ($splitSum) does not match bill total (${sale.totalPaise}).',
@@ -474,6 +483,12 @@ abstract final class LedgerEngine {
             account: LedgerAccount.accountsReceivable,
             debitPaise: sale.khataPaise,
             memo: sale.customerName ?? 'Customer credit on ${sale.billNo}',
+          ),
+        if (sale.loyaltyPaise + sale.storeCreditPaise > 0)
+          JournalLine(
+            account: LedgerAccount.storeCreditLiability,
+            debitPaise: sale.loyaltyPaise + sale.storeCreditPaise,
+            memo: 'Loyalty/Store credit redeemed on ${sale.billNo}',
           ),
         JournalLine(
           account: LedgerAccount.salesRevenue,

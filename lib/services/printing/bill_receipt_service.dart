@@ -37,7 +37,7 @@ final billPdfShareProvider = Provider<A4PdfShareCallback>(
 /// Pure integer-paise receipt formatters shared across text sharing, PDF export,
 /// and ESC/POS thermal printing (`F6`, `F15`).
 abstract final class BillReceiptFormatter {
-  /// Formats Cash/UPI/Khata split breakdown into a concise single line.
+  /// Formats Cash/UPI/Khata/Loyalty/Store-Credit split breakdown into a concise single line.
   static String tenderSummary(SavedBillSummary summary) {
     final parts = <String>[
       if (summary.cashPaise > 0)
@@ -46,6 +46,10 @@ abstract final class BillReceiptFormatter {
         'UPI ${PaiseFormatter.format(summary.upiPaise)}',
       if (summary.khataPaise > 0)
         'Khata ${PaiseFormatter.format(summary.khataPaise)}',
+      if (summary.loyaltyRedeemedPaise > 0)
+        'Loyalty ${PaiseFormatter.format(summary.loyaltyRedeemedPaise)} (${summary.loyaltyRedeemedPoints} pts)',
+      if (summary.storeCreditRedeemedPaise > 0)
+        'Store Credit ${PaiseFormatter.format(summary.storeCreditRedeemedPaise)}',
     ];
     if (parts.isEmpty) return 'Paid: ₹0.00';
     return 'Paid: ${parts.join(' | ')}';

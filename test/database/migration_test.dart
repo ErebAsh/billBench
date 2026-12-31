@@ -634,6 +634,9 @@ void main() {
             'fiscal_year_opening_balances',
             'product_batches',
             'batch_allocations',
+            'loyalty_configs',
+            'loyalty_entries',
+            'store_credit_entries',
           ]),
         );
 
@@ -677,10 +680,15 @@ void main() {
             'idx_batch_allocations_batch',
             'idx_batch_allocations_bill',
             'idx_batch_allocations_product',
+            'idx_loyalty_entries_customer_time',
+            'idx_loyalty_entries_bill',
+            'idx_loyalty_entries_expiry',
+            'idx_store_credit_customer_time',
+            'idx_store_credit_bill',
           ]),
         );
 
-        // Re-running v4..v19 upgrade steps must remain safe and idempotent.
+        // Re-running v4..v20 upgrade steps must remain safe and idempotent.
         await AppDatabaseMigrations.steps[4]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[5]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[6]!(v2Db.createMigrator(), v2Db);
@@ -697,6 +705,7 @@ void main() {
         await AppDatabaseMigrations.steps[17]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[18]!(v2Db.createMigrator(), v2Db);
         await AppDatabaseMigrations.steps[19]!(v2Db.createMigrator(), v2Db);
+        await AppDatabaseMigrations.steps[20]!(v2Db.createMigrator(), v2Db);
 
         final billCols =
             await v2Db.customSelect('PRAGMA table_info(bills);').get();

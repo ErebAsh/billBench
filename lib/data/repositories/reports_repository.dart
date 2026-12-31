@@ -672,10 +672,26 @@ class ReportsRepository {
       Variable.withString(end),
     ];
 
+    final loyaltyTableRows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('loyalty_entries', 'store_credit_entries');",
+        )
+        .get();
+    final hasLoyaltyTables = loyaltyTableRows.length == 2;
+    final loyaltySelectSql = hasLoyaltyTables
+        ? 'COALESCE((SELECT SUM(-le.paise_equivalent) FROM loyalty_entries le '
+            "WHERE le.bill_id = b.id AND le.entry_type = 'redeem'), 0) AS loyalty_redeemed_paise, "
+            'COALESCE((SELECT SUM(-sc.signed_paise) FROM store_credit_entries sc '
+            "WHERE sc.bill_id = b.id AND sc.entry_type = 'redeem'), 0) AS store_credit_redeemed_paise, "
+        : '0 AS loyalty_redeemed_paise, 0 AS store_credit_redeemed_paise, ';
+
     final saleRows = await db
         .customSelect(
           'SELECT b.id AS id, b.bill_no AS bill_no, b.created_at AS created_at, '
-          'b.total_paise AS total_paise, c.name AS customer_name, '
+          'b.total_paise AS total_paise, '
+          '$loyaltySelectSql'
+          'c.name AS customer_name, '
           'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
           "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
           'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
@@ -700,6 +716,8 @@ class ReportsRepository {
             cashPaise: r.read<int>('cash_paise'),
             upiPaise: r.read<int>('upi_paise'),
             khataPaise: r.read<int>('khata_paise'),
+            loyaltyPaise: r.read<int>('loyalty_redeemed_paise'),
+            storeCreditPaise: r.read<int>('store_credit_redeemed_paise'),
             customerName: r.readNullable<String>('customer_name'),
           ),
         )

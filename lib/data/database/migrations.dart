@@ -17,8 +17,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V19 batch/lot & MRP tracking.
-  static const int currentSchemaVersion = 19;
+  /// Active production schema version including V20 loyalty & store-credit ledger.
+  static const int currentSchemaVersion = 20;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -40,6 +40,7 @@ abstract final class AppDatabaseMigrations {
     17: _upgradeToV17,
     18: _upgradeToV18,
     19: _upgradeToV19,
+    20: _upgradeToV20,
   };
 
   static Future<void> _upgradeToV2(
@@ -826,6 +827,75 @@ abstract final class AppDatabaseMigrations {
         '#${first.read<int>('id')} '
         '(stock=${first.read<int>('stock_qty')}, '
         'batches=${first.read<int>('batch_sum')}).',
+      );
+    }
+  }
+
+  static Future<void> _upgradeToV20(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('loyalty_configs', 'loyalty_entries', 'store_credit_entries');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('loyalty_configs')) {
+      await migrator.createTable(appDb.loyaltyConfigs);
+    }
+    if (!tableNames.contains('loyalty_entries')) {
+      await migrator.createTable(appDb.loyaltyEntries);
+    }
+    if (!tableNames.contains('store_credit_entries')) {
+      await migrator.createTable(appDb.storeCreditEntries);
+    }
+
+    final existingIndexes = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index' "
+          'AND name IN ('
+          "'idx_loyalty_entries_customer_time', "
+          "'idx_loyalty_entries_bill', "
+          "'idx_loyalty_entries_expiry', "
+          "'idx_store_credit_customer_time', "
+          "'idx_store_credit_bill'"
+          ');',
+        )
+        .get();
+    final indexNames =
+        existingIndexes.map((QueryRow row) => row.read<String>('name')).toSet();
+    for (final (name, index) in <(String, Index)>[
+      (
+        'idx_loyalty_entries_customer_time',
+        appDb.idxLoyaltyEntriesCustomerTime,
+      ),
+      ('idx_loyalty_entries_bill', appDb.idxLoyaltyEntriesBill),
+      ('idx_loyalty_entries_expiry', appDb.idxLoyaltyEntriesExpiry),
+      ('idx_store_credit_customer_time', appDb.idxStoreCreditCustomerTime),
+      ('idx_store_credit_bill', appDb.idxStoreCreditBill),
+    ]) {
+      if (!indexNames.contains(name)) {
+        await migrator.createIndex(index);
+      }
+    }
+
+    final configCountRow = await db
+        .customSelect('SELECT COUNT(*) AS c FROM loyalty_configs WHERE id = 1;')
+        .getSingle();
+    if (configCountRow.read<int>('c') == 0) {
+      await db.customInsert(
+        'INSERT INTO loyalty_configs '
+        '(id, enabled, earn_spend_step_paise, earn_points_per_step, '
+        'min_bill_paise_for_earn, point_value_paise, max_redeem_bps, '
+        'min_redeem_points, expiry_days, allow_earn_on_khata, updated_at) '
+        'VALUES (1, 0, 10000, 1, 10000, 100, 5000, 1, NULL, 0, ?);',
+        variables: <Variable<Object>>[
+          Variable.withString(DateTime.now().toUtc().toIso8601String()),
+        ],
       );
     }
   }

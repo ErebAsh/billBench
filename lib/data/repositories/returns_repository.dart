@@ -8,6 +8,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
+import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/pricing/returns_calculator.dart';
 import 'package:drift/drift.dart';
@@ -278,6 +279,20 @@ class ReturnsRepository {
             );
       }
 
+      final loyaltyClawbackPoints = await LoyaltyRepository(
+        db: db,
+        clock: clock,
+        eventLogRepository: _eventLog,
+      ).applyReturnClawbackInTx(
+        originalBillId: bill.id,
+        originalBillNo: bill.billNo,
+        salesReturnId: returnId,
+        creditNoteNo: creditNoteNo,
+        returnedPaise: quote.totalRefundPaise,
+        billTotalPaise: bill.totalPaise,
+        createdAtIso: createdAt,
+      );
+
       await _eventLog.appendEvent(
         entityType: 'sales_return',
         entityId: returnId,
@@ -291,6 +306,8 @@ class ReturnsRepository {
           'cashRefundPaise': draft.cashRefundPaise,
           'upiRefundPaise': draft.upiRefundPaise,
           'khataCreditPaise': draft.khataCreditPaise,
+          if (loyaltyClawbackPoints > 0)
+            'loyaltyClawbackPoints': loyaltyClawbackPoints,
           'itemCount': quote.lines.length,
         },
       );
