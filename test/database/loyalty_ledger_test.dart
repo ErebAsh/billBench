@@ -81,7 +81,8 @@ class _AuthenticV19Db extends AppDatabase {
                 name == 'preorders' ||
                 name == 'preorder_lines' ||
                 name == 'upi_bank_settlements' ||
-                name == 'upi_payment_references') {
+                name == 'upi_payment_references' ||
+                name == 'container_deposit_entries') {
               continue;
             }
             await m.createTable(table);

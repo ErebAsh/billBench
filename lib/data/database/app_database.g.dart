@@ -27437,6 +27437,787 @@ class UpiPaymentReferencesCompanion
   }
 }
 
+class $ContainerDepositEntriesTable extends ContainerDepositEntries
+    with TableInfo<$ContainerDepositEntriesTable, ContainerDepositEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContainerDepositEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _billIdMeta = const VerificationMeta('billId');
+  @override
+  late final GeneratedColumn<int> billId = GeneratedColumn<int>(
+    'bill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _containerTypeMeta = const VerificationMeta(
+    'containerType',
+  );
+  @override
+  late final GeneratedColumn<String> containerType = GeneratedColumn<String>(
+    'container_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _containerLabelMeta = const VerificationMeta(
+    'containerLabel',
+  );
+  @override
+  late final GeneratedColumn<String> containerLabel = GeneratedColumn<String>(
+    'container_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTypeMeta = const VerificationMeta(
+    'eventType',
+  );
+  @override
+  late final GeneratedColumn<String> eventType = GeneratedColumn<String>(
+    'event_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _signedQtyMeta = const VerificationMeta(
+    'signedQty',
+  );
+  @override
+  late final GeneratedColumn<int> signedQty = GeneratedColumn<int>(
+    'signed_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exchangeQtyMeta = const VerificationMeta(
+    'exchangeQty',
+  );
+  @override
+  late final GeneratedColumn<int> exchangeQty = GeneratedColumn<int>(
+    'exchange_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _unitDepositPaiseMeta = const VerificationMeta(
+    'unitDepositPaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitDepositPaise = GeneratedColumn<int>(
+    'unit_deposit_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _signedLiabilityPaiseMeta =
+      const VerificationMeta('signedLiabilityPaise');
+  @override
+  late final GeneratedColumn<int> signedLiabilityPaise = GeneratedColumn<int>(
+    'signed_liability_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _settlementMethodMeta = const VerificationMeta(
+    'settlementMethod',
+  );
+  @override
+  late final GeneratedColumn<String> settlementMethod = GeneratedColumn<String>(
+    'settlement_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('cash'),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    customerId,
+    billId,
+    containerType,
+    containerLabel,
+    eventType,
+    signedQty,
+    exchangeQty,
+    unitDepositPaise,
+    signedLiabilityPaise,
+    settlementMethod,
+    note,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'container_deposit_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ContainerDepositEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('bill_id')) {
+      context.handle(
+        _billIdMeta,
+        billId.isAcceptableOrUnknown(data['bill_id']!, _billIdMeta),
+      );
+    }
+    if (data.containsKey('container_type')) {
+      context.handle(
+        _containerTypeMeta,
+        containerType.isAcceptableOrUnknown(
+          data['container_type']!,
+          _containerTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_containerTypeMeta);
+    }
+    if (data.containsKey('container_label')) {
+      context.handle(
+        _containerLabelMeta,
+        containerLabel.isAcceptableOrUnknown(
+          data['container_label']!,
+          _containerLabelMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_containerLabelMeta);
+    }
+    if (data.containsKey('event_type')) {
+      context.handle(
+        _eventTypeMeta,
+        eventType.isAcceptableOrUnknown(data['event_type']!, _eventTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventTypeMeta);
+    }
+    if (data.containsKey('signed_qty')) {
+      context.handle(
+        _signedQtyMeta,
+        signedQty.isAcceptableOrUnknown(data['signed_qty']!, _signedQtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_signedQtyMeta);
+    }
+    if (data.containsKey('exchange_qty')) {
+      context.handle(
+        _exchangeQtyMeta,
+        exchangeQty.isAcceptableOrUnknown(
+          data['exchange_qty']!,
+          _exchangeQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_deposit_paise')) {
+      context.handle(
+        _unitDepositPaiseMeta,
+        unitDepositPaise.isAcceptableOrUnknown(
+          data['unit_deposit_paise']!,
+          _unitDepositPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitDepositPaiseMeta);
+    }
+    if (data.containsKey('signed_liability_paise')) {
+      context.handle(
+        _signedLiabilityPaiseMeta,
+        signedLiabilityPaise.isAcceptableOrUnknown(
+          data['signed_liability_paise']!,
+          _signedLiabilityPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_signedLiabilityPaiseMeta);
+    }
+    if (data.containsKey('settlement_method')) {
+      context.handle(
+        _settlementMethodMeta,
+        settlementMethod.isAcceptableOrUnknown(
+          data['settlement_method']!,
+          _settlementMethodMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ContainerDepositEntryRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContainerDepositEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      billId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bill_id'],
+      ),
+      containerType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}container_type'],
+      )!,
+      containerLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}container_label'],
+      )!,
+      eventType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_type'],
+      )!,
+      signedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}signed_qty'],
+      )!,
+      exchangeQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exchange_qty'],
+      )!,
+      unitDepositPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_deposit_paise'],
+      )!,
+      signedLiabilityPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}signed_liability_paise'],
+      )!,
+      settlementMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}settlement_method'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ContainerDepositEntriesTable createAlias(String alias) {
+    return $ContainerDepositEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ContainerDepositEntryRow extends DataClass
+    implements Insertable<ContainerDepositEntryRow> {
+  final int id;
+  final int customerId;
+  final int? billId;
+  final String containerType;
+  final String containerLabel;
+  final String eventType;
+  final int signedQty;
+  final int exchangeQty;
+  final int unitDepositPaise;
+  final int signedLiabilityPaise;
+  final String settlementMethod;
+  final String? note;
+  final String createdAt;
+  const ContainerDepositEntryRow({
+    required this.id,
+    required this.customerId,
+    this.billId,
+    required this.containerType,
+    required this.containerLabel,
+    required this.eventType,
+    required this.signedQty,
+    required this.exchangeQty,
+    required this.unitDepositPaise,
+    required this.signedLiabilityPaise,
+    required this.settlementMethod,
+    this.note,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['customer_id'] = Variable<int>(customerId);
+    if (!nullToAbsent || billId != null) {
+      map['bill_id'] = Variable<int>(billId);
+    }
+    map['container_type'] = Variable<String>(containerType);
+    map['container_label'] = Variable<String>(containerLabel);
+    map['event_type'] = Variable<String>(eventType);
+    map['signed_qty'] = Variable<int>(signedQty);
+    map['exchange_qty'] = Variable<int>(exchangeQty);
+    map['unit_deposit_paise'] = Variable<int>(unitDepositPaise);
+    map['signed_liability_paise'] = Variable<int>(signedLiabilityPaise);
+    map['settlement_method'] = Variable<String>(settlementMethod);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  ContainerDepositEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ContainerDepositEntriesCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      billId: billId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billId),
+      containerType: Value(containerType),
+      containerLabel: Value(containerLabel),
+      eventType: Value(eventType),
+      signedQty: Value(signedQty),
+      exchangeQty: Value(exchangeQty),
+      unitDepositPaise: Value(unitDepositPaise),
+      signedLiabilityPaise: Value(signedLiabilityPaise),
+      settlementMethod: Value(settlementMethod),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ContainerDepositEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContainerDepositEntryRow(
+      id: serializer.fromJson<int>(json['id']),
+      customerId: serializer.fromJson<int>(json['customerId']),
+      billId: serializer.fromJson<int?>(json['billId']),
+      containerType: serializer.fromJson<String>(json['containerType']),
+      containerLabel: serializer.fromJson<String>(json['containerLabel']),
+      eventType: serializer.fromJson<String>(json['eventType']),
+      signedQty: serializer.fromJson<int>(json['signedQty']),
+      exchangeQty: serializer.fromJson<int>(json['exchangeQty']),
+      unitDepositPaise: serializer.fromJson<int>(json['unitDepositPaise']),
+      signedLiabilityPaise: serializer.fromJson<int>(
+        json['signedLiabilityPaise'],
+      ),
+      settlementMethod: serializer.fromJson<String>(json['settlementMethod']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'customerId': serializer.toJson<int>(customerId),
+      'billId': serializer.toJson<int?>(billId),
+      'containerType': serializer.toJson<String>(containerType),
+      'containerLabel': serializer.toJson<String>(containerLabel),
+      'eventType': serializer.toJson<String>(eventType),
+      'signedQty': serializer.toJson<int>(signedQty),
+      'exchangeQty': serializer.toJson<int>(exchangeQty),
+      'unitDepositPaise': serializer.toJson<int>(unitDepositPaise),
+      'signedLiabilityPaise': serializer.toJson<int>(signedLiabilityPaise),
+      'settlementMethod': serializer.toJson<String>(settlementMethod),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  ContainerDepositEntryRow copyWith({
+    int? id,
+    int? customerId,
+    Value<int?> billId = const Value.absent(),
+    String? containerType,
+    String? containerLabel,
+    String? eventType,
+    int? signedQty,
+    int? exchangeQty,
+    int? unitDepositPaise,
+    int? signedLiabilityPaise,
+    String? settlementMethod,
+    Value<String?> note = const Value.absent(),
+    String? createdAt,
+  }) => ContainerDepositEntryRow(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    billId: billId.present ? billId.value : this.billId,
+    containerType: containerType ?? this.containerType,
+    containerLabel: containerLabel ?? this.containerLabel,
+    eventType: eventType ?? this.eventType,
+    signedQty: signedQty ?? this.signedQty,
+    exchangeQty: exchangeQty ?? this.exchangeQty,
+    unitDepositPaise: unitDepositPaise ?? this.unitDepositPaise,
+    signedLiabilityPaise: signedLiabilityPaise ?? this.signedLiabilityPaise,
+    settlementMethod: settlementMethod ?? this.settlementMethod,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ContainerDepositEntryRow copyWithCompanion(
+    ContainerDepositEntriesCompanion data,
+  ) {
+    return ContainerDepositEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      billId: data.billId.present ? data.billId.value : this.billId,
+      containerType: data.containerType.present
+          ? data.containerType.value
+          : this.containerType,
+      containerLabel: data.containerLabel.present
+          ? data.containerLabel.value
+          : this.containerLabel,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
+      signedQty: data.signedQty.present ? data.signedQty.value : this.signedQty,
+      exchangeQty: data.exchangeQty.present
+          ? data.exchangeQty.value
+          : this.exchangeQty,
+      unitDepositPaise: data.unitDepositPaise.present
+          ? data.unitDepositPaise.value
+          : this.unitDepositPaise,
+      signedLiabilityPaise: data.signedLiabilityPaise.present
+          ? data.signedLiabilityPaise.value
+          : this.signedLiabilityPaise,
+      settlementMethod: data.settlementMethod.present
+          ? data.settlementMethod.value
+          : this.settlementMethod,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContainerDepositEntryRow(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('billId: $billId, ')
+          ..write('containerType: $containerType, ')
+          ..write('containerLabel: $containerLabel, ')
+          ..write('eventType: $eventType, ')
+          ..write('signedQty: $signedQty, ')
+          ..write('exchangeQty: $exchangeQty, ')
+          ..write('unitDepositPaise: $unitDepositPaise, ')
+          ..write('signedLiabilityPaise: $signedLiabilityPaise, ')
+          ..write('settlementMethod: $settlementMethod, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    customerId,
+    billId,
+    containerType,
+    containerLabel,
+    eventType,
+    signedQty,
+    exchangeQty,
+    unitDepositPaise,
+    signedLiabilityPaise,
+    settlementMethod,
+    note,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContainerDepositEntryRow &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.billId == this.billId &&
+          other.containerType == this.containerType &&
+          other.containerLabel == this.containerLabel &&
+          other.eventType == this.eventType &&
+          other.signedQty == this.signedQty &&
+          other.exchangeQty == this.exchangeQty &&
+          other.unitDepositPaise == this.unitDepositPaise &&
+          other.signedLiabilityPaise == this.signedLiabilityPaise &&
+          other.settlementMethod == this.settlementMethod &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class ContainerDepositEntriesCompanion
+    extends UpdateCompanion<ContainerDepositEntryRow> {
+  final Value<int> id;
+  final Value<int> customerId;
+  final Value<int?> billId;
+  final Value<String> containerType;
+  final Value<String> containerLabel;
+  final Value<String> eventType;
+  final Value<int> signedQty;
+  final Value<int> exchangeQty;
+  final Value<int> unitDepositPaise;
+  final Value<int> signedLiabilityPaise;
+  final Value<String> settlementMethod;
+  final Value<String?> note;
+  final Value<String> createdAt;
+  const ContainerDepositEntriesCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.billId = const Value.absent(),
+    this.containerType = const Value.absent(),
+    this.containerLabel = const Value.absent(),
+    this.eventType = const Value.absent(),
+    this.signedQty = const Value.absent(),
+    this.exchangeQty = const Value.absent(),
+    this.unitDepositPaise = const Value.absent(),
+    this.signedLiabilityPaise = const Value.absent(),
+    this.settlementMethod = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ContainerDepositEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int customerId,
+    this.billId = const Value.absent(),
+    required String containerType,
+    required String containerLabel,
+    required String eventType,
+    required int signedQty,
+    this.exchangeQty = const Value.absent(),
+    required int unitDepositPaise,
+    required int signedLiabilityPaise,
+    this.settlementMethod = const Value.absent(),
+    this.note = const Value.absent(),
+    required String createdAt,
+  }) : customerId = Value(customerId),
+       containerType = Value(containerType),
+       containerLabel = Value(containerLabel),
+       eventType = Value(eventType),
+       signedQty = Value(signedQty),
+       unitDepositPaise = Value(unitDepositPaise),
+       signedLiabilityPaise = Value(signedLiabilityPaise),
+       createdAt = Value(createdAt);
+  static Insertable<ContainerDepositEntryRow> custom({
+    Expression<int>? id,
+    Expression<int>? customerId,
+    Expression<int>? billId,
+    Expression<String>? containerType,
+    Expression<String>? containerLabel,
+    Expression<String>? eventType,
+    Expression<int>? signedQty,
+    Expression<int>? exchangeQty,
+    Expression<int>? unitDepositPaise,
+    Expression<int>? signedLiabilityPaise,
+    Expression<String>? settlementMethod,
+    Expression<String>? note,
+    Expression<String>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (billId != null) 'bill_id': billId,
+      if (containerType != null) 'container_type': containerType,
+      if (containerLabel != null) 'container_label': containerLabel,
+      if (eventType != null) 'event_type': eventType,
+      if (signedQty != null) 'signed_qty': signedQty,
+      if (exchangeQty != null) 'exchange_qty': exchangeQty,
+      if (unitDepositPaise != null) 'unit_deposit_paise': unitDepositPaise,
+      if (signedLiabilityPaise != null)
+        'signed_liability_paise': signedLiabilityPaise,
+      if (settlementMethod != null) 'settlement_method': settlementMethod,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ContainerDepositEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? customerId,
+    Value<int?>? billId,
+    Value<String>? containerType,
+    Value<String>? containerLabel,
+    Value<String>? eventType,
+    Value<int>? signedQty,
+    Value<int>? exchangeQty,
+    Value<int>? unitDepositPaise,
+    Value<int>? signedLiabilityPaise,
+    Value<String>? settlementMethod,
+    Value<String?>? note,
+    Value<String>? createdAt,
+  }) {
+    return ContainerDepositEntriesCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      billId: billId ?? this.billId,
+      containerType: containerType ?? this.containerType,
+      containerLabel: containerLabel ?? this.containerLabel,
+      eventType: eventType ?? this.eventType,
+      signedQty: signedQty ?? this.signedQty,
+      exchangeQty: exchangeQty ?? this.exchangeQty,
+      unitDepositPaise: unitDepositPaise ?? this.unitDepositPaise,
+      signedLiabilityPaise: signedLiabilityPaise ?? this.signedLiabilityPaise,
+      settlementMethod: settlementMethod ?? this.settlementMethod,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (billId.present) {
+      map['bill_id'] = Variable<int>(billId.value);
+    }
+    if (containerType.present) {
+      map['container_type'] = Variable<String>(containerType.value);
+    }
+    if (containerLabel.present) {
+      map['container_label'] = Variable<String>(containerLabel.value);
+    }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(eventType.value);
+    }
+    if (signedQty.present) {
+      map['signed_qty'] = Variable<int>(signedQty.value);
+    }
+    if (exchangeQty.present) {
+      map['exchange_qty'] = Variable<int>(exchangeQty.value);
+    }
+    if (unitDepositPaise.present) {
+      map['unit_deposit_paise'] = Variable<int>(unitDepositPaise.value);
+    }
+    if (signedLiabilityPaise.present) {
+      map['signed_liability_paise'] = Variable<int>(signedLiabilityPaise.value);
+    }
+    if (settlementMethod.present) {
+      map['settlement_method'] = Variable<String>(settlementMethod.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContainerDepositEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('billId: $billId, ')
+          ..write('containerType: $containerType, ')
+          ..write('containerLabel: $containerLabel, ')
+          ..write('eventType: $eventType, ')
+          ..write('signedQty: $signedQty, ')
+          ..write('exchangeQty: $exchangeQty, ')
+          ..write('unitDepositPaise: $unitDepositPaise, ')
+          ..write('signedLiabilityPaise: $signedLiabilityPaise, ')
+          ..write('settlementMethod: $settlementMethod, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -27507,6 +28288,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $UpiBankSettlementsTable(this);
   late final $UpiPaymentReferencesTable upiPaymentReferences =
       $UpiPaymentReferencesTable(this);
+  late final $ContainerDepositEntriesTable containerDepositEntries =
+      $ContainerDepositEntriesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -27707,6 +28490,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_upi_payment_refs_status',
     'CREATE INDEX idx_upi_payment_refs_status ON upi_payment_references (settlement_status, settlement_entry_id)',
   );
+  late final Index idxContainerDepositsCustomerTime = Index(
+    'idx_container_deposits_customer_time',
+    'CREATE INDEX idx_container_deposits_customer_time ON container_deposit_entries (customer_id, created_at)',
+  );
+  late final Index idxContainerDepositsBill = Index(
+    'idx_container_deposits_bill',
+    'CREATE INDEX idx_container_deposits_bill ON container_deposit_entries (bill_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -27756,6 +28547,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     preorderLines,
     upiBankSettlements,
     upiPaymentReferences,
+    containerDepositEntries,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -27806,6 +28598,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPreorderLinesOrder,
     idxUpiSettlementsDate,
     idxUpiPaymentRefsStatus,
+    idxContainerDepositsCustomerTime,
+    idxContainerDepositsBill,
   ];
 }
 
@@ -30148,6 +30942,31 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $ContainerDepositEntriesTable,
+    List<ContainerDepositEntryRow>
+  >
+  _containerDepositEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.containerDepositEntries,
+        aliasName: 'customers__id__container_deposit_entries__customer_id',
+      );
+
+  $$ContainerDepositEntriesTableProcessedTableManager
+  get containerDepositEntriesRefs {
+    final manager = $$ContainerDepositEntriesTableTableManager(
+      $_db,
+      $_db.containerDepositEntries,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _containerDepositEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -30381,6 +31200,32 @@ class $$CustomersTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> containerDepositEntriesRefs(
+    Expression<bool> Function($$ContainerDepositEntriesTableFilterComposer f) f,
+  ) {
+    final $$ContainerDepositEntriesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.containerDepositEntries,
+          getReferencedColumn: (t) => t.customerId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContainerDepositEntriesTableFilterComposer(
+                $db: $db,
+                $table: $db.containerDepositEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -30647,6 +31492,33 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> containerDepositEntriesRefs<T extends Object>(
+    Expression<T> Function($$ContainerDepositEntriesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ContainerDepositEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.containerDepositEntries,
+          getReferencedColumn: (t) => t.customerId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContainerDepositEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.containerDepositEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -30671,6 +31543,7 @@ class $$CustomersTableTableManager
             bool loyaltyEntriesRefs,
             bool storeCreditEntriesRefs,
             bool preordersRefs,
+            bool containerDepositEntriesRefs,
           })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
@@ -30730,6 +31603,7 @@ class $$CustomersTableTableManager
                 loyaltyEntriesRefs = false,
                 storeCreditEntriesRefs = false,
                 preordersRefs = false,
+                containerDepositEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -30742,6 +31616,7 @@ class $$CustomersTableTableManager
                     if (loyaltyEntriesRefs) db.loyaltyEntries,
                     if (storeCreditEntriesRefs) db.storeCreditEntries,
                     if (preordersRefs) db.preorders,
+                    if (containerDepositEntriesRefs) db.containerDepositEntries,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -30906,6 +31781,26 @@ class $$CustomersTableTableManager
                           referencedColumn: 'customer_id',
                           typedResults: items,
                         ),
+                      if (containerDepositEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          ContainerDepositEntryRow,
+                          $ContainerDepositEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._containerDepositEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).containerDepositEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -30935,6 +31830,7 @@ typedef $$CustomersTableProcessedTableManager =
         bool loyaltyEntriesRefs,
         bool storeCreditEntriesRefs,
         bool preordersRefs,
+        bool containerDepositEntriesRefs,
       })
     >;
 typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
@@ -31171,6 +32067,31 @@ final class $$BillsTableReferences
     ).filter((f) => f.convertedBillId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_preordersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ContainerDepositEntriesTable,
+    List<ContainerDepositEntryRow>
+  >
+  _containerDepositEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.containerDepositEntries,
+        aliasName: 'bills__id__container_deposit_entries__bill_id',
+      );
+
+  $$ContainerDepositEntriesTableProcessedTableManager
+  get containerDepositEntriesRefs {
+    final manager = $$ContainerDepositEntriesTableTableManager(
+      $_db,
+      $_db.containerDepositEntries,
+    ).filter((f) => f.billId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _containerDepositEntriesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -31510,6 +32431,32 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> containerDepositEntriesRefs(
+    Expression<bool> Function($$ContainerDepositEntriesTableFilterComposer f) f,
+  ) {
+    final $$ContainerDepositEntriesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.containerDepositEntries,
+          getReferencedColumn: (t) => t.billId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContainerDepositEntriesTableFilterComposer(
+                $db: $db,
+                $table: $db.containerDepositEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -31929,6 +32876,33 @@ class $$BillsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> containerDepositEntriesRefs<T extends Object>(
+    Expression<T> Function($$ContainerDepositEntriesTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ContainerDepositEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.containerDepositEntries,
+          getReferencedColumn: (t) => t.billId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContainerDepositEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.containerDepositEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$BillsTableTableManager
@@ -31956,6 +32930,7 @@ class $$BillsTableTableManager
             bool loyaltyEntriesRefs,
             bool storeCreditEntriesRefs,
             bool preordersRefs,
+            bool containerDepositEntriesRefs,
           })
         > {
   $$BillsTableTableManager(_$AppDatabase db, $BillsTable table)
@@ -32046,6 +33021,7 @@ class $$BillsTableTableManager
                 loyaltyEntriesRefs = false,
                 storeCreditEntriesRefs = false,
                 preordersRefs = false,
+                containerDepositEntriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -32060,6 +33036,7 @@ class $$BillsTableTableManager
                     if (loyaltyEntriesRefs) db.loyaltyEntries,
                     if (storeCreditEntriesRefs) db.storeCreditEntries,
                     if (preordersRefs) db.preorders,
+                    if (containerDepositEntriesRefs) db.containerDepositEntries,
                   ],
                   addJoins:
                       <
@@ -32289,6 +33266,26 @@ class $$BillsTableTableManager
                           referencedColumn: 'converted_bill_id',
                           typedResults: items,
                         ),
+                      if (containerDepositEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          ContainerDepositEntryRow,
+                          $ContainerDepositEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._containerDepositEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).containerDepositEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'bill_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -32321,6 +33318,7 @@ typedef $$BillsTableProcessedTableManager =
         bool loyaltyEntriesRefs,
         bool storeCreditEntriesRefs,
         bool preordersRefs,
+        bool containerDepositEntriesRefs,
       })
     >;
 typedef $$LabelsTableCreateCompanionBuilder = LabelsCompanion Function({
@@ -53438,6 +54436,590 @@ typedef $$UpiPaymentReferencesTableProcessedTableManager =
       UpiPaymentReferenceRow,
       PrefetchHooks Function({bool paymentId, bool settlementEntryId})
     >;
+typedef $$ContainerDepositEntriesTableCreateCompanionBuilder =
+    ContainerDepositEntriesCompanion Function({
+      Value<int> id,
+      required int customerId,
+      Value<int?> billId,
+      required String containerType,
+      required String containerLabel,
+      required String eventType,
+      required int signedQty,
+      Value<int> exchangeQty,
+      required int unitDepositPaise,
+      required int signedLiabilityPaise,
+      Value<String> settlementMethod,
+      Value<String?> note,
+      required String createdAt,
+    });
+typedef $$ContainerDepositEntriesTableUpdateCompanionBuilder =
+    ContainerDepositEntriesCompanion Function({
+      Value<int> id,
+      Value<int> customerId,
+      Value<int?> billId,
+      Value<String> containerType,
+      Value<String> containerLabel,
+      Value<String> eventType,
+      Value<int> signedQty,
+      Value<int> exchangeQty,
+      Value<int> unitDepositPaise,
+      Value<int> signedLiabilityPaise,
+      Value<String> settlementMethod,
+      Value<String?> note,
+      Value<String> createdAt,
+    });
+
+final class $$ContainerDepositEntriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ContainerDepositEntriesTable,
+          ContainerDepositEntryRow
+        > {
+  $$ContainerDepositEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) => db.customers
+      .createAlias('container_deposit_entries__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<int>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillsTable _billIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('container_deposit_entries__bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager? get billId {
+    final $_column = $_itemColumn<int>('bill_id');
+    if ($_column == null) return null;
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_billIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ContainerDepositEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ContainerDepositEntriesTable> {
+  $$ContainerDepositEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get containerType => $composableBuilder(
+    column: $table.containerType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get containerLabel => $composableBuilder(
+    column: $table.containerLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signedQty => $composableBuilder(
+    column: $table.signedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get exchangeQty => $composableBuilder(
+    column: $table.exchangeQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitDepositPaise => $composableBuilder(
+    column: $table.unitDepositPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signedLiabilityPaise => $composableBuilder(
+    column: $table.signedLiabilityPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get settlementMethod => $composableBuilder(
+    column: $table.settlementMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableFilterComposer get billId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ContainerDepositEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ContainerDepositEntriesTable> {
+  $$ContainerDepositEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get containerType => $composableBuilder(
+    column: $table.containerType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get containerLabel => $composableBuilder(
+    column: $table.containerLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get signedQty => $composableBuilder(
+    column: $table.signedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get exchangeQty => $composableBuilder(
+    column: $table.exchangeQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitDepositPaise => $composableBuilder(
+    column: $table.unitDepositPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get signedLiabilityPaise => $composableBuilder(
+    column: $table.signedLiabilityPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get settlementMethod => $composableBuilder(
+    column: $table.settlementMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableOrderingComposer get billId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ContainerDepositEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ContainerDepositEntriesTable> {
+  $$ContainerDepositEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get containerType => $composableBuilder(
+    column: $table.containerType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get containerLabel => $composableBuilder(
+    column: $table.containerLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
+
+  GeneratedColumn<int> get signedQty =>
+      $composableBuilder(column: $table.signedQty, builder: (column) => column);
+
+  GeneratedColumn<int> get exchangeQty => $composableBuilder(
+    column: $table.exchangeQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitDepositPaise => $composableBuilder(
+    column: $table.unitDepositPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get signedLiabilityPaise => $composableBuilder(
+    column: $table.signedLiabilityPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get settlementMethod => $composableBuilder(
+    column: $table.settlementMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableAnnotationComposer get billId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.billId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ContainerDepositEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ContainerDepositEntriesTable,
+          ContainerDepositEntryRow,
+          $$ContainerDepositEntriesTableFilterComposer,
+          $$ContainerDepositEntriesTableOrderingComposer,
+          $$ContainerDepositEntriesTableAnnotationComposer,
+          $$ContainerDepositEntriesTableCreateCompanionBuilder,
+          $$ContainerDepositEntriesTableUpdateCompanionBuilder,
+          (ContainerDepositEntryRow, $$ContainerDepositEntriesTableReferences),
+          ContainerDepositEntryRow,
+          PrefetchHooks Function({bool customerId, bool billId})
+        > {
+  $$ContainerDepositEntriesTableTableManager(
+    _$AppDatabase db,
+    $ContainerDepositEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContainerDepositEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ContainerDepositEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ContainerDepositEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> customerId = const Value.absent(),
+                Value<int?> billId = const Value.absent(),
+                Value<String> containerType = const Value.absent(),
+                Value<String> containerLabel = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<int> signedQty = const Value.absent(),
+                Value<int> exchangeQty = const Value.absent(),
+                Value<int> unitDepositPaise = const Value.absent(),
+                Value<int> signedLiabilityPaise = const Value.absent(),
+                Value<String> settlementMethod = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+              }) => ContainerDepositEntriesCompanion(
+                id: id,
+                customerId: customerId,
+                billId: billId,
+                containerType: containerType,
+                containerLabel: containerLabel,
+                eventType: eventType,
+                signedQty: signedQty,
+                exchangeQty: exchangeQty,
+                unitDepositPaise: unitDepositPaise,
+                signedLiabilityPaise: signedLiabilityPaise,
+                settlementMethod: settlementMethod,
+                note: note,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int customerId,
+                Value<int?> billId = const Value.absent(),
+                required String containerType,
+                required String containerLabel,
+                required String eventType,
+                required int signedQty,
+                Value<int> exchangeQty = const Value.absent(),
+                required int unitDepositPaise,
+                required int signedLiabilityPaise,
+                Value<String> settlementMethod = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String createdAt,
+              }) => ContainerDepositEntriesCompanion.insert(
+                id: id,
+                customerId: customerId,
+                billId: billId,
+                containerType: containerType,
+                containerLabel: containerLabel,
+                eventType: eventType,
+                signedQty: signedQty,
+                exchangeQty: exchangeQty,
+                unitDepositPaise: unitDepositPaise,
+                signedLiabilityPaise: signedLiabilityPaise,
+                settlementMethod: settlementMethod,
+                note: note,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ContainerDepositEntriesTable,
+                    ContainerDepositEntryRow
+                  >(table),
+                  $$ContainerDepositEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({customerId = false, billId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (customerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.customerId,
+                        referencedTable:
+                            $$ContainerDepositEntriesTableReferences
+                                ._customerIdTable(db),
+                        referencedColumn:
+                            $$ContainerDepositEntriesTableReferences
+                                ._customerIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+                    if (billId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.billId,
+                        referencedTable:
+                            $$ContainerDepositEntriesTableReferences
+                                ._billIdTable(db),
+                        referencedColumn:
+                            $$ContainerDepositEntriesTableReferences
+                                ._billIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ContainerDepositEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ContainerDepositEntriesTable,
+      ContainerDepositEntryRow,
+      $$ContainerDepositEntriesTableFilterComposer,
+      $$ContainerDepositEntriesTableOrderingComposer,
+      $$ContainerDepositEntriesTableAnnotationComposer,
+      $$ContainerDepositEntriesTableCreateCompanionBuilder,
+      $$ContainerDepositEntriesTableUpdateCompanionBuilder,
+      (ContainerDepositEntryRow, $$ContainerDepositEntriesTableReferences),
+      ContainerDepositEntryRow,
+      PrefetchHooks Function({bool customerId, bool billId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -53533,4 +55115,9 @@ class $AppDatabaseManager {
       $$UpiBankSettlementsTableTableManager(_db, _db.upiBankSettlements);
   $$UpiPaymentReferencesTableTableManager get upiPaymentReferences =>
       $$UpiPaymentReferencesTableTableManager(_db, _db.upiPaymentReferences);
+  $$ContainerDepositEntriesTableTableManager get containerDepositEntries =>
+      $$ContainerDepositEntriesTableTableManager(
+        _db,
+        _db.containerDepositEntries,
+      );
 }

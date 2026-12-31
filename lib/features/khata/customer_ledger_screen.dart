@@ -12,11 +12,13 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/loyalty_tables.dart';
 import 'package:billbench/data/repositories/customer_repository.dart';
+import 'package:billbench/data/repositories/deposit_repository.dart';
 import 'package:billbench/data/repositories/khata_repository.dart';
 import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/khata/reminder_formatter.dart';
 import 'package:billbench/features/billing/widgets/upi_qr_dialog.dart';
+import 'package:billbench/features/khata/container_deposits_sheet.dart';
 import 'package:billbench/features/khata/widgets/customer_form_dialog.dart';
 import 'package:billbench/features/khata/widgets/reminder_preview_sheet.dart';
 import 'package:billbench/l10n/l10n.dart';
@@ -70,6 +72,8 @@ class CustomerLedgerScreen extends ConsumerWidget {
     final wallet = ref.watch(customerLoyaltyWalletProvider(targetId)).asData?.value;
     final riskProfile =
         ref.watch(customerRiskProfileProvider(targetId)).asData?.value;
+    final depositSummary =
+        ref.watch(customerDepositLedgerProvider(targetId)).asData?.value;
     final shop = ref.watch(shopProfileProvider).asData?.value;
     final title = ledger != null ? ledger.customer.name : 'Customer #$targetId';
     final textTheme = Theme.of(context).textTheme;
@@ -542,6 +546,40 @@ class CustomerLedgerScreen extends ConsumerWidget {
                 ),
               ),
             ],
+            const SizedBox(height: AppTokens.spaceSm),
+            SizedBox(
+              height: AppTokens.minTouchTarget,
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('ledger_deposits_btn'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.borderSubtle),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                ),
+                onPressed: () => unawaited(
+                  showContainerDepositsSheet(
+                    context,
+                    customerId: ledger.customer.id,
+                    customerName: ledger.customer.name,
+                  ),
+                ),
+                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                label: Text(
+                  (depositSummary != null &&
+                          depositSummary.totalOutstandingQty > 0)
+                      ? 'Container Deposits (${depositSummary.totalOutstandingQty} held • '
+                          '${PaiseFormatter.format(depositSummary.totalOutstandingLiabilityPaise)})'
+                      : 'Container & Bottle Deposits',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: AppTokens.spaceLg),
             Text(
               'Ledger Entries (Append-Only)',

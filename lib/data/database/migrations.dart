@@ -928,6 +928,7 @@ abstract final class AppDatabaseMigrations {
           await ensureStockAuditSchema(db);
           await ensurePreorderSchema(db);
           await ensureUpiReconcileSchema(db);
+          await ensureContainerDepositSchema(db);
         }
       },
     );
@@ -1084,6 +1085,42 @@ abstract final class AppDatabaseMigrations {
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_upi_payment_refs_utr '
       'ON upi_payment_references (utr_code) '
       'WHERE utr_code IS NOT NULL;',
+    );
+  }
+
+  /// Idempotently creates `container_deposit_entries` on V20 SQLite files
+  /// without bumping `currentSchemaVersion` (`Phase 169`).
+  static Future<void> ensureContainerDepositSchema(GeneratedDatabase db) async {
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS container_deposit_entries ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'customer_id INTEGER NOT NULL REFERENCES customers (id), '
+      'bill_id INTEGER NULL REFERENCES bills (id), '
+      'container_type TEXT NOT NULL, '
+      'container_label TEXT NOT NULL, '
+      'event_type TEXT NOT NULL, '
+      'signed_qty INTEGER NOT NULL, '
+      'exchange_qty INTEGER NOT NULL DEFAULT 0, '
+      'unit_deposit_paise INTEGER NOT NULL, '
+      'signed_liability_paise INTEGER NOT NULL, '
+      "settlement_method TEXT NOT NULL DEFAULT 'cash', "
+      'note TEXT NULL, '
+      'created_at TEXT NOT NULL, '
+      "CHECK (container_type IN ('milk_bottle','crate','oil_can','water_jar','soda_crate','custom')), "
+      "CHECK (event_type IN ('issue','return_refund','exchange','forfeit')), "
+      "CHECK (settlement_method IN ('cash','upi','khata','none')), "
+      'CHECK (unit_deposit_paise > 0), '
+      'CHECK (exchange_qty >= 0), '
+      "CHECK ((event_type = 'issue' AND signed_qty > 0 AND signed_liability_paise > 0) OR (event_type IN ('return_refund','forfeit') AND signed_qty < 0 AND signed_liability_paise < 0) OR (event_type = 'exchange' AND signed_qty = 0 AND signed_liability_paise = 0 AND exchange_qty > 0))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_container_deposits_customer_time '
+      'ON container_deposit_entries (customer_id, created_at);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_container_deposits_bill '
+      'ON container_deposit_entries (bill_id);',
     );
   }
 

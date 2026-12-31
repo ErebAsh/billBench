@@ -38,7 +38,8 @@ class _AuthenticV18Db extends AppDatabase {
                 table.actualTableName == 'preorders' ||
                 table.actualTableName == 'preorder_lines' ||
                 table.actualTableName == 'upi_bank_settlements' ||
-                table.actualTableName == 'upi_payment_references') {
+                table.actualTableName == 'upi_payment_references' ||
+                table.actualTableName == 'container_deposit_entries') {
               continue;
             }
             await m.createTable(table);

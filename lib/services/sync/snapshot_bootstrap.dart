@@ -228,6 +228,7 @@ class SnapshotBootstrapService {
     'preorder_lines',
     'upi_bank_settlements',
     'upi_payment_references',
+    'container_deposit_entries',
     'security_audit_log',
     'event_log',
   ];

@@ -6,6 +6,7 @@ import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/data/database/tables/expense_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
+import 'package:billbench/domain/inventory/deposit_ledger.dart';
 
 /// Canonical Chart of Accounts covering Cash, Bank/UPI, Receivables (Khata),
 /// Payables (Vendors), Revenue, Purchases, and Expenses (`Phase 131`).
@@ -25,6 +26,11 @@ enum LedgerAccount {
     isControlBook: true,
   ),
   storeCreditLiability('2200', 'Store Credit & Loyalty', AccountNormalSide.credit),
+  containerDepositLiability(
+    '2250',
+    'Container Deposits (Refundable)',
+    AccountNormalSide.credit,
+  ),
   salesRevenue('4010', 'Sales Revenue', AccountNormalSide.credit),
   salesReturns('4020', 'Sales Returns', AccountNormalSide.debit),
   purchases('5010', 'Purchases / Stock', AccountNormalSide.debit),
@@ -63,6 +69,9 @@ enum JournalSourceType {
   vendorPayment('Vendor Payment'),
   vendorReturn('Vendor Return Credit'),
   contraTransfer('Cash ↔ Bank Transfer'),
+  depositIssue('Container Deposit Issue'),
+  depositRefund('Container Deposit Refund'),
+  depositForfeit('Container Deposit Forfeit'),
   openingBalance('Opening Balance');
 
   const JournalSourceType(this.label);
@@ -221,6 +230,7 @@ class LedgerSaleInput {
     required this.khataPaise,
     this.loyaltyPaise = 0,
     this.storeCreditPaise = 0,
+    this.depositPaise = 0,
     this.customerName,
   });
 
@@ -233,6 +243,9 @@ class LedgerSaleInput {
   final int khataPaise;
   final int loyaltyPaise;
   final int storeCreditPaise;
+
+  /// Refundable container deposit portion embedded inside [totalPaise] (`Phase 169`).
+  final int depositPaise;
   final String? customerName;
 }
 
@@ -332,6 +345,27 @@ class LedgerContraTransferInput {
   final LedgerAccount toAccount;
   final int amountPaise;
   final String? note;
+}
+
+/// Pure double-entry accounting input for standalone container deposit events (`Phase 169`).
+class LedgerDepositEventInput {
+  const LedgerDepositEventInput({
+    required this.voucherNo,
+    required this.entryTimestamp,
+    required this.eventType,
+    required this.amountPaise,
+    required this.settlementMethod,
+    this.containerLabel,
+    this.customerName,
+  });
+
+  final String voucherNo;
+  final String entryTimestamp;
+  final ContainerDepositEventType eventType;
+  final int amountPaise;
+  final DepositSettlementMethod settlementMethod;
+  final String? containerLabel;
+  final String? customerName;
 }
 
 /// Complete double-entry accounting book & Cash/Bank/UPI reconciliation result (`Phase 131`).
@@ -442,6 +476,8 @@ abstract final class LedgerEngine {
         const <LedgerVendorEntryInput>[],
     List<LedgerContraTransferInput> contraTransfers =
         const <LedgerContraTransferInput>[],
+    List<LedgerDepositEventInput> depositEvents =
+        const <LedgerDepositEventInput>[],
     List<JournalEntry> openingEntries = const <JournalEntry>[],
     int? latestClosingCountedCashPaise,
     String? latestClosingDate,
@@ -455,6 +491,11 @@ abstract final class LedgerEngine {
 
     for (final sale in sales) {
       if (sale.totalPaise <= 0) continue;
+      if (sale.depositPaise < 0 || sale.depositPaise > sale.totalPaise) {
+        throw ValidationFailure(
+          'Sale ${sale.billNo} depositPaise (${sale.depositPaise}) must be between 0 and ${sale.totalPaise}.',
+        );
+      }
       final splitSum = sale.cashPaise +
           sale.upiPaise +
           sale.khataPaise +
@@ -465,6 +506,7 @@ abstract final class LedgerEngine {
           'Sale ${sale.billNo} tender sum ($splitSum) does not match bill total (${sale.totalPaise}).',
         );
       }
+      final revenuePaise = sale.totalPaise - sale.depositPaise;
       final lines = <JournalLine>[
         if (sale.cashPaise > 0)
           JournalLine(
@@ -490,11 +532,18 @@ abstract final class LedgerEngine {
             debitPaise: sale.loyaltyPaise + sale.storeCreditPaise,
             memo: 'Loyalty/Store credit redeemed on ${sale.billNo}',
           ),
-        JournalLine(
-          account: LedgerAccount.salesRevenue,
-          creditPaise: sale.totalPaise,
-          memo: 'Sales revenue ${sale.billNo}',
-        ),
+        if (revenuePaise > 0)
+          JournalLine(
+            account: LedgerAccount.salesRevenue,
+            creditPaise: revenuePaise,
+            memo: 'Sales revenue ${sale.billNo}',
+          ),
+        if (sale.depositPaise > 0)
+          JournalLine(
+            account: LedgerAccount.containerDepositLiability,
+            creditPaise: sale.depositPaise,
+            memo: 'Container security deposit on ${sale.billNo}',
+          ),
       ];
       entries.add(
         JournalEntry(
@@ -792,6 +841,93 @@ abstract final class LedgerEngine {
           ],
         ),
       );
+    }
+
+    for (final dep in depositEvents) {
+      if (dep.eventType == ContainerDepositEventType.exchange ||
+          dep.amountPaise <= 0) {
+        continue;
+      }
+      final label = dep.containerLabel?.trim().isNotEmpty == true
+          ? dep.containerLabel!.trim()
+          : 'Container';
+      final who = dep.customerName == null ? '' : ' (${dep.customerName})';
+      LedgerAccount settlementAccount() => switch (dep.settlementMethod) {
+            DepositSettlementMethod.cash => LedgerAccount.cashInHand,
+            DepositSettlementMethod.upi => LedgerAccount.bankUpi,
+            DepositSettlementMethod.khata => LedgerAccount.accountsReceivable,
+            DepositSettlementMethod.none => throw ValidationFailure(
+                'Deposit event ${dep.voucherNo} requires a settlement account.',
+              ),
+          };
+
+      switch (dep.eventType) {
+        case ContainerDepositEventType.issue:
+          entries.add(
+            JournalEntry(
+              voucherNo: dep.voucherNo,
+              entryTimestamp: dep.entryTimestamp,
+              sourceType: JournalSourceType.depositIssue,
+              description: 'Issued $label deposit$who',
+              lines: <JournalLine>[
+                JournalLine(
+                  account: settlementAccount(),
+                  debitPaise: dep.amountPaise,
+                  memo: 'Collected ${dep.settlementMethod.displayLabel}',
+                ),
+                JournalLine(
+                  account: LedgerAccount.containerDepositLiability,
+                  creditPaise: dep.amountPaise,
+                  memo: '$label refundable deposit',
+                ),
+              ],
+            ),
+          );
+        case ContainerDepositEventType.returnRefund:
+          entries.add(
+            JournalEntry(
+              voucherNo: dep.voucherNo,
+              entryTimestamp: dep.entryTimestamp,
+              sourceType: JournalSourceType.depositRefund,
+              description: 'Refunded $label deposit$who',
+              lines: <JournalLine>[
+                JournalLine(
+                  account: LedgerAccount.containerDepositLiability,
+                  debitPaise: dep.amountPaise,
+                  memo: '$label returned',
+                ),
+                JournalLine(
+                  account: settlementAccount(),
+                  creditPaise: dep.amountPaise,
+                  memo: 'Refund via ${dep.settlementMethod.displayLabel}',
+                ),
+              ],
+            ),
+          );
+        case ContainerDepositEventType.forfeit:
+          entries.add(
+            JournalEntry(
+              voucherNo: dep.voucherNo,
+              entryTimestamp: dep.entryTimestamp,
+              sourceType: JournalSourceType.depositForfeit,
+              description: 'Forfeited $label deposit$who',
+              lines: <JournalLine>[
+                JournalLine(
+                  account: LedgerAccount.containerDepositLiability,
+                  debitPaise: dep.amountPaise,
+                  memo: '$label forfeit',
+                ),
+                JournalLine(
+                  account: LedgerAccount.salesRevenue,
+                  creditPaise: dep.amountPaise,
+                  memo: 'Container forfeit income',
+                ),
+              ],
+            ),
+          );
+        case ContainerDepositEventType.exchange:
+          break;
+      }
     }
 
     // Sort newest-first consistently for UI timelines.
