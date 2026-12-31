@@ -21097,6 +21097,1602 @@ class BatchAllocationsCompanion extends UpdateCompanion<BatchAllocationRow> {
   }
 }
 
+class $StockAuditSessionsTable extends StockAuditSessions
+    with TableInfo<$StockAuditSessionsTable, StockAuditSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockAuditSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _auditNoMeta = const VerificationMeta(
+    'auditNo',
+  );
+  @override
+  late final GeneratedColumn<String> auditNo = GeneratedColumn<String>(
+    'audit_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _aisleLabelMeta = const VerificationMeta(
+    'aisleLabel',
+  );
+  @override
+  late final GeneratedColumn<String> aisleLabel = GeneratedColumn<String>(
+    'aisle_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scopeTypeMeta = const VerificationMeta(
+    'scopeType',
+  );
+  @override
+  late final GeneratedColumn<String> scopeType = GeneratedColumn<String>(
+    'scope_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blindModeMeta = const VerificationMeta(
+    'blindMode',
+  );
+  @override
+  late final GeneratedColumn<bool> blindMode = GeneratedColumn<bool>(
+    'blind_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("blind_mode" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('counting'),
+  );
+  static const VerificationMeta _createdByStaffIdMeta = const VerificationMeta(
+    'createdByStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> createdByStaffId = GeneratedColumn<int>(
+    'created_by_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvedByStaffIdMeta = const VerificationMeta(
+    'approvedByStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> approvedByStaffId = GeneratedColumn<int>(
+    'approved_by_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvedByNameMeta = const VerificationMeta(
+    'approvedByName',
+  );
+  @override
+  late final GeneratedColumn<String> approvedByName = GeneratedColumn<String>(
+    'approved_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reconciledAtMeta = const VerificationMeta(
+    'reconciledAt',
+  );
+  @override
+  late final GeneratedColumn<String> reconciledAt = GeneratedColumn<String>(
+    'reconciled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    auditNo,
+    aisleLabel,
+    scopeType,
+    blindMode,
+    status,
+    createdByStaffId,
+    createdByName,
+    approvedByStaffId,
+    approvedByName,
+    notes,
+    createdAt,
+    reconciledAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_audit_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockAuditSessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('audit_no')) {
+      context.handle(
+        _auditNoMeta,
+        auditNo.isAcceptableOrUnknown(data['audit_no']!, _auditNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_auditNoMeta);
+    }
+    if (data.containsKey('aisle_label')) {
+      context.handle(
+        _aisleLabelMeta,
+        aisleLabel.isAcceptableOrUnknown(data['aisle_label']!, _aisleLabelMeta),
+      );
+    }
+    if (data.containsKey('scope_type')) {
+      context.handle(
+        _scopeTypeMeta,
+        scopeType.isAcceptableOrUnknown(data['scope_type']!, _scopeTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeTypeMeta);
+    }
+    if (data.containsKey('blind_mode')) {
+      context.handle(
+        _blindModeMeta,
+        blindMode.isAcceptableOrUnknown(data['blind_mode']!, _blindModeMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_by_staff_id')) {
+      context.handle(
+        _createdByStaffIdMeta,
+        createdByStaffId.isAcceptableOrUnknown(
+          data['created_by_staff_id']!,
+          _createdByStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('approved_by_staff_id')) {
+      context.handle(
+        _approvedByStaffIdMeta,
+        approvedByStaffId.isAcceptableOrUnknown(
+          data['approved_by_staff_id']!,
+          _approvedByStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('approved_by_name')) {
+      context.handle(
+        _approvedByNameMeta,
+        approvedByName.isAcceptableOrUnknown(
+          data['approved_by_name']!,
+          _approvedByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('reconciled_at')) {
+      context.handle(
+        _reconciledAtMeta,
+        reconciledAt.isAcceptableOrUnknown(
+          data['reconciled_at']!,
+          _reconciledAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockAuditSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockAuditSessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      auditNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audit_no'],
+      )!,
+      aisleLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aisle_label'],
+      ),
+      scopeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope_type'],
+      )!,
+      blindMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}blind_mode'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdByStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_by_staff_id'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
+      approvedByStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}approved_by_staff_id'],
+      ),
+      approvedByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approved_by_name'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      reconciledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reconciled_at'],
+      ),
+    );
+  }
+
+  @override
+  $StockAuditSessionsTable createAlias(String alias) {
+    return $StockAuditSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class StockAuditSessionRow extends DataClass
+    implements Insertable<StockAuditSessionRow> {
+  final int id;
+  final String auditNo;
+  final String? aisleLabel;
+  final String scopeType;
+  final bool blindMode;
+  final String status;
+  final int? createdByStaffId;
+  final String? createdByName;
+  final int? approvedByStaffId;
+  final String? approvedByName;
+  final String? notes;
+  final String createdAt;
+  final String? reconciledAt;
+  const StockAuditSessionRow({
+    required this.id,
+    required this.auditNo,
+    this.aisleLabel,
+    required this.scopeType,
+    required this.blindMode,
+    required this.status,
+    this.createdByStaffId,
+    this.createdByName,
+    this.approvedByStaffId,
+    this.approvedByName,
+    this.notes,
+    required this.createdAt,
+    this.reconciledAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['audit_no'] = Variable<String>(auditNo);
+    if (!nullToAbsent || aisleLabel != null) {
+      map['aisle_label'] = Variable<String>(aisleLabel);
+    }
+    map['scope_type'] = Variable<String>(scopeType);
+    map['blind_mode'] = Variable<bool>(blindMode);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || createdByStaffId != null) {
+      map['created_by_staff_id'] = Variable<int>(createdByStaffId);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
+    if (!nullToAbsent || approvedByStaffId != null) {
+      map['approved_by_staff_id'] = Variable<int>(approvedByStaffId);
+    }
+    if (!nullToAbsent || approvedByName != null) {
+      map['approved_by_name'] = Variable<String>(approvedByName);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    if (!nullToAbsent || reconciledAt != null) {
+      map['reconciled_at'] = Variable<String>(reconciledAt);
+    }
+    return map;
+  }
+
+  StockAuditSessionsCompanion toCompanion(bool nullToAbsent) {
+    return StockAuditSessionsCompanion(
+      id: Value(id),
+      auditNo: Value(auditNo),
+      aisleLabel: aisleLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aisleLabel),
+      scopeType: Value(scopeType),
+      blindMode: Value(blindMode),
+      status: Value(status),
+      createdByStaffId: createdByStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByStaffId),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
+      approvedByStaffId: approvedByStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedByStaffId),
+      approvedByName: approvedByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedByName),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      reconciledAt: reconciledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reconciledAt),
+    );
+  }
+
+  factory StockAuditSessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockAuditSessionRow(
+      id: serializer.fromJson<int>(json['id']),
+      auditNo: serializer.fromJson<String>(json['auditNo']),
+      aisleLabel: serializer.fromJson<String?>(json['aisleLabel']),
+      scopeType: serializer.fromJson<String>(json['scopeType']),
+      blindMode: serializer.fromJson<bool>(json['blindMode']),
+      status: serializer.fromJson<String>(json['status']),
+      createdByStaffId: serializer.fromJson<int?>(json['createdByStaffId']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
+      approvedByStaffId: serializer.fromJson<int?>(json['approvedByStaffId']),
+      approvedByName: serializer.fromJson<String?>(json['approvedByName']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      reconciledAt: serializer.fromJson<String?>(json['reconciledAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'auditNo': serializer.toJson<String>(auditNo),
+      'aisleLabel': serializer.toJson<String?>(aisleLabel),
+      'scopeType': serializer.toJson<String>(scopeType),
+      'blindMode': serializer.toJson<bool>(blindMode),
+      'status': serializer.toJson<String>(status),
+      'createdByStaffId': serializer.toJson<int?>(createdByStaffId),
+      'createdByName': serializer.toJson<String?>(createdByName),
+      'approvedByStaffId': serializer.toJson<int?>(approvedByStaffId),
+      'approvedByName': serializer.toJson<String?>(approvedByName),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'reconciledAt': serializer.toJson<String?>(reconciledAt),
+    };
+  }
+
+  StockAuditSessionRow copyWith({
+    int? id,
+    String? auditNo,
+    Value<String?> aisleLabel = const Value.absent(),
+    String? scopeType,
+    bool? blindMode,
+    String? status,
+    Value<int?> createdByStaffId = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
+    Value<int?> approvedByStaffId = const Value.absent(),
+    Value<String?> approvedByName = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    String? createdAt,
+    Value<String?> reconciledAt = const Value.absent(),
+  }) => StockAuditSessionRow(
+    id: id ?? this.id,
+    auditNo: auditNo ?? this.auditNo,
+    aisleLabel: aisleLabel.present ? aisleLabel.value : this.aisleLabel,
+    scopeType: scopeType ?? this.scopeType,
+    blindMode: blindMode ?? this.blindMode,
+    status: status ?? this.status,
+    createdByStaffId: createdByStaffId.present
+        ? createdByStaffId.value
+        : this.createdByStaffId,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+    approvedByStaffId: approvedByStaffId.present
+        ? approvedByStaffId.value
+        : this.approvedByStaffId,
+    approvedByName: approvedByName.present
+        ? approvedByName.value
+        : this.approvedByName,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    reconciledAt: reconciledAt.present ? reconciledAt.value : this.reconciledAt,
+  );
+  StockAuditSessionRow copyWithCompanion(StockAuditSessionsCompanion data) {
+    return StockAuditSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      auditNo: data.auditNo.present ? data.auditNo.value : this.auditNo,
+      aisleLabel: data.aisleLabel.present
+          ? data.aisleLabel.value
+          : this.aisleLabel,
+      scopeType: data.scopeType.present ? data.scopeType.value : this.scopeType,
+      blindMode: data.blindMode.present ? data.blindMode.value : this.blindMode,
+      status: data.status.present ? data.status.value : this.status,
+      createdByStaffId: data.createdByStaffId.present
+          ? data.createdByStaffId.value
+          : this.createdByStaffId,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
+      approvedByStaffId: data.approvedByStaffId.present
+          ? data.approvedByStaffId.value
+          : this.approvedByStaffId,
+      approvedByName: data.approvedByName.present
+          ? data.approvedByName.value
+          : this.approvedByName,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      reconciledAt: data.reconciledAt.present
+          ? data.reconciledAt.value
+          : this.reconciledAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockAuditSessionRow(')
+          ..write('id: $id, ')
+          ..write('auditNo: $auditNo, ')
+          ..write('aisleLabel: $aisleLabel, ')
+          ..write('scopeType: $scopeType, ')
+          ..write('blindMode: $blindMode, ')
+          ..write('status: $status, ')
+          ..write('createdByStaffId: $createdByStaffId, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('approvedByStaffId: $approvedByStaffId, ')
+          ..write('approvedByName: $approvedByName, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('reconciledAt: $reconciledAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    auditNo,
+    aisleLabel,
+    scopeType,
+    blindMode,
+    status,
+    createdByStaffId,
+    createdByName,
+    approvedByStaffId,
+    approvedByName,
+    notes,
+    createdAt,
+    reconciledAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockAuditSessionRow &&
+          other.id == this.id &&
+          other.auditNo == this.auditNo &&
+          other.aisleLabel == this.aisleLabel &&
+          other.scopeType == this.scopeType &&
+          other.blindMode == this.blindMode &&
+          other.status == this.status &&
+          other.createdByStaffId == this.createdByStaffId &&
+          other.createdByName == this.createdByName &&
+          other.approvedByStaffId == this.approvedByStaffId &&
+          other.approvedByName == this.approvedByName &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.reconciledAt == this.reconciledAt);
+}
+
+class StockAuditSessionsCompanion
+    extends UpdateCompanion<StockAuditSessionRow> {
+  final Value<int> id;
+  final Value<String> auditNo;
+  final Value<String?> aisleLabel;
+  final Value<String> scopeType;
+  final Value<bool> blindMode;
+  final Value<String> status;
+  final Value<int?> createdByStaffId;
+  final Value<String?> createdByName;
+  final Value<int?> approvedByStaffId;
+  final Value<String?> approvedByName;
+  final Value<String?> notes;
+  final Value<String> createdAt;
+  final Value<String?> reconciledAt;
+  const StockAuditSessionsCompanion({
+    this.id = const Value.absent(),
+    this.auditNo = const Value.absent(),
+    this.aisleLabel = const Value.absent(),
+    this.scopeType = const Value.absent(),
+    this.blindMode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdByStaffId = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.approvedByStaffId = const Value.absent(),
+    this.approvedByName = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.reconciledAt = const Value.absent(),
+  });
+  StockAuditSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String auditNo,
+    this.aisleLabel = const Value.absent(),
+    required String scopeType,
+    this.blindMode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdByStaffId = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.approvedByStaffId = const Value.absent(),
+    this.approvedByName = const Value.absent(),
+    this.notes = const Value.absent(),
+    required String createdAt,
+    this.reconciledAt = const Value.absent(),
+  }) : auditNo = Value(auditNo),
+       scopeType = Value(scopeType),
+       createdAt = Value(createdAt);
+  static Insertable<StockAuditSessionRow> custom({
+    Expression<int>? id,
+    Expression<String>? auditNo,
+    Expression<String>? aisleLabel,
+    Expression<String>? scopeType,
+    Expression<bool>? blindMode,
+    Expression<String>? status,
+    Expression<int>? createdByStaffId,
+    Expression<String>? createdByName,
+    Expression<int>? approvedByStaffId,
+    Expression<String>? approvedByName,
+    Expression<String>? notes,
+    Expression<String>? createdAt,
+    Expression<String>? reconciledAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (auditNo != null) 'audit_no': auditNo,
+      if (aisleLabel != null) 'aisle_label': aisleLabel,
+      if (scopeType != null) 'scope_type': scopeType,
+      if (blindMode != null) 'blind_mode': blindMode,
+      if (status != null) 'status': status,
+      if (createdByStaffId != null) 'created_by_staff_id': createdByStaffId,
+      if (createdByName != null) 'created_by_name': createdByName,
+      if (approvedByStaffId != null) 'approved_by_staff_id': approvedByStaffId,
+      if (approvedByName != null) 'approved_by_name': approvedByName,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (reconciledAt != null) 'reconciled_at': reconciledAt,
+    });
+  }
+
+  StockAuditSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? auditNo,
+    Value<String?>? aisleLabel,
+    Value<String>? scopeType,
+    Value<bool>? blindMode,
+    Value<String>? status,
+    Value<int?>? createdByStaffId,
+    Value<String?>? createdByName,
+    Value<int?>? approvedByStaffId,
+    Value<String?>? approvedByName,
+    Value<String?>? notes,
+    Value<String>? createdAt,
+    Value<String?>? reconciledAt,
+  }) {
+    return StockAuditSessionsCompanion(
+      id: id ?? this.id,
+      auditNo: auditNo ?? this.auditNo,
+      aisleLabel: aisleLabel ?? this.aisleLabel,
+      scopeType: scopeType ?? this.scopeType,
+      blindMode: blindMode ?? this.blindMode,
+      status: status ?? this.status,
+      createdByStaffId: createdByStaffId ?? this.createdByStaffId,
+      createdByName: createdByName ?? this.createdByName,
+      approvedByStaffId: approvedByStaffId ?? this.approvedByStaffId,
+      approvedByName: approvedByName ?? this.approvedByName,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      reconciledAt: reconciledAt ?? this.reconciledAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (auditNo.present) {
+      map['audit_no'] = Variable<String>(auditNo.value);
+    }
+    if (aisleLabel.present) {
+      map['aisle_label'] = Variable<String>(aisleLabel.value);
+    }
+    if (scopeType.present) {
+      map['scope_type'] = Variable<String>(scopeType.value);
+    }
+    if (blindMode.present) {
+      map['blind_mode'] = Variable<bool>(blindMode.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdByStaffId.present) {
+      map['created_by_staff_id'] = Variable<int>(createdByStaffId.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
+    if (approvedByStaffId.present) {
+      map['approved_by_staff_id'] = Variable<int>(approvedByStaffId.value);
+    }
+    if (approvedByName.present) {
+      map['approved_by_name'] = Variable<String>(approvedByName.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (reconciledAt.present) {
+      map['reconciled_at'] = Variable<String>(reconciledAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockAuditSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('auditNo: $auditNo, ')
+          ..write('aisleLabel: $aisleLabel, ')
+          ..write('scopeType: $scopeType, ')
+          ..write('blindMode: $blindMode, ')
+          ..write('status: $status, ')
+          ..write('createdByStaffId: $createdByStaffId, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('approvedByStaffId: $approvedByStaffId, ')
+          ..write('approvedByName: $approvedByName, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('reconciledAt: $reconciledAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockAuditLinesTable extends StockAuditLines
+    with TableInfo<$StockAuditLinesTable, StockAuditLineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockAuditLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_audit_sessions (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _productNameSnapshotMeta =
+      const VerificationMeta('productNameSnapshot');
+  @override
+  late final GeneratedColumn<String> productNameSnapshot =
+      GeneratedColumn<String>(
+        'product_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitCostPaiseSnapshotMeta =
+      const VerificationMeta('unitCostPaiseSnapshot');
+  @override
+  late final GeneratedColumn<int> unitCostPaiseSnapshot = GeneratedColumn<int>(
+    'unit_cost_paise_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expectedQtyMeta = const VerificationMeta(
+    'expectedQty',
+  );
+  @override
+  late final GeneratedColumn<int> expectedQty = GeneratedColumn<int>(
+    'expected_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedQtyMeta = const VerificationMeta(
+    'countedQty',
+  );
+  @override
+  late final GeneratedColumn<int> countedQty = GeneratedColumn<int>(
+    'counted_qty',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _varianceQtyMeta = const VerificationMeta(
+    'varianceQty',
+  );
+  @override
+  late final GeneratedColumn<int> varianceQty = GeneratedColumn<int>(
+    'variance_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _signedVarianceValuePaiseMeta =
+      const VerificationMeta('signedVarianceValuePaise');
+  @override
+  late final GeneratedColumn<int> signedVarianceValuePaise =
+      GeneratedColumn<int>(
+        'signed_variance_value_paise',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<int>(0),
+      );
+  static const VerificationMeta _writeoffIdMeta = const VerificationMeta(
+    'writeoffId',
+  );
+  @override
+  late final GeneratedColumn<int> writeoffId = GeneratedColumn<int>(
+    'writeoff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_writeoffs (id)',
+    ),
+  );
+  static const VerificationMeta _countedAtMeta = const VerificationMeta(
+    'countedAt',
+  );
+  @override
+  late final GeneratedColumn<String> countedAt = GeneratedColumn<String>(
+    'counted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    productId,
+    productNameSnapshot,
+    unitSnapshot,
+    unitCostPaiseSnapshot,
+    expectedQty,
+    countedQty,
+    varianceQty,
+    signedVarianceValuePaise,
+    writeoffId,
+    countedAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_audit_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockAuditLineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('product_name_snapshot')) {
+      context.handle(
+        _productNameSnapshotMeta,
+        productNameSnapshot.isAcceptableOrUnknown(
+          data['product_name_snapshot']!,
+          _productNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_productNameSnapshotMeta);
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitSnapshotMeta);
+    }
+    if (data.containsKey('unit_cost_paise_snapshot')) {
+      context.handle(
+        _unitCostPaiseSnapshotMeta,
+        unitCostPaiseSnapshot.isAcceptableOrUnknown(
+          data['unit_cost_paise_snapshot']!,
+          _unitCostPaiseSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCostPaiseSnapshotMeta);
+    }
+    if (data.containsKey('expected_qty')) {
+      context.handle(
+        _expectedQtyMeta,
+        expectedQty.isAcceptableOrUnknown(
+          data['expected_qty']!,
+          _expectedQtyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedQtyMeta);
+    }
+    if (data.containsKey('counted_qty')) {
+      context.handle(
+        _countedQtyMeta,
+        countedQty.isAcceptableOrUnknown(data['counted_qty']!, _countedQtyMeta),
+      );
+    }
+    if (data.containsKey('variance_qty')) {
+      context.handle(
+        _varianceQtyMeta,
+        varianceQty.isAcceptableOrUnknown(
+          data['variance_qty']!,
+          _varianceQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('signed_variance_value_paise')) {
+      context.handle(
+        _signedVarianceValuePaiseMeta,
+        signedVarianceValuePaise.isAcceptableOrUnknown(
+          data['signed_variance_value_paise']!,
+          _signedVarianceValuePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('writeoff_id')) {
+      context.handle(
+        _writeoffIdMeta,
+        writeoffId.isAcceptableOrUnknown(data['writeoff_id']!, _writeoffIdMeta),
+      );
+    }
+    if (data.containsKey('counted_at')) {
+      context.handle(
+        _countedAtMeta,
+        countedAt.isAcceptableOrUnknown(data['counted_at']!, _countedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {sessionId, productId},
+  ];
+  @override
+  StockAuditLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockAuditLineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      productNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_name_snapshot'],
+      )!,
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      )!,
+      unitCostPaiseSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost_paise_snapshot'],
+      )!,
+      expectedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_qty'],
+      )!,
+      countedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}counted_qty'],
+      ),
+      varianceQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}variance_qty'],
+      )!,
+      signedVarianceValuePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}signed_variance_value_paise'],
+      )!,
+      writeoffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}writeoff_id'],
+      ),
+      countedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockAuditLinesTable createAlias(String alias) {
+    return $StockAuditLinesTable(attachedDatabase, alias);
+  }
+}
+
+class StockAuditLineRow extends DataClass
+    implements Insertable<StockAuditLineRow> {
+  final int id;
+  final int sessionId;
+  final int productId;
+  final String productNameSnapshot;
+  final String unitSnapshot;
+  final int unitCostPaiseSnapshot;
+  final int expectedQty;
+  final int? countedQty;
+
+  /// Signed base-unit variance (`countedQty - expectedQty`).
+  final int varianceQty;
+
+  /// Signed integer-paise cost variance (`> 0` surplus gain, `< 0` shrinkage loss).
+  final int signedVarianceValuePaise;
+  final int? writeoffId;
+  final String? countedAt;
+  final String updatedAt;
+  const StockAuditLineRow({
+    required this.id,
+    required this.sessionId,
+    required this.productId,
+    required this.productNameSnapshot,
+    required this.unitSnapshot,
+    required this.unitCostPaiseSnapshot,
+    required this.expectedQty,
+    this.countedQty,
+    required this.varianceQty,
+    required this.signedVarianceValuePaise,
+    this.writeoffId,
+    this.countedAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['session_id'] = Variable<int>(sessionId);
+    map['product_id'] = Variable<int>(productId);
+    map['product_name_snapshot'] = Variable<String>(productNameSnapshot);
+    map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    map['unit_cost_paise_snapshot'] = Variable<int>(unitCostPaiseSnapshot);
+    map['expected_qty'] = Variable<int>(expectedQty);
+    if (!nullToAbsent || countedQty != null) {
+      map['counted_qty'] = Variable<int>(countedQty);
+    }
+    map['variance_qty'] = Variable<int>(varianceQty);
+    map['signed_variance_value_paise'] = Variable<int>(
+      signedVarianceValuePaise,
+    );
+    if (!nullToAbsent || writeoffId != null) {
+      map['writeoff_id'] = Variable<int>(writeoffId);
+    }
+    if (!nullToAbsent || countedAt != null) {
+      map['counted_at'] = Variable<String>(countedAt);
+    }
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  StockAuditLinesCompanion toCompanion(bool nullToAbsent) {
+    return StockAuditLinesCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      productId: Value(productId),
+      productNameSnapshot: Value(productNameSnapshot),
+      unitSnapshot: Value(unitSnapshot),
+      unitCostPaiseSnapshot: Value(unitCostPaiseSnapshot),
+      expectedQty: Value(expectedQty),
+      countedQty: countedQty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedQty),
+      varianceQty: Value(varianceQty),
+      signedVarianceValuePaise: Value(signedVarianceValuePaise),
+      writeoffId: writeoffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(writeoffId),
+      countedAt: countedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StockAuditLineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockAuditLineRow(
+      id: serializer.fromJson<int>(json['id']),
+      sessionId: serializer.fromJson<int>(json['sessionId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      productNameSnapshot: serializer.fromJson<String>(
+        json['productNameSnapshot'],
+      ),
+      unitSnapshot: serializer.fromJson<String>(json['unitSnapshot']),
+      unitCostPaiseSnapshot: serializer.fromJson<int>(
+        json['unitCostPaiseSnapshot'],
+      ),
+      expectedQty: serializer.fromJson<int>(json['expectedQty']),
+      countedQty: serializer.fromJson<int?>(json['countedQty']),
+      varianceQty: serializer.fromJson<int>(json['varianceQty']),
+      signedVarianceValuePaise: serializer.fromJson<int>(
+        json['signedVarianceValuePaise'],
+      ),
+      writeoffId: serializer.fromJson<int?>(json['writeoffId']),
+      countedAt: serializer.fromJson<String?>(json['countedAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sessionId': serializer.toJson<int>(sessionId),
+      'productId': serializer.toJson<int>(productId),
+      'productNameSnapshot': serializer.toJson<String>(productNameSnapshot),
+      'unitSnapshot': serializer.toJson<String>(unitSnapshot),
+      'unitCostPaiseSnapshot': serializer.toJson<int>(unitCostPaiseSnapshot),
+      'expectedQty': serializer.toJson<int>(expectedQty),
+      'countedQty': serializer.toJson<int?>(countedQty),
+      'varianceQty': serializer.toJson<int>(varianceQty),
+      'signedVarianceValuePaise': serializer.toJson<int>(
+        signedVarianceValuePaise,
+      ),
+      'writeoffId': serializer.toJson<int?>(writeoffId),
+      'countedAt': serializer.toJson<String?>(countedAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  StockAuditLineRow copyWith({
+    int? id,
+    int? sessionId,
+    int? productId,
+    String? productNameSnapshot,
+    String? unitSnapshot,
+    int? unitCostPaiseSnapshot,
+    int? expectedQty,
+    Value<int?> countedQty = const Value.absent(),
+    int? varianceQty,
+    int? signedVarianceValuePaise,
+    Value<int?> writeoffId = const Value.absent(),
+    Value<String?> countedAt = const Value.absent(),
+    String? updatedAt,
+  }) => StockAuditLineRow(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    productId: productId ?? this.productId,
+    productNameSnapshot: productNameSnapshot ?? this.productNameSnapshot,
+    unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+    unitCostPaiseSnapshot: unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+    expectedQty: expectedQty ?? this.expectedQty,
+    countedQty: countedQty.present ? countedQty.value : this.countedQty,
+    varianceQty: varianceQty ?? this.varianceQty,
+    signedVarianceValuePaise:
+        signedVarianceValuePaise ?? this.signedVarianceValuePaise,
+    writeoffId: writeoffId.present ? writeoffId.value : this.writeoffId,
+    countedAt: countedAt.present ? countedAt.value : this.countedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StockAuditLineRow copyWithCompanion(StockAuditLinesCompanion data) {
+    return StockAuditLineRow(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      productNameSnapshot: data.productNameSnapshot.present
+          ? data.productNameSnapshot.value
+          : this.productNameSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      unitCostPaiseSnapshot: data.unitCostPaiseSnapshot.present
+          ? data.unitCostPaiseSnapshot.value
+          : this.unitCostPaiseSnapshot,
+      expectedQty: data.expectedQty.present
+          ? data.expectedQty.value
+          : this.expectedQty,
+      countedQty: data.countedQty.present
+          ? data.countedQty.value
+          : this.countedQty,
+      varianceQty: data.varianceQty.present
+          ? data.varianceQty.value
+          : this.varianceQty,
+      signedVarianceValuePaise: data.signedVarianceValuePaise.present
+          ? data.signedVarianceValuePaise.value
+          : this.signedVarianceValuePaise,
+      writeoffId: data.writeoffId.present
+          ? data.writeoffId.value
+          : this.writeoffId,
+      countedAt: data.countedAt.present ? data.countedAt.value : this.countedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockAuditLineRow(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('productId: $productId, ')
+          ..write('productNameSnapshot: $productNameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot, ')
+          ..write('expectedQty: $expectedQty, ')
+          ..write('countedQty: $countedQty, ')
+          ..write('varianceQty: $varianceQty, ')
+          ..write('signedVarianceValuePaise: $signedVarianceValuePaise, ')
+          ..write('writeoffId: $writeoffId, ')
+          ..write('countedAt: $countedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    productId,
+    productNameSnapshot,
+    unitSnapshot,
+    unitCostPaiseSnapshot,
+    expectedQty,
+    countedQty,
+    varianceQty,
+    signedVarianceValuePaise,
+    writeoffId,
+    countedAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockAuditLineRow &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.productId == this.productId &&
+          other.productNameSnapshot == this.productNameSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.unitCostPaiseSnapshot == this.unitCostPaiseSnapshot &&
+          other.expectedQty == this.expectedQty &&
+          other.countedQty == this.countedQty &&
+          other.varianceQty == this.varianceQty &&
+          other.signedVarianceValuePaise == this.signedVarianceValuePaise &&
+          other.writeoffId == this.writeoffId &&
+          other.countedAt == this.countedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StockAuditLinesCompanion extends UpdateCompanion<StockAuditLineRow> {
+  final Value<int> id;
+  final Value<int> sessionId;
+  final Value<int> productId;
+  final Value<String> productNameSnapshot;
+  final Value<String> unitSnapshot;
+  final Value<int> unitCostPaiseSnapshot;
+  final Value<int> expectedQty;
+  final Value<int?> countedQty;
+  final Value<int> varianceQty;
+  final Value<int> signedVarianceValuePaise;
+  final Value<int?> writeoffId;
+  final Value<String?> countedAt;
+  final Value<String> updatedAt;
+  const StockAuditLinesCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.productNameSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.unitCostPaiseSnapshot = const Value.absent(),
+    this.expectedQty = const Value.absent(),
+    this.countedQty = const Value.absent(),
+    this.varianceQty = const Value.absent(),
+    this.signedVarianceValuePaise = const Value.absent(),
+    this.writeoffId = const Value.absent(),
+    this.countedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StockAuditLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int sessionId,
+    required int productId,
+    required String productNameSnapshot,
+    required String unitSnapshot,
+    required int unitCostPaiseSnapshot,
+    required int expectedQty,
+    this.countedQty = const Value.absent(),
+    this.varianceQty = const Value.absent(),
+    this.signedVarianceValuePaise = const Value.absent(),
+    this.writeoffId = const Value.absent(),
+    this.countedAt = const Value.absent(),
+    required String updatedAt,
+  }) : sessionId = Value(sessionId),
+       productId = Value(productId),
+       productNameSnapshot = Value(productNameSnapshot),
+       unitSnapshot = Value(unitSnapshot),
+       unitCostPaiseSnapshot = Value(unitCostPaiseSnapshot),
+       expectedQty = Value(expectedQty),
+       updatedAt = Value(updatedAt);
+  static Insertable<StockAuditLineRow> custom({
+    Expression<int>? id,
+    Expression<int>? sessionId,
+    Expression<int>? productId,
+    Expression<String>? productNameSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<int>? unitCostPaiseSnapshot,
+    Expression<int>? expectedQty,
+    Expression<int>? countedQty,
+    Expression<int>? varianceQty,
+    Expression<int>? signedVarianceValuePaise,
+    Expression<int>? writeoffId,
+    Expression<String>? countedAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (productId != null) 'product_id': productId,
+      if (productNameSnapshot != null)
+        'product_name_snapshot': productNameSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (unitCostPaiseSnapshot != null)
+        'unit_cost_paise_snapshot': unitCostPaiseSnapshot,
+      if (expectedQty != null) 'expected_qty': expectedQty,
+      if (countedQty != null) 'counted_qty': countedQty,
+      if (varianceQty != null) 'variance_qty': varianceQty,
+      if (signedVarianceValuePaise != null)
+        'signed_variance_value_paise': signedVarianceValuePaise,
+      if (writeoffId != null) 'writeoff_id': writeoffId,
+      if (countedAt != null) 'counted_at': countedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StockAuditLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sessionId,
+    Value<int>? productId,
+    Value<String>? productNameSnapshot,
+    Value<String>? unitSnapshot,
+    Value<int>? unitCostPaiseSnapshot,
+    Value<int>? expectedQty,
+    Value<int?>? countedQty,
+    Value<int>? varianceQty,
+    Value<int>? signedVarianceValuePaise,
+    Value<int?>? writeoffId,
+    Value<String?>? countedAt,
+    Value<String>? updatedAt,
+  }) {
+    return StockAuditLinesCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      productId: productId ?? this.productId,
+      productNameSnapshot: productNameSnapshot ?? this.productNameSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      unitCostPaiseSnapshot:
+          unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+      expectedQty: expectedQty ?? this.expectedQty,
+      countedQty: countedQty ?? this.countedQty,
+      varianceQty: varianceQty ?? this.varianceQty,
+      signedVarianceValuePaise:
+          signedVarianceValuePaise ?? this.signedVarianceValuePaise,
+      writeoffId: writeoffId ?? this.writeoffId,
+      countedAt: countedAt ?? this.countedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (productNameSnapshot.present) {
+      map['product_name_snapshot'] = Variable<String>(
+        productNameSnapshot.value,
+      );
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (unitCostPaiseSnapshot.present) {
+      map['unit_cost_paise_snapshot'] = Variable<int>(
+        unitCostPaiseSnapshot.value,
+      );
+    }
+    if (expectedQty.present) {
+      map['expected_qty'] = Variable<int>(expectedQty.value);
+    }
+    if (countedQty.present) {
+      map['counted_qty'] = Variable<int>(countedQty.value);
+    }
+    if (varianceQty.present) {
+      map['variance_qty'] = Variable<int>(varianceQty.value);
+    }
+    if (signedVarianceValuePaise.present) {
+      map['signed_variance_value_paise'] = Variable<int>(
+        signedVarianceValuePaise.value,
+      );
+    }
+    if (writeoffId.present) {
+      map['writeoff_id'] = Variable<int>(writeoffId.value);
+    }
+    if (countedAt.present) {
+      map['counted_at'] = Variable<String>(countedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockAuditLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('productId: $productId, ')
+          ..write('productNameSnapshot: $productNameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot, ')
+          ..write('expectedQty: $expectedQty, ')
+          ..write('countedQty: $countedQty, ')
+          ..write('varianceQty: $varianceQty, ')
+          ..write('signedVarianceValuePaise: $signedVarianceValuePaise, ')
+          ..write('writeoffId: $writeoffId, ')
+          ..write('countedAt: $countedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -21150,6 +22746,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FiscalYearOpeningBalancesTable(this);
   late final $ProductBatchesTable productBatches = $ProductBatchesTable(this);
   late final $BatchAllocationsTable batchAllocations = $BatchAllocationsTable(
+    this,
+  );
+  late final $StockAuditSessionsTable stockAuditSessions =
+      $StockAuditSessionsTable(this);
+  late final $StockAuditLinesTable stockAuditLines = $StockAuditLinesTable(
     this,
   );
   late final Index idxProductsActiveName = Index(
@@ -21308,6 +22909,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_batch_allocations_product',
     'CREATE INDEX idx_batch_allocations_product ON batch_allocations (product_id, created_at)',
   );
+  late final Index idxStockAuditSessionsStatus = Index(
+    'idx_stock_audit_sessions_status',
+    'CREATE INDEX idx_stock_audit_sessions_status ON stock_audit_sessions (status, created_at)',
+  );
+  late final Index idxStockAuditLinesSession = Index(
+    'idx_stock_audit_lines_session',
+    'CREATE INDEX idx_stock_audit_lines_session ON stock_audit_lines (session_id, product_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -21348,6 +22957,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fiscalYearOpeningBalances,
     productBatches,
     batchAllocations,
+    stockAuditSessions,
+    stockAuditLines,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -21387,6 +22998,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxBatchAllocationsBatch,
     idxBatchAllocationsBill,
     idxBatchAllocationsProduct,
+    idxStockAuditSessionsStatus,
+    idxStockAuditLinesSession,
   ];
 }
 
@@ -21882,6 +23495,26 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$StockAuditLinesTable, List<StockAuditLineRow>>
+  _stockAuditLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockAuditLines,
+    aliasName: 'products__id__stock_audit_lines__product_id',
+  );
+
+  $$StockAuditLinesTableProcessedTableManager get stockAuditLinesRefs {
+    final manager = $$StockAuditLinesTableTableManager(
+      $_db,
+      $_db.stockAuditLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockAuditLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -22240,6 +23873,31 @@ class $$ProductsTableFilterComposer
           }) => $$BatchAllocationsTableFilterComposer(
             $db: $db,
             $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockAuditLinesRefs(
+    Expression<bool> Function($$StockAuditLinesTableFilterComposer f) f,
+  ) {
+    final $$StockAuditLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -22661,6 +24319,31 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stockAuditLinesRefs<T extends Object>(
+    Expression<T> Function($$StockAuditLinesTableAnnotationComposer a) f,
+  ) {
+    final $$StockAuditLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -22689,6 +24372,7 @@ class $$ProductsTableTableManager
             bool priceHistoryRefs,
             bool productBatchesRefs,
             bool batchAllocationsRefs,
+            bool stockAuditLinesRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -22776,6 +24460,7 @@ class $$ProductsTableTableManager
                 priceHistoryRefs = false,
                 productBatchesRefs = false,
                 batchAllocationsRefs = false,
+                stockAuditLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -22792,6 +24477,7 @@ class $$ProductsTableTableManager
                     if (priceHistoryRefs) db.priceHistory,
                     if (productBatchesRefs) db.productBatches,
                     if (batchAllocationsRefs) db.batchAllocations,
+                    if (stockAuditLinesRefs) db.stockAuditLines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -23036,6 +24722,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (stockAuditLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          StockAuditLineRow,
+                          $StockAuditLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._stockAuditLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockAuditLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -23069,6 +24775,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool priceHistoryRefs,
         bool productBatchesRefs,
         bool batchAllocationsRefs,
+        bool stockAuditLinesRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -34243,6 +35950,26 @@ final class $$StockWriteoffsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$StockAuditLinesTable, List<StockAuditLineRow>>
+  _stockAuditLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockAuditLines,
+    aliasName: 'stock_writeoffs__id__stock_audit_lines__writeoff_id',
+  );
+
+  $$StockAuditLinesTableProcessedTableManager get stockAuditLinesRefs {
+    final manager = $$StockAuditLinesTableTableManager(
+      $_db,
+      $_db.stockAuditLines,
+    ).filter((f) => f.writeoffId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockAuditLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StockWriteoffsTableFilterComposer
@@ -34414,6 +36141,31 @@ class $$StockWriteoffsTableFilterComposer
           }) => $$BatchAllocationsTableFilterComposer(
             $db: $db,
             $table: $db.batchAllocations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockAuditLinesRefs(
+    Expression<bool> Function($$StockAuditLinesTableFilterComposer f) f,
+  ) {
+    final $$StockAuditLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.writeoffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -34723,6 +36475,31 @@ class $$StockWriteoffsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> stockAuditLinesRefs<T extends Object>(
+    Expression<T> Function($$StockAuditLinesTableAnnotationComposer a) f,
+  ) {
+    final $$StockAuditLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.writeoffId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StockWriteoffsTableTableManager
@@ -34744,6 +36521,7 @@ class $$StockWriteoffsTableTableManager
             bool purchaseEntryId,
             bool vendorLedgerEntriesRefs,
             bool batchAllocationsRefs,
+            bool stockAuditLinesRefs,
           })
         > {
   $$StockWriteoffsTableTableManager(
@@ -34834,12 +36612,14 @@ class $$StockWriteoffsTableTableManager
                 purchaseEntryId = false,
                 vendorLedgerEntriesRefs = false,
                 batchAllocationsRefs = false,
+                stockAuditLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (vendorLedgerEntriesRefs) db.vendorLedgerEntries,
                     if (batchAllocationsRefs) db.batchAllocations,
+                    if (stockAuditLinesRefs) db.stockAuditLines,
                   ],
                   addJoins:
                       <
@@ -34935,6 +36715,26 @@ class $$StockWriteoffsTableTableManager
                           referencedColumn: 'writeoff_id',
                           typedResults: items,
                         ),
+                      if (stockAuditLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockWriteoffRow,
+                          $StockWriteoffsTable,
+                          StockAuditLineRow,
+                          $StockAuditLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StockWriteoffsTableReferences
+                              ._stockAuditLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockWriteoffsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockAuditLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'writeoff_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -34961,6 +36761,7 @@ typedef $$StockWriteoffsTableProcessedTableManager =
         bool purchaseEntryId,
         bool vendorLedgerEntriesRefs,
         bool batchAllocationsRefs,
+        bool stockAuditLinesRefs,
       })
     >;
 typedef $$PriceHistoryTableCreateCompanionBuilder =
@@ -40852,6 +42653,1148 @@ typedef $$BatchAllocationsTableProcessedTableManager =
         bool writeoffId,
       })
     >;
+typedef $$StockAuditSessionsTableCreateCompanionBuilder =
+    StockAuditSessionsCompanion Function({
+      Value<int> id,
+      required String auditNo,
+      Value<String?> aisleLabel,
+      required String scopeType,
+      Value<bool> blindMode,
+      Value<String> status,
+      Value<int?> createdByStaffId,
+      Value<String?> createdByName,
+      Value<int?> approvedByStaffId,
+      Value<String?> approvedByName,
+      Value<String?> notes,
+      required String createdAt,
+      Value<String?> reconciledAt,
+    });
+typedef $$StockAuditSessionsTableUpdateCompanionBuilder =
+    StockAuditSessionsCompanion Function({
+      Value<int> id,
+      Value<String> auditNo,
+      Value<String?> aisleLabel,
+      Value<String> scopeType,
+      Value<bool> blindMode,
+      Value<String> status,
+      Value<int?> createdByStaffId,
+      Value<String?> createdByName,
+      Value<int?> approvedByStaffId,
+      Value<String?> approvedByName,
+      Value<String?> notes,
+      Value<String> createdAt,
+      Value<String?> reconciledAt,
+    });
+
+final class $$StockAuditSessionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockAuditSessionsTable,
+          StockAuditSessionRow
+        > {
+  $$StockAuditSessionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$StockAuditLinesTable, List<StockAuditLineRow>>
+  _stockAuditLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockAuditLines,
+    aliasName: 'stock_audit_sessions__id__stock_audit_lines__session_id',
+  );
+
+  $$StockAuditLinesTableProcessedTableManager get stockAuditLinesRefs {
+    final manager = $$StockAuditLinesTableTableManager(
+      $_db,
+      $_db.stockAuditLines,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockAuditLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$StockAuditSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $StockAuditSessionsTable> {
+  $$StockAuditSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get auditNo => $composableBuilder(
+    column: $table.auditNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aisleLabel => $composableBuilder(
+    column: $table.aisleLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scopeType => $composableBuilder(
+    column: $table.scopeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blindMode => $composableBuilder(
+    column: $table.blindMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdByStaffId => $composableBuilder(
+    column: $table.createdByStaffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get approvedByStaffId => $composableBuilder(
+    column: $table.approvedByStaffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get approvedByName => $composableBuilder(
+    column: $table.approvedByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reconciledAt => $composableBuilder(
+    column: $table.reconciledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> stockAuditLinesRefs(
+    Expression<bool> Function($$StockAuditLinesTableFilterComposer f) f,
+  ) {
+    final $$StockAuditLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockAuditSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockAuditSessionsTable> {
+  $$StockAuditSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get auditNo => $composableBuilder(
+    column: $table.auditNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aisleLabel => $composableBuilder(
+    column: $table.aisleLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scopeType => $composableBuilder(
+    column: $table.scopeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blindMode => $composableBuilder(
+    column: $table.blindMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdByStaffId => $composableBuilder(
+    column: $table.createdByStaffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get approvedByStaffId => $composableBuilder(
+    column: $table.approvedByStaffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approvedByName => $composableBuilder(
+    column: $table.approvedByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reconciledAt => $composableBuilder(
+    column: $table.reconciledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockAuditSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockAuditSessionsTable> {
+  $$StockAuditSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get auditNo =>
+      $composableBuilder(column: $table.auditNo, builder: (column) => column);
+
+  GeneratedColumn<String> get aisleLabel => $composableBuilder(
+    column: $table.aisleLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scopeType =>
+      $composableBuilder(column: $table.scopeType, builder: (column) => column);
+
+  GeneratedColumn<bool> get blindMode =>
+      $composableBuilder(column: $table.blindMode, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get createdByStaffId => $composableBuilder(
+    column: $table.createdByStaffId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get approvedByStaffId => $composableBuilder(
+    column: $table.approvedByStaffId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get approvedByName => $composableBuilder(
+    column: $table.approvedByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get reconciledAt => $composableBuilder(
+    column: $table.reconciledAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> stockAuditLinesRefs<T extends Object>(
+    Expression<T> Function($$StockAuditLinesTableAnnotationComposer a) f,
+  ) {
+    final $$StockAuditLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockAuditLines,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockAuditLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockAuditSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockAuditSessionsTable,
+          StockAuditSessionRow,
+          $$StockAuditSessionsTableFilterComposer,
+          $$StockAuditSessionsTableOrderingComposer,
+          $$StockAuditSessionsTableAnnotationComposer,
+          $$StockAuditSessionsTableCreateCompanionBuilder,
+          $$StockAuditSessionsTableUpdateCompanionBuilder,
+          (StockAuditSessionRow, $$StockAuditSessionsTableReferences),
+          StockAuditSessionRow,
+          PrefetchHooks Function({bool stockAuditLinesRefs})
+        > {
+  $$StockAuditSessionsTableTableManager(
+    _$AppDatabase db,
+    $StockAuditSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockAuditSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockAuditSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockAuditSessionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> auditNo = const Value.absent(),
+                Value<String?> aisleLabel = const Value.absent(),
+                Value<String> scopeType = const Value.absent(),
+                Value<bool> blindMode = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int?> createdByStaffId = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<int?> approvedByStaffId = const Value.absent(),
+                Value<String?> approvedByName = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String?> reconciledAt = const Value.absent(),
+              }) => StockAuditSessionsCompanion(
+                id: id,
+                auditNo: auditNo,
+                aisleLabel: aisleLabel,
+                scopeType: scopeType,
+                blindMode: blindMode,
+                status: status,
+                createdByStaffId: createdByStaffId,
+                createdByName: createdByName,
+                approvedByStaffId: approvedByStaffId,
+                approvedByName: approvedByName,
+                notes: notes,
+                createdAt: createdAt,
+                reconciledAt: reconciledAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String auditNo,
+                Value<String?> aisleLabel = const Value.absent(),
+                required String scopeType,
+                Value<bool> blindMode = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int?> createdByStaffId = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
+                Value<int?> approvedByStaffId = const Value.absent(),
+                Value<String?> approvedByName = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required String createdAt,
+                Value<String?> reconciledAt = const Value.absent(),
+              }) => StockAuditSessionsCompanion.insert(
+                id: id,
+                auditNo: auditNo,
+                aisleLabel: aisleLabel,
+                scopeType: scopeType,
+                blindMode: blindMode,
+                status: status,
+                createdByStaffId: createdByStaffId,
+                createdByName: createdByName,
+                approvedByStaffId: approvedByStaffId,
+                approvedByName: approvedByName,
+                notes: notes,
+                createdAt: createdAt,
+                reconciledAt: reconciledAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockAuditSessionsTable, StockAuditSessionRow>(
+                    table,
+                  ),
+                  $$StockAuditSessionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stockAuditLinesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (stockAuditLinesRefs) db.stockAuditLines,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (stockAuditLinesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      StockAuditSessionRow,
+                      $StockAuditSessionsTable,
+                      StockAuditLineRow,
+                      $StockAuditLinesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$StockAuditSessionsTableReferences
+                          ._stockAuditLinesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$StockAuditSessionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).stockAuditLinesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'session_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StockAuditSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockAuditSessionsTable,
+      StockAuditSessionRow,
+      $$StockAuditSessionsTableFilterComposer,
+      $$StockAuditSessionsTableOrderingComposer,
+      $$StockAuditSessionsTableAnnotationComposer,
+      $$StockAuditSessionsTableCreateCompanionBuilder,
+      $$StockAuditSessionsTableUpdateCompanionBuilder,
+      (StockAuditSessionRow, $$StockAuditSessionsTableReferences),
+      StockAuditSessionRow,
+      PrefetchHooks Function({bool stockAuditLinesRefs})
+    >;
+typedef $$StockAuditLinesTableCreateCompanionBuilder =
+    StockAuditLinesCompanion Function({
+      Value<int> id,
+      required int sessionId,
+      required int productId,
+      required String productNameSnapshot,
+      required String unitSnapshot,
+      required int unitCostPaiseSnapshot,
+      required int expectedQty,
+      Value<int?> countedQty,
+      Value<int> varianceQty,
+      Value<int> signedVarianceValuePaise,
+      Value<int?> writeoffId,
+      Value<String?> countedAt,
+      required String updatedAt,
+    });
+typedef $$StockAuditLinesTableUpdateCompanionBuilder =
+    StockAuditLinesCompanion Function({
+      Value<int> id,
+      Value<int> sessionId,
+      Value<int> productId,
+      Value<String> productNameSnapshot,
+      Value<String> unitSnapshot,
+      Value<int> unitCostPaiseSnapshot,
+      Value<int> expectedQty,
+      Value<int?> countedQty,
+      Value<int> varianceQty,
+      Value<int> signedVarianceValuePaise,
+      Value<int?> writeoffId,
+      Value<String?> countedAt,
+      Value<String> updatedAt,
+    });
+
+final class $$StockAuditLinesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockAuditLinesTable,
+          StockAuditLineRow
+        > {
+  $$StockAuditLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StockAuditSessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .stockAuditSessions
+      .createAlias('stock_audit_lines__session_id__stock_audit_sessions__id');
+
+  $$StockAuditSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<int>('session_id')!;
+
+    final manager = $$StockAuditSessionsTableTableManager(
+      $_db,
+      $_db.stockAuditSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('stock_audit_lines__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $StockWriteoffsTable _writeoffIdTable(_$AppDatabase db) => db
+      .stockWriteoffs
+      .createAlias('stock_audit_lines__writeoff_id__stock_writeoffs__id');
+
+  $$StockWriteoffsTableProcessedTableManager? get writeoffId {
+    final $_column = $_itemColumn<int>('writeoff_id');
+    if ($_column == null) return null;
+    final manager = $$StockWriteoffsTableTableManager(
+      $_db,
+      $_db.stockWriteoffs,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_writeoffIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockAuditLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $StockAuditLinesTable> {
+  $$StockAuditLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get varianceQty => $composableBuilder(
+    column: $table.varianceQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get signedVarianceValuePaise => $composableBuilder(
+    column: $table.signedVarianceValuePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StockAuditSessionsTableFilterComposer get sessionId {
+    final $$StockAuditSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.stockAuditSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockAuditSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableFilterComposer get writeoffId {
+    final $$StockWriteoffsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockAuditLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockAuditLinesTable> {
+  $$StockAuditLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get varianceQty => $composableBuilder(
+    column: $table.varianceQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get signedVarianceValuePaise => $composableBuilder(
+    column: $table.signedVarianceValuePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StockAuditSessionsTableOrderingComposer get sessionId {
+    final $$StockAuditSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.stockAuditSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockAuditSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stockAuditSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableOrderingComposer get writeoffId {
+    final $$StockWriteoffsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockAuditLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockAuditLinesTable> {
+  $$StockAuditLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productNameSnapshot => $composableBuilder(
+    column: $table.productNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get varianceQty => $composableBuilder(
+    column: $table.varianceQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get signedVarianceValuePaise => $composableBuilder(
+    column: $table.signedVarianceValuePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get countedAt =>
+      $composableBuilder(column: $table.countedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$StockAuditSessionsTableAnnotationComposer get sessionId {
+    final $$StockAuditSessionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.sessionId,
+          referencedTable: $db.stockAuditSessions,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockAuditSessionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockAuditSessions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$StockWriteoffsTableAnnotationComposer get writeoffId {
+    final $$StockWriteoffsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.writeoffId,
+      referencedTable: $db.stockWriteoffs,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockWriteoffsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockWriteoffs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockAuditLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockAuditLinesTable,
+          StockAuditLineRow,
+          $$StockAuditLinesTableFilterComposer,
+          $$StockAuditLinesTableOrderingComposer,
+          $$StockAuditLinesTableAnnotationComposer,
+          $$StockAuditLinesTableCreateCompanionBuilder,
+          $$StockAuditLinesTableUpdateCompanionBuilder,
+          (StockAuditLineRow, $$StockAuditLinesTableReferences),
+          StockAuditLineRow,
+          PrefetchHooks Function({
+            bool sessionId,
+            bool productId,
+            bool writeoffId,
+          })
+        > {
+  $$StockAuditLinesTableTableManager(
+    _$AppDatabase db,
+    $StockAuditLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockAuditLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockAuditLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockAuditLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sessionId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> productNameSnapshot = const Value.absent(),
+                Value<String> unitSnapshot = const Value.absent(),
+                Value<int> unitCostPaiseSnapshot = const Value.absent(),
+                Value<int> expectedQty = const Value.absent(),
+                Value<int?> countedQty = const Value.absent(),
+                Value<int> varianceQty = const Value.absent(),
+                Value<int> signedVarianceValuePaise = const Value.absent(),
+                Value<int?> writeoffId = const Value.absent(),
+                Value<String?> countedAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => StockAuditLinesCompanion(
+                id: id,
+                sessionId: sessionId,
+                productId: productId,
+                productNameSnapshot: productNameSnapshot,
+                unitSnapshot: unitSnapshot,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+                expectedQty: expectedQty,
+                countedQty: countedQty,
+                varianceQty: varianceQty,
+                signedVarianceValuePaise: signedVarianceValuePaise,
+                writeoffId: writeoffId,
+                countedAt: countedAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sessionId,
+                required int productId,
+                required String productNameSnapshot,
+                required String unitSnapshot,
+                required int unitCostPaiseSnapshot,
+                required int expectedQty,
+                Value<int?> countedQty = const Value.absent(),
+                Value<int> varianceQty = const Value.absent(),
+                Value<int> signedVarianceValuePaise = const Value.absent(),
+                Value<int?> writeoffId = const Value.absent(),
+                Value<String?> countedAt = const Value.absent(),
+                required String updatedAt,
+              }) => StockAuditLinesCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                productId: productId,
+                productNameSnapshot: productNameSnapshot,
+                unitSnapshot: unitSnapshot,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+                expectedQty: expectedQty,
+                countedQty: countedQty,
+                varianceQty: varianceQty,
+                signedVarianceValuePaise: signedVarianceValuePaise,
+                writeoffId: writeoffId,
+                countedAt: countedAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockAuditLinesTable, StockAuditLineRow>(table),
+                  $$StockAuditLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({sessionId = false, productId = false, writeoffId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sessionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sessionId,
+                            referencedTable: $$StockAuditLinesTableReferences
+                                ._sessionIdTable(db),
+                            referencedColumn: $$StockAuditLinesTableReferences
+                                ._sessionIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (productId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.productId,
+                            referencedTable: $$StockAuditLinesTableReferences
+                                ._productIdTable(db),
+                            referencedColumn: $$StockAuditLinesTableReferences
+                                ._productIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (writeoffId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.writeoffId,
+                            referencedTable: $$StockAuditLinesTableReferences
+                                ._writeoffIdTable(db),
+                            referencedColumn: $$StockAuditLinesTableReferences
+                                ._writeoffIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockAuditLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockAuditLinesTable,
+      StockAuditLineRow,
+      $$StockAuditLinesTableFilterComposer,
+      $$StockAuditLinesTableOrderingComposer,
+      $$StockAuditLinesTableAnnotationComposer,
+      $$StockAuditLinesTableCreateCompanionBuilder,
+      $$StockAuditLinesTableUpdateCompanionBuilder,
+      (StockAuditLineRow, $$StockAuditLinesTableReferences),
+      StockAuditLineRow,
+      PrefetchHooks Function({bool sessionId, bool productId, bool writeoffId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -40929,4 +43872,8 @@ class $AppDatabaseManager {
       $$ProductBatchesTableTableManager(_db, _db.productBatches);
   $$BatchAllocationsTableTableManager get batchAllocations =>
       $$BatchAllocationsTableTableManager(_db, _db.batchAllocations);
+  $$StockAuditSessionsTableTableManager get stockAuditSessions =>
+      $$StockAuditSessionsTableTableManager(_db, _db.stockAuditSessions);
+  $$StockAuditLinesTableTableManager get stockAuditLines =>
+      $$StockAuditLinesTableTableManager(_db, _db.stockAuditLines);
 }

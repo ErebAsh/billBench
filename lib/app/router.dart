@@ -19,6 +19,7 @@ import 'package:billbench/features/khata/khata_list_screen.dart';
 import 'package:billbench/features/labels/label_designer_screen.dart';
 import 'package:billbench/features/labels/label_maker_screen.dart';
 import 'package:billbench/features/labels/scale_label_screen.dart';
+import 'package:billbench/features/products/cycle_count_screen.dart';
 import 'package:billbench/features/products/expiry_alerts_screen.dart';
 import 'package:billbench/features/products/expiry_clearance_screen.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
@@ -69,6 +70,7 @@ abstract final class AppRoutes {
   static const String expiryClearance = '/products/expiry-clearance';
   static const String lowStock = '/products/low-stock';
   static const String schemes = '/products/schemes';
+  static const String cycleCount = '/products/cycle-count';
   static const String writeoff = '/products/writeoff';
   static const String labelMaker = '/labels';
   static const String labelDesigner = '/labels/designer';
@@ -244,6 +246,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToSchemes<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.schemes);
+
+  static Future<T?> goToCycleCount<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.cycleCount);
 
   static Future<T?> goToWriteoff<T>(
     BuildContext context, {
@@ -526,6 +531,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.vendorLedger => const VendorLedgerScreen(),
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.schemes => const SchemesScreen(),
+      AppRoutes.cycleCount => const CycleCountScreen(),
       AppRoutes.writeoff => () {
           final woArgs = args is WriteoffArgs ? args : null;
           return WriteoffScreen(initialProductId: woArgs?.initialProductId);

@@ -390,6 +390,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           onTap: () => unawaited(AppRouter.goToExpiryClearance(context)),
         ),
         _QuickToolPill(
+          key: const ValueKey<String>('products_cycle_count_btn'),
+          icon: Icons.fact_check_outlined,
+          label: 'Cycle Count',
+          tooltip: 'Physical Stock Audit',
+          onTap: () => unawaited(AppRouter.goToCycleCount(context)),
+        ),
+        _QuickToolPill(
           key: const ValueKey<String>('products_low_stock_alerts_btn'),
           icon: Icons.warning_amber_rounded,
           label: 'Alerts',

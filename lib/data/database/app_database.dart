@@ -17,6 +17,7 @@ import 'package:billbench/data/database/tables/pricing_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
+import 'package:billbench/data/database/tables/stock_audit_tables.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -81,6 +82,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     FiscalYearOpeningBalances,
     ProductBatches,
     BatchAllocations,
+    StockAuditSessions,
+    StockAuditLines,
   ],
 )
 class AppDatabase extends _$AppDatabase {

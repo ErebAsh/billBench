@@ -593,7 +593,7 @@ abstract final class AppDatabaseMigrations {
     final existingTables = await db
         .customSelect(
           "SELECT name FROM sqlite_master WHERE type = 'table' "
-          "AND name IN ('product_batches', 'batch_allocations');",
+          "AND name IN ('product_batches', 'batch_allocations', 'stock_audit_sessions', 'stock_audit_lines');",
         )
         .get();
     final tableNames =
@@ -603,6 +603,12 @@ abstract final class AppDatabaseMigrations {
     }
     if (!tableNames.contains('batch_allocations')) {
       await migrator.createTable(appDb.batchAllocations);
+    }
+    if (!tableNames.contains('stock_audit_sessions')) {
+      await migrator.createTable(appDb.stockAuditSessions);
+    }
+    if (!tableNames.contains('stock_audit_lines')) {
+      await migrator.createTable(appDb.stockAuditLines);
     }
 
     final existingIndexes = await db
@@ -614,7 +620,9 @@ abstract final class AppDatabaseMigrations {
           "'idx_product_batches_purchase', "
           "'idx_batch_allocations_batch', "
           "'idx_batch_allocations_bill', "
-          "'idx_batch_allocations_product'"
+          "'idx_batch_allocations_product', "
+          "'idx_stock_audit_sessions_status', "
+          "'idx_stock_audit_lines_session'"
           ');',
         )
         .get();
@@ -627,6 +635,8 @@ abstract final class AppDatabaseMigrations {
       ('idx_batch_allocations_batch', appDb.idxBatchAllocationsBatch),
       ('idx_batch_allocations_bill', appDb.idxBatchAllocationsBill),
       ('idx_batch_allocations_product', appDb.idxBatchAllocationsProduct),
+      ('idx_stock_audit_sessions_status', appDb.idxStockAuditSessionsStatus),
+      ('idx_stock_audit_lines_session', appDb.idxStockAuditLinesSession),
     ]) {
       if (!indexNames.contains(name)) {
         await migrator.createIndex(index);
@@ -844,7 +854,62 @@ abstract final class AppDatabaseMigrations {
         await db.customStatement('PRAGMA journal_mode = WAL;');
         await db.customStatement('PRAGMA synchronous = NORMAL;');
         await db.customStatement('PRAGMA busy_timeout = 5000;');
+        if (details.versionNow >= currentSchemaVersion) {
+          await ensureStockAuditSchema(db);
+        }
       },
+    );
+  }
+
+  /// Idempotently creates `stock_audit_sessions` and `stock_audit_lines`
+  /// on pre-Phase-162 V19 SQLite files without bumping `currentSchemaVersion`.
+  static Future<void> ensureStockAuditSchema(GeneratedDatabase db) async {
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS stock_audit_sessions ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'audit_no TEXT NOT NULL UNIQUE, '
+      'aisle_label TEXT NULL, '
+      'scope_type TEXT NOT NULL, '
+      'blind_mode INTEGER NOT NULL DEFAULT 1, '
+      "status TEXT NOT NULL DEFAULT 'counting', "
+      'created_by_staff_id INTEGER NULL, '
+      'created_by_name TEXT NULL, '
+      'approved_by_staff_id INTEGER NULL, '
+      'approved_by_name TEXT NULL, '
+      'notes TEXT NULL, '
+      'created_at TEXT NOT NULL, '
+      'reconciled_at TEXT NULL, '
+      "CHECK (scope_type IN ('all_active','low_stock','custom')), "
+      "CHECK (status IN ('counting','reconciled','cancelled'))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_audit_sessions_status '
+      'ON stock_audit_sessions (status, created_at);',
+    );
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS stock_audit_lines ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'session_id INTEGER NOT NULL REFERENCES stock_audit_sessions (id), '
+      'product_id INTEGER NOT NULL REFERENCES products (id), '
+      'product_name_snapshot TEXT NOT NULL, '
+      'unit_snapshot TEXT NOT NULL, '
+      'unit_cost_paise_snapshot INTEGER NOT NULL, '
+      'expected_qty INTEGER NOT NULL, '
+      'counted_qty INTEGER NULL, '
+      'variance_qty INTEGER NOT NULL DEFAULT 0, '
+      'signed_variance_value_paise INTEGER NOT NULL DEFAULT 0, '
+      'writeoff_id INTEGER NULL REFERENCES stock_writeoffs (id), '
+      'counted_at TEXT NULL, '
+      'updated_at TEXT NOT NULL, '
+      'UNIQUE (session_id, product_id), '
+      'CHECK (unit_cost_paise_snapshot >= 0), '
+      'CHECK (counted_qty IS NULL OR counted_qty >= 0)'
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_audit_lines_session '
+      'ON stock_audit_lines (session_id, product_id);',
     );
   }
 
