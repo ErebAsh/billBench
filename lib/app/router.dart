@@ -29,6 +29,7 @@ import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
 import 'package:billbench/features/products/schemes_screen.dart';
 import 'package:billbench/features/products/stock_in_screen.dart';
+import 'package:billbench/features/products/stock_transfer_screen.dart';
 import 'package:billbench/features/products/suppliers_screen.dart';
 import 'package:billbench/features/products/vendor_ledger_screen.dart';
 import 'package:billbench/features/products/writeoff_screen.dart';
@@ -76,6 +77,7 @@ abstract final class AppRoutes {
   static const String schemes = '/products/schemes';
   static const String cycleCount = '/products/cycle-count';
   static const String writeoff = '/products/writeoff';
+  static const String stockTransfers = '/products/stock-transfers';
   static const String labelMaker = '/labels';
   static const String labelDesigner = '/labels/designer';
   static const String scaleLabels = '/labels/scale';
@@ -259,6 +261,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToCycleCount<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.cycleCount);
+
+  static Future<T?> goToStockTransfers<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.stockTransfers);
 
   static Future<T?> goToWriteoff<T>(
     BuildContext context, {
@@ -560,6 +565,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.lowStock => const LowStockScreen(),
       AppRoutes.schemes => const SchemesScreen(),
       AppRoutes.cycleCount => const CycleCountScreen(),
+      AppRoutes.stockTransfers => const StockTransferScreen(),
       AppRoutes.writeoff => () {
           final woArgs = args is WriteoffArgs ? args : null;
           return WriteoffScreen(initialProductId: woArgs?.initialProductId);

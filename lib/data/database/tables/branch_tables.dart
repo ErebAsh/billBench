@@ -4,6 +4,31 @@
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:drift/drift.dart';
 
+/// Lifecycle status of a two-phase inter-branch stock transfer voucher (`Phase 174`).
+enum StockTransferStatus {
+  dispatched('dispatched', 'In Transit'),
+  partiallyReceived('partially_received', 'Partially Received'),
+  received('received', 'Received'),
+  cancelled('cancelled', 'Cancelled');
+
+  const StockTransferStatus(this.dbValue, this.displayLabel);
+
+  final String dbValue;
+  final String displayLabel;
+
+  bool get isClosed =>
+      this == StockTransferStatus.received ||
+      this == StockTransferStatus.cancelled;
+
+  static StockTransferStatus fromDbValue(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    for (final value in values) {
+      if (value.dbValue == normalized) return value;
+    }
+    return StockTransferStatus.dispatched;
+  }
+}
+
 /// Role of a shop branch inside a multi-store BillBench deployment (`schema v21`, `Phase 172`).
 enum BranchRole {
   headOffice('head_office', 'Head Office / Hub'),
@@ -142,5 +167,86 @@ class BranchStockBalances extends Table {
   @override
   List<Set<Column<Object>>> get uniqueKeys => <Set<Column<Object>>>[
         <Column<Object>>{branchId, productId},
+      ];
+}
+
+/// Header voucher for two-phase inter-branch stock transfers (`Phase 174`).
+@DataClassName('StockTransferVoucherRow')
+@TableIndex(
+  name: 'idx_stock_transfers_branches_status',
+  columns: {#sourceBranchId, #destBranchId, #status},
+)
+@TableIndex(
+  name: 'idx_stock_transfers_dest_status',
+  columns: {#destBranchId, #status, #dispatchedAt},
+)
+class StockTransferVouchers extends Table {
+  @override
+  String get tableName => 'stock_transfer_vouchers';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get voucherNo => text().named('voucher_no').unique()();
+  IntColumn get sourceBranchId =>
+      integer().named('source_branch_id').references(Branches, #id)();
+  IntColumn get destBranchId =>
+      integer().named('dest_branch_id').references(Branches, #id)();
+  TextColumn get status =>
+      text().withDefault(const Constant<String>('dispatched'))();
+  TextColumn get note => text().nullable()();
+  IntColumn get dispatchedByStaffId =>
+      integer().named('dispatched_by_staff_id').nullable()();
+  IntColumn get receivedByStaffId =>
+      integer().named('received_by_staff_id').nullable()();
+  TextColumn get dispatchedAt => text().named('dispatched_at')();
+  TextColumn get closedAt => text().named('closed_at').nullable()();
+  TextColumn get updatedAt => text().named('updated_at')();
+
+  @override
+  List<String> get customConstraints => const <String>[
+        'CHECK (source_branch_id != dest_branch_id)',
+        "CHECK (status IN ('dispatched','partially_received','received','cancelled'))",
+      ];
+}
+
+/// Item-level dispatch, receipt, and return quantities for an inter-branch
+/// stock transfer voucher (`Phase 174`).
+@DataClassName('StockTransferLineRow')
+@TableIndex(
+  name: 'idx_stock_transfer_lines_voucher',
+  columns: {#voucherId, #productId},
+)
+class StockTransferLines extends Table {
+  @override
+  String get tableName => 'stock_transfer_lines';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get voucherId => integer()
+      .named('voucher_id')
+      .references(StockTransferVouchers, #id)();
+  IntColumn get productId =>
+      integer().named('product_id').references(Products, #id)();
+  TextColumn get nameSnapshot => text().named('name_snapshot')();
+  TextColumn get unitSnapshot => text().named('unit_snapshot')();
+  IntColumn get dispatchedQty => integer().named('dispatched_qty')();
+  IntColumn get receivedQty =>
+      integer().named('received_qty').withDefault(const Constant<int>(0))();
+  IntColumn get returnedQty =>
+      integer().named('returned_qty').withDefault(const Constant<int>(0))();
+  IntColumn get unitCostPaiseSnapshot => integer()
+      .named('unit_cost_paise_snapshot')
+      .withDefault(const Constant<int>(0))();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => <Set<Column<Object>>>[
+        <Column<Object>>{voucherId, productId},
+      ];
+
+  @override
+  List<String> get customConstraints => const <String>[
+        'CHECK (dispatched_qty > 0)',
+        'CHECK (received_qty >= 0)',
+        'CHECK (returned_qty >= 0)',
+        'CHECK (received_qty + returned_qty <= dispatched_qty)',
+        'CHECK (unit_cost_paise_snapshot >= 0)',
       ];
 }

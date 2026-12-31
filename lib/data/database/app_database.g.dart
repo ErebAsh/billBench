@@ -30527,6 +30527,1284 @@ class BranchStockBalancesCompanion
   }
 }
 
+class $StockTransferVouchersTable extends StockTransferVouchers
+    with TableInfo<$StockTransferVouchersTable, StockTransferVoucherRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockTransferVouchersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _voucherNoMeta = const VerificationMeta(
+    'voucherNo',
+  );
+  @override
+  late final GeneratedColumn<String> voucherNo = GeneratedColumn<String>(
+    'voucher_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourceBranchIdMeta = const VerificationMeta(
+    'sourceBranchId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceBranchId = GeneratedColumn<int>(
+    'source_branch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _destBranchIdMeta = const VerificationMeta(
+    'destBranchId',
+  );
+  @override
+  late final GeneratedColumn<int> destBranchId = GeneratedColumn<int>(
+    'dest_branch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('dispatched'),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dispatchedByStaffIdMeta =
+      const VerificationMeta('dispatchedByStaffId');
+  @override
+  late final GeneratedColumn<int> dispatchedByStaffId = GeneratedColumn<int>(
+    'dispatched_by_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receivedByStaffIdMeta = const VerificationMeta(
+    'receivedByStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> receivedByStaffId = GeneratedColumn<int>(
+    'received_by_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dispatchedAtMeta = const VerificationMeta(
+    'dispatchedAt',
+  );
+  @override
+  late final GeneratedColumn<String> dispatchedAt = GeneratedColumn<String>(
+    'dispatched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<String> closedAt = GeneratedColumn<String>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    voucherNo,
+    sourceBranchId,
+    destBranchId,
+    status,
+    note,
+    dispatchedByStaffId,
+    receivedByStaffId,
+    dispatchedAt,
+    closedAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_transfer_vouchers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockTransferVoucherRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('voucher_no')) {
+      context.handle(
+        _voucherNoMeta,
+        voucherNo.isAcceptableOrUnknown(data['voucher_no']!, _voucherNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_voucherNoMeta);
+    }
+    if (data.containsKey('source_branch_id')) {
+      context.handle(
+        _sourceBranchIdMeta,
+        sourceBranchId.isAcceptableOrUnknown(
+          data['source_branch_id']!,
+          _sourceBranchIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceBranchIdMeta);
+    }
+    if (data.containsKey('dest_branch_id')) {
+      context.handle(
+        _destBranchIdMeta,
+        destBranchId.isAcceptableOrUnknown(
+          data['dest_branch_id']!,
+          _destBranchIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_destBranchIdMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('dispatched_by_staff_id')) {
+      context.handle(
+        _dispatchedByStaffIdMeta,
+        dispatchedByStaffId.isAcceptableOrUnknown(
+          data['dispatched_by_staff_id']!,
+          _dispatchedByStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('received_by_staff_id')) {
+      context.handle(
+        _receivedByStaffIdMeta,
+        receivedByStaffId.isAcceptableOrUnknown(
+          data['received_by_staff_id']!,
+          _receivedByStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dispatched_at')) {
+      context.handle(
+        _dispatchedAtMeta,
+        dispatchedAt.isAcceptableOrUnknown(
+          data['dispatched_at']!,
+          _dispatchedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispatchedAtMeta);
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockTransferVoucherRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockTransferVoucherRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      voucherNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}voucher_no'],
+      )!,
+      sourceBranchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_branch_id'],
+      )!,
+      destBranchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dest_branch_id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      dispatchedByStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dispatched_by_staff_id'],
+      ),
+      receivedByStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received_by_staff_id'],
+      ),
+      dispatchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispatched_at'],
+      )!,
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockTransferVouchersTable createAlias(String alias) {
+    return $StockTransferVouchersTable(attachedDatabase, alias);
+  }
+}
+
+class StockTransferVoucherRow extends DataClass
+    implements Insertable<StockTransferVoucherRow> {
+  final int id;
+  final String voucherNo;
+  final int sourceBranchId;
+  final int destBranchId;
+  final String status;
+  final String? note;
+  final int? dispatchedByStaffId;
+  final int? receivedByStaffId;
+  final String dispatchedAt;
+  final String? closedAt;
+  final String updatedAt;
+  const StockTransferVoucherRow({
+    required this.id,
+    required this.voucherNo,
+    required this.sourceBranchId,
+    required this.destBranchId,
+    required this.status,
+    this.note,
+    this.dispatchedByStaffId,
+    this.receivedByStaffId,
+    required this.dispatchedAt,
+    this.closedAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['voucher_no'] = Variable<String>(voucherNo);
+    map['source_branch_id'] = Variable<int>(sourceBranchId);
+    map['dest_branch_id'] = Variable<int>(destBranchId);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || dispatchedByStaffId != null) {
+      map['dispatched_by_staff_id'] = Variable<int>(dispatchedByStaffId);
+    }
+    if (!nullToAbsent || receivedByStaffId != null) {
+      map['received_by_staff_id'] = Variable<int>(receivedByStaffId);
+    }
+    map['dispatched_at'] = Variable<String>(dispatchedAt);
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<String>(closedAt);
+    }
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  StockTransferVouchersCompanion toCompanion(bool nullToAbsent) {
+    return StockTransferVouchersCompanion(
+      id: Value(id),
+      voucherNo: Value(voucherNo),
+      sourceBranchId: Value(sourceBranchId),
+      destBranchId: Value(destBranchId),
+      status: Value(status),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      dispatchedByStaffId: dispatchedByStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dispatchedByStaffId),
+      receivedByStaffId: receivedByStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receivedByStaffId),
+      dispatchedAt: Value(dispatchedAt),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StockTransferVoucherRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockTransferVoucherRow(
+      id: serializer.fromJson<int>(json['id']),
+      voucherNo: serializer.fromJson<String>(json['voucherNo']),
+      sourceBranchId: serializer.fromJson<int>(json['sourceBranchId']),
+      destBranchId: serializer.fromJson<int>(json['destBranchId']),
+      status: serializer.fromJson<String>(json['status']),
+      note: serializer.fromJson<String?>(json['note']),
+      dispatchedByStaffId: serializer.fromJson<int?>(
+        json['dispatchedByStaffId'],
+      ),
+      receivedByStaffId: serializer.fromJson<int?>(json['receivedByStaffId']),
+      dispatchedAt: serializer.fromJson<String>(json['dispatchedAt']),
+      closedAt: serializer.fromJson<String?>(json['closedAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'voucherNo': serializer.toJson<String>(voucherNo),
+      'sourceBranchId': serializer.toJson<int>(sourceBranchId),
+      'destBranchId': serializer.toJson<int>(destBranchId),
+      'status': serializer.toJson<String>(status),
+      'note': serializer.toJson<String?>(note),
+      'dispatchedByStaffId': serializer.toJson<int?>(dispatchedByStaffId),
+      'receivedByStaffId': serializer.toJson<int?>(receivedByStaffId),
+      'dispatchedAt': serializer.toJson<String>(dispatchedAt),
+      'closedAt': serializer.toJson<String?>(closedAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  StockTransferVoucherRow copyWith({
+    int? id,
+    String? voucherNo,
+    int? sourceBranchId,
+    int? destBranchId,
+    String? status,
+    Value<String?> note = const Value.absent(),
+    Value<int?> dispatchedByStaffId = const Value.absent(),
+    Value<int?> receivedByStaffId = const Value.absent(),
+    String? dispatchedAt,
+    Value<String?> closedAt = const Value.absent(),
+    String? updatedAt,
+  }) => StockTransferVoucherRow(
+    id: id ?? this.id,
+    voucherNo: voucherNo ?? this.voucherNo,
+    sourceBranchId: sourceBranchId ?? this.sourceBranchId,
+    destBranchId: destBranchId ?? this.destBranchId,
+    status: status ?? this.status,
+    note: note.present ? note.value : this.note,
+    dispatchedByStaffId: dispatchedByStaffId.present
+        ? dispatchedByStaffId.value
+        : this.dispatchedByStaffId,
+    receivedByStaffId: receivedByStaffId.present
+        ? receivedByStaffId.value
+        : this.receivedByStaffId,
+    dispatchedAt: dispatchedAt ?? this.dispatchedAt,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StockTransferVoucherRow copyWithCompanion(
+    StockTransferVouchersCompanion data,
+  ) {
+    return StockTransferVoucherRow(
+      id: data.id.present ? data.id.value : this.id,
+      voucherNo: data.voucherNo.present ? data.voucherNo.value : this.voucherNo,
+      sourceBranchId: data.sourceBranchId.present
+          ? data.sourceBranchId.value
+          : this.sourceBranchId,
+      destBranchId: data.destBranchId.present
+          ? data.destBranchId.value
+          : this.destBranchId,
+      status: data.status.present ? data.status.value : this.status,
+      note: data.note.present ? data.note.value : this.note,
+      dispatchedByStaffId: data.dispatchedByStaffId.present
+          ? data.dispatchedByStaffId.value
+          : this.dispatchedByStaffId,
+      receivedByStaffId: data.receivedByStaffId.present
+          ? data.receivedByStaffId.value
+          : this.receivedByStaffId,
+      dispatchedAt: data.dispatchedAt.present
+          ? data.dispatchedAt.value
+          : this.dispatchedAt,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockTransferVoucherRow(')
+          ..write('id: $id, ')
+          ..write('voucherNo: $voucherNo, ')
+          ..write('sourceBranchId: $sourceBranchId, ')
+          ..write('destBranchId: $destBranchId, ')
+          ..write('status: $status, ')
+          ..write('note: $note, ')
+          ..write('dispatchedByStaffId: $dispatchedByStaffId, ')
+          ..write('receivedByStaffId: $receivedByStaffId, ')
+          ..write('dispatchedAt: $dispatchedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    voucherNo,
+    sourceBranchId,
+    destBranchId,
+    status,
+    note,
+    dispatchedByStaffId,
+    receivedByStaffId,
+    dispatchedAt,
+    closedAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockTransferVoucherRow &&
+          other.id == this.id &&
+          other.voucherNo == this.voucherNo &&
+          other.sourceBranchId == this.sourceBranchId &&
+          other.destBranchId == this.destBranchId &&
+          other.status == this.status &&
+          other.note == this.note &&
+          other.dispatchedByStaffId == this.dispatchedByStaffId &&
+          other.receivedByStaffId == this.receivedByStaffId &&
+          other.dispatchedAt == this.dispatchedAt &&
+          other.closedAt == this.closedAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StockTransferVouchersCompanion
+    extends UpdateCompanion<StockTransferVoucherRow> {
+  final Value<int> id;
+  final Value<String> voucherNo;
+  final Value<int> sourceBranchId;
+  final Value<int> destBranchId;
+  final Value<String> status;
+  final Value<String?> note;
+  final Value<int?> dispatchedByStaffId;
+  final Value<int?> receivedByStaffId;
+  final Value<String> dispatchedAt;
+  final Value<String?> closedAt;
+  final Value<String> updatedAt;
+  const StockTransferVouchersCompanion({
+    this.id = const Value.absent(),
+    this.voucherNo = const Value.absent(),
+    this.sourceBranchId = const Value.absent(),
+    this.destBranchId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.note = const Value.absent(),
+    this.dispatchedByStaffId = const Value.absent(),
+    this.receivedByStaffId = const Value.absent(),
+    this.dispatchedAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StockTransferVouchersCompanion.insert({
+    this.id = const Value.absent(),
+    required String voucherNo,
+    required int sourceBranchId,
+    required int destBranchId,
+    this.status = const Value.absent(),
+    this.note = const Value.absent(),
+    this.dispatchedByStaffId = const Value.absent(),
+    this.receivedByStaffId = const Value.absent(),
+    required String dispatchedAt,
+    this.closedAt = const Value.absent(),
+    required String updatedAt,
+  }) : voucherNo = Value(voucherNo),
+       sourceBranchId = Value(sourceBranchId),
+       destBranchId = Value(destBranchId),
+       dispatchedAt = Value(dispatchedAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<StockTransferVoucherRow> custom({
+    Expression<int>? id,
+    Expression<String>? voucherNo,
+    Expression<int>? sourceBranchId,
+    Expression<int>? destBranchId,
+    Expression<String>? status,
+    Expression<String>? note,
+    Expression<int>? dispatchedByStaffId,
+    Expression<int>? receivedByStaffId,
+    Expression<String>? dispatchedAt,
+    Expression<String>? closedAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (voucherNo != null) 'voucher_no': voucherNo,
+      if (sourceBranchId != null) 'source_branch_id': sourceBranchId,
+      if (destBranchId != null) 'dest_branch_id': destBranchId,
+      if (status != null) 'status': status,
+      if (note != null) 'note': note,
+      if (dispatchedByStaffId != null)
+        'dispatched_by_staff_id': dispatchedByStaffId,
+      if (receivedByStaffId != null) 'received_by_staff_id': receivedByStaffId,
+      if (dispatchedAt != null) 'dispatched_at': dispatchedAt,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StockTransferVouchersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? voucherNo,
+    Value<int>? sourceBranchId,
+    Value<int>? destBranchId,
+    Value<String>? status,
+    Value<String?>? note,
+    Value<int?>? dispatchedByStaffId,
+    Value<int?>? receivedByStaffId,
+    Value<String>? dispatchedAt,
+    Value<String?>? closedAt,
+    Value<String>? updatedAt,
+  }) {
+    return StockTransferVouchersCompanion(
+      id: id ?? this.id,
+      voucherNo: voucherNo ?? this.voucherNo,
+      sourceBranchId: sourceBranchId ?? this.sourceBranchId,
+      destBranchId: destBranchId ?? this.destBranchId,
+      status: status ?? this.status,
+      note: note ?? this.note,
+      dispatchedByStaffId: dispatchedByStaffId ?? this.dispatchedByStaffId,
+      receivedByStaffId: receivedByStaffId ?? this.receivedByStaffId,
+      dispatchedAt: dispatchedAt ?? this.dispatchedAt,
+      closedAt: closedAt ?? this.closedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (voucherNo.present) {
+      map['voucher_no'] = Variable<String>(voucherNo.value);
+    }
+    if (sourceBranchId.present) {
+      map['source_branch_id'] = Variable<int>(sourceBranchId.value);
+    }
+    if (destBranchId.present) {
+      map['dest_branch_id'] = Variable<int>(destBranchId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (dispatchedByStaffId.present) {
+      map['dispatched_by_staff_id'] = Variable<int>(dispatchedByStaffId.value);
+    }
+    if (receivedByStaffId.present) {
+      map['received_by_staff_id'] = Variable<int>(receivedByStaffId.value);
+    }
+    if (dispatchedAt.present) {
+      map['dispatched_at'] = Variable<String>(dispatchedAt.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<String>(closedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockTransferVouchersCompanion(')
+          ..write('id: $id, ')
+          ..write('voucherNo: $voucherNo, ')
+          ..write('sourceBranchId: $sourceBranchId, ')
+          ..write('destBranchId: $destBranchId, ')
+          ..write('status: $status, ')
+          ..write('note: $note, ')
+          ..write('dispatchedByStaffId: $dispatchedByStaffId, ')
+          ..write('receivedByStaffId: $receivedByStaffId, ')
+          ..write('dispatchedAt: $dispatchedAt, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockTransferLinesTable extends StockTransferLines
+    with TableInfo<$StockTransferLinesTable, StockTransferLineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockTransferLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _voucherIdMeta = const VerificationMeta(
+    'voucherId',
+  );
+  @override
+  late final GeneratedColumn<int> voucherId = GeneratedColumn<int>(
+    'voucher_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_transfer_vouchers (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _nameSnapshotMeta = const VerificationMeta(
+    'nameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> nameSnapshot = GeneratedColumn<String>(
+    'name_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dispatchedQtyMeta = const VerificationMeta(
+    'dispatchedQty',
+  );
+  @override
+  late final GeneratedColumn<int> dispatchedQty = GeneratedColumn<int>(
+    'dispatched_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedQtyMeta = const VerificationMeta(
+    'receivedQty',
+  );
+  @override
+  late final GeneratedColumn<int> receivedQty = GeneratedColumn<int>(
+    'received_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _returnedQtyMeta = const VerificationMeta(
+    'returnedQty',
+  );
+  @override
+  late final GeneratedColumn<int> returnedQty = GeneratedColumn<int>(
+    'returned_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _unitCostPaiseSnapshotMeta =
+      const VerificationMeta('unitCostPaiseSnapshot');
+  @override
+  late final GeneratedColumn<int> unitCostPaiseSnapshot = GeneratedColumn<int>(
+    'unit_cost_paise_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    voucherId,
+    productId,
+    nameSnapshot,
+    unitSnapshot,
+    dispatchedQty,
+    receivedQty,
+    returnedQty,
+    unitCostPaiseSnapshot,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_transfer_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockTransferLineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('voucher_id')) {
+      context.handle(
+        _voucherIdMeta,
+        voucherId.isAcceptableOrUnknown(data['voucher_id']!, _voucherIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_voucherIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('name_snapshot')) {
+      context.handle(
+        _nameSnapshotMeta,
+        nameSnapshot.isAcceptableOrUnknown(
+          data['name_snapshot']!,
+          _nameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameSnapshotMeta);
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unitSnapshotMeta);
+    }
+    if (data.containsKey('dispatched_qty')) {
+      context.handle(
+        _dispatchedQtyMeta,
+        dispatchedQty.isAcceptableOrUnknown(
+          data['dispatched_qty']!,
+          _dispatchedQtyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispatchedQtyMeta);
+    }
+    if (data.containsKey('received_qty')) {
+      context.handle(
+        _receivedQtyMeta,
+        receivedQty.isAcceptableOrUnknown(
+          data['received_qty']!,
+          _receivedQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('returned_qty')) {
+      context.handle(
+        _returnedQtyMeta,
+        returnedQty.isAcceptableOrUnknown(
+          data['returned_qty']!,
+          _returnedQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_cost_paise_snapshot')) {
+      context.handle(
+        _unitCostPaiseSnapshotMeta,
+        unitCostPaiseSnapshot.isAcceptableOrUnknown(
+          data['unit_cost_paise_snapshot']!,
+          _unitCostPaiseSnapshotMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {voucherId, productId},
+  ];
+  @override
+  StockTransferLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockTransferLineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      voucherId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}voucher_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      nameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_snapshot'],
+      )!,
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      )!,
+      dispatchedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dispatched_qty'],
+      )!,
+      receivedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received_qty'],
+      )!,
+      returnedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}returned_qty'],
+      )!,
+      unitCostPaiseSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost_paise_snapshot'],
+      )!,
+    );
+  }
+
+  @override
+  $StockTransferLinesTable createAlias(String alias) {
+    return $StockTransferLinesTable(attachedDatabase, alias);
+  }
+}
+
+class StockTransferLineRow extends DataClass
+    implements Insertable<StockTransferLineRow> {
+  final int id;
+  final int voucherId;
+  final int productId;
+  final String nameSnapshot;
+  final String unitSnapshot;
+  final int dispatchedQty;
+  final int receivedQty;
+  final int returnedQty;
+  final int unitCostPaiseSnapshot;
+  const StockTransferLineRow({
+    required this.id,
+    required this.voucherId,
+    required this.productId,
+    required this.nameSnapshot,
+    required this.unitSnapshot,
+    required this.dispatchedQty,
+    required this.receivedQty,
+    required this.returnedQty,
+    required this.unitCostPaiseSnapshot,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['voucher_id'] = Variable<int>(voucherId);
+    map['product_id'] = Variable<int>(productId);
+    map['name_snapshot'] = Variable<String>(nameSnapshot);
+    map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    map['dispatched_qty'] = Variable<int>(dispatchedQty);
+    map['received_qty'] = Variable<int>(receivedQty);
+    map['returned_qty'] = Variable<int>(returnedQty);
+    map['unit_cost_paise_snapshot'] = Variable<int>(unitCostPaiseSnapshot);
+    return map;
+  }
+
+  StockTransferLinesCompanion toCompanion(bool nullToAbsent) {
+    return StockTransferLinesCompanion(
+      id: Value(id),
+      voucherId: Value(voucherId),
+      productId: Value(productId),
+      nameSnapshot: Value(nameSnapshot),
+      unitSnapshot: Value(unitSnapshot),
+      dispatchedQty: Value(dispatchedQty),
+      receivedQty: Value(receivedQty),
+      returnedQty: Value(returnedQty),
+      unitCostPaiseSnapshot: Value(unitCostPaiseSnapshot),
+    );
+  }
+
+  factory StockTransferLineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockTransferLineRow(
+      id: serializer.fromJson<int>(json['id']),
+      voucherId: serializer.fromJson<int>(json['voucherId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      nameSnapshot: serializer.fromJson<String>(json['nameSnapshot']),
+      unitSnapshot: serializer.fromJson<String>(json['unitSnapshot']),
+      dispatchedQty: serializer.fromJson<int>(json['dispatchedQty']),
+      receivedQty: serializer.fromJson<int>(json['receivedQty']),
+      returnedQty: serializer.fromJson<int>(json['returnedQty']),
+      unitCostPaiseSnapshot: serializer.fromJson<int>(
+        json['unitCostPaiseSnapshot'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'voucherId': serializer.toJson<int>(voucherId),
+      'productId': serializer.toJson<int>(productId),
+      'nameSnapshot': serializer.toJson<String>(nameSnapshot),
+      'unitSnapshot': serializer.toJson<String>(unitSnapshot),
+      'dispatchedQty': serializer.toJson<int>(dispatchedQty),
+      'receivedQty': serializer.toJson<int>(receivedQty),
+      'returnedQty': serializer.toJson<int>(returnedQty),
+      'unitCostPaiseSnapshot': serializer.toJson<int>(unitCostPaiseSnapshot),
+    };
+  }
+
+  StockTransferLineRow copyWith({
+    int? id,
+    int? voucherId,
+    int? productId,
+    String? nameSnapshot,
+    String? unitSnapshot,
+    int? dispatchedQty,
+    int? receivedQty,
+    int? returnedQty,
+    int? unitCostPaiseSnapshot,
+  }) => StockTransferLineRow(
+    id: id ?? this.id,
+    voucherId: voucherId ?? this.voucherId,
+    productId: productId ?? this.productId,
+    nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+    unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+    dispatchedQty: dispatchedQty ?? this.dispatchedQty,
+    receivedQty: receivedQty ?? this.receivedQty,
+    returnedQty: returnedQty ?? this.returnedQty,
+    unitCostPaiseSnapshot: unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+  );
+  StockTransferLineRow copyWithCompanion(StockTransferLinesCompanion data) {
+    return StockTransferLineRow(
+      id: data.id.present ? data.id.value : this.id,
+      voucherId: data.voucherId.present ? data.voucherId.value : this.voucherId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      nameSnapshot: data.nameSnapshot.present
+          ? data.nameSnapshot.value
+          : this.nameSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      dispatchedQty: data.dispatchedQty.present
+          ? data.dispatchedQty.value
+          : this.dispatchedQty,
+      receivedQty: data.receivedQty.present
+          ? data.receivedQty.value
+          : this.receivedQty,
+      returnedQty: data.returnedQty.present
+          ? data.returnedQty.value
+          : this.returnedQty,
+      unitCostPaiseSnapshot: data.unitCostPaiseSnapshot.present
+          ? data.unitCostPaiseSnapshot.value
+          : this.unitCostPaiseSnapshot,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockTransferLineRow(')
+          ..write('id: $id, ')
+          ..write('voucherId: $voucherId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('dispatchedQty: $dispatchedQty, ')
+          ..write('receivedQty: $receivedQty, ')
+          ..write('returnedQty: $returnedQty, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    voucherId,
+    productId,
+    nameSnapshot,
+    unitSnapshot,
+    dispatchedQty,
+    receivedQty,
+    returnedQty,
+    unitCostPaiseSnapshot,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockTransferLineRow &&
+          other.id == this.id &&
+          other.voucherId == this.voucherId &&
+          other.productId == this.productId &&
+          other.nameSnapshot == this.nameSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.dispatchedQty == this.dispatchedQty &&
+          other.receivedQty == this.receivedQty &&
+          other.returnedQty == this.returnedQty &&
+          other.unitCostPaiseSnapshot == this.unitCostPaiseSnapshot);
+}
+
+class StockTransferLinesCompanion
+    extends UpdateCompanion<StockTransferLineRow> {
+  final Value<int> id;
+  final Value<int> voucherId;
+  final Value<int> productId;
+  final Value<String> nameSnapshot;
+  final Value<String> unitSnapshot;
+  final Value<int> dispatchedQty;
+  final Value<int> receivedQty;
+  final Value<int> returnedQty;
+  final Value<int> unitCostPaiseSnapshot;
+  const StockTransferLinesCompanion({
+    this.id = const Value.absent(),
+    this.voucherId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.nameSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.dispatchedQty = const Value.absent(),
+    this.receivedQty = const Value.absent(),
+    this.returnedQty = const Value.absent(),
+    this.unitCostPaiseSnapshot = const Value.absent(),
+  });
+  StockTransferLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int voucherId,
+    required int productId,
+    required String nameSnapshot,
+    required String unitSnapshot,
+    required int dispatchedQty,
+    this.receivedQty = const Value.absent(),
+    this.returnedQty = const Value.absent(),
+    this.unitCostPaiseSnapshot = const Value.absent(),
+  }) : voucherId = Value(voucherId),
+       productId = Value(productId),
+       nameSnapshot = Value(nameSnapshot),
+       unitSnapshot = Value(unitSnapshot),
+       dispatchedQty = Value(dispatchedQty);
+  static Insertable<StockTransferLineRow> custom({
+    Expression<int>? id,
+    Expression<int>? voucherId,
+    Expression<int>? productId,
+    Expression<String>? nameSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<int>? dispatchedQty,
+    Expression<int>? receivedQty,
+    Expression<int>? returnedQty,
+    Expression<int>? unitCostPaiseSnapshot,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (voucherId != null) 'voucher_id': voucherId,
+      if (productId != null) 'product_id': productId,
+      if (nameSnapshot != null) 'name_snapshot': nameSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (dispatchedQty != null) 'dispatched_qty': dispatchedQty,
+      if (receivedQty != null) 'received_qty': receivedQty,
+      if (returnedQty != null) 'returned_qty': returnedQty,
+      if (unitCostPaiseSnapshot != null)
+        'unit_cost_paise_snapshot': unitCostPaiseSnapshot,
+    });
+  }
+
+  StockTransferLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? voucherId,
+    Value<int>? productId,
+    Value<String>? nameSnapshot,
+    Value<String>? unitSnapshot,
+    Value<int>? dispatchedQty,
+    Value<int>? receivedQty,
+    Value<int>? returnedQty,
+    Value<int>? unitCostPaiseSnapshot,
+  }) {
+    return StockTransferLinesCompanion(
+      id: id ?? this.id,
+      voucherId: voucherId ?? this.voucherId,
+      productId: productId ?? this.productId,
+      nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      dispatchedQty: dispatchedQty ?? this.dispatchedQty,
+      receivedQty: receivedQty ?? this.receivedQty,
+      returnedQty: returnedQty ?? this.returnedQty,
+      unitCostPaiseSnapshot:
+          unitCostPaiseSnapshot ?? this.unitCostPaiseSnapshot,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (voucherId.present) {
+      map['voucher_id'] = Variable<int>(voucherId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (nameSnapshot.present) {
+      map['name_snapshot'] = Variable<String>(nameSnapshot.value);
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (dispatchedQty.present) {
+      map['dispatched_qty'] = Variable<int>(dispatchedQty.value);
+    }
+    if (receivedQty.present) {
+      map['received_qty'] = Variable<int>(receivedQty.value);
+    }
+    if (returnedQty.present) {
+      map['returned_qty'] = Variable<int>(returnedQty.value);
+    }
+    if (unitCostPaiseSnapshot.present) {
+      map['unit_cost_paise_snapshot'] = Variable<int>(
+        unitCostPaiseSnapshot.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockTransferLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('voucherId: $voucherId, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('dispatchedQty: $dispatchedQty, ')
+          ..write('receivedQty: $receivedQty, ')
+          ..write('returnedQty: $returnedQty, ')
+          ..write('unitCostPaiseSnapshot: $unitCostPaiseSnapshot')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -30604,6 +31882,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $BranchNodeBindingsTable(this);
   late final $BranchStockBalancesTable branchStockBalances =
       $BranchStockBalancesTable(this);
+  late final $StockTransferVouchersTable stockTransferVouchers =
+      $StockTransferVouchersTable(this);
+  late final $StockTransferLinesTable stockTransferLines =
+      $StockTransferLinesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -30824,6 +32106,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_branch_stock_branch_product',
     'CREATE INDEX idx_branch_stock_branch_product ON branch_stock_balances (branch_id, product_id)',
   );
+  late final Index idxStockTransfersBranchesStatus = Index(
+    'idx_stock_transfers_branches_status',
+    'CREATE INDEX idx_stock_transfers_branches_status ON stock_transfer_vouchers (source_branch_id, dest_branch_id, status)',
+  );
+  late final Index idxStockTransfersDestStatus = Index(
+    'idx_stock_transfers_dest_status',
+    'CREATE INDEX idx_stock_transfers_dest_status ON stock_transfer_vouchers (dest_branch_id, status, dispatched_at)',
+  );
+  late final Index idxStockTransferLinesVoucher = Index(
+    'idx_stock_transfer_lines_voucher',
+    'CREATE INDEX idx_stock_transfer_lines_voucher ON stock_transfer_lines (voucher_id, product_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -30877,6 +32171,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     branches,
     branchNodeBindings,
     branchStockBalances,
+    stockTransferVouchers,
+    stockTransferLines,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -30932,6 +32228,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxBranchesStoreStatus,
     idxBranchNodesBranch,
     idxBranchStockBranchProduct,
+    idxStockTransfersBranchesStatus,
+    idxStockTransfersDestStatus,
+    idxStockTransferLinesVoucher,
   ];
 }
 
@@ -31489,6 +32788,30 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $StockTransferLinesTable,
+    List<StockTransferLineRow>
+  >
+  _stockTransferLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockTransferLines,
+        aliasName: 'products__id__stock_transfer_lines__product_id',
+      );
+
+  $$StockTransferLinesTableProcessedTableManager get stockTransferLinesRefs {
+    final manager = $$StockTransferLinesTableTableManager(
+      $_db,
+      $_db.stockTransferLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockTransferLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -31922,6 +33245,31 @@ class $$ProductsTableFilterComposer
           }) => $$BranchStockBalancesTableFilterComposer(
             $db: $db,
             $table: $db.branchStockBalances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockTransferLinesRefs(
+    Expression<bool> Function($$StockTransferLinesTableFilterComposer f) f,
+  ) {
+    final $$StockTransferLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockTransferLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockTransferLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.stockTransferLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -32419,6 +33767,32 @@ class $$ProductsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> stockTransferLinesRefs<T extends Object>(
+    Expression<T> Function($$StockTransferLinesTableAnnotationComposer a) f,
+  ) {
+    final $$StockTransferLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockTransferLines,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockTransferLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockTransferLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -32450,6 +33824,7 @@ class $$ProductsTableTableManager
             bool stockAuditLinesRefs,
             bool preorderLinesRefs,
             bool branchStockBalancesRefs,
+            bool stockTransferLinesRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -32540,6 +33915,7 @@ class $$ProductsTableTableManager
                 stockAuditLinesRefs = false,
                 preorderLinesRefs = false,
                 branchStockBalancesRefs = false,
+                stockTransferLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -32559,6 +33935,7 @@ class $$ProductsTableTableManager
                     if (stockAuditLinesRefs) db.stockAuditLines,
                     if (preorderLinesRefs) db.preorderLines,
                     if (branchStockBalancesRefs) db.branchStockBalances,
+                    if (stockTransferLinesRefs) db.stockTransferLines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -32863,6 +34240,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (stockTransferLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          StockTransferLineRow,
+                          $StockTransferLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._stockTransferLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockTransferLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -32899,6 +34296,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool stockAuditLinesRefs,
         bool preorderLinesRefs,
         bool branchStockBalancesRefs,
+        bool stockTransferLinesRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -59088,6 +60486,1161 @@ typedef $$BranchStockBalancesTableProcessedTableManager =
       BranchStockBalanceRow,
       PrefetchHooks Function({bool branchId, bool productId})
     >;
+typedef $$StockTransferVouchersTableCreateCompanionBuilder =
+    StockTransferVouchersCompanion Function({
+      Value<int> id,
+      required String voucherNo,
+      required int sourceBranchId,
+      required int destBranchId,
+      Value<String> status,
+      Value<String?> note,
+      Value<int?> dispatchedByStaffId,
+      Value<int?> receivedByStaffId,
+      required String dispatchedAt,
+      Value<String?> closedAt,
+      required String updatedAt,
+    });
+typedef $$StockTransferVouchersTableUpdateCompanionBuilder =
+    StockTransferVouchersCompanion Function({
+      Value<int> id,
+      Value<String> voucherNo,
+      Value<int> sourceBranchId,
+      Value<int> destBranchId,
+      Value<String> status,
+      Value<String?> note,
+      Value<int?> dispatchedByStaffId,
+      Value<int?> receivedByStaffId,
+      Value<String> dispatchedAt,
+      Value<String?> closedAt,
+      Value<String> updatedAt,
+    });
+
+final class $$StockTransferVouchersTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockTransferVouchersTable,
+          StockTransferVoucherRow
+        > {
+  $$StockTransferVouchersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BranchesTable _sourceBranchIdTable(_$AppDatabase db) => db.branches
+      .createAlias('stock_transfer_vouchers__source_branch_id__branches__id');
+
+  $$BranchesTableProcessedTableManager get sourceBranchId {
+    final $_column = $_itemColumn<int>('source_branch_id')!;
+
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceBranchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BranchesTable _destBranchIdTable(_$AppDatabase db) => db.branches
+      .createAlias('stock_transfer_vouchers__dest_branch_id__branches__id');
+
+  $$BranchesTableProcessedTableManager get destBranchId {
+    final $_column = $_itemColumn<int>('dest_branch_id')!;
+
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_destBranchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $StockTransferLinesTable,
+    List<StockTransferLineRow>
+  >
+  _stockTransferLinesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockTransferLines,
+        aliasName:
+            'stock_transfer_vouchers__id__stock_transfer_lines__voucher_id',
+      );
+
+  $$StockTransferLinesTableProcessedTableManager get stockTransferLinesRefs {
+    final manager = $$StockTransferLinesTableTableManager(
+      $_db,
+      $_db.stockTransferLines,
+    ).filter((f) => f.voucherId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockTransferLinesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$StockTransferVouchersTableFilterComposer
+    extends Composer<_$AppDatabase, $StockTransferVouchersTable> {
+  $$StockTransferVouchersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get voucherNo => $composableBuilder(
+    column: $table.voucherNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dispatchedByStaffId => $composableBuilder(
+    column: $table.dispatchedByStaffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get receivedByStaffId => $composableBuilder(
+    column: $table.receivedByStaffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dispatchedAt => $composableBuilder(
+    column: $table.dispatchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BranchesTableFilterComposer get sourceBranchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableFilterComposer get destBranchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> stockTransferLinesRefs(
+    Expression<bool> Function($$StockTransferLinesTableFilterComposer f) f,
+  ) {
+    final $$StockTransferLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockTransferLines,
+      getReferencedColumn: (t) => t.voucherId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockTransferLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.stockTransferLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockTransferVouchersTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockTransferVouchersTable> {
+  $$StockTransferVouchersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get voucherNo => $composableBuilder(
+    column: $table.voucherNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dispatchedByStaffId => $composableBuilder(
+    column: $table.dispatchedByStaffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get receivedByStaffId => $composableBuilder(
+    column: $table.receivedByStaffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dispatchedAt => $composableBuilder(
+    column: $table.dispatchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BranchesTableOrderingComposer get sourceBranchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableOrderingComposer get destBranchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockTransferVouchersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockTransferVouchersTable> {
+  $$StockTransferVouchersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get voucherNo =>
+      $composableBuilder(column: $table.voucherNo, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get dispatchedByStaffId => $composableBuilder(
+    column: $table.dispatchedByStaffId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get receivedByStaffId => $composableBuilder(
+    column: $table.receivedByStaffId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dispatchedAt => $composableBuilder(
+    column: $table.dispatchedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$BranchesTableAnnotationComposer get sourceBranchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BranchesTableAnnotationComposer get destBranchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destBranchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> stockTransferLinesRefs<T extends Object>(
+    Expression<T> Function($$StockTransferLinesTableAnnotationComposer a) f,
+  ) {
+    final $$StockTransferLinesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.stockTransferLines,
+          getReferencedColumn: (t) => t.voucherId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockTransferLinesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockTransferLines,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$StockTransferVouchersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockTransferVouchersTable,
+          StockTransferVoucherRow,
+          $$StockTransferVouchersTableFilterComposer,
+          $$StockTransferVouchersTableOrderingComposer,
+          $$StockTransferVouchersTableAnnotationComposer,
+          $$StockTransferVouchersTableCreateCompanionBuilder,
+          $$StockTransferVouchersTableUpdateCompanionBuilder,
+          (StockTransferVoucherRow, $$StockTransferVouchersTableReferences),
+          StockTransferVoucherRow,
+          PrefetchHooks Function({
+            bool sourceBranchId,
+            bool destBranchId,
+            bool stockTransferLinesRefs,
+          })
+        > {
+  $$StockTransferVouchersTableTableManager(
+    _$AppDatabase db,
+    $StockTransferVouchersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockTransferVouchersTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StockTransferVouchersTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StockTransferVouchersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> voucherNo = const Value.absent(),
+                Value<int> sourceBranchId = const Value.absent(),
+                Value<int> destBranchId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> dispatchedByStaffId = const Value.absent(),
+                Value<int?> receivedByStaffId = const Value.absent(),
+                Value<String> dispatchedAt = const Value.absent(),
+                Value<String?> closedAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => StockTransferVouchersCompanion(
+                id: id,
+                voucherNo: voucherNo,
+                sourceBranchId: sourceBranchId,
+                destBranchId: destBranchId,
+                status: status,
+                note: note,
+                dispatchedByStaffId: dispatchedByStaffId,
+                receivedByStaffId: receivedByStaffId,
+                dispatchedAt: dispatchedAt,
+                closedAt: closedAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String voucherNo,
+                required int sourceBranchId,
+                required int destBranchId,
+                Value<String> status = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> dispatchedByStaffId = const Value.absent(),
+                Value<int?> receivedByStaffId = const Value.absent(),
+                required String dispatchedAt,
+                Value<String?> closedAt = const Value.absent(),
+                required String updatedAt,
+              }) => StockTransferVouchersCompanion.insert(
+                id: id,
+                voucherNo: voucherNo,
+                sourceBranchId: sourceBranchId,
+                destBranchId: destBranchId,
+                status: status,
+                note: note,
+                dispatchedByStaffId: dispatchedByStaffId,
+                receivedByStaffId: receivedByStaffId,
+                dispatchedAt: dispatchedAt,
+                closedAt: closedAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $StockTransferVouchersTable,
+                    StockTransferVoucherRow
+                  >(table),
+                  $$StockTransferVouchersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                sourceBranchId = false,
+                destBranchId = false,
+                stockTransferLinesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stockTransferLinesRefs) db.stockTransferLines,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sourceBranchId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceBranchId,
+                            referencedTable:
+                                $$StockTransferVouchersTableReferences
+                                    ._sourceBranchIdTable(db),
+                            referencedColumn:
+                                $$StockTransferVouchersTableReferences
+                                    ._sourceBranchIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (destBranchId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.destBranchId,
+                            referencedTable:
+                                $$StockTransferVouchersTableReferences
+                                    ._destBranchIdTable(db),
+                            referencedColumn:
+                                $$StockTransferVouchersTableReferences
+                                    ._destBranchIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stockTransferLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockTransferVoucherRow,
+                          $StockTransferVouchersTable,
+                          StockTransferLineRow,
+                          $StockTransferLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$StockTransferVouchersTableReferences
+                                  ._stockTransferLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockTransferVouchersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockTransferLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'voucher_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockTransferVouchersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockTransferVouchersTable,
+      StockTransferVoucherRow,
+      $$StockTransferVouchersTableFilterComposer,
+      $$StockTransferVouchersTableOrderingComposer,
+      $$StockTransferVouchersTableAnnotationComposer,
+      $$StockTransferVouchersTableCreateCompanionBuilder,
+      $$StockTransferVouchersTableUpdateCompanionBuilder,
+      (StockTransferVoucherRow, $$StockTransferVouchersTableReferences),
+      StockTransferVoucherRow,
+      PrefetchHooks Function({
+        bool sourceBranchId,
+        bool destBranchId,
+        bool stockTransferLinesRefs,
+      })
+    >;
+typedef $$StockTransferLinesTableCreateCompanionBuilder =
+    StockTransferLinesCompanion Function({
+      Value<int> id,
+      required int voucherId,
+      required int productId,
+      required String nameSnapshot,
+      required String unitSnapshot,
+      required int dispatchedQty,
+      Value<int> receivedQty,
+      Value<int> returnedQty,
+      Value<int> unitCostPaiseSnapshot,
+    });
+typedef $$StockTransferLinesTableUpdateCompanionBuilder =
+    StockTransferLinesCompanion Function({
+      Value<int> id,
+      Value<int> voucherId,
+      Value<int> productId,
+      Value<String> nameSnapshot,
+      Value<String> unitSnapshot,
+      Value<int> dispatchedQty,
+      Value<int> receivedQty,
+      Value<int> returnedQty,
+      Value<int> unitCostPaiseSnapshot,
+    });
+
+final class $$StockTransferLinesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StockTransferLinesTable,
+          StockTransferLineRow
+        > {
+  $$StockTransferLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StockTransferVouchersTable _voucherIdTable(_$AppDatabase db) =>
+      db.stockTransferVouchers.createAlias(
+        'stock_transfer_lines__voucher_id__stock_transfer_vouchers__id',
+      );
+
+  $$StockTransferVouchersTableProcessedTableManager get voucherId {
+    final $_column = $_itemColumn<int>('voucher_id')!;
+
+    final manager = $$StockTransferVouchersTableTableManager(
+      $_db,
+      $_db.stockTransferVouchers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_voucherIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('stock_transfer_lines__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockTransferLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $StockTransferLinesTable> {
+  $$StockTransferLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dispatchedQty => $composableBuilder(
+    column: $table.dispatchedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get receivedQty => $composableBuilder(
+    column: $table.receivedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get returnedQty => $composableBuilder(
+    column: $table.returnedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StockTransferVouchersTableFilterComposer get voucherId {
+    final $$StockTransferVouchersTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.voucherId,
+          referencedTable: $db.stockTransferVouchers,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockTransferVouchersTableFilterComposer(
+                $db: $db,
+                $table: $db.stockTransferVouchers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockTransferLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockTransferLinesTable> {
+  $$StockTransferLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dispatchedQty => $composableBuilder(
+    column: $table.dispatchedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get receivedQty => $composableBuilder(
+    column: $table.receivedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get returnedQty => $composableBuilder(
+    column: $table.returnedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StockTransferVouchersTableOrderingComposer get voucherId {
+    final $$StockTransferVouchersTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.voucherId,
+          referencedTable: $db.stockTransferVouchers,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockTransferVouchersTableOrderingComposer(
+                $db: $db,
+                $table: $db.stockTransferVouchers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockTransferLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockTransferLinesTable> {
+  $$StockTransferLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dispatchedQty => $composableBuilder(
+    column: $table.dispatchedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get receivedQty => $composableBuilder(
+    column: $table.receivedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get returnedQty => $composableBuilder(
+    column: $table.returnedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitCostPaiseSnapshot => $composableBuilder(
+    column: $table.unitCostPaiseSnapshot,
+    builder: (column) => column,
+  );
+
+  $$StockTransferVouchersTableAnnotationComposer get voucherId {
+    final $$StockTransferVouchersTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.voucherId,
+          referencedTable: $db.stockTransferVouchers,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StockTransferVouchersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.stockTransferVouchers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockTransferLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockTransferLinesTable,
+          StockTransferLineRow,
+          $$StockTransferLinesTableFilterComposer,
+          $$StockTransferLinesTableOrderingComposer,
+          $$StockTransferLinesTableAnnotationComposer,
+          $$StockTransferLinesTableCreateCompanionBuilder,
+          $$StockTransferLinesTableUpdateCompanionBuilder,
+          (StockTransferLineRow, $$StockTransferLinesTableReferences),
+          StockTransferLineRow,
+          PrefetchHooks Function({bool voucherId, bool productId})
+        > {
+  $$StockTransferLinesTableTableManager(
+    _$AppDatabase db,
+    $StockTransferLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockTransferLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockTransferLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockTransferLinesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> voucherId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<String> nameSnapshot = const Value.absent(),
+                Value<String> unitSnapshot = const Value.absent(),
+                Value<int> dispatchedQty = const Value.absent(),
+                Value<int> receivedQty = const Value.absent(),
+                Value<int> returnedQty = const Value.absent(),
+                Value<int> unitCostPaiseSnapshot = const Value.absent(),
+              }) => StockTransferLinesCompanion(
+                id: id,
+                voucherId: voucherId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unitSnapshot: unitSnapshot,
+                dispatchedQty: dispatchedQty,
+                receivedQty: receivedQty,
+                returnedQty: returnedQty,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int voucherId,
+                required int productId,
+                required String nameSnapshot,
+                required String unitSnapshot,
+                required int dispatchedQty,
+                Value<int> receivedQty = const Value.absent(),
+                Value<int> returnedQty = const Value.absent(),
+                Value<int> unitCostPaiseSnapshot = const Value.absent(),
+              }) => StockTransferLinesCompanion.insert(
+                id: id,
+                voucherId: voucherId,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unitSnapshot: unitSnapshot,
+                dispatchedQty: dispatchedQty,
+                receivedQty: receivedQty,
+                returnedQty: returnedQty,
+                unitCostPaiseSnapshot: unitCostPaiseSnapshot,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockTransferLinesTable, StockTransferLineRow>(
+                    table,
+                  ),
+                  $$StockTransferLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({voucherId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (voucherId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.voucherId,
+                        referencedTable: $$StockTransferLinesTableReferences
+                            ._voucherIdTable(db),
+                        referencedColumn: $$StockTransferLinesTableReferences
+                            ._voucherIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$StockTransferLinesTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$StockTransferLinesTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StockTransferLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockTransferLinesTable,
+      StockTransferLineRow,
+      $$StockTransferLinesTableFilterComposer,
+      $$StockTransferLinesTableOrderingComposer,
+      $$StockTransferLinesTableAnnotationComposer,
+      $$StockTransferLinesTableCreateCompanionBuilder,
+      $$StockTransferLinesTableUpdateCompanionBuilder,
+      (StockTransferLineRow, $$StockTransferLinesTableReferences),
+      StockTransferLineRow,
+      PrefetchHooks Function({bool voucherId, bool productId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -59194,4 +61747,8 @@ class $AppDatabaseManager {
       $$BranchNodeBindingsTableTableManager(_db, _db.branchNodeBindings);
   $$BranchStockBalancesTableTableManager get branchStockBalances =>
       $$BranchStockBalancesTableTableManager(_db, _db.branchStockBalances);
+  $$StockTransferVouchersTableTableManager get stockTransferVouchers =>
+      $$StockTransferVouchersTableTableManager(_db, _db.stockTransferVouchers);
+  $$StockTransferLinesTableTableManager get stockTransferLines =>
+      $$StockTransferLinesTableTableManager(_db, _db.stockTransferLines);
 }

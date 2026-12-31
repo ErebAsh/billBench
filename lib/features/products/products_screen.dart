@@ -110,6 +110,21 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            key: const ValueKey<String>('products_stock_transfers_btn'),
+            tooltip: 'Inter-Branch Stock Transfers',
+            style: IconButton.styleFrom(
+              minimumSize: const Size(
+                AppTokens.minTouchTarget,
+                AppTokens.minTouchTarget,
+              ),
+            ),
+            icon: const Icon(
+              Icons.swap_horiz_rounded,
+              semanticLabel: 'Inter-Branch Stock Transfers',
+            ),
+            onPressed: () => unawaited(AppRouter.goToStockTransfers(context)),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppTokens.spaceMd),
             child: Center(

@@ -194,6 +194,8 @@ class SnapshotBootstrapService {
     'suppliers',
     'products',
     'branch_stock_balances',
+    'stock_transfer_vouchers',
+    'stock_transfer_lines',
     'product_aliases',
     'customers',
     'price_lists',

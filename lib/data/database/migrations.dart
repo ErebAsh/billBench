@@ -1101,6 +1101,7 @@ abstract final class AppDatabaseMigrations {
           await ensurePreorderSchema(db);
           await ensureUpiReconcileSchema(db);
           await ensureContainerDepositSchema(db);
+          await ensureStockTransferSchema(db);
         }
       },
     );
@@ -1293,6 +1294,59 @@ abstract final class AppDatabaseMigrations {
     await db.customStatement(
       'CREATE INDEX IF NOT EXISTS idx_container_deposits_bill '
       'ON container_deposit_entries (bill_id);',
+    );
+  }
+
+  /// Idempotently creates `stock_transfer_vouchers` and `stock_transfer_lines`
+  /// on V21 SQLite files without bumping `currentSchemaVersion` (`Phase 174`).
+  static Future<void> ensureStockTransferSchema(GeneratedDatabase db) async {
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS stock_transfer_vouchers ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'voucher_no TEXT NOT NULL UNIQUE, '
+      'source_branch_id INTEGER NOT NULL REFERENCES branches (id), '
+      'dest_branch_id INTEGER NOT NULL REFERENCES branches (id), '
+      "status TEXT NOT NULL DEFAULT 'dispatched', "
+      'note TEXT NULL, '
+      'dispatched_by_staff_id INTEGER NULL, '
+      'received_by_staff_id INTEGER NULL, '
+      'dispatched_at TEXT NOT NULL, '
+      'closed_at TEXT NULL, '
+      'updated_at TEXT NOT NULL, '
+      'CHECK (source_branch_id != dest_branch_id), '
+      "CHECK (status IN ('dispatched','partially_received','received','cancelled'))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_transfers_branches_status '
+      'ON stock_transfer_vouchers (source_branch_id, dest_branch_id, status);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_transfers_dest_status '
+      'ON stock_transfer_vouchers (dest_branch_id, status, dispatched_at);',
+    );
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS stock_transfer_lines ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'voucher_id INTEGER NOT NULL REFERENCES stock_transfer_vouchers (id), '
+      'product_id INTEGER NOT NULL REFERENCES products (id), '
+      'name_snapshot TEXT NOT NULL, '
+      'unit_snapshot TEXT NOT NULL, '
+      'dispatched_qty INTEGER NOT NULL, '
+      'received_qty INTEGER NOT NULL DEFAULT 0, '
+      'returned_qty INTEGER NOT NULL DEFAULT 0, '
+      'unit_cost_paise_snapshot INTEGER NOT NULL DEFAULT 0, '
+      'UNIQUE (voucher_id, product_id), '
+      'CHECK (dispatched_qty > 0), '
+      'CHECK (received_qty >= 0), '
+      'CHECK (returned_qty >= 0), '
+      'CHECK (received_qty + returned_qty <= dispatched_qty), '
+      'CHECK (unit_cost_paise_snapshot >= 0)'
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_transfer_lines_voucher '
+      'ON stock_transfer_lines (voucher_id, product_id);',
     );
   }
 

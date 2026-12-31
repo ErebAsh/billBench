@@ -100,6 +100,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     Branches,
     BranchNodeBindings,
     BranchStockBalances,
+    StockTransferVouchers,
+    StockTransferLines,
   ],
 )
 class AppDatabase extends _$AppDatabase {
