@@ -4,15 +4,19 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
+import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/repositories/reports_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/domain/inventory/reorder_forecaster.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
+import 'package:billbench/features/products/po_preview_sheet.dart';
+import 'package:billbench/services/printer/purchase_order_pdf_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -100,6 +104,22 @@ class _ReorderPlannerScreenState extends ConsumerState<ReorderPlannerScreen> {
     }
   }
 
+  Future<void> _openSupplierPoSheet(SupplierReorderGroup group) async {
+    final shop = ref.read(shopProfileProvider).asData?.value;
+    final now = ref.read(appClockProvider).now();
+    final dateSlug = AppDates.formatBusinessDate(now).replaceAll('-', '');
+    final poNumber = 'PO-$dateSlug-${group.supplierId ?? 0}';
+    final draft = PurchaseOrderDraft.fromSupplierGroup(
+      group: group,
+      poNumber: poNumber,
+      issuedAt: now,
+      shopName: shop?.name ?? 'BillBench Shop',
+      shopPhone: shop?.phone,
+      shopAddress: shop?.address,
+    );
+    await PoPreviewSheet.show(context, draft: draft);
+  }
+
   @override
   Widget build(BuildContext context) {
     final planAsync = ref.watch(reorderPlanProvider(_query));
@@ -177,6 +197,8 @@ class _ReorderPlannerScreenState extends ConsumerState<ReorderPlannerScreen> {
                 viewMode: _viewMode,
                 onShareGroup: (SupplierReorderGroup group) =>
                     unawaited(_shareSupplierGroup(group)),
+                onOpenPoSheet: (SupplierReorderGroup group) =>
+                    unawaited(_openSupplierPoSheet(group)),
                 onRestockProduct: (int productId) => unawaited(
                   AppRouter.goToStockIn(
                     context,
@@ -381,12 +403,14 @@ class _PlannerBody extends StatelessWidget {
     required this.plan,
     required this.viewMode,
     required this.onShareGroup,
+    required this.onOpenPoSheet,
     required this.onRestockProduct,
   });
 
   final ReorderPlanSummary plan;
   final _PlannerViewMode viewMode;
   final ValueChanged<SupplierReorderGroup> onShareGroup;
+  final ValueChanged<SupplierReorderGroup> onOpenPoSheet;
   final ValueChanged<int> onRestockProduct;
 
   @override
@@ -418,6 +442,7 @@ class _PlannerBody extends StatelessWidget {
               child: _SupplierGroupCard(
                 group: group,
                 onShare: () => onShareGroup(group),
+                onOpenPo: () => onOpenPoSheet(group),
                 onRestockProduct: onRestockProduct,
               ),
             ),
@@ -598,11 +623,13 @@ class _SupplierGroupCard extends StatelessWidget {
   const _SupplierGroupCard({
     required this.group,
     required this.onShare,
+    required this.onOpenPo,
     required this.onRestockProduct,
   });
 
   final SupplierReorderGroup group;
   final VoidCallback onShare;
+  final VoidCallback onOpenPo;
   final ValueChanged<int> onRestockProduct;
 
   @override
@@ -657,6 +684,21 @@ class _SupplierGroupCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  key: ValueKey<String>(
+                    'reorder_po_supplier_${group.supplierId ?? 'unassigned'}',
+                  ),
+                  tooltip: 'PO PDF / Print for ${group.supplierName}',
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: const Icon(
+                    Icons.picture_as_pdf_outlined,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: onOpenPo,
                 ),
                 IconButton(
                   key: ValueKey<String>(
