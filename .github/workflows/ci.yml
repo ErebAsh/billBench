@@ -44,6 +44,7 @@ jobs:
             ${{ runner.os }}-pub-
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.8'
           channel: stable
           cache: true
       - name: Install locked dependencies cleanly
@@ -81,6 +82,7 @@ jobs:
             ${{ runner.os }}-pub-
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.8'
           channel: stable
           cache: true
       - name: Install locked dependencies cleanly
