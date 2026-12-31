@@ -926,6 +926,7 @@ abstract final class AppDatabaseMigrations {
         await db.customStatement('PRAGMA busy_timeout = 5000;');
         if (details.versionNow >= currentSchemaVersion) {
           await ensureStockAuditSchema(db);
+          await ensurePreorderSchema(db);
         }
       },
     );
@@ -980,6 +981,58 @@ abstract final class AppDatabaseMigrations {
     await db.customStatement(
       'CREATE INDEX IF NOT EXISTS idx_stock_audit_lines_session '
       'ON stock_audit_lines (session_id, product_id);',
+    );
+  }
+
+  /// Idempotently creates `preorders` and `preorder_lines` on V20 SQLite files
+  /// without bumping `currentSchemaVersion` (`Phase 167`).
+  static Future<void> ensurePreorderSchema(GeneratedDatabase db) async {
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS preorders ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'order_no TEXT NOT NULL UNIQUE, '
+      'customer_id INTEGER NULL REFERENCES customers (id), '
+      'customer_name TEXT NOT NULL, '
+      'customer_phone TEXT NULL, '
+      'delivery_note TEXT NULL, '
+      'raw_list_text TEXT NOT NULL, '
+      "status TEXT NOT NULL DEFAULT 'intake', "
+      'converted_bill_id INTEGER NULL REFERENCES bills (id), '
+      'created_at TEXT NOT NULL, '
+      'updated_at TEXT NOT NULL, '
+      'converted_at TEXT NULL, '
+      "CHECK (status IN ('intake','packing','ready','converted','cancelled'))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_preorders_status_created '
+      'ON preorders (status, created_at);',
+    );
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS preorder_lines ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'preorder_id INTEGER NOT NULL REFERENCES preorders (id), '
+      'line_order INTEGER NOT NULL, '
+      'raw_text TEXT NOT NULL, '
+      'product_id INTEGER NULL REFERENCES products (id), '
+      'name_snapshot TEXT NOT NULL, '
+      'unit_snapshot TEXT NULL, '
+      'qty INTEGER NOT NULL DEFAULT 0, '
+      'unit_price_paise INTEGER NOT NULL DEFAULT 0, '
+      'locked_budget_paise INTEGER NULL, '
+      'is_packed INTEGER NOT NULL DEFAULT 0, '
+      'packed_at TEXT NULL, '
+      "status TEXT NOT NULL DEFAULT 'unresolved', "
+      "CHECK (unit_snapshot IS NULL OR unit_snapshot IN ('piece','kg','litre')), "
+      'CHECK (qty >= 0), '
+      'CHECK (unit_price_paise >= 0), '
+      'CHECK (locked_budget_paise IS NULL OR locked_budget_paise >= 0), '
+      "CHECK (status IN ('matched','ambiguous','unresolved'))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_preorder_lines_order '
+      'ON preorder_lines (preorder_id, line_order, id);',
     );
   }
 

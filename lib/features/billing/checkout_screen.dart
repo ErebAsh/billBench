@@ -970,6 +970,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         storeCreditPaise: storeCreditPaise,
         customerId: _selectedCustomerId,
         staffId: activeStaff.id > 0 ? activeStaff.id : null,
+        preorderId: cart.sourcePreorderId,
         overrideAuditPayload: mergedOverridePayload,
       );
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);

@@ -484,6 +484,47 @@ class CartNotifier extends Notifier<CartState> {
     _enqueuePersist(nextState);
   }
 
+  /// Loads resolved pre-order lines into the active cart for checkout without
+  /// deducting stock until checkout finalizes (`Phase 167`).
+  void loadFromPreorder({
+    required int preorderId,
+    required List<CartLine> cartLines,
+    required Map<int, int> stockByProduct,
+    int? customerId,
+    String? customerName,
+  }) {
+    final entries = <CartLineEntry>[
+      for (final line in cartLines)
+        CartLineEntry(
+          lineId: _nextLineId('po_${preorderId}_${line.productId}'),
+          productId: line.productId,
+          nameSnapshot: line.nameSnapshot,
+          unit: line.unit,
+          unitPricePaise: line.unitPricePaise,
+          qty: line.qty,
+          isBudgetLocked: line.lockedLineTotalPaise != null,
+          lockedLineTotalPaise: line.lockedLineTotalPaise,
+          availableStockQty: stockByProduct[line.productId],
+          baseRetailPricePaise: line.unitPricePaise,
+        ),
+    ];
+    final nextState = _buildRepricedCartState(
+      entries,
+      activePriceListId: null,
+      activePriceListName: null,
+    ).copyWith(
+      selectedCustomerId: customerId,
+      selectedCustomerName: customerName,
+      sourcePreorderId: preorderId,
+    );
+    _mutatedLocally = true;
+    state = nextState;
+    _enqueuePersist(nextState);
+    if (customerId != null) {
+      unawaited(_syncCustomerPriceList(customerId));
+    }
+  }
+
   /// Clears all cart lines, discount, and customer binding cleanly.
   void clearCart() {
     _mutatedLocally = true;

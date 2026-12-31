@@ -177,6 +177,7 @@ class CartState {
     this.selectedCustomerName,
     this.activePriceListId,
     this.activePriceListName,
+    this.sourcePreorderId,
   })  : lines = List<CartLineEntry>.unmodifiable(lines),
         manualDiscountPaise = manualDiscountPaise ?? discountPaise,
         appliedSchemes =
@@ -191,6 +192,7 @@ class CartState {
   final String? selectedCustomerName;
   final int? activePriceListId;
   final String? activePriceListName;
+  final int? sourcePreorderId;
 
   bool get isEmpty => lines.isEmpty;
 
@@ -258,6 +260,7 @@ class CartState {
     Object? selectedCustomerName = _sentinel,
     Object? activePriceListId = _sentinel,
     Object? activePriceListName = _sentinel,
+    Object? sourcePreorderId = _sentinel,
   }) {
     return CartState(
       lines: lines ?? this.lines,
@@ -277,6 +280,9 @@ class CartState {
       activePriceListName: activePriceListName == _sentinel
           ? this.activePriceListName
           : activePriceListName as String?,
+      sourcePreorderId: sourcePreorderId == _sentinel
+          ? this.sourcePreorderId
+          : sourcePreorderId as int?,
     );
   }
 

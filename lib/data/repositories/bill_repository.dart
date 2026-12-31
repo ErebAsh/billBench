@@ -11,6 +11,7 @@ import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/loyalty_repository.dart';
+import 'package:billbench/data/repositories/preorder_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
@@ -53,6 +54,7 @@ class CheckoutDraft {
     this.storeCreditPaise = 0,
     this.customerId,
     this.staffId,
+    this.preorderId,
     this.miscChargesPaise = 0,
     this.miscChargeLabel,
     this.roundOffPaise = 0,
@@ -68,6 +70,7 @@ class CheckoutDraft {
   final int storeCreditPaise;
   final int? customerId;
   final int? staffId;
+  final int? preorderId;
   final int miscChargesPaise;
   final String? miscChargeLabel;
   final int roundOffPaise;
@@ -649,6 +652,19 @@ class BillRepository {
             reason: ov['overrideReason'] as String?,
           );
         }
+      }
+
+      if (draft.preorderId != null) {
+        await PreorderRepository(
+          db: db,
+          clock: clock,
+          eventLogRepository: _eventLog,
+        ).markConvertedInTx(
+          preorderId: draft.preorderId!,
+          billId: billId,
+          billNo: billNo,
+          convertedAtIso: createdAt,
+        );
       }
 
       if (onBeforeCommit != null) {

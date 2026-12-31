@@ -224,6 +224,8 @@ class SnapshotBootstrapService {
     'loyalty_configs',
     'loyalty_entries',
     'store_credit_entries',
+    'preorders',
+    'preorder_lines',
     'security_audit_log',
     'event_log',
   ];

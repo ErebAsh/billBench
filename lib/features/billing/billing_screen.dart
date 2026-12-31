@@ -187,6 +187,19 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               ),
             ),
           IconButton(
+            key: const ValueKey<String>('billing_preorder_queue_btn'),
+            tooltip: 'Morning Pre-Orders',
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            onPressed: () => unawaited(AppRouter.goToPreorderQueue(context)),
+            icon: const Icon(
+              Icons.playlist_add_check_rounded,
+              color: AppColors.primary,
+            ),
+          ),
+          IconButton(
             key: const ValueKey<String>('billing_handsfree_btn'),
             tooltip: _handsFreeExpanded
                 ? 'Hide Hands-Free VAD'

@@ -10,6 +10,7 @@ import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
 import 'package:billbench/features/billing/billing_screen.dart';
 import 'package:billbench/features/billing/checkout_screen.dart';
+import 'package:billbench/features/billing/preorder_queue_screen.dart';
 import 'package:billbench/features/billing/sales_return_screen.dart';
 import 'package:billbench/features/bills/bill_detail_screen.dart';
 import 'package:billbench/features/display/customer_mirror_screen.dart';
@@ -78,6 +79,7 @@ abstract final class AppRoutes {
   static const String labelDesigner = '/labels/designer';
   static const String scaleLabels = '/labels/scale';
   static const String billing = '/billing';
+  static const String preorderQueue = '/billing/preorders';
   static const String checkout = '/checkout';
   static const String billDetail = '/bills/detail';
   static const String salesReturn = '/bills/return';
@@ -275,6 +277,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToBilling<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.billing);
+
+  static Future<T?> goToPreorderQueue<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.preorderQueue);
 
   static Future<T?> goToCheckout<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.checkout);
@@ -555,6 +560,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.labelDesigner => const LabelDesignerScreen(),
       AppRoutes.scaleLabels => const ScaleLabelScreen(),
       AppRoutes.billing => const BillingScreen(),
+      AppRoutes.preorderQueue => const PreorderQueueScreen(),
       AppRoutes.checkout => const CheckoutScreen(),
       AppRoutes.billDetail => () {
           final billArgs = args is BillDetailArgs ? args : null;

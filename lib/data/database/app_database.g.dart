@@ -24700,6 +24700,1511 @@ class StoreCreditEntriesCompanion extends UpdateCompanion<StoreCreditEntryRow> {
   }
 }
 
+class $PreordersTable extends Preorders
+    with TableInfo<$PreordersTable, PreorderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PreordersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _orderNoMeta = const VerificationMeta(
+    'orderNo',
+  );
+  @override
+  late final GeneratedColumn<String> orderNo = GeneratedColumn<String>(
+    'order_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
+  );
+  @override
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerPhoneMeta = const VerificationMeta(
+    'customerPhone',
+  );
+  @override
+  late final GeneratedColumn<String> customerPhone = GeneratedColumn<String>(
+    'customer_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deliveryNoteMeta = const VerificationMeta(
+    'deliveryNote',
+  );
+  @override
+  late final GeneratedColumn<String> deliveryNote = GeneratedColumn<String>(
+    'delivery_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rawListTextMeta = const VerificationMeta(
+    'rawListText',
+  );
+  @override
+  late final GeneratedColumn<String> rawListText = GeneratedColumn<String>(
+    'raw_list_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('intake'),
+  );
+  static const VerificationMeta _convertedBillIdMeta = const VerificationMeta(
+    'convertedBillId',
+  );
+  @override
+  late final GeneratedColumn<int> convertedBillId = GeneratedColumn<int>(
+    'converted_bill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bills (id)',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _convertedAtMeta = const VerificationMeta(
+    'convertedAt',
+  );
+  @override
+  late final GeneratedColumn<String> convertedAt = GeneratedColumn<String>(
+    'converted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    orderNo,
+    customerId,
+    customerName,
+    customerPhone,
+    deliveryNote,
+    rawListText,
+    status,
+    convertedBillId,
+    createdAt,
+    updatedAt,
+    convertedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'preorders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PreorderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('order_no')) {
+      context.handle(
+        _orderNoMeta,
+        orderNo.isAcceptableOrUnknown(data['order_no']!, _orderNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderNoMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('customer_name')) {
+      context.handle(
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_customerNameMeta);
+    }
+    if (data.containsKey('customer_phone')) {
+      context.handle(
+        _customerPhoneMeta,
+        customerPhone.isAcceptableOrUnknown(
+          data['customer_phone']!,
+          _customerPhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delivery_note')) {
+      context.handle(
+        _deliveryNoteMeta,
+        deliveryNote.isAcceptableOrUnknown(
+          data['delivery_note']!,
+          _deliveryNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('raw_list_text')) {
+      context.handle(
+        _rawListTextMeta,
+        rawListText.isAcceptableOrUnknown(
+          data['raw_list_text']!,
+          _rawListTextMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_rawListTextMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('converted_bill_id')) {
+      context.handle(
+        _convertedBillIdMeta,
+        convertedBillId.isAcceptableOrUnknown(
+          data['converted_bill_id']!,
+          _convertedBillIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('converted_at')) {
+      context.handle(
+        _convertedAtMeta,
+        convertedAt.isAcceptableOrUnknown(
+          data['converted_at']!,
+          _convertedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PreorderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PreorderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      orderNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_no'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}customer_id'],
+      ),
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
+      )!,
+      customerPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_phone'],
+      ),
+      deliveryNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_note'],
+      ),
+      rawListText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_list_text'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      convertedBillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}converted_bill_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      convertedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}converted_at'],
+      ),
+    );
+  }
+
+  @override
+  $PreordersTable createAlias(String alias) {
+    return $PreordersTable(attachedDatabase, alias);
+  }
+}
+
+class PreorderRow extends DataClass implements Insertable<PreorderRow> {
+  final int id;
+  final String orderNo;
+  final int? customerId;
+  final String customerName;
+  final String? customerPhone;
+  final String? deliveryNote;
+  final String rawListText;
+  final String status;
+  final int? convertedBillId;
+  final String createdAt;
+  final String updatedAt;
+  final String? convertedAt;
+  const PreorderRow({
+    required this.id,
+    required this.orderNo,
+    this.customerId,
+    required this.customerName,
+    this.customerPhone,
+    this.deliveryNote,
+    required this.rawListText,
+    required this.status,
+    this.convertedBillId,
+    required this.createdAt,
+    required this.updatedAt,
+    this.convertedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['order_no'] = Variable<String>(orderNo);
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<int>(customerId);
+    }
+    map['customer_name'] = Variable<String>(customerName);
+    if (!nullToAbsent || customerPhone != null) {
+      map['customer_phone'] = Variable<String>(customerPhone);
+    }
+    if (!nullToAbsent || deliveryNote != null) {
+      map['delivery_note'] = Variable<String>(deliveryNote);
+    }
+    map['raw_list_text'] = Variable<String>(rawListText);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || convertedBillId != null) {
+      map['converted_bill_id'] = Variable<int>(convertedBillId);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    if (!nullToAbsent || convertedAt != null) {
+      map['converted_at'] = Variable<String>(convertedAt);
+    }
+    return map;
+  }
+
+  PreordersCompanion toCompanion(bool nullToAbsent) {
+    return PreordersCompanion(
+      id: Value(id),
+      orderNo: Value(orderNo),
+      customerId: customerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerId),
+      customerName: Value(customerName),
+      customerPhone: customerPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerPhone),
+      deliveryNote: deliveryNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deliveryNote),
+      rawListText: Value(rawListText),
+      status: Value(status),
+      convertedBillId: convertedBillId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(convertedBillId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      convertedAt: convertedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(convertedAt),
+    );
+  }
+
+  factory PreorderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PreorderRow(
+      id: serializer.fromJson<int>(json['id']),
+      orderNo: serializer.fromJson<String>(json['orderNo']),
+      customerId: serializer.fromJson<int?>(json['customerId']),
+      customerName: serializer.fromJson<String>(json['customerName']),
+      customerPhone: serializer.fromJson<String?>(json['customerPhone']),
+      deliveryNote: serializer.fromJson<String?>(json['deliveryNote']),
+      rawListText: serializer.fromJson<String>(json['rawListText']),
+      status: serializer.fromJson<String>(json['status']),
+      convertedBillId: serializer.fromJson<int?>(json['convertedBillId']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      convertedAt: serializer.fromJson<String?>(json['convertedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'orderNo': serializer.toJson<String>(orderNo),
+      'customerId': serializer.toJson<int?>(customerId),
+      'customerName': serializer.toJson<String>(customerName),
+      'customerPhone': serializer.toJson<String?>(customerPhone),
+      'deliveryNote': serializer.toJson<String?>(deliveryNote),
+      'rawListText': serializer.toJson<String>(rawListText),
+      'status': serializer.toJson<String>(status),
+      'convertedBillId': serializer.toJson<int?>(convertedBillId),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'convertedAt': serializer.toJson<String?>(convertedAt),
+    };
+  }
+
+  PreorderRow copyWith({
+    int? id,
+    String? orderNo,
+    Value<int?> customerId = const Value.absent(),
+    String? customerName,
+    Value<String?> customerPhone = const Value.absent(),
+    Value<String?> deliveryNote = const Value.absent(),
+    String? rawListText,
+    String? status,
+    Value<int?> convertedBillId = const Value.absent(),
+    String? createdAt,
+    String? updatedAt,
+    Value<String?> convertedAt = const Value.absent(),
+  }) => PreorderRow(
+    id: id ?? this.id,
+    orderNo: orderNo ?? this.orderNo,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    customerName: customerName ?? this.customerName,
+    customerPhone: customerPhone.present
+        ? customerPhone.value
+        : this.customerPhone,
+    deliveryNote: deliveryNote.present ? deliveryNote.value : this.deliveryNote,
+    rawListText: rawListText ?? this.rawListText,
+    status: status ?? this.status,
+    convertedBillId: convertedBillId.present
+        ? convertedBillId.value
+        : this.convertedBillId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    convertedAt: convertedAt.present ? convertedAt.value : this.convertedAt,
+  );
+  PreorderRow copyWithCompanion(PreordersCompanion data) {
+    return PreorderRow(
+      id: data.id.present ? data.id.value : this.id,
+      orderNo: data.orderNo.present ? data.orderNo.value : this.orderNo,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
+      customerPhone: data.customerPhone.present
+          ? data.customerPhone.value
+          : this.customerPhone,
+      deliveryNote: data.deliveryNote.present
+          ? data.deliveryNote.value
+          : this.deliveryNote,
+      rawListText: data.rawListText.present
+          ? data.rawListText.value
+          : this.rawListText,
+      status: data.status.present ? data.status.value : this.status,
+      convertedBillId: data.convertedBillId.present
+          ? data.convertedBillId.value
+          : this.convertedBillId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      convertedAt: data.convertedAt.present
+          ? data.convertedAt.value
+          : this.convertedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreorderRow(')
+          ..write('id: $id, ')
+          ..write('orderNo: $orderNo, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone, ')
+          ..write('deliveryNote: $deliveryNote, ')
+          ..write('rawListText: $rawListText, ')
+          ..write('status: $status, ')
+          ..write('convertedBillId: $convertedBillId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('convertedAt: $convertedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    orderNo,
+    customerId,
+    customerName,
+    customerPhone,
+    deliveryNote,
+    rawListText,
+    status,
+    convertedBillId,
+    createdAt,
+    updatedAt,
+    convertedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PreorderRow &&
+          other.id == this.id &&
+          other.orderNo == this.orderNo &&
+          other.customerId == this.customerId &&
+          other.customerName == this.customerName &&
+          other.customerPhone == this.customerPhone &&
+          other.deliveryNote == this.deliveryNote &&
+          other.rawListText == this.rawListText &&
+          other.status == this.status &&
+          other.convertedBillId == this.convertedBillId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.convertedAt == this.convertedAt);
+}
+
+class PreordersCompanion extends UpdateCompanion<PreorderRow> {
+  final Value<int> id;
+  final Value<String> orderNo;
+  final Value<int?> customerId;
+  final Value<String> customerName;
+  final Value<String?> customerPhone;
+  final Value<String?> deliveryNote;
+  final Value<String> rawListText;
+  final Value<String> status;
+  final Value<int?> convertedBillId;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<String?> convertedAt;
+  const PreordersCompanion({
+    this.id = const Value.absent(),
+    this.orderNo = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.customerName = const Value.absent(),
+    this.customerPhone = const Value.absent(),
+    this.deliveryNote = const Value.absent(),
+    this.rawListText = const Value.absent(),
+    this.status = const Value.absent(),
+    this.convertedBillId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.convertedAt = const Value.absent(),
+  });
+  PreordersCompanion.insert({
+    this.id = const Value.absent(),
+    required String orderNo,
+    this.customerId = const Value.absent(),
+    required String customerName,
+    this.customerPhone = const Value.absent(),
+    this.deliveryNote = const Value.absent(),
+    required String rawListText,
+    this.status = const Value.absent(),
+    this.convertedBillId = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+    this.convertedAt = const Value.absent(),
+  }) : orderNo = Value(orderNo),
+       customerName = Value(customerName),
+       rawListText = Value(rawListText),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PreorderRow> custom({
+    Expression<int>? id,
+    Expression<String>? orderNo,
+    Expression<int>? customerId,
+    Expression<String>? customerName,
+    Expression<String>? customerPhone,
+    Expression<String>? deliveryNote,
+    Expression<String>? rawListText,
+    Expression<String>? status,
+    Expression<int>? convertedBillId,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<String>? convertedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (orderNo != null) 'order_no': orderNo,
+      if (customerId != null) 'customer_id': customerId,
+      if (customerName != null) 'customer_name': customerName,
+      if (customerPhone != null) 'customer_phone': customerPhone,
+      if (deliveryNote != null) 'delivery_note': deliveryNote,
+      if (rawListText != null) 'raw_list_text': rawListText,
+      if (status != null) 'status': status,
+      if (convertedBillId != null) 'converted_bill_id': convertedBillId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (convertedAt != null) 'converted_at': convertedAt,
+    });
+  }
+
+  PreordersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? orderNo,
+    Value<int?>? customerId,
+    Value<String>? customerName,
+    Value<String?>? customerPhone,
+    Value<String?>? deliveryNote,
+    Value<String>? rawListText,
+    Value<String>? status,
+    Value<int?>? convertedBillId,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+    Value<String?>? convertedAt,
+  }) {
+    return PreordersCompanion(
+      id: id ?? this.id,
+      orderNo: orderNo ?? this.orderNo,
+      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+      deliveryNote: deliveryNote ?? this.deliveryNote,
+      rawListText: rawListText ?? this.rawListText,
+      status: status ?? this.status,
+      convertedBillId: convertedBillId ?? this.convertedBillId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      convertedAt: convertedAt ?? this.convertedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (orderNo.present) {
+      map['order_no'] = Variable<String>(orderNo.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<int>(customerId.value);
+    }
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
+    }
+    if (customerPhone.present) {
+      map['customer_phone'] = Variable<String>(customerPhone.value);
+    }
+    if (deliveryNote.present) {
+      map['delivery_note'] = Variable<String>(deliveryNote.value);
+    }
+    if (rawListText.present) {
+      map['raw_list_text'] = Variable<String>(rawListText.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (convertedBillId.present) {
+      map['converted_bill_id'] = Variable<int>(convertedBillId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (convertedAt.present) {
+      map['converted_at'] = Variable<String>(convertedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreordersCompanion(')
+          ..write('id: $id, ')
+          ..write('orderNo: $orderNo, ')
+          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
+          ..write('customerPhone: $customerPhone, ')
+          ..write('deliveryNote: $deliveryNote, ')
+          ..write('rawListText: $rawListText, ')
+          ..write('status: $status, ')
+          ..write('convertedBillId: $convertedBillId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('convertedAt: $convertedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PreorderLinesTable extends PreorderLines
+    with TableInfo<$PreorderLinesTable, PreorderLineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PreorderLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _preorderIdMeta = const VerificationMeta(
+    'preorderId',
+  );
+  @override
+  late final GeneratedColumn<int> preorderId = GeneratedColumn<int>(
+    'preorder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES preorders (id)',
+    ),
+  );
+  static const VerificationMeta _lineOrderMeta = const VerificationMeta(
+    'lineOrder',
+  );
+  @override
+  late final GeneratedColumn<int> lineOrder = GeneratedColumn<int>(
+    'line_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rawTextMeta = const VerificationMeta(
+    'rawText',
+  );
+  @override
+  late final GeneratedColumn<String> rawText = GeneratedColumn<String>(
+    'raw_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _nameSnapshotMeta = const VerificationMeta(
+    'nameSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> nameSnapshot = GeneratedColumn<String>(
+    'name_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<int> qty = GeneratedColumn<int>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _unitPricePaiseMeta = const VerificationMeta(
+    'unitPricePaise',
+  );
+  @override
+  late final GeneratedColumn<int> unitPricePaise = GeneratedColumn<int>(
+    'unit_price_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(0),
+  );
+  static const VerificationMeta _lockedBudgetPaiseMeta = const VerificationMeta(
+    'lockedBudgetPaise',
+  );
+  @override
+  late final GeneratedColumn<int> lockedBudgetPaise = GeneratedColumn<int>(
+    'locked_budget_paise',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isPackedMeta = const VerificationMeta(
+    'isPacked',
+  );
+  @override
+  late final GeneratedColumn<bool> isPacked = GeneratedColumn<bool>(
+    'is_packed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_packed" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(false),
+  );
+  static const VerificationMeta _packedAtMeta = const VerificationMeta(
+    'packedAt',
+  );
+  @override
+  late final GeneratedColumn<String> packedAt = GeneratedColumn<String>(
+    'packed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('unresolved'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    preorderId,
+    lineOrder,
+    rawText,
+    productId,
+    nameSnapshot,
+    unitSnapshot,
+    qty,
+    unitPricePaise,
+    lockedBudgetPaise,
+    isPacked,
+    packedAt,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'preorder_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PreorderLineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('preorder_id')) {
+      context.handle(
+        _preorderIdMeta,
+        preorderId.isAcceptableOrUnknown(data['preorder_id']!, _preorderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_preorderIdMeta);
+    }
+    if (data.containsKey('line_order')) {
+      context.handle(
+        _lineOrderMeta,
+        lineOrder.isAcceptableOrUnknown(data['line_order']!, _lineOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineOrderMeta);
+    }
+    if (data.containsKey('raw_text')) {
+      context.handle(
+        _rawTextMeta,
+        rawText.isAcceptableOrUnknown(data['raw_text']!, _rawTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rawTextMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
+    if (data.containsKey('name_snapshot')) {
+      context.handle(
+        _nameSnapshotMeta,
+        nameSnapshot.isAcceptableOrUnknown(
+          data['name_snapshot']!,
+          _nameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameSnapshotMeta);
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    }
+    if (data.containsKey('unit_price_paise')) {
+      context.handle(
+        _unitPricePaiseMeta,
+        unitPricePaise.isAcceptableOrUnknown(
+          data['unit_price_paise']!,
+          _unitPricePaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('locked_budget_paise')) {
+      context.handle(
+        _lockedBudgetPaiseMeta,
+        lockedBudgetPaise.isAcceptableOrUnknown(
+          data['locked_budget_paise']!,
+          _lockedBudgetPaiseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_packed')) {
+      context.handle(
+        _isPackedMeta,
+        isPacked.isAcceptableOrUnknown(data['is_packed']!, _isPackedMeta),
+      );
+    }
+    if (data.containsKey('packed_at')) {
+      context.handle(
+        _packedAtMeta,
+        packedAt.isAcceptableOrUnknown(data['packed_at']!, _packedAtMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PreorderLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PreorderLineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      preorderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}preorder_id'],
+      )!,
+      lineOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_order'],
+      )!,
+      rawText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_text'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      ),
+      nameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_snapshot'],
+      )!,
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      ),
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}qty'],
+      )!,
+      unitPricePaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_price_paise'],
+      )!,
+      lockedBudgetPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}locked_budget_paise'],
+      ),
+      isPacked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_packed'],
+      )!,
+      packedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}packed_at'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $PreorderLinesTable createAlias(String alias) {
+    return $PreorderLinesTable(attachedDatabase, alias);
+  }
+}
+
+class PreorderLineRow extends DataClass implements Insertable<PreorderLineRow> {
+  final int id;
+  final int preorderId;
+  final int lineOrder;
+  final String rawText;
+  final int? productId;
+  final String nameSnapshot;
+  final String? unitSnapshot;
+  final int qty;
+  final int unitPricePaise;
+  final int? lockedBudgetPaise;
+  final bool isPacked;
+  final String? packedAt;
+  final String status;
+  const PreorderLineRow({
+    required this.id,
+    required this.preorderId,
+    required this.lineOrder,
+    required this.rawText,
+    this.productId,
+    required this.nameSnapshot,
+    this.unitSnapshot,
+    required this.qty,
+    required this.unitPricePaise,
+    this.lockedBudgetPaise,
+    required this.isPacked,
+    this.packedAt,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['preorder_id'] = Variable<int>(preorderId);
+    map['line_order'] = Variable<int>(lineOrder);
+    map['raw_text'] = Variable<String>(rawText);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<int>(productId);
+    }
+    map['name_snapshot'] = Variable<String>(nameSnapshot);
+    if (!nullToAbsent || unitSnapshot != null) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    }
+    map['qty'] = Variable<int>(qty);
+    map['unit_price_paise'] = Variable<int>(unitPricePaise);
+    if (!nullToAbsent || lockedBudgetPaise != null) {
+      map['locked_budget_paise'] = Variable<int>(lockedBudgetPaise);
+    }
+    map['is_packed'] = Variable<bool>(isPacked);
+    if (!nullToAbsent || packedAt != null) {
+      map['packed_at'] = Variable<String>(packedAt);
+    }
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  PreorderLinesCompanion toCompanion(bool nullToAbsent) {
+    return PreorderLinesCompanion(
+      id: Value(id),
+      preorderId: Value(preorderId),
+      lineOrder: Value(lineOrder),
+      rawText: Value(rawText),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
+      nameSnapshot: Value(nameSnapshot),
+      unitSnapshot: unitSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitSnapshot),
+      qty: Value(qty),
+      unitPricePaise: Value(unitPricePaise),
+      lockedBudgetPaise: lockedBudgetPaise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockedBudgetPaise),
+      isPacked: Value(isPacked),
+      packedAt: packedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packedAt),
+      status: Value(status),
+    );
+  }
+
+  factory PreorderLineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PreorderLineRow(
+      id: serializer.fromJson<int>(json['id']),
+      preorderId: serializer.fromJson<int>(json['preorderId']),
+      lineOrder: serializer.fromJson<int>(json['lineOrder']),
+      rawText: serializer.fromJson<String>(json['rawText']),
+      productId: serializer.fromJson<int?>(json['productId']),
+      nameSnapshot: serializer.fromJson<String>(json['nameSnapshot']),
+      unitSnapshot: serializer.fromJson<String?>(json['unitSnapshot']),
+      qty: serializer.fromJson<int>(json['qty']),
+      unitPricePaise: serializer.fromJson<int>(json['unitPricePaise']),
+      lockedBudgetPaise: serializer.fromJson<int?>(json['lockedBudgetPaise']),
+      isPacked: serializer.fromJson<bool>(json['isPacked']),
+      packedAt: serializer.fromJson<String?>(json['packedAt']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'preorderId': serializer.toJson<int>(preorderId),
+      'lineOrder': serializer.toJson<int>(lineOrder),
+      'rawText': serializer.toJson<String>(rawText),
+      'productId': serializer.toJson<int?>(productId),
+      'nameSnapshot': serializer.toJson<String>(nameSnapshot),
+      'unitSnapshot': serializer.toJson<String?>(unitSnapshot),
+      'qty': serializer.toJson<int>(qty),
+      'unitPricePaise': serializer.toJson<int>(unitPricePaise),
+      'lockedBudgetPaise': serializer.toJson<int?>(lockedBudgetPaise),
+      'isPacked': serializer.toJson<bool>(isPacked),
+      'packedAt': serializer.toJson<String?>(packedAt),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  PreorderLineRow copyWith({
+    int? id,
+    int? preorderId,
+    int? lineOrder,
+    String? rawText,
+    Value<int?> productId = const Value.absent(),
+    String? nameSnapshot,
+    Value<String?> unitSnapshot = const Value.absent(),
+    int? qty,
+    int? unitPricePaise,
+    Value<int?> lockedBudgetPaise = const Value.absent(),
+    bool? isPacked,
+    Value<String?> packedAt = const Value.absent(),
+    String? status,
+  }) => PreorderLineRow(
+    id: id ?? this.id,
+    preorderId: preorderId ?? this.preorderId,
+    lineOrder: lineOrder ?? this.lineOrder,
+    rawText: rawText ?? this.rawText,
+    productId: productId.present ? productId.value : this.productId,
+    nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+    unitSnapshot: unitSnapshot.present ? unitSnapshot.value : this.unitSnapshot,
+    qty: qty ?? this.qty,
+    unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+    lockedBudgetPaise: lockedBudgetPaise.present
+        ? lockedBudgetPaise.value
+        : this.lockedBudgetPaise,
+    isPacked: isPacked ?? this.isPacked,
+    packedAt: packedAt.present ? packedAt.value : this.packedAt,
+    status: status ?? this.status,
+  );
+  PreorderLineRow copyWithCompanion(PreorderLinesCompanion data) {
+    return PreorderLineRow(
+      id: data.id.present ? data.id.value : this.id,
+      preorderId: data.preorderId.present
+          ? data.preorderId.value
+          : this.preorderId,
+      lineOrder: data.lineOrder.present ? data.lineOrder.value : this.lineOrder,
+      rawText: data.rawText.present ? data.rawText.value : this.rawText,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      nameSnapshot: data.nameSnapshot.present
+          ? data.nameSnapshot.value
+          : this.nameSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      unitPricePaise: data.unitPricePaise.present
+          ? data.unitPricePaise.value
+          : this.unitPricePaise,
+      lockedBudgetPaise: data.lockedBudgetPaise.present
+          ? data.lockedBudgetPaise.value
+          : this.lockedBudgetPaise,
+      isPacked: data.isPacked.present ? data.isPacked.value : this.isPacked,
+      packedAt: data.packedAt.present ? data.packedAt.value : this.packedAt,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreorderLineRow(')
+          ..write('id: $id, ')
+          ..write('preorderId: $preorderId, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('rawText: $rawText, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('qty: $qty, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('lockedBudgetPaise: $lockedBudgetPaise, ')
+          ..write('isPacked: $isPacked, ')
+          ..write('packedAt: $packedAt, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    preorderId,
+    lineOrder,
+    rawText,
+    productId,
+    nameSnapshot,
+    unitSnapshot,
+    qty,
+    unitPricePaise,
+    lockedBudgetPaise,
+    isPacked,
+    packedAt,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PreorderLineRow &&
+          other.id == this.id &&
+          other.preorderId == this.preorderId &&
+          other.lineOrder == this.lineOrder &&
+          other.rawText == this.rawText &&
+          other.productId == this.productId &&
+          other.nameSnapshot == this.nameSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.qty == this.qty &&
+          other.unitPricePaise == this.unitPricePaise &&
+          other.lockedBudgetPaise == this.lockedBudgetPaise &&
+          other.isPacked == this.isPacked &&
+          other.packedAt == this.packedAt &&
+          other.status == this.status);
+}
+
+class PreorderLinesCompanion extends UpdateCompanion<PreorderLineRow> {
+  final Value<int> id;
+  final Value<int> preorderId;
+  final Value<int> lineOrder;
+  final Value<String> rawText;
+  final Value<int?> productId;
+  final Value<String> nameSnapshot;
+  final Value<String?> unitSnapshot;
+  final Value<int> qty;
+  final Value<int> unitPricePaise;
+  final Value<int?> lockedBudgetPaise;
+  final Value<bool> isPacked;
+  final Value<String?> packedAt;
+  final Value<String> status;
+  const PreorderLinesCompanion({
+    this.id = const Value.absent(),
+    this.preorderId = const Value.absent(),
+    this.lineOrder = const Value.absent(),
+    this.rawText = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.nameSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.unitPricePaise = const Value.absent(),
+    this.lockedBudgetPaise = const Value.absent(),
+    this.isPacked = const Value.absent(),
+    this.packedAt = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  PreorderLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int preorderId,
+    required int lineOrder,
+    required String rawText,
+    this.productId = const Value.absent(),
+    required String nameSnapshot,
+    this.unitSnapshot = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.unitPricePaise = const Value.absent(),
+    this.lockedBudgetPaise = const Value.absent(),
+    this.isPacked = const Value.absent(),
+    this.packedAt = const Value.absent(),
+    this.status = const Value.absent(),
+  }) : preorderId = Value(preorderId),
+       lineOrder = Value(lineOrder),
+       rawText = Value(rawText),
+       nameSnapshot = Value(nameSnapshot);
+  static Insertable<PreorderLineRow> custom({
+    Expression<int>? id,
+    Expression<int>? preorderId,
+    Expression<int>? lineOrder,
+    Expression<String>? rawText,
+    Expression<int>? productId,
+    Expression<String>? nameSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<int>? qty,
+    Expression<int>? unitPricePaise,
+    Expression<int>? lockedBudgetPaise,
+    Expression<bool>? isPacked,
+    Expression<String>? packedAt,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (preorderId != null) 'preorder_id': preorderId,
+      if (lineOrder != null) 'line_order': lineOrder,
+      if (rawText != null) 'raw_text': rawText,
+      if (productId != null) 'product_id': productId,
+      if (nameSnapshot != null) 'name_snapshot': nameSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (qty != null) 'qty': qty,
+      if (unitPricePaise != null) 'unit_price_paise': unitPricePaise,
+      if (lockedBudgetPaise != null) 'locked_budget_paise': lockedBudgetPaise,
+      if (isPacked != null) 'is_packed': isPacked,
+      if (packedAt != null) 'packed_at': packedAt,
+      if (status != null) 'status': status,
+    });
+  }
+
+  PreorderLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? preorderId,
+    Value<int>? lineOrder,
+    Value<String>? rawText,
+    Value<int?>? productId,
+    Value<String>? nameSnapshot,
+    Value<String?>? unitSnapshot,
+    Value<int>? qty,
+    Value<int>? unitPricePaise,
+    Value<int?>? lockedBudgetPaise,
+    Value<bool>? isPacked,
+    Value<String?>? packedAt,
+    Value<String>? status,
+  }) {
+    return PreorderLinesCompanion(
+      id: id ?? this.id,
+      preorderId: preorderId ?? this.preorderId,
+      lineOrder: lineOrder ?? this.lineOrder,
+      rawText: rawText ?? this.rawText,
+      productId: productId ?? this.productId,
+      nameSnapshot: nameSnapshot ?? this.nameSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      qty: qty ?? this.qty,
+      unitPricePaise: unitPricePaise ?? this.unitPricePaise,
+      lockedBudgetPaise: lockedBudgetPaise ?? this.lockedBudgetPaise,
+      isPacked: isPacked ?? this.isPacked,
+      packedAt: packedAt ?? this.packedAt,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (preorderId.present) {
+      map['preorder_id'] = Variable<int>(preorderId.value);
+    }
+    if (lineOrder.present) {
+      map['line_order'] = Variable<int>(lineOrder.value);
+    }
+    if (rawText.present) {
+      map['raw_text'] = Variable<String>(rawText.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (nameSnapshot.present) {
+      map['name_snapshot'] = Variable<String>(nameSnapshot.value);
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<int>(qty.value);
+    }
+    if (unitPricePaise.present) {
+      map['unit_price_paise'] = Variable<int>(unitPricePaise.value);
+    }
+    if (lockedBudgetPaise.present) {
+      map['locked_budget_paise'] = Variable<int>(lockedBudgetPaise.value);
+    }
+    if (isPacked.present) {
+      map['is_packed'] = Variable<bool>(isPacked.value);
+    }
+    if (packedAt.present) {
+      map['packed_at'] = Variable<String>(packedAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreorderLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('preorderId: $preorderId, ')
+          ..write('lineOrder: $lineOrder, ')
+          ..write('rawText: $rawText, ')
+          ..write('productId: $productId, ')
+          ..write('nameSnapshot: $nameSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('qty: $qty, ')
+          ..write('unitPricePaise: $unitPricePaise, ')
+          ..write('lockedBudgetPaise: $lockedBudgetPaise, ')
+          ..write('isPacked: $isPacked, ')
+          ..write('packedAt: $packedAt, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -24764,6 +26269,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LoyaltyEntriesTable loyaltyEntries = $LoyaltyEntriesTable(this);
   late final $StoreCreditEntriesTable storeCreditEntries =
       $StoreCreditEntriesTable(this);
+  late final $PreordersTable preorders = $PreordersTable(this);
+  late final $PreorderLinesTable preorderLines = $PreorderLinesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -24948,6 +26455,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_store_credit_bill',
     'CREATE INDEX idx_store_credit_bill ON store_credit_entries (bill_id)',
   );
+  late final Index idxPreordersStatusCreated = Index(
+    'idx_preorders_status_created',
+    'CREATE INDEX idx_preorders_status_created ON preorders (status, created_at)',
+  );
+  late final Index idxPreorderLinesOrder = Index(
+    'idx_preorder_lines_order',
+    'CREATE INDEX idx_preorder_lines_order ON preorder_lines (preorder_id, line_order, id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -24993,6 +26508,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     loyaltyConfigs,
     loyaltyEntries,
     storeCreditEntries,
+    preorders,
+    preorderLines,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -25039,6 +26556,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxLoyaltyEntriesExpiry,
     idxStoreCreditCustomerTime,
     idxStoreCreditBill,
+    idxPreordersStatusCreated,
+    idxPreorderLinesOrder,
   ];
 }
 
@@ -25554,6 +27073,24 @@ final class $$ProductsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PreorderLinesTable, List<PreorderLineRow>>
+  _preorderLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.preorderLines,
+    aliasName: 'products__id__preorder_lines__product_id',
+  );
+
+  $$PreorderLinesTableProcessedTableManager get preorderLinesRefs {
+    final manager = $$PreorderLinesTableTableManager(
+      $_db,
+      $_db.preorderLines,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_preorderLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ProductsTableFilterComposer
@@ -25937,6 +27474,31 @@ class $$ProductsTableFilterComposer
           }) => $$StockAuditLinesTableFilterComposer(
             $db: $db,
             $table: $db.stockAuditLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> preorderLinesRefs(
+    Expression<bool> Function($$PreorderLinesTableFilterComposer f) f,
+  ) {
+    final $$PreorderLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorderLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreorderLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.preorderLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26383,6 +27945,31 @@ class $$ProductsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> preorderLinesRefs<T extends Object>(
+    Expression<T> Function($$PreorderLinesTableAnnotationComposer a) f,
+  ) {
+    final $$PreorderLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorderLines,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreorderLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.preorderLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProductsTableTableManager
@@ -26412,6 +27999,7 @@ class $$ProductsTableTableManager
             bool productBatchesRefs,
             bool batchAllocationsRefs,
             bool stockAuditLinesRefs,
+            bool preorderLinesRefs,
           })
         > {
   $$ProductsTableTableManager(_$AppDatabase db, $ProductsTable table)
@@ -26500,6 +28088,7 @@ class $$ProductsTableTableManager
                 productBatchesRefs = false,
                 batchAllocationsRefs = false,
                 stockAuditLinesRefs = false,
+                preorderLinesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -26517,6 +28106,7 @@ class $$ProductsTableTableManager
                     if (productBatchesRefs) db.productBatches,
                     if (batchAllocationsRefs) db.batchAllocations,
                     if (stockAuditLinesRefs) db.stockAuditLines,
+                    if (preorderLinesRefs) db.preorderLines,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -26781,6 +28371,26 @@ class $$ProductsTableTableManager
                           referencedColumn: 'product_id',
                           typedResults: items,
                         ),
+                      if (preorderLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProductRow,
+                          $ProductsTable,
+                          PreorderLineRow,
+                          $PreorderLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._preorderLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).preorderLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -26815,6 +28425,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool productBatchesRefs,
         bool batchAllocationsRefs,
         bool stockAuditLinesRefs,
+        bool preorderLinesRefs,
       })
     >;
 typedef $$ProductAliasesTableCreateCompanionBuilder =
@@ -27271,6 +28882,24 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PreordersTable, List<PreorderRow>>
+  _preordersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.preorders,
+    aliasName: 'customers__id__preorders__customer_id',
+  );
+
+  $$PreordersTableProcessedTableManager get preordersRefs {
+    final manager = $$PreordersTableTableManager(
+      $_db,
+      $_db.preorders,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_preordersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -27473,6 +29102,31 @@ class $$CustomersTableFilterComposer
           }) => $$StoreCreditEntriesTableFilterComposer(
             $db: $db,
             $table: $db.storeCreditEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> preordersRefs(
+    Expression<bool> Function($$PreordersTableFilterComposer f) f,
+  ) {
+    final $$PreordersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableFilterComposer(
+            $db: $db,
+            $table: $db.preorders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -27720,6 +29374,31 @@ class $$CustomersTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> preordersRefs<T extends Object>(
+    Expression<T> Function($$PreordersTableAnnotationComposer a) f,
+  ) {
+    final $$PreordersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.preorders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -27743,6 +29422,7 @@ class $$CustomersTableTableManager
             bool salesReturnsRefs,
             bool loyaltyEntriesRefs,
             bool storeCreditEntriesRefs,
+            bool preordersRefs,
           })
         > {
   $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
@@ -27801,6 +29481,7 @@ class $$CustomersTableTableManager
                 salesReturnsRefs = false,
                 loyaltyEntriesRefs = false,
                 storeCreditEntriesRefs = false,
+                preordersRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -27812,6 +29493,7 @@ class $$CustomersTableTableManager
                     if (salesReturnsRefs) db.salesReturns,
                     if (loyaltyEntriesRefs) db.loyaltyEntries,
                     if (storeCreditEntriesRefs) db.storeCreditEntries,
+                    if (preordersRefs) db.preorders,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -27956,6 +29638,26 @@ class $$CustomersTableTableManager
                           referencedColumn: 'customer_id',
                           typedResults: items,
                         ),
+                      if (preordersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          PreorderRow,
+                          $PreordersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._preordersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).preordersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -27984,6 +29686,7 @@ typedef $$CustomersTableProcessedTableManager =
         bool salesReturnsRefs,
         bool loyaltyEntriesRefs,
         bool storeCreditEntriesRefs,
+        bool preordersRefs,
       })
     >;
 typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
@@ -28202,6 +29905,24 @@ final class $$BillsTableReferences
     final cache = $_typedResult.readTableOrNull(
       _storeCreditEntriesRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PreordersTable, List<PreorderRow>>
+  _preordersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.preorders,
+    aliasName: 'bills__id__preorders__converted_bill_id',
+  );
+
+  $$PreordersTableProcessedTableManager get preordersRefs {
+    final manager = $$PreordersTableTableManager(
+      $_db,
+      $_db.preorders,
+    ).filter((f) => f.convertedBillId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_preordersRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -28510,6 +30231,31 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
           }) => $$StoreCreditEntriesTableFilterComposer(
             $db: $db,
             $table: $db.storeCreditEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> preordersRefs(
+    Expression<bool> Function($$PreordersTableFilterComposer f) f,
+  ) {
+    final $$PreordersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.convertedBillId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableFilterComposer(
+            $db: $db,
+            $table: $db.preorders,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -28910,6 +30656,31 @@ class $$BillsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> preordersRefs<T extends Object>(
+    Expression<T> Function($$PreordersTableAnnotationComposer a) f,
+  ) {
+    final $$PreordersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.convertedBillId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.preorders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BillsTableTableManager
@@ -28936,6 +30707,7 @@ class $$BillsTableTableManager
             bool batchAllocationsRefs,
             bool loyaltyEntriesRefs,
             bool storeCreditEntriesRefs,
+            bool preordersRefs,
           })
         > {
   $$BillsTableTableManager(_$AppDatabase db, $BillsTable table)
@@ -29025,6 +30797,7 @@ class $$BillsTableTableManager
                 batchAllocationsRefs = false,
                 loyaltyEntriesRefs = false,
                 storeCreditEntriesRefs = false,
+                preordersRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -29038,6 +30811,7 @@ class $$BillsTableTableManager
                     if (batchAllocationsRefs) db.batchAllocations,
                     if (loyaltyEntriesRefs) db.loyaltyEntries,
                     if (storeCreditEntriesRefs) db.storeCreditEntries,
+                    if (preordersRefs) db.preorders,
                   ],
                   addJoins:
                       <
@@ -29247,6 +31021,26 @@ class $$BillsTableTableManager
                           referencedColumn: 'bill_id',
                           typedResults: items,
                         ),
+                      if (preordersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BillRow,
+                          $BillsTable,
+                          PreorderRow,
+                          $PreordersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BillsTableReferences
+                              ._preordersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BillsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).preordersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'converted_bill_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -29278,6 +31072,7 @@ typedef $$BillsTableProcessedTableManager =
         bool batchAllocationsRefs,
         bool loyaltyEntriesRefs,
         bool storeCreditEntriesRefs,
+        bool preordersRefs,
       })
     >;
 typedef $$LabelsTableCreateCompanionBuilder = LabelsCompanion Function({
@@ -48156,6 +49951,1202 @@ typedef $$StoreCreditEntriesTableProcessedTableManager =
         bool paymentId,
       })
     >;
+typedef $$PreordersTableCreateCompanionBuilder = PreordersCompanion Function({
+  Value<int> id,
+  required String orderNo,
+  Value<int?> customerId,
+  required String customerName,
+  Value<String?> customerPhone,
+  Value<String?> deliveryNote,
+  required String rawListText,
+  Value<String> status,
+  Value<int?> convertedBillId,
+  required String createdAt,
+  required String updatedAt,
+  Value<String?> convertedAt,
+});
+typedef $$PreordersTableUpdateCompanionBuilder = PreordersCompanion Function({
+  Value<int> id,
+  Value<String> orderNo,
+  Value<int?> customerId,
+  Value<String> customerName,
+  Value<String?> customerPhone,
+  Value<String?> deliveryNote,
+  Value<String> rawListText,
+  Value<String> status,
+  Value<int?> convertedBillId,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<String?> convertedAt,
+});
+
+final class $$PreordersTableReferences
+    extends BaseReferences<_$AppDatabase, $PreordersTable, PreorderRow> {
+  $$PreordersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CustomersTable _customerIdTable(_$AppDatabase db) =>
+      db.customers.createAlias('preorders__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager? get customerId {
+    final $_column = $_itemColumn<int>('customer_id');
+    if ($_column == null) return null;
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BillsTable _convertedBillIdTable(_$AppDatabase db) =>
+      db.bills.createAlias('preorders__converted_bill_id__bills__id');
+
+  $$BillsTableProcessedTableManager? get convertedBillId {
+    final $_column = $_itemColumn<int>('converted_bill_id');
+    if ($_column == null) return null;
+    final manager = $$BillsTableTableManager(
+      $_db,
+      $_db.bills,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_convertedBillIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$PreorderLinesTable, List<PreorderLineRow>>
+  _preorderLinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.preorderLines,
+    aliasName: 'preorders__id__preorder_lines__preorder_id',
+  );
+
+  $$PreorderLinesTableProcessedTableManager get preorderLinesRefs {
+    final manager = $$PreorderLinesTableTableManager(
+      $_db,
+      $_db.preorderLines,
+    ).filter((f) => f.preorderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_preorderLinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PreordersTableFilterComposer
+    extends Composer<_$AppDatabase, $PreordersTable> {
+  $$PreordersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderNo => $composableBuilder(
+    column: $table.orderNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliveryNote => $composableBuilder(
+    column: $table.deliveryNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawListText => $composableBuilder(
+    column: $table.rawListText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get convertedAt => $composableBuilder(
+    column: $table.convertedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableFilterComposer get convertedBillId {
+    final $$BillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.convertedBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableFilterComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> preorderLinesRefs(
+    Expression<bool> Function($$PreorderLinesTableFilterComposer f) f,
+  ) {
+    final $$PreorderLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorderLines,
+      getReferencedColumn: (t) => t.preorderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreorderLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.preorderLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PreordersTableOrderingComposer
+    extends Composer<_$AppDatabase, $PreordersTable> {
+  $$PreordersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderNo => $composableBuilder(
+    column: $table.orderNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliveryNote => $composableBuilder(
+    column: $table.deliveryNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawListText => $composableBuilder(
+    column: $table.rawListText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get convertedAt => $composableBuilder(
+    column: $table.convertedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableOrderingComposer get convertedBillId {
+    final $$BillsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.convertedBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PreordersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PreordersTable> {
+  $$PreordersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get orderNo =>
+      $composableBuilder(column: $table.orderNo, builder: (column) => column);
+
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customerPhone => $composableBuilder(
+    column: $table.customerPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliveryNote => $composableBuilder(
+    column: $table.deliveryNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rawListText => $composableBuilder(
+    column: $table.rawListText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get convertedAt => $composableBuilder(
+    column: $table.convertedAt,
+    builder: (column) => column,
+  );
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BillsTableAnnotationComposer get convertedBillId {
+    final $$BillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.convertedBillId,
+      referencedTable: $db.bills,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> preorderLinesRefs<T extends Object>(
+    Expression<T> Function($$PreorderLinesTableAnnotationComposer a) f,
+  ) {
+    final $$PreorderLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.preorderLines,
+      getReferencedColumn: (t) => t.preorderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreorderLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.preorderLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PreordersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PreordersTable,
+          PreorderRow,
+          $$PreordersTableFilterComposer,
+          $$PreordersTableOrderingComposer,
+          $$PreordersTableAnnotationComposer,
+          $$PreordersTableCreateCompanionBuilder,
+          $$PreordersTableUpdateCompanionBuilder,
+          (PreorderRow, $$PreordersTableReferences),
+          PreorderRow,
+          PrefetchHooks Function({
+            bool customerId,
+            bool convertedBillId,
+            bool preorderLinesRefs,
+          })
+        > {
+  $$PreordersTableTableManager(_$AppDatabase db, $PreordersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PreordersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PreordersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PreordersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> orderNo = const Value.absent(),
+                Value<int?> customerId = const Value.absent(),
+                Value<String> customerName = const Value.absent(),
+                Value<String?> customerPhone = const Value.absent(),
+                Value<String?> deliveryNote = const Value.absent(),
+                Value<String> rawListText = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int?> convertedBillId = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+                Value<String?> convertedAt = const Value.absent(),
+              }) => PreordersCompanion(
+                id: id,
+                orderNo: orderNo,
+                customerId: customerId,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                deliveryNote: deliveryNote,
+                rawListText: rawListText,
+                status: status,
+                convertedBillId: convertedBillId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                convertedAt: convertedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String orderNo,
+                Value<int?> customerId = const Value.absent(),
+                required String customerName,
+                Value<String?> customerPhone = const Value.absent(),
+                Value<String?> deliveryNote = const Value.absent(),
+                required String rawListText,
+                Value<String> status = const Value.absent(),
+                Value<int?> convertedBillId = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+                Value<String?> convertedAt = const Value.absent(),
+              }) => PreordersCompanion.insert(
+                id: id,
+                orderNo: orderNo,
+                customerId: customerId,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                deliveryNote: deliveryNote,
+                rawListText: rawListText,
+                status: status,
+                convertedBillId: convertedBillId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                convertedAt: convertedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PreordersTable, PreorderRow>(table),
+                  $$PreordersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                customerId = false,
+                convertedBillId = false,
+                preorderLinesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (preorderLinesRefs) db.preorderLines,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (customerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.customerId,
+                            referencedTable: $$PreordersTableReferences
+                                ._customerIdTable(db),
+                            referencedColumn: $$PreordersTableReferences
+                                ._customerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (convertedBillId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.convertedBillId,
+                            referencedTable: $$PreordersTableReferences
+                                ._convertedBillIdTable(db),
+                            referencedColumn: $$PreordersTableReferences
+                                ._convertedBillIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (preorderLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PreorderRow,
+                          $PreordersTable,
+                          PreorderLineRow,
+                          $PreorderLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PreordersTableReferences
+                              ._preorderLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PreordersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).preorderLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'preorder_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PreordersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PreordersTable,
+      PreorderRow,
+      $$PreordersTableFilterComposer,
+      $$PreordersTableOrderingComposer,
+      $$PreordersTableAnnotationComposer,
+      $$PreordersTableCreateCompanionBuilder,
+      $$PreordersTableUpdateCompanionBuilder,
+      (PreorderRow, $$PreordersTableReferences),
+      PreorderRow,
+      PrefetchHooks Function({
+        bool customerId,
+        bool convertedBillId,
+        bool preorderLinesRefs,
+      })
+    >;
+typedef $$PreorderLinesTableCreateCompanionBuilder =
+    PreorderLinesCompanion Function({
+      Value<int> id,
+      required int preorderId,
+      required int lineOrder,
+      required String rawText,
+      Value<int?> productId,
+      required String nameSnapshot,
+      Value<String?> unitSnapshot,
+      Value<int> qty,
+      Value<int> unitPricePaise,
+      Value<int?> lockedBudgetPaise,
+      Value<bool> isPacked,
+      Value<String?> packedAt,
+      Value<String> status,
+    });
+typedef $$PreorderLinesTableUpdateCompanionBuilder =
+    PreorderLinesCompanion Function({
+      Value<int> id,
+      Value<int> preorderId,
+      Value<int> lineOrder,
+      Value<String> rawText,
+      Value<int?> productId,
+      Value<String> nameSnapshot,
+      Value<String?> unitSnapshot,
+      Value<int> qty,
+      Value<int> unitPricePaise,
+      Value<int?> lockedBudgetPaise,
+      Value<bool> isPacked,
+      Value<String?> packedAt,
+      Value<String> status,
+    });
+
+final class $$PreorderLinesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PreorderLinesTable, PreorderLineRow> {
+  $$PreorderLinesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PreordersTable _preorderIdTable(_$AppDatabase db) =>
+      db.preorders.createAlias('preorder_lines__preorder_id__preorders__id');
+
+  $$PreordersTableProcessedTableManager get preorderId {
+    final $_column = $_itemColumn<int>('preorder_id')!;
+
+    final manager = $$PreordersTableTableManager(
+      $_db,
+      $_db.preorders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_preorderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('preorder_lines__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager? get productId {
+    final $_column = $_itemColumn<int>('product_id');
+    if ($_column == null) return null;
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PreorderLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $PreorderLinesTable> {
+  $$PreorderLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockedBudgetPaise => $composableBuilder(
+    column: $table.lockedBudgetPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPacked => $composableBuilder(
+    column: $table.isPacked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get packedAt => $composableBuilder(
+    column: $table.packedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PreordersTableFilterComposer get preorderId {
+    final $$PreordersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.preorderId,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableFilterComposer(
+            $db: $db,
+            $table: $db.preorders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PreorderLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PreorderLinesTable> {
+  $$PreorderLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineOrder => $composableBuilder(
+    column: $table.lineOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rawText => $composableBuilder(
+    column: $table.rawText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockedBudgetPaise => $composableBuilder(
+    column: $table.lockedBudgetPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPacked => $composableBuilder(
+    column: $table.isPacked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get packedAt => $composableBuilder(
+    column: $table.packedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PreordersTableOrderingComposer get preorderId {
+    final $$PreordersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.preorderId,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableOrderingComposer(
+            $db: $db,
+            $table: $db.preorders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PreorderLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PreorderLinesTable> {
+  $$PreorderLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lineOrder =>
+      $composableBuilder(column: $table.lineOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get rawText =>
+      $composableBuilder(column: $table.rawText, builder: (column) => column);
+
+  GeneratedColumn<String> get nameSnapshot => $composableBuilder(
+    column: $table.nameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<int> get unitPricePaise => $composableBuilder(
+    column: $table.unitPricePaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lockedBudgetPaise => $composableBuilder(
+    column: $table.lockedBudgetPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPacked =>
+      $composableBuilder(column: $table.isPacked, builder: (column) => column);
+
+  GeneratedColumn<String> get packedAt =>
+      $composableBuilder(column: $table.packedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$PreordersTableAnnotationComposer get preorderId {
+    final $$PreordersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.preorderId,
+      referencedTable: $db.preorders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PreordersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.preorders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PreorderLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PreorderLinesTable,
+          PreorderLineRow,
+          $$PreorderLinesTableFilterComposer,
+          $$PreorderLinesTableOrderingComposer,
+          $$PreorderLinesTableAnnotationComposer,
+          $$PreorderLinesTableCreateCompanionBuilder,
+          $$PreorderLinesTableUpdateCompanionBuilder,
+          (PreorderLineRow, $$PreorderLinesTableReferences),
+          PreorderLineRow,
+          PrefetchHooks Function({bool preorderId, bool productId})
+        > {
+  $$PreorderLinesTableTableManager(_$AppDatabase db, $PreorderLinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PreorderLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PreorderLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PreorderLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> preorderId = const Value.absent(),
+                Value<int> lineOrder = const Value.absent(),
+                Value<String> rawText = const Value.absent(),
+                Value<int?> productId = const Value.absent(),
+                Value<String> nameSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int> unitPricePaise = const Value.absent(),
+                Value<int?> lockedBudgetPaise = const Value.absent(),
+                Value<bool> isPacked = const Value.absent(),
+                Value<String?> packedAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => PreorderLinesCompanion(
+                id: id,
+                preorderId: preorderId,
+                lineOrder: lineOrder,
+                rawText: rawText,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unitSnapshot: unitSnapshot,
+                qty: qty,
+                unitPricePaise: unitPricePaise,
+                lockedBudgetPaise: lockedBudgetPaise,
+                isPacked: isPacked,
+                packedAt: packedAt,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int preorderId,
+                required int lineOrder,
+                required String rawText,
+                Value<int?> productId = const Value.absent(),
+                required String nameSnapshot,
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<int> qty = const Value.absent(),
+                Value<int> unitPricePaise = const Value.absent(),
+                Value<int?> lockedBudgetPaise = const Value.absent(),
+                Value<bool> isPacked = const Value.absent(),
+                Value<String?> packedAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => PreorderLinesCompanion.insert(
+                id: id,
+                preorderId: preorderId,
+                lineOrder: lineOrder,
+                rawText: rawText,
+                productId: productId,
+                nameSnapshot: nameSnapshot,
+                unitSnapshot: unitSnapshot,
+                qty: qty,
+                unitPricePaise: unitPricePaise,
+                lockedBudgetPaise: lockedBudgetPaise,
+                isPacked: isPacked,
+                packedAt: packedAt,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PreorderLinesTable, PreorderLineRow>(table),
+                  $$PreorderLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({preorderId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (preorderId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.preorderId,
+                        referencedTable: $$PreorderLinesTableReferences
+                            ._preorderIdTable(db),
+                        referencedColumn: $$PreorderLinesTableReferences
+                            ._preorderIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$PreorderLinesTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$PreorderLinesTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PreorderLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PreorderLinesTable,
+      PreorderLineRow,
+      $$PreorderLinesTableFilterComposer,
+      $$PreorderLinesTableOrderingComposer,
+      $$PreorderLinesTableAnnotationComposer,
+      $$PreorderLinesTableCreateCompanionBuilder,
+      $$PreorderLinesTableUpdateCompanionBuilder,
+      (PreorderLineRow, $$PreorderLinesTableReferences),
+      PreorderLineRow,
+      PrefetchHooks Function({bool preorderId, bool productId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -48243,4 +51234,8 @@ class $AppDatabaseManager {
       $$LoyaltyEntriesTableTableManager(_db, _db.loyaltyEntries);
   $$StoreCreditEntriesTableTableManager get storeCreditEntries =>
       $$StoreCreditEntriesTableTableManager(_db, _db.storeCreditEntries);
+  $$PreordersTableTableManager get preorders =>
+      $$PreordersTableTableManager(_db, _db.preorders);
+  $$PreorderLinesTableTableManager get preorderLines =>
+      $$PreorderLinesTableTableManager(_db, _db.preorderLines);
 }
