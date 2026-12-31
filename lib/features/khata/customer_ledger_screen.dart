@@ -23,6 +23,7 @@ import 'package:billbench/features/khata/widgets/customer_form_dialog.dart';
 import 'package:billbench/features/khata/widgets/reminder_preview_sheet.dart';
 import 'package:billbench/l10n/l10n.dart';
 import 'package:billbench/services/pdf/khata_statement_pdf.dart';
+import 'package:billbench/services/printer/monthly_khata_statement_pdf.dart';
 import 'package:billbench/services/printing/a4_label_pdf_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -922,8 +923,8 @@ class CustomerLedgerScreen extends ConsumerWidget {
     ShopProfile? shop,
   ) async {
     final now = ref.read(appClockProvider).now();
-    final choice =
-        await showModalBottomSheet<({DateTime? start, DateTime? end})>(
+    final choice = await showModalBottomSheet<
+        ({DateTime? start, DateTime? end, bool monthly})>(
       context: context,
       useSafeArea: true,
       backgroundColor: AppColors.background,
@@ -947,11 +948,22 @@ class CustomerLedgerScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
                 _PdfOptionTile(
+                  key: const ValueKey<String>('statement_pdf_monthly_btn'),
+                  icon: Icons.menu_book_outlined,
+                  title: 'Monthly Household Passbook (Current Month)',
+                  onTap: () => Navigator.of(sheetContext).pop((
+                    start: DateTime(now.year, now.month),
+                    end: now,
+                    monthly: true,
+                  )),
+                ),
+                const SizedBox(height: AppTokens.spaceXs),
+                _PdfOptionTile(
                   key: const ValueKey<String>('statement_pdf_all_btn'),
                   icon: Icons.all_inclusive,
                   title: 'All Transactions',
                   onTap: () => Navigator.of(sheetContext)
-                      .pop((start: null, end: null)),
+                      .pop((start: null, end: null, monthly: false)),
                 ),
                 const SizedBox(height: AppTokens.spaceXs),
                 _PdfOptionTile(
@@ -961,6 +973,7 @@ class CustomerLedgerScreen extends ConsumerWidget {
                   onTap: () => Navigator.of(sheetContext).pop((
                     start: DateTime(now.year, now.month, now.day - 29),
                     end: now,
+                    monthly: false,
                   )),
                 ),
                 const SizedBox(height: AppTokens.spaceXs),
@@ -978,6 +991,7 @@ class CustomerLedgerScreen extends ConsumerWidget {
                       Navigator.of(sheetContext).pop((
                         start: picked.start,
                         end: picked.end,
+                        monthly: false,
                       ));
                     }
                   },
@@ -989,6 +1003,35 @@ class CustomerLedgerScreen extends ConsumerWidget {
       },
     );
     if (choice == null) return;
+
+    if (choice.monthly) {
+      final targetDate = choice.start ?? now;
+      final depositSummary = ref
+          .read(customerDepositLedgerProvider(ledger.customer.id))
+          .asData
+          ?.value;
+      final passbook = MonthlyKhataPassbookBuilder.buildForMonth(
+        ledger: ledger,
+        shopName: shop?.name ?? 'BillBench Shop',
+        shopPhone: shop?.phone,
+        shopAddress: shop?.address,
+        shopUpiId: shop?.upiId,
+        year: targetDate.year,
+        month: targetDate.month,
+        outstandingContainerQty: depositSummary?.totalOutstandingQty ?? 0,
+        outstandingContainerLiabilityPaise:
+            depositSummary?.totalOutstandingLiabilityPaise ?? 0,
+      );
+      final bytes = await ref
+          .read(monthlyKhataStatementPdfProvider)
+          .buildPdf(passbook);
+      final monthSlug = targetDate.month.toString().padLeft(2, '0');
+      await ref.read(a4PdfShareProvider)(
+        bytes,
+        'monthly_khata_${ledger.customer.id}_${targetDate.year}_$monthSlug.pdf',
+      );
+      return;
+    }
 
     final statement = KhataStatementFilter.build(
       ledger: ledger,
