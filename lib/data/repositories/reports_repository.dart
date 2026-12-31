@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:math' as math;
+
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
@@ -10,6 +12,7 @@ import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/accounting/ledger_engine.dart';
+import 'package:billbench/domain/inventory/reorder_forecaster.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
 import 'package:billbench/domain/reports/staff_metrics.dart';
@@ -72,6 +75,71 @@ final pnlReportProvider =
     StreamProvider.autoDispose.family<PnlSummary, PnlReportQuery>(
   (Ref ref, PnlReportQuery query) =>
       ref.watch(reportsRepositoryProvider).watchPnlSummary(query),
+);
+
+/// Query key pairing forecast policy & optional budget ceiling for [reorderPlanProvider].
+class ReorderPlanQuery {
+  const ReorderPlanQuery({
+    this.lookbackDays = 28,
+    this.leadTimeDays = 2,
+    this.safetyBufferDays = 3,
+    this.targetCoverDays = 7,
+    this.excludeStockoutDays = true,
+    this.respectLowStockFloor = true,
+    this.allowPartialPackUnderBudget = true,
+    this.budgetCeilingPaise,
+  });
+
+  final int lookbackDays;
+  final int leadTimeDays;
+  final int safetyBufferDays;
+  final int targetCoverDays;
+  final bool excludeStockoutDays;
+  final bool respectLowStockFloor;
+  final bool allowPartialPackUnderBudget;
+  final int? budgetCeilingPaise;
+
+  ReorderForecastPolicy toPolicy() => ReorderForecastPolicy(
+        lookbackDays: lookbackDays,
+        leadTimeDays: leadTimeDays,
+        safetyBufferDays: safetyBufferDays,
+        targetCoverDays: targetCoverDays,
+        excludeStockoutDays: excludeStockoutDays,
+        respectLowStockFloor: respectLowStockFloor,
+        allowPartialPackUnderBudget: allowPartialPackUnderBudget,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReorderPlanQuery &&
+          lookbackDays == other.lookbackDays &&
+          leadTimeDays == other.leadTimeDays &&
+          safetyBufferDays == other.safetyBufferDays &&
+          targetCoverDays == other.targetCoverDays &&
+          excludeStockoutDays == other.excludeStockoutDays &&
+          respectLowStockFloor == other.respectLowStockFloor &&
+          allowPartialPackUnderBudget == other.allowPartialPackUnderBudget &&
+          budgetCeilingPaise == other.budgetCeilingPaise;
+
+  @override
+  int get hashCode => Object.hash(
+        lookbackDays,
+        leadTimeDays,
+        safetyBufferDays,
+        targetCoverDays,
+        excludeStockoutDays,
+        respectLowStockFloor,
+        allowPartialPackUnderBudget,
+        budgetCeilingPaise,
+      );
+}
+
+/// Reactive WMA demand & smart reorder plan stream (`Phase 161`).
+final reorderPlanProvider =
+    StreamProvider.autoDispose.family<ReorderPlanSummary, ReorderPlanQuery>(
+  (Ref ref, ReorderPlanQuery query) =>
+      ref.watch(reportsRepositoryProvider).watchReorderPlan(query),
 );
 
 /// Built-in calendar filter presets for [ReportsScreen] (`F16`).
@@ -1001,5 +1069,223 @@ class ReportsRepository {
       vendorPayments: vendorPayments,
       writeoffs: writeoffs,
     );
+  }
+
+  /// Watches smart WMA reorder recommendations reactively across inventory,
+  /// sales, returns, and supplier purchases (`Phase 161`).
+  Stream<ReorderPlanSummary> watchReorderPlan(ReorderPlanQuery query) {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: <TableInfo<Table, Object?>>{
+            db.products,
+            db.bills,
+            db.billItems,
+            db.salesReturns,
+            db.salesReturnItems,
+            db.stockMovements,
+            db.purchaseEntries,
+            db.suppliers,
+          },
+        )
+        .watch()
+        .asyncMap((_) => fetchReorderPlan(query));
+  }
+
+  /// Fetches and computes a deterministic replenishment plan for [query].
+  Future<ReorderPlanSummary> fetchReorderPlan(ReorderPlanQuery query) async {
+    final inputs = await fetchReorderInputs(lookbackDays: query.lookbackDays);
+    return ReorderForecaster.buildPlan(
+      inputs: inputs,
+      policy: query.toPolicy(),
+      budgetCeilingPaise: query.budgetCeilingPaise,
+    );
+  }
+
+  /// Builds daily net sales and reconstructed stockout series per active SKU.
+  Future<List<SkuForecastInput>> fetchReorderInputs({
+    int lookbackDays = 28,
+  }) async {
+    final now = clock.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final startDate = DateTime(
+      today.year,
+      today.month,
+      today.day - (lookbackDays - 1),
+    );
+    final endExclusiveDate = DateTime(today.year, today.month, today.day + 1);
+    final startPrefix = AppDates.formatBusinessDate(startDate);
+    final endExclusivePrefix = AppDates.formatBusinessDate(endExclusiveDate);
+
+    final productRows = await db
+        .customSelect(
+          'SELECT id, name, local_name, unit, price_paise, cost_paise, '
+          'stock_qty, low_stock_qty '
+          'FROM products WHERE active = 1 '
+          'ORDER BY LOWER(name) ASC, id ASC;',
+        )
+        .get();
+    if (productRows.isEmpty) {
+      return const <SkuForecastInput>[];
+    }
+
+    // Resolve each product's primary supplier (most recent non-null supplier purchase)
+    // and latest known purchase cost as fallback when cost_paise is null.
+    final purchaseSupplierRows = await db
+        .customSelect(
+          'SELECT pe.product_id, pe.supplier_id, pe.cost_paise, '
+          's.name AS supplier_name, s.phone AS supplier_phone '
+          'FROM purchase_entries pe '
+          'LEFT JOIN suppliers s ON s.id = pe.supplier_id '
+          'ORDER BY pe.created_at DESC, pe.id DESC;',
+        )
+        .get();
+
+    final primarySupplierByProduct = <int,
+        ({int? supplierId, String? name, String? phone})>{};
+    final latestCostByProduct = <int, int>{};
+    for (final row in purchaseSupplierRows) {
+      final pid = row.read<int>('product_id');
+      latestCostByProduct.putIfAbsent(pid, () => row.read<int>('cost_paise'));
+      final sid = row.readNullable<int>('supplier_id');
+      if (sid != null) {
+        primarySupplierByProduct.putIfAbsent(
+          pid,
+          () => (
+            supplierId: sid,
+            name: row.readNullable<String>('supplier_name'),
+            phone: row.readNullable<String>('supplier_phone'),
+          ),
+        );
+      }
+    }
+
+    final windowVars = <Variable<Object>>[
+      Variable.withString(startPrefix),
+      Variable.withString(endExclusivePrefix),
+    ];
+
+    final grossSoldRows = await db
+        .customSelect(
+          'SELECT bi.product_id, substr(b.created_at, 1, 10) AS bdate, '
+          'COALESCE(SUM(bi.qty), 0) AS qty_sold '
+          'FROM bill_items bi '
+          'INNER JOIN bills b ON b.id = bi.bill_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ? "
+          'GROUP BY bi.product_id, bdate;',
+          variables: windowVars,
+        )
+        .get();
+
+    final returnedRows = await db
+        .customSelect(
+          'SELECT sri.product_id, substr(sr.created_at, 1, 10) AS bdate, '
+          'COALESCE(SUM(sri.qty_returned), 0) AS qty_ret '
+          'FROM sales_return_items sri '
+          'INNER JOIN sales_returns sr ON sr.id = sri.sales_return_id '
+          'WHERE sr.created_at >= ? AND sr.created_at < ? '
+          'GROUP BY sri.product_id, bdate;',
+          variables: windowVars,
+        )
+        .get();
+
+    final netSoldByProductDate = <int, Map<String, int>>{};
+    for (final row in grossSoldRows) {
+      final pid = row.read<int>('product_id');
+      final bdate = row.read<String>('bdate');
+      final qty = row.read<int>('qty_sold');
+      netSoldByProductDate.putIfAbsent(pid, () => <String, int>{})[bdate] = qty;
+    }
+    for (final row in returnedRows) {
+      final pid = row.read<int>('product_id');
+      final bdate = row.read<String>('bdate');
+      final ret = row.read<int>('qty_ret');
+      final map = netSoldByProductDate.putIfAbsent(pid, () => <String, int>{});
+      map[bdate] = math.max(0, (map[bdate] ?? 0) - ret);
+    }
+
+    // Read daily stock movement deltas from startDate onwards to reconstruct
+    // accurate historical end-of-day stock for stockout detection.
+    final movementRows = await db
+        .customSelect(
+          'SELECT product_id, substr(created_at, 1, 10) AS bdate, '
+          'COALESCE(SUM(qty_change), 0) AS net_delta '
+          'FROM stock_movements '
+          'WHERE created_at >= ? '
+          'GROUP BY product_id, bdate;',
+          variables: <Variable<Object>>[Variable.withString(startPrefix)],
+        )
+        .get();
+
+    final deltaByProductDate = <int, Map<String, int>>{};
+    final postWindowDeltaByProduct = <int, int>{};
+    for (final row in movementRows) {
+      final pid = row.read<int>('product_id');
+      final bdate = row.read<String>('bdate');
+      final delta = row.read<int>('net_delta');
+      if (bdate.compareTo(endExclusivePrefix) >= 0) {
+        postWindowDeltaByProduct[pid] =
+            (postWindowDeltaByProduct[pid] ?? 0) + delta;
+      } else {
+        deltaByProductDate.putIfAbsent(pid, () => <String, int>{})[bdate] = delta;
+      }
+    }
+
+    final calendarDates = List<String>.generate(
+      lookbackDays,
+      (int idx) => AppDates.formatBusinessDate(
+        DateTime(startDate.year, startDate.month, startDate.day + idx),
+      ),
+      growable: false,
+    );
+
+    final inputs = <SkuForecastInput>[];
+    for (final p in productRows) {
+      final pid = p.read<int>('id');
+      final unit = ProductUnit.fromDbValue(p.read<String>('unit'));
+      final currentStock = p.read<int>('stock_qty');
+      final soldMap = netSoldByProductDate[pid] ?? const <String, int>{};
+      final deltaMap = deltaByProductDate[pid] ?? const <String, int>{};
+
+      // Anchor end-of-day stock on `today` excluding any movements dated after `today`.
+      var runningEodStock = currentStock - (postWindowDeltaByProduct[pid] ?? 0);
+      final reversedPoints = <SkuDailyDemandPoint>[];
+      for (var i = calendarDates.length - 1; i >= 0; i--) {
+        final d = calendarDates[i];
+        final soldQty = soldMap[d] ?? 0;
+        final dayDelta = deltaMap[d] ?? 0;
+        final eodStock = runningEodStock;
+        reversedPoints.add(
+          SkuDailyDemandPoint(
+            date: d,
+            soldQty: soldQty,
+            endOfDayStockQty: eodStock,
+          ),
+        );
+        runningEodStock -= dayDelta;
+      }
+
+      final supplier = primarySupplierByProduct[pid];
+      final unitCost = p.readNullable<int>('cost_paise') ??
+          latestCostByProduct[pid] ??
+          0;
+      inputs.add(
+        SkuForecastInput(
+          productId: pid,
+          name: p.read<String>('name'),
+          localName: p.readNullable<String>('local_name'),
+          unit: unit,
+          currentStockQty: currentStock,
+          lowStockQty: p.read<int>('low_stock_qty'),
+          unitCostPaise: unitCost,
+          sellingPricePaise: p.read<int>('price_paise'),
+          supplierId: supplier?.supplierId,
+          supplierName: supplier?.name,
+          supplierPhone: supplier?.phone,
+          dailyHistory: reversedPoints.reversed.toList(growable: false),
+        ),
+      );
+    }
+    return inputs;
   }
 }

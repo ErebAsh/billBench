@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
@@ -43,6 +44,19 @@ class LowStockScreen extends ConsumerWidget {
           ? l10n.navLowStockAlertsTitle
           : '${l10n.navLowStockAlertsTitle} (${items.length})',
       actions: [
+        IconButton(
+          key: const ValueKey<String>('low_stock_reorder_planner_btn'),
+          tooltip: 'Smart Reorder Planner',
+          constraints: const BoxConstraints(
+            minWidth: AppTokens.minTouchTarget,
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          icon: const Icon(
+            Icons.auto_graph_rounded,
+            color: AppColors.primary,
+          ),
+          onPressed: () => unawaited(AppRouter.goToReorderPlanner(context)),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: AppTokens.spaceSm),
           child: CounterButton(

@@ -473,6 +473,12 @@ class _ReportsBody extends StatelessWidget {
                 icon: Icons.policy_outlined,
                 onTap: () => AppRouter.goToAuditLog(context),
               ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_reorder_planner_btn'),
+                title: 'Reorder',
+                icon: Icons.auto_graph_rounded,
+                onTap: () => AppRouter.goToReorderPlanner(context),
+              ),
             ],
           ),
           const SizedBox(height: AppTokens.cardGap),

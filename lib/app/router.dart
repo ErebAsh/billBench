@@ -35,6 +35,7 @@ import 'package:billbench/features/reports/cash_bank_book_screen.dart';
 import 'package:billbench/features/reports/expenses_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
 import 'package:billbench/features/reports/pnl_screen.dart';
+import 'package:billbench/features/reports/reorder_planner_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/reports/shift_handover_screen.dart';
 import 'package:billbench/features/reports/staff_reports_screen.dart';
@@ -86,6 +87,7 @@ abstract final class AppRoutes {
   static const String expenses = '/reports/expenses';
   static const String cashBankBook = '/reports/cash-bank-book';
   static const String pnl = '/reports/pnl';
+  static const String reorderPlanner = '/reports/reorder-planner';
   static const String billsArchive = '/reports/bills-archive';
   static const String settings = '/settings';
   static const String gstSettings = '/settings/gst';
@@ -164,6 +166,7 @@ abstract final class AppRouter {
     AppRoutes.expenses,
     AppRoutes.cashBankBook,
     AppRoutes.pnl,
+    AppRoutes.reorderPlanner,
     AppRoutes.vendorLedger,
     AppRoutes.backupRestore,
   };
@@ -320,6 +323,9 @@ abstract final class AppRouter {
   static Future<T?> goToPnl<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.pnl);
 
+  static Future<T?> goToReorderPlanner<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.reorderPlanner);
+
   static Future<T?> goToBillsArchive<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.billsArchive);
 
@@ -466,6 +472,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.expenses ||
       AppRoutes.cashBankBook ||
       AppRoutes.pnl ||
+      AppRoutes.reorderPlanner ||
       AppRoutes.vendorLedger ||
       AppRoutes.backupRestore =>
         StaffAction.exportReports,
@@ -490,6 +497,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.expenses => 'Shop Expenses',
         AppRoutes.cashBankBook => 'Cash & Bank Book',
         AppRoutes.pnl => 'Profit & Loss',
+        AppRoutes.reorderPlanner => 'Smart Reorder Planner',
         AppRoutes.vendorLedger => 'Vendor Payables',
         AppRoutes.backupRestore => 'Backup Restore',
         _ => 'Protected Section',
@@ -548,6 +556,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.expenses => const ExpensesScreen(),
       AppRoutes.cashBankBook => const CashBankBookScreen(),
       AppRoutes.pnl => const PnlScreen(),
+      AppRoutes.reorderPlanner => const ReorderPlannerScreen(),
       AppRoutes.billsArchive => const BillsArchiveScreen(),
       AppRoutes.settings => const SettingsScreen(),
       AppRoutes.gstSettings => const GstSettingsScreen(),
