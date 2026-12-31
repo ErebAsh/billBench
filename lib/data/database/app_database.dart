@@ -7,6 +7,7 @@ import 'package:billbench/data/database/database_executor_factory.dart';
 import 'package:billbench/data/database/migrations.dart';
 import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/batch_tables.dart';
+import 'package:billbench/data/database/tables/branch_tables.dart';
 import 'package:billbench/data/database/tables/cart_tables.dart';
 import 'package:billbench/data/database/tables/core_tables.dart';
 import 'package:billbench/data/database/tables/deposit_tables.dart';
@@ -96,6 +97,9 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     UpiBankSettlements,
     UpiPaymentReferences,
     ContainerDepositEntries,
+    Branches,
+    BranchNodeBindings,
+    BranchStockBalances,
   ],
 )
 class AppDatabase extends _$AppDatabase {

@@ -88,6 +88,8 @@ class ShopExpenses extends Table {
   String get tableName => 'shop_expenses';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   TextColumn get expenseNo => text().named('expense_no').unique()();
 
   /// Local calendar date (`YYYY-MM-DD`) aligned with `day_closings.business_date`.

@@ -110,6 +110,8 @@ class CashShifts extends Table {
   String get tableName => 'cash_shifts';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   TextColumn get shiftNo => text().named('shift_no').unique()();
   IntColumn get staffId =>
       integer().named('staff_id').nullable().references(StaffProfiles, #id)();

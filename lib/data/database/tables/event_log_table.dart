@@ -18,6 +18,8 @@ class EventLog extends Table {
   String get tableName => 'event_log';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   TextColumn get eventId => text().named('event_id').unique()();
   TextColumn get entityType => text().named('entity_type')();
   IntColumn get entityId => integer().named('entity_id')();

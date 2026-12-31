@@ -187,10 +187,13 @@ class SnapshotBootstrapService {
   /// Topological parent-first table order preserving all SQLite FK constraints.
   static const List<String> _canonicalTableOrder = <String>[
     'shop',
+    'branches',
+    'branch_node_bindings',
     'staff_profiles',
     'cash_shifts',
     'suppliers',
     'products',
+    'branch_stock_balances',
     'product_aliases',
     'customers',
     'price_lists',

@@ -31,6 +31,7 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
       id: 1,
       billNo: 'BB-1043',
       createdAt: '2026-12-10T19:15:00.000Z',
+      branchId: 1,
       customerId: 1,
       subtotalPaise: subtotal,
       discountPaise: 200,
@@ -43,6 +44,7 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
     payments: <PaymentRow>[
       const PaymentRow(
         id: 1,
+        branchId: 1,
         billId: 1,
         customerId: 1,
         method: 'cash',
@@ -51,6 +53,7 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
       ),
       PaymentRow(
         id: 2,
+        branchId: 1,
         billId: 1,
         customerId: 1,
         method: 'upi',
@@ -60,6 +63,7 @@ SavedBillSummary _buildSampleBill({required int itemCount}) {
     ],
     khataEntry: const KhataEntryRow(
       id: 1,
+      branchId: 1,
       customerId: 1,
       billId: 1,
       amountPaise: 500,

@@ -26,6 +26,8 @@ class PurchaseEntries extends Table {
   String get tableName => 'purchase_entries';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   IntColumn get supplierId =>
       integer().named('supplier_id').nullable().references(Suppliers, #id)();
   IntColumn get productId =>
@@ -85,6 +87,8 @@ class StockWriteoffs extends Table {
   String get tableName => 'stock_writeoffs';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   TextColumn get writeoffNo => text().named('writeoff_no').unique()();
   IntColumn get productId =>
       integer().named('product_id').references(Products, #id)();
@@ -177,6 +181,8 @@ class VendorLedgerEntries extends Table {
   String get tableName => 'vendor_ledger_entries';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   TextColumn get voucherNo => text().named('voucher_no').unique()();
   IntColumn get supplierId =>
       integer().named('supplier_id').references(Suppliers, #id)();

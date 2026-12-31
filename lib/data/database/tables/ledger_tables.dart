@@ -15,6 +15,8 @@ class Bills extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get billNo => text().named('bill_no').unique()();
   TextColumn get createdAt => text().named('created_at')();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   IntColumn get customerId =>
       integer().named('customer_id').nullable().references(Customers, #id)();
   IntColumn get staffId => integer().named('staff_id').nullable()();
@@ -65,6 +67,8 @@ class Payments extends Table {
   String get tableName => 'payments';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   IntColumn get billId =>
       integer().named('bill_id').nullable().references(Bills, #id)();
   IntColumn get customerId =>
@@ -88,6 +92,8 @@ class KhataEntries extends Table {
   String get tableName => 'khata_entries';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   IntColumn get customerId =>
       integer().named('customer_id').references(Customers, #id)();
   IntColumn get billId =>
@@ -106,6 +112,8 @@ class StockMovements extends Table {
   String get tableName => 'stock_movements';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   IntColumn get productId =>
       integer().named('product_id').references(Products, #id)();
   IntColumn get qtyChange => integer().named('qty_change')();
@@ -127,6 +135,8 @@ class DayClosings extends Table {
   String get tableName => 'day_closings';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant(1))();
   TextColumn get businessDate => text().named('business_date').unique()();
   IntColumn get openingCashPaise => integer().named('opening_cash_paise')();
   IntColumn get cashOutPaise =>

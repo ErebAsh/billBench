@@ -521,7 +521,7 @@ class PurchaseRepository {
     final limitClause = limit == null ? '' : ' LIMIT $limit';
     final whereClause = whereSql.isEmpty ? '' : ' WHERE $whereSql';
     return db.customSelect(
-      'SELECT pe.id, pe.supplier_id, pe.product_id, pe.qty, pe.cost_paise, '
+      'SELECT pe.id, pe.branch_id, pe.supplier_id, pe.product_id, pe.qty, pe.cost_paise, '
       'pe.expiry_date, pe.created_at, '
       'p.name AS product_name, p.unit AS product_unit, '
       's.name AS supplier_name '
@@ -543,6 +543,7 @@ class PurchaseRepository {
     return PurchaseEntryDetail(
       entry: PurchaseEntryRow(
         id: row.read<int>('id'),
+        branchId: row.readNullable<int>('branch_id') ?? 1,
         supplierId: row.readNullable<int>('supplier_id'),
         productId: row.read<int>('product_id'),
         qty: row.read<int>('qty'),

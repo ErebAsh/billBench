@@ -39,7 +39,10 @@ class _AuthenticV18Db extends AppDatabase {
                 table.actualTableName == 'preorder_lines' ||
                 table.actualTableName == 'upi_bank_settlements' ||
                 table.actualTableName == 'upi_payment_references' ||
-                table.actualTableName == 'container_deposit_entries') {
+                table.actualTableName == 'container_deposit_entries' ||
+                table.actualTableName == 'branches' ||
+                table.actualTableName == 'branch_node_bindings' ||
+                table.actualTableName == 'branch_stock_balances') {
               continue;
             }
             await m.createTable(table);
@@ -154,8 +157,8 @@ void main() {
         try {
           final versionRow =
               await v19.customSelect('PRAGMA user_version;').getSingle();
-          expect(versionRow.read<int>('user_version'), 20);
-          expect(AppDatabaseMigrations.currentSchemaVersion, 20);
+          expect(versionRow.read<int>('user_version'), 21);
+          expect(AppDatabaseMigrations.currentSchemaVersion, 21);
 
           final fkViolations =
               await v19.customSelect('PRAGMA foreign_key_check;').get();

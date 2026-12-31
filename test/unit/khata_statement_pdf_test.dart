@@ -43,6 +43,7 @@ void main() {
           billNo: 'BB-1',
           entry: const KhataEntryRow(
             id: 1,
+            branchId: 1,
             customerId: 1,
             billId: 1,
             amountPaise: 10000,
@@ -62,6 +63,7 @@ void main() {
           ],
           entry: const KhataEntryRow(
             id: 2,
+            branchId: 1,
             customerId: 1,
             billId: 2,
             amountPaise: 12000,
@@ -73,6 +75,7 @@ void main() {
           paymentMethod: 'upi',
           entry: const KhataEntryRow(
             id: 3,
+            branchId: 1,
             customerId: 1,
             paymentId: 1,
             amountPaise: -5000,
@@ -84,6 +87,7 @@ void main() {
           billNo: 'BB-3',
           entry: const KhataEntryRow(
             id: 4,
+            branchId: 1,
             customerId: 1,
             billId: 3,
             amountPaise: 8000,
@@ -140,6 +144,7 @@ void main() {
             ],
             entry: KhataEntryRow(
               id: 10,
+              branchId: 1,
               customerId: 2,
               billId: 10,
               amountPaise: 4400,

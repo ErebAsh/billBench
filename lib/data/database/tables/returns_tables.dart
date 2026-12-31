@@ -38,6 +38,8 @@ class SalesReturns extends Table {
   String get tableName => 'sales_returns';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   TextColumn get creditNoteNo => text().named('credit_note_no').unique()();
   IntColumn get originalBillId =>
       integer().named('original_bill_id').references(Bills, #id)();

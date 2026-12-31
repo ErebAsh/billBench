@@ -41,7 +41,10 @@ class _PreV19Db extends AppDatabase {
                 table.actualTableName == 'preorder_lines' ||
                 table.actualTableName == 'upi_bank_settlements' ||
                 table.actualTableName == 'upi_payment_references' ||
-                table.actualTableName == 'container_deposit_entries') {
+                table.actualTableName == 'container_deposit_entries' ||
+                table.actualTableName == 'branches' ||
+                table.actualTableName == 'branch_node_bindings' ||
+                table.actualTableName == 'branch_stock_balances') {
               continue;
             }
             await m.createTable(table);

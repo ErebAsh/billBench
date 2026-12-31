@@ -56,6 +56,8 @@ class ProductBatches extends Table {
   static const String openingDeficitBatchNo = 'OPENING-DEFICIT';
 
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get branchId =>
+      integer().named('branch_id').withDefault(const Constant<int>(1))();
   IntColumn get productId =>
       integer().named('product_id').references(Products, #id)();
   TextColumn get batchNo => text().named('batch_no')();

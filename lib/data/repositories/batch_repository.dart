@@ -837,7 +837,7 @@ class BatchRepository {
   }) {
     final activeClause = onlyActive ? ' AND qty_remaining > 0' : '';
     return db.customSelect(
-      'SELECT id, product_id, batch_no, mrp_paise, cost_paise, '
+      'SELECT id, branch_id, product_id, batch_no, mrp_paise, cost_paise, '
       'qty_initial, qty_remaining, expiry_date, purchase_entry_id, '
       'is_opening_backfill, created_at '
       'FROM product_batches '
@@ -852,6 +852,7 @@ class BatchRepository {
   ProductBatchRow _mapBatchRow(QueryRow row) {
     return ProductBatchRow(
       id: row.read<int>('id'),
+      branchId: row.readNullable<int>('branch_id') ?? 1,
       productId: row.read<int>('product_id'),
       batchNo: row.read<String>('batch_no'),
       mrpPaise: row.read<int>('mrp_paise'),

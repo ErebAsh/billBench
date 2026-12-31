@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/batch_tables.dart';
+import 'package:billbench/domain/sync/branch_namespace.dart';
 import 'package:drift/drift.dart';
 
 /// Signature for a single incremental schema upgrade targeting version `N`
@@ -17,8 +18,8 @@ typedef MigrationStep = Future<void> Function(
 
 /// Sequential schema migration router and safety verifier for BillBench SQLite.
 abstract final class AppDatabaseMigrations {
-  /// Active production schema version including V20 loyalty & store-credit ledger.
-  static const int currentSchemaVersion = 20;
+  /// Active production schema version including V21 multi-branch registry & partitioning.
+  static const int currentSchemaVersion = 21;
 
   /// Registered incremental migration steps keyed by target version (`>= 2`).
   static const Map<int, MigrationStep> steps = <int, MigrationStep>{
@@ -41,6 +42,7 @@ abstract final class AppDatabaseMigrations {
     18: _upgradeToV18,
     19: _upgradeToV19,
     20: _upgradeToV20,
+    21: _upgradeToV21,
   };
 
   static Future<void> _upgradeToV2(
@@ -900,6 +902,175 @@ abstract final class AppDatabaseMigrations {
     }
   }
 
+  static Future<void> _upgradeToV21(
+    Migrator migrator,
+    GeneratedDatabase db,
+  ) async {
+    final appDb = db as AppDatabase;
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('branches', 'branch_node_bindings', 'branch_stock_balances');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow row) => row.read<String>('name')).toSet();
+    if (!tableNames.contains('branches')) {
+      await migrator.createTable(appDb.branches);
+    }
+    if (!tableNames.contains('branch_node_bindings')) {
+      await migrator.createTable(appDb.branchNodeBindings);
+    }
+    if (!tableNames.contains('branch_stock_balances')) {
+      await migrator.createTable(appDb.branchStockBalances);
+    }
+
+    for (final (name, index) in <(String, Index)>[
+      ('idx_branches_store_status', appDb.idxBranchesStoreStatus),
+      ('idx_branch_nodes_branch', appDb.idxBranchNodesBranch),
+      ('idx_branch_stock_branch_product', appDb.idxBranchStockBranchProduct),
+    ]) {
+      final idxRows = await db
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?;",
+            variables: <Variable<Object>>[Variable.withString(name)],
+          )
+          .get();
+      if (idxRows.isEmpty) {
+        await migrator.createIndex(index);
+      }
+    }
+
+    const branchScopedTables = <String>[
+      'bills',
+      'payments',
+      'khata_entries',
+      'stock_movements',
+      'day_closings',
+      'cash_shifts',
+      'shop_expenses',
+      'purchase_entries',
+      'stock_writeoffs',
+      'vendor_ledger_entries',
+      'sales_returns',
+      'product_batches',
+      'event_log',
+    ];
+
+    for (final tableName in branchScopedTables) {
+      final tableExists = await db
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?;",
+            variables: <Variable<Object>>[Variable.withString(tableName)],
+          )
+          .get();
+      if (tableExists.isEmpty) continue;
+
+      final cols = await db.customSelect('PRAGMA table_info($tableName);').get();
+      final hasBranchId =
+          cols.any((QueryRow r) => r.read<String>('name') == 'branch_id');
+      if (!hasBranchId) {
+        await db.customStatement(
+          'ALTER TABLE $tableName ADD COLUMN branch_id INTEGER NOT NULL DEFAULT 1;',
+        );
+      }
+    }
+
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_bills_branch_date '
+      'ON bills (branch_id, created_at);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_payments_branch '
+      'ON payments (branch_id, paid_at);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_khata_branch '
+      'ON khata_entries (branch_id, customer_id);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_stock_movements_branch '
+      'ON stock_movements (branch_id, product_id);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_cash_shifts_branch '
+      'ON cash_shifts (branch_id, opened_at);',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_event_log_branch '
+      'ON event_log (branch_id, hlc_physical_ms, hlc_logical);',
+    );
+
+    await ensureDefaultBranchSeed(db);
+  }
+
+  /// Idempotently seeds primary Branch #1 (`branch_id = 1`), the local counter
+  /// node binding, and branch-scoped stock balances from existing `products`.
+  static Future<void> ensureDefaultBranchSeed(GeneratedDatabase db) async {
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final branchTableRows = await db
+        .customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'branches';",
+        )
+        .get();
+    if (branchTableRows.isEmpty) return;
+
+    final shopRow = await db
+        .customSelect('SELECT name, phone, address FROM shop WHERE id = 1;')
+        .getSingleOrNull();
+    final shopName = shopRow?.read<String>('name') ?? 'Main Store';
+    final storeUid = BranchNamespace.deriveStoreUid(shopName);
+
+    final primaryCount = (await db
+            .customSelect('SELECT COUNT(*) AS c FROM branches WHERE id = 1;')
+            .getSingle())
+        .read<int>('c');
+    if (primaryCount == 0) {
+      await db.customInsert(
+        'INSERT INTO branches '
+        '(id, store_uid, branch_code, name, role, phone, address, '
+        'is_primary, allow_local_price_override, status, created_at, updated_at) '
+        "VALUES (1, ?, 'MAIN', ?, 'head_office', ?, ?, 1, 0, 'active', ?, ?);",
+        variables: <Variable<Object>>[
+          Variable.withString(storeUid),
+          Variable.withString(shopName),
+          shopRow?.readNullable<String>('phone') == null
+              ? const Variable<Object>(null)
+              : Variable.withString(shopRow!.readNullable<String>('phone')!),
+          shopRow?.readNullable<String>('address') == null
+              ? const Variable<Object>(null)
+              : Variable.withString(shopRow!.readNullable<String>('address')!),
+          Variable.withString(nowIso),
+          Variable.withString(nowIso),
+        ],
+      );
+    }
+
+    final namespacedLocalNode = BranchNamespace.formatNodeId(
+      storeUid: storeUid,
+      branchId: 1,
+      branchCode: BranchNamespace.defaultBranchCode,
+      rawNodeId: 'counter-local',
+    );
+    await db.customInsert(
+      'INSERT OR IGNORE INTO branch_node_bindings '
+      '(branch_id, raw_node_id, namespaced_node_id, device_label, '
+      'last_hlc_physical_ms, last_hlc_logical, is_local_device, updated_at) '
+      "VALUES (1, 'counter-local', ?, 'Primary Counter', 0, 0, 1, ?);",
+      variables: <Variable<Object>>[
+        Variable.withString(namespacedLocalNode),
+        Variable.withString(nowIso),
+      ],
+    );
+
+    await db.customInsert(
+      'INSERT OR IGNORE INTO branch_stock_balances '
+      '(branch_id, product_id, stock_qty, low_stock_qty, updated_at) '
+      'SELECT 1, id, stock_qty, low_stock_qty, ? FROM products;',
+      variables: <Variable<Object>>[Variable.withString(nowIso)],
+    );
+  }
+
   /// Builds Drift's [MigrationStrategy] with step-by-step upgrade routing and
   /// WAL / foreign-key PRAGMAs applied on every database open.
   static MigrationStrategy buildMigrationStrategy(
@@ -909,6 +1080,7 @@ abstract final class AppDatabaseMigrations {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
         await m.createAll();
+        await ensureDefaultBranchSeed(db);
       },
       onUpgrade: (Migrator m, int from, int to) async {
         await runStepByStepUpgrade(

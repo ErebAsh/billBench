@@ -14,6 +14,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
     id: 1,
     billNo: 'BB-1043',
     createdAt: '2026-12-10T14:00:00.000Z',
+    branchId: 1,
     customerId: 1,
     subtotalPaise: 9300,
     discountPaise: 300,
@@ -27,6 +28,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
           id: 1,
           billNo: 'BB-1043',
           createdAt: '2026-12-10T14:00:00.000Z',
+          branchId: 1,
           customerId: 1,
           subtotalPaise: 9300,
           discountPaise: 300,
@@ -63,6 +65,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
     payments: const <PaymentRow>[
       PaymentRow(
         id: 1,
+        branchId: 1,
         billId: 1,
         customerId: 1,
         method: 'cash',
@@ -71,6 +74,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
       ),
       PaymentRow(
         id: 2,
+        branchId: 1,
         billId: 1,
         customerId: 1,
         method: 'upi',
@@ -80,6 +84,7 @@ SavedBillSummary _sampleSummary({bool cancelled = false}) {
     ],
     khataEntry: const KhataEntryRow(
       id: 1,
+      branchId: 1,
       customerId: 1,
       billId: 1,
       amountPaise: 3000,

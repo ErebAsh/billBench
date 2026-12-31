@@ -33,6 +33,7 @@ void main() {
             ],
             entry: KhataEntryRow(
               id: nextId++,
+              branchId: 1,
               customerId: 7,
               billId: nextBillId++,
               amountPaise: 45000,
@@ -73,6 +74,7 @@ void main() {
               ],
               entry: KhataEntryRow(
                 id: nextId++,
+                branchId: 1,
                 customerId: 7,
                 billId: nextBillId++,
                 amountPaise: b1Paise,
@@ -97,6 +99,7 @@ void main() {
               ],
               entry: KhataEntryRow(
                 id: nextId++,
+                branchId: 1,
                 customerId: 7,
                 billId: b2BillId,
                 amountPaise: b2Paise,
@@ -112,6 +115,7 @@ void main() {
               paymentMethod: month.isEven ? 'upi' : 'cash',
               entry: KhataEntryRow(
                 id: nextId++,
+                branchId: 1,
                 customerId: 7,
                 paymentId: nextPaymentId++,
                 amountPaise: -(12000 + (month * 250)),
@@ -128,6 +132,7 @@ void main() {
                 billNo: 'BB-$b2BillId',
                 entry: KhataEntryRow(
                   id: nextId++,
+                  branchId: 1,
                   customerId: 7,
                   billId: b2BillId,
                   amountPaise: -2500,
@@ -143,6 +148,7 @@ void main() {
                 billStatus: 'cancelled',
                 entry: KhataEntryRow(
                   id: nextId++,
+                  branchId: 1,
                   customerId: 7,
                   billId: b2BillId,
                   amountPaise: -b2Paise,
@@ -156,6 +162,7 @@ void main() {
               KhataLedgerEntryDetail(
                 entry: KhataEntryRow(
                   id: nextId++,
+                  branchId: 1,
                   customerId: 7,
                   amountPaise: 5000,
                   createdAt: '2026-$m-22T09:00:00Z',
@@ -167,6 +174,7 @@ void main() {
               KhataLedgerEntryDetail(
                 entry: KhataEntryRow(
                   id: nextId++,
+                  branchId: 1,
                   customerId: 7,
                   amountPaise: -5000,
                   createdAt: '2026-$m-28T09:00:00Z',
@@ -270,6 +278,7 @@ void main() {
               ],
               entry: KhataEntryRow(
                 id: i,
+                branchId: 1,
                 customerId: 9,
                 billId: i,
                 amountPaise: 480,

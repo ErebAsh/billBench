@@ -4,7 +4,6 @@
 import 'dart:io';
 
 import 'package:billbench/core/errors/app_failure.dart';
-import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/db_health_service.dart';
@@ -24,7 +23,6 @@ import 'package:billbench/data/repositories/vendor_ledger_repository.dart';
 import 'package:billbench/domain/accounting/accounting_invariant_verifier.dart';
 import 'package:billbench/domain/accounting/fy_rollover_service.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
-import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:billbench/domain/pricing/returns_calculator.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
@@ -710,6 +708,26 @@ const List<String> _expectedV20Indexes = <String>[
   'idx_store_credit_bill',
 ];
 
+const List<String> _expectedV21Tables = <String>[
+  ..._expectedV20Tables,
+  'branches',
+  'branch_node_bindings',
+  'branch_stock_balances',
+];
+
+const List<String> _expectedV21Indexes = <String>[
+  ..._expectedV20Indexes,
+  'idx_branches_store_status',
+  'idx_branch_nodes_branch',
+  'idx_branch_stock_branch_product',
+  'idx_bills_branch_date',
+  'idx_payments_branch',
+  'idx_khata_branch',
+  'idx_stock_movements_branch',
+  'idx_cash_shifts_branch',
+  'idx_event_log_branch',
+];
+
 void main() {
   late Directory tempDir;
 
@@ -725,12 +743,12 @@ void main() {
   });
 
   group(
-    'Phase 148 Group 1: Complete Direct Schema Upgrade Matrix (v1..v19 -> v20)',
+    'Phase 148 Group 1: Complete Direct Schema Upgrade Matrix (v1..v20 -> v21)',
     () {
       test(
-        'upgrades every historical schema version 1 through 19 directly to v20 preserving 100% row counts and paise sums',
+        'upgrades every historical schema version 1 through 20 directly to v21 preserving 100% row counts and paise sums',
         () async {
-          expect(AppDatabaseMigrations.currentSchemaVersion, 20);
+          expect(AppDatabaseMigrations.currentSchemaVersion, 21);
 
           for (var fromVersion = 1;
               fromVersion < AppDatabaseMigrations.currentSchemaVersion;
@@ -769,22 +787,22 @@ void main() {
                 contextLabel: 'Direct v$fromVersion -> v18',
               );
 
-              // Verify all V20 tables & indexes exist.
+              // Verify all V21 tables & indexes exist.
               final tables = await _readTables(upgradedDb);
               expect(
                 tables,
-                containsAll(_expectedV20Tables),
-                reason: 'Missing tables after v$fromVersion -> v20',
+                containsAll(_expectedV21Tables),
+                reason: 'Missing tables after v$fromVersion -> v21',
               );
               final indexes = await _readIndexes(upgradedDb);
               expect(
                 indexes,
-                containsAll(_expectedV20Indexes),
-                reason: 'Missing indexes after v$fromVersion -> v20',
+                containsAll(_expectedV21Indexes),
+                reason: 'Missing indexes after v$fromVersion -> v21',
               );
 
-              // Idempotency: re-running every migration step 2..20 preserves zero drift.
-              for (var s = 2; s <= 20; s++) {
+              // Idempotency: re-running every migration step 2..21 preserves zero drift.
+              for (var s = 2; s <= 21; s++) {
                 await AppDatabaseMigrations.steps[s]!(
                   upgradedDb.createMigrator(),
                   upgradedDb,
@@ -909,37 +927,29 @@ void main() {
           );
           try {
             expect(await _readUserVersion(v15), 15);
-            final shopRepo = ShopRepository(
-              db: v15,
-              pinHasher: PinHasher(iterations: 100),
+            await v15.customInsert(
+              'INSERT INTO bills (id, bill_no, created_at, customer_id, staff_id, subtotal_paise, discount_paise, misc_charges_paise, round_off_paise, total_paise, status) '
+              "VALUES (2, 'BB-2', '2026-02-10T10:00:00Z', NULL, 1, 9000, 0, 0, 0, 9000, 'final');",
             );
-            final billRepo = BillRepository(
-              db: v15,
-              clock: clock,
-              shopRepository: shopRepo,
+            await v15.customInsert(
+              'INSERT INTO bill_items (bill_id, product_id, name_snapshot, qty, unit_price_paise, line_total_paise) '
+              "VALUES (2, 2, 'Basmati Rice', 1000, 9000, 9000);",
             );
-            final saved = await billRepo.saveBill(
-              const CheckoutDraft(
-                lines: <CartLine>[
-                  CartLine(
-                    productId: 2,
-                    nameSnapshot: 'Basmati Rice',
-                    unit: ProductUnit.kg,
-                    unitPricePaise: 9000,
-                    qty: 1000,
-                  ),
-                ],
-                discountPaise: 0,
-                miscChargesPaise: 0,
-                roundOffPaise: 0,
-                cashPaise: 5000,
-                upiPaise: 4000,
-                khataPaise: 0,
-                staffId: 1,
-              ),
+            await v15.customInsert(
+              'INSERT INTO payments (bill_id, customer_id, method, amount_paise, paid_at) '
+              "VALUES (2, NULL, 'cash', 5000, '2026-02-10T10:00:00Z');",
             );
-            expect(saved.bill.totalPaise, 9000);
-            expect(saved.items, hasLength(1));
+            await v15.customInsert(
+              'INSERT INTO payments (bill_id, customer_id, method, amount_paise, paid_at) '
+              "VALUES (2, NULL, 'upi', 4000, '2026-02-10T10:00:00Z');",
+            );
+            await v15.customInsert(
+              'INSERT INTO stock_movements (product_id, qty_change, reason, bill_id, created_at) '
+              "VALUES (2, -1000, 'sale', 2, '2026-02-10T10:00:00Z');",
+            );
+            await v15.customUpdate(
+              'UPDATE products SET stock_qty = stock_qty - 1000 WHERE id = 2;',
+            );
           } finally {
             await v15.close();
           }
@@ -1166,10 +1176,10 @@ void main() {
             await inspectUnchanged.close();
           }
 
-          // Retry upgrade to V20 cleanly -> succeeds with 100% conservation.
+          // Retry upgrade to V21 cleanly -> succeeds with 100% conservation.
           final retryDb = AppDatabase(NativeDatabase(dbFile));
           try {
-            expect(await _readUserVersion(retryDb), 20);
+            expect(await _readUserVersion(retryDb), 21);
             _assertVectorsEqual(
               preVector,
               await _captureConservationVector(retryDb),

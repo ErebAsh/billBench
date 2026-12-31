@@ -16,6 +16,7 @@ PurchaseEntryDetail _detail({
   return PurchaseEntryDetail(
     entry: PurchaseEntryRow(
       id: id,
+      branchId: 1,
       supplierId: null,
       productId: id,
       qty: qty,

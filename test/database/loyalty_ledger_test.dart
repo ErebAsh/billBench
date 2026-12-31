@@ -82,7 +82,10 @@ class _AuthenticV19Db extends AppDatabase {
                 name == 'preorder_lines' ||
                 name == 'upi_bank_settlements' ||
                 name == 'upi_payment_references' ||
-                name == 'container_deposit_entries') {
+                name == 'container_deposit_entries' ||
+                name == 'branches' ||
+                name == 'branch_node_bindings' ||
+                name == 'branch_stock_balances') {
               continue;
             }
             await m.createTable(table);
@@ -134,8 +137,8 @@ void main() {
         final version =
             (await v20.customSelect('PRAGMA user_version;').getSingle())
                 .read<int>('user_version');
-        expect(version, 20);
-        expect(AppDatabaseMigrations.currentSchemaVersion, 20);
+        expect(version, 21);
+        expect(AppDatabaseMigrations.currentSchemaVersion, 21);
         expect(
           await v20.customSelect('PRAGMA foreign_key_check;').get(),
           isEmpty,
