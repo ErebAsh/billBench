@@ -20,6 +20,7 @@ import 'package:billbench/features/labels/label_designer_screen.dart';
 import 'package:billbench/features/labels/label_maker_screen.dart';
 import 'package:billbench/features/labels/scale_label_screen.dart';
 import 'package:billbench/features/products/expiry_alerts_screen.dart';
+import 'package:billbench/features/products/expiry_clearance_screen.dart';
 import 'package:billbench/features/products/low_stock_screen.dart';
 import 'package:billbench/features/products/product_form_screen.dart';
 import 'package:billbench/features/products/products_screen.dart';
@@ -64,6 +65,7 @@ abstract final class AppRoutes {
   static const String suppliers = '/products/suppliers';
   static const String vendorLedger = '/products/vendor-ledger';
   static const String expiryAlerts = '/products/expiry-alerts';
+  static const String expiryClearance = '/products/expiry-clearance';
   static const String lowStock = '/products/low-stock';
   static const String schemes = '/products/schemes';
   static const String writeoff = '/products/writeoff';
@@ -224,6 +226,9 @@ abstract final class AppRouter {
 
   static Future<T?> goToExpiryAlerts<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.expiryAlerts);
+
+  static Future<T?> goToExpiryClearance<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.expiryClearance);
 
   static Future<T?> goToSuppliers<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.suppliers);
@@ -508,6 +513,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
           return StockInScreen(initialProductId: stockArgs?.initialProductId);
         }(),
       AppRoutes.expiryAlerts => const ExpiryAlertsScreen(),
+      AppRoutes.expiryClearance => const ExpiryClearanceScreen(),
       AppRoutes.suppliers => const SuppliersScreen(),
       AppRoutes.vendorLedger => const VendorLedgerScreen(),
       AppRoutes.lowStock => const LowStockScreen(),

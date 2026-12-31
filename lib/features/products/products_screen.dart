@@ -383,6 +383,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           onTap: () => unawaited(AppRouter.goToWriteoff(context)),
         ),
         _QuickToolPill(
+          key: const ValueKey<String>('products_clearance_btn'),
+          icon: Icons.sell_outlined,
+          label: 'Clearance',
+          tooltip: 'Expiry Clearance & Labels',
+          onTap: () => unawaited(AppRouter.goToExpiryClearance(context)),
+        ),
+        _QuickToolPill(
           key: const ValueKey<String>('products_low_stock_alerts_btn'),
           icon: Icons.warning_amber_rounded,
           label: 'Alerts',

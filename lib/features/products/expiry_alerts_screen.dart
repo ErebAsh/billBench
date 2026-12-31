@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
@@ -238,6 +239,14 @@ class _ExpiryAlertsScreenState extends ConsumerState<ExpiryAlertsScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppTokens.spaceSm),
+              CounterButton(
+                key: const ValueKey<String>('expiry_open_clearance_btn'),
+                label: 'Plan Clearance Markdowns & Labels',
+                icon: Icons.local_offer_outlined,
+                variant: CounterButtonVariant.secondary,
+                onPressed: () => unawaited(AppRouter.goToExpiryClearance(context)),
               ),
               const SizedBox(height: AppTokens.spaceMd),
               Expanded(

@@ -136,12 +136,18 @@ class ExpiringBatchDetail {
     required this.productName,
     required this.productUnit,
     required this.daysRemaining,
+    this.localName,
+    this.sellingPricePaise = 0,
+    this.barcode,
   });
 
   final ProductBatchRow batch;
   final String productName;
   final String productUnit;
   final int daysRemaining;
+  final String? localName;
+  final int sellingPricePaise;
+  final String? barcode;
 }
 
 /// Result returned after creating a batch and its opening allocation audit row.
@@ -904,7 +910,9 @@ class BatchRepository {
       'SELECT pb.id, pb.product_id, pb.batch_no, pb.mrp_paise, pb.cost_paise, '
       'pb.qty_initial, pb.qty_remaining, pb.expiry_date, pb.purchase_entry_id, '
       'pb.is_opening_backfill, pb.created_at, '
-      'p.name AS product_name, p.unit AS product_unit '
+      'p.name AS product_name, p.local_name AS product_local_name, '
+      'p.unit AS product_unit, p.price_paise AS product_price_paise, '
+      'p.barcode AS product_barcode '
       'FROM product_batches pb '
       'INNER JOIN products p ON p.id = pb.product_id '
       'WHERE pb.qty_remaining > 0 '
@@ -925,6 +933,9 @@ class BatchRepository {
       productName: row.read<String>('product_name'),
       productUnit: row.read<String>('product_unit'),
       daysRemaining: daysRemaining,
+      localName: row.readNullable<String>('product_local_name'),
+      sellingPricePaise: row.read<int>('product_price_paise'),
+      barcode: row.readNullable<String>('product_barcode'),
     );
   }
 
