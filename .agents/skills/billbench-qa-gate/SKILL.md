@@ -13,10 +13,13 @@ Use this checklist to verify changes against [04_TST_Testing_Strategy.md](../../
 
 ## Automated Checks
 
-1. Run static analysis and tests:
+1. Run static analysis and all full CI test suites (never rely solely on filtered test files):
    ```powershell
-   flutter analyze
-   flutter test
+   flutter analyze --no-pub
+   flutter test --no-pub -j 4 test/unit
+   flutter test --no-pub -j 4 test/database
+   flutter test --no-pub -j 4 test/widget
+   flutter test --no-pub -j 4 test/integration
    ```
 2. Verify all unit invariants in `test/unit/`:
    - `lineTotalPaise` (`T1`, `T2`) and `qtyFromBudgetPaise` (`T15`)

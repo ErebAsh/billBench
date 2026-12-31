@@ -1114,13 +1114,22 @@ class BillRepository {
         .map((PaymentRow p) => p.id)
         .toList(growable: false);
     if (upiPaymentIds.isNotEmpty) {
-      final refRow = await (db.select(db.upiPaymentReferences)
-            ..where(
-              ($UpiPaymentReferencesTable t) => t.paymentId.isIn(upiPaymentIds),
-            )
-            ..limit(1))
-          .getSingleOrNull();
-      upiUtr = refRow?.utrCode;
+      final hasUpiRefTable = await db
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+            "AND name = 'upi_payment_references';",
+          )
+          .get();
+      if (hasUpiRefTable.isNotEmpty) {
+        final refRow = await (db.select(db.upiPaymentReferences)
+              ..where(
+                ($UpiPaymentReferencesTable t) =>
+                    t.paymentId.isIn(upiPaymentIds),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+        upiUtr = refRow?.utrCode;
+      }
     }
 
     return SavedBillSummary(

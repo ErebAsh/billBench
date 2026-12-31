@@ -25,5 +25,10 @@ Follow this workflow when implementing any feature or phase from [05_RPM_Project
 
 3. **Verify Before Finishing:**
    - Run `dart run build_runner build --delete-conflicting-outputs` if Drift code changed.
-   - Run `flutter analyze` and `flutter test` (unit, Drift transaction, and widget tests covering the new requirement).
+   - Run `flutter analyze --no-pub` and run the **entire** affected suites — not just the new test file:
+     - `flutter test --no-pub -j 4 test/unit`
+     - `flutter test --no-pub -j 4 test/database`
+     - `flutter test --no-pub -j 4 test/widget`
+     - `flutter test --no-pub -j 4 test/integration`
+   - Ensure any reads/writes to idempotent post-migration tables guard with `sqlite_master` checks so historical DB upgrade paths in `migration_matrix_test.dart` never fail.
    - Update the phase status in [05_RPM_Project_Roadmap_Sprint_Plan.md](../../docs/05_RPM_Project_Roadmap_Sprint_Plan.md) only after all `"Done when"` checks pass.

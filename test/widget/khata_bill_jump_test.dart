@@ -128,6 +128,7 @@ void main() {
         ValueKey<String>('ledger_edit_note_btn_${creditEntry.id}'),
       );
       await tester.ensureVisible(editNoteBtn);
+      await tester.pumpAndSettle();
       await tester.tap(editNoteBtn);
       await tester.pumpAndSettle();
 
@@ -157,6 +158,7 @@ void main() {
         const ValueKey<String>('ledger_receive_payment_btn'),
       );
       await tester.ensureVisible(receivePaymentBtn);
+      await tester.pumpAndSettle();
       await tester.tap(receivePaymentBtn);
       await tester.pumpAndSettle();
 
@@ -182,6 +184,7 @@ void main() {
         ValueKey<String>('ledger_entry_card_${creditEntry.id}'),
       );
       await tester.ensureVisible(billCard);
+      await tester.pumpAndSettle();
       await tester.tap(billCard);
       await tester.pumpAndSettle();
 
