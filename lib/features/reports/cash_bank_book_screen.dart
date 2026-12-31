@@ -3,6 +3,7 @@
 
 import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
+import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
@@ -586,6 +587,16 @@ class _ReconciliationCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: AppTokens.spaceSm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey<String>('open_upi_reconciliation_btn'),
+                onPressed: () => AppRouter.goToUpiReconciliation(context),
+                icon: const Icon(Icons.qr_code_2_outlined, size: 18),
+                label: const Text('Reconcile UPI UTRs & Settlements'),
+              ),
+            ),
           ],
         ),
       ),

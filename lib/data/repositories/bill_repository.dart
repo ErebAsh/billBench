@@ -14,9 +14,11 @@ import 'package:billbench/data/repositories/loyalty_repository.dart';
 import 'package:billbench/data/repositories/preorder_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
+import 'package:billbench/data/repositories/upi_reconciliation_repository.dart';
 import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/inventory/fefo_allocator.dart';
+import 'package:billbench/domain/payments/upi_utr_validator.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
@@ -55,6 +57,8 @@ class CheckoutDraft {
     this.customerId,
     this.staffId,
     this.preorderId,
+    this.upiUtr,
+    this.upiPayerApp,
     this.miscChargesPaise = 0,
     this.miscChargeLabel,
     this.roundOffPaise = 0,
@@ -71,6 +75,8 @@ class CheckoutDraft {
   final int? customerId;
   final int? staffId;
   final int? preorderId;
+  final String? upiUtr;
+  final String? upiPayerApp;
   final int miscChargesPaise;
   final String? miscChargeLabel;
   final int roundOffPaise;
@@ -130,6 +136,7 @@ class SavedBillSummary {
     this.loyaltyRedeemedPaise = 0,
     this.storeCreditRedeemedPaise = 0,
     this.loyaltyEarnedPoints = 0,
+    this.upiUtr,
   });
 
   final BillRow bill;
@@ -142,6 +149,7 @@ class SavedBillSummary {
   final int loyaltyRedeemedPaise;
   final int storeCreditRedeemedPaise;
   final int loyaltyEarnedPoints;
+  final String? upiUtr;
 
   bool get isCancelled => bill.status == 'cancelled';
 
@@ -316,6 +324,16 @@ class BillRepository {
       storeCreditPaise: draft.storeCreditPaise,
       customerId: draft.customerId,
     );
+
+    final validatedUtr = UpiUtrValidator.validateOptional(draft.upiUtr);
+    final cleanUpiApp = draft.upiPayerApp?.trim();
+    if (split.upiPaise <= 0 &&
+        (validatedUtr != null ||
+            (cleanUpiApp != null && cleanUpiApp.isNotEmpty))) {
+      throw const ValidationFailure(
+        'UPI UTR / app reference can only be recorded when UPI amount > 0.',
+      );
+    }
 
     final createdAt = clock.nowIsoTimestamp();
     final nonce = clock.now().microsecondsSinceEpoch;
@@ -551,7 +569,7 @@ class BillRepository {
       }
 
       if (split.upiPaise > 0) {
-        await db.into(db.payments).insert(
+        final upiPaymentId = await db.into(db.payments).insert(
               PaymentsCompanion.insert(
                 billId: Value<int?>(billId),
                 customerId: Value<int?>(split.customerId),
@@ -560,6 +578,19 @@ class BillRepository {
                 paidAt: createdAt,
               ),
             );
+        if (validatedUtr != null ||
+            (cleanUpiApp != null && cleanUpiApp.isNotEmpty)) {
+          await UpiReconciliationRepository(
+            db: db,
+            clock: clock,
+            eventLogRepository: _eventLog,
+          ).attachReferenceInTx(
+            paymentId: upiPaymentId,
+            createdAt: createdAt,
+            utrCode: validatedUtr,
+            payerApp: cleanUpiApp,
+          );
+        }
       }
 
       if (split.khataPaise > 0) {
@@ -975,6 +1006,21 @@ class BillRepository {
     final loyaltyTotals =
         await LoyaltyRepository(db: db, clock: clock).loadBillLoyaltyTotals(billId);
 
+    String? upiUtr;
+    final upiPaymentIds = payments
+        .where((PaymentRow p) => p.method == 'upi')
+        .map((PaymentRow p) => p.id)
+        .toList(growable: false);
+    if (upiPaymentIds.isNotEmpty) {
+      final refRow = await (db.select(db.upiPaymentReferences)
+            ..where(
+              ($UpiPaymentReferencesTable t) => t.paymentId.isIn(upiPaymentIds),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+      upiUtr = refRow?.utrCode;
+    }
+
     return SavedBillSummary(
       bill: bill,
       items: items,
@@ -986,6 +1032,7 @@ class BillRepository {
       loyaltyRedeemedPaise: loyaltyTotals.redeemedPaise,
       storeCreditRedeemedPaise: loyaltyTotals.storeCreditRedeemedPaise,
       loyaltyEarnedPoints: loyaltyTotals.earnedPoints,
+      upiUtr: upiUtr,
     );
   }
 }

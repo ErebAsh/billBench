@@ -42,6 +42,7 @@ import 'package:billbench/features/reports/reorder_planner_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
 import 'package:billbench/features/reports/shift_handover_screen.dart';
 import 'package:billbench/features/reports/staff_reports_screen.dart';
+import 'package:billbench/features/reports/upi_reconciliation_screen.dart';
 import 'package:billbench/features/settings/about_screen.dart';
 import 'package:billbench/features/settings/backup_settings_screen.dart';
 import 'package:billbench/features/settings/conflict_resolution_screen.dart';
@@ -93,6 +94,7 @@ abstract final class AppRoutes {
   static const String staffReports = '/reports/staff-performance';
   static const String expenses = '/reports/expenses';
   static const String cashBankBook = '/reports/cash-bank-book';
+  static const String upiReconciliation = '/reports/upi-reconciliation';
   static const String pnl = '/reports/pnl';
   static const String reorderPlanner = '/reports/reorder-planner';
   static const String billsArchive = '/reports/bills-archive';
@@ -174,6 +176,7 @@ abstract final class AppRouter {
     AppRoutes.staffReports,
     AppRoutes.expenses,
     AppRoutes.cashBankBook,
+    AppRoutes.upiReconciliation,
     AppRoutes.pnl,
     AppRoutes.reorderPlanner,
     AppRoutes.vendorLedger,
@@ -338,6 +341,9 @@ abstract final class AppRouter {
   static Future<T?> goToCashBankBook<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.cashBankBook);
 
+  static Future<T?> goToUpiReconciliation<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.upiReconciliation);
+
   static Future<T?> goToPnl<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.pnl);
 
@@ -495,6 +501,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.staffReports ||
       AppRoutes.expenses ||
       AppRoutes.cashBankBook ||
+      AppRoutes.upiReconciliation ||
       AppRoutes.pnl ||
       AppRoutes.reorderPlanner ||
       AppRoutes.vendorLedger ||
@@ -521,6 +528,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.staffReports => 'Staff Performance Reports',
         AppRoutes.expenses => 'Shop Expenses',
         AppRoutes.cashBankBook => 'Cash & Bank Book',
+        AppRoutes.upiReconciliation => 'UPI & Bank Matching',
         AppRoutes.pnl => 'Profit & Loss',
         AppRoutes.reorderPlanner => 'Smart Reorder Planner',
         AppRoutes.vendorLedger => 'Vendor Payables',
@@ -583,6 +591,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.staffReports => const StaffReportsScreen(),
       AppRoutes.expenses => const ExpensesScreen(),
       AppRoutes.cashBankBook => const CashBankBookScreen(),
+      AppRoutes.upiReconciliation => const UpiReconciliationScreen(),
       AppRoutes.pnl => const PnlScreen(),
       AppRoutes.reorderPlanner => const ReorderPlannerScreen(),
       AppRoutes.billsArchive => const BillsArchiveScreen(),

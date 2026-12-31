@@ -18,6 +18,7 @@ import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
 import 'package:billbench/domain/khata/credit_limit_checker.dart';
+import 'package:billbench/domain/payments/upi_utr_validator.dart';
 import 'package:billbench/domain/pricing/loyalty_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/features/billing/state/cart_notifier.dart';
@@ -70,6 +71,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final TextEditingController _miscController = TextEditingController();
   final TextEditingController _cashController = TextEditingController();
   final TextEditingController _upiController = TextEditingController();
+  final TextEditingController _upiUtrController = TextEditingController();
   final TextEditingController _khataController = TextEditingController();
   final TextEditingController _loyaltyPtsController = TextEditingController();
   final TextEditingController _storeCreditController = TextEditingController();
@@ -103,6 +105,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _miscController.dispose();
     _cashController.dispose();
     _upiController.dispose();
+    _upiUtrController.dispose();
     _khataController.dispose();
     _loyaltyPtsController.dispose();
     _storeCreditController.dispose();
@@ -589,6 +592,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 _TenderFieldsCard(
                   cashController: _cashController,
                   upiController: _upiController,
+                  upiUtrController: _upiUtrController,
+                  showUpiUtrField:
+                      upiPaise > 0 || _mode == CheckoutPaymentMode.upi,
                   khataController: _khataController,
                   splitSumPaise: splitSumPaise,
                   remainingPaise: remainingPaise,
@@ -909,7 +915,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       }
     }
 
+    String? capturedUtr;
     if (upiPaise > 0) {
+      try {
+        capturedUtr = UpiUtrValidator.validateOptional(_upiUtrController.text);
+      } on ValidationFailure catch (err) {
+        setState(() => _errorMessage = err.message);
+        return;
+      }
+
       if (widget.onVerifyUpiPayment != null) {
         final verified = await widget.onVerifyUpiPayment!(
           context,
@@ -928,14 +942,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           });
           return;
         }
-        final verified = await showUpiQrDialog(
+        final result = await showUpiQrCaptureDialog(
           context,
           upiId: upiId,
           shopName: shop!.name,
           upiPaise: upiPaise,
           transactionNote: 'Bill Payment',
+          initialUtr: _upiUtrController.text,
         );
-        if (!mounted || !verified) return;
+        if (!mounted || result == null || !result.confirmed) return;
+        capturedUtr = result.utrCode;
+        if (capturedUtr != null) {
+          _upiUtrController.text = capturedUtr;
+        }
       }
     }
 
@@ -971,6 +990,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         customerId: _selectedCustomerId,
         staffId: activeStaff.id > 0 ? activeStaff.id : null,
         preorderId: cart.sourcePreorderId,
+        upiUtr: capturedUtr,
         overrideAuditPayload: mergedOverridePayload,
       );
       final saved = await ref.read(billRepositoryProvider).saveBill(draft);
@@ -1305,6 +1325,8 @@ class _TenderFieldsCard extends StatelessWidget {
   const _TenderFieldsCard({
     required this.cashController,
     required this.upiController,
+    required this.upiUtrController,
+    required this.showUpiUtrField,
     required this.khataController,
     required this.splitSumPaise,
     required this.remainingPaise,
@@ -1313,6 +1335,8 @@ class _TenderFieldsCard extends StatelessWidget {
 
   final TextEditingController cashController;
   final TextEditingController upiController;
+  final TextEditingController upiUtrController;
+  final bool showUpiUtrField;
   final TextEditingController khataController;
   final int splitSumPaise;
   final int remainingPaise;
@@ -1351,6 +1375,20 @@ class _TenderFieldsCard extends StatelessWidget {
             decoration: const InputDecoration(labelText: 'UPI Amount (₹)'),
             onChanged: (_) => onChanged(),
           ),
+          if (showUpiUtrField) ...[
+            const SizedBox(height: AppTokens.spaceSm),
+            TextField(
+              key: const ValueKey<String>('checkout_upi_utr_input'),
+              controller: upiUtrController,
+              maxLength: 22,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'UPI 12-digit UTR / Ref No. (Optional)',
+                hintText: 'e.g. 432198765432',
+                counterText: '',
+              ),
+            ),
+          ],
           const SizedBox(height: AppTokens.spaceSm),
           TextField(
             key: const ValueKey<String>('checkout_khata_input'),

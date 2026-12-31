@@ -20,6 +20,7 @@ import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/data/database/tables/stock_audit_tables.dart';
+import 'package:billbench/data/database/tables/upi_reconcile_tables.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,6 +92,8 @@ final appDatabaseProvider = Provider<AppDatabase>((Ref ref) {
     StoreCreditEntries,
     Preorders,
     PreorderLines,
+    UpiBankSettlements,
+    UpiPaymentReferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {

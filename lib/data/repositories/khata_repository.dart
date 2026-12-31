@@ -8,8 +8,10 @@ import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
+import 'package:billbench/data/repositories/upi_reconciliation_repository.dart';
 import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/payments/upi_uri_builder.dart';
+import 'package:billbench/domain/payments/upi_utr_validator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -373,6 +375,7 @@ class KhataRepository {
     required int amountPaise,
     required String method,
     String? note,
+    String? upiUtr,
   }) async {
     if (amountPaise <= 0) {
       throw const ValidationFailure('Repayment amount must be greater than zero.');
@@ -380,6 +383,17 @@ class KhataRepository {
     final normalizedMethod = method.trim().toLowerCase();
     if (!supportedMethods.contains(normalizedMethod)) {
       throw ValidationFailure('Unsupported payment method "$method".');
+    }
+
+    final validatedUtr = normalizedMethod == 'upi'
+        ? UpiUtrValidator.validateOptional(upiUtr)
+        : null;
+    if (normalizedMethod != 'upi' &&
+        upiUtr != null &&
+        upiUtr.trim().isNotEmpty) {
+      throw const ValidationFailure(
+        'UPI UTR reference is only valid for UPI repayments.',
+      );
     }
 
     final paidAt = clock.nowIsoTimestamp();
@@ -402,6 +416,18 @@ class KhataRepository {
               paidAt: paidAt,
             ),
           );
+
+      if (normalizedMethod == 'upi' && validatedUtr != null) {
+        await UpiReconciliationRepository(
+          db: db,
+          clock: clock,
+          eventLogRepository: _eventLog,
+        ).attachReferenceInTx(
+          paymentId: paymentId,
+          createdAt: paidAt,
+          utrCode: validatedUtr,
+        );
+      }
 
       final methodLabel = normalizedMethod == 'upi' ? 'UPI' : 'Cash';
       final entryId = await db.into(db.khataEntries).insert(

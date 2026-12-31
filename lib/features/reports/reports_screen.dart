@@ -462,6 +462,12 @@ class _ReportsBody extends StatelessWidget {
                 onTap: () => AppRouter.goToCashBankBook(context),
               ),
               _QuickActionItem(
+                key: const ValueKey<String>('reports_upi_reconcile_btn'),
+                title: 'UPI Book',
+                icon: Icons.qr_code_2_outlined,
+                onTap: () => AppRouter.goToUpiReconciliation(context),
+              ),
+              _QuickActionItem(
                 key: const ValueKey<String>('reports_staff_reports_btn'),
                 title: 'Staff',
                 icon: Icons.badge_outlined,

@@ -927,6 +927,7 @@ abstract final class AppDatabaseMigrations {
         if (details.versionNow >= currentSchemaVersion) {
           await ensureStockAuditSchema(db);
           await ensurePreorderSchema(db);
+          await ensureUpiReconcileSchema(db);
         }
       },
     );
@@ -1033,6 +1034,56 @@ abstract final class AppDatabaseMigrations {
     await db.customStatement(
       'CREATE INDEX IF NOT EXISTS idx_preorder_lines_order '
       'ON preorder_lines (preorder_id, line_order, id);',
+    );
+  }
+
+  /// Idempotently creates `upi_bank_settlements` and `upi_payment_references`
+  /// on V20 SQLite files without bumping `currentSchemaVersion` (`Phase 168`).
+  static Future<void> ensureUpiReconcileSchema(GeneratedDatabase db) async {
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS upi_bank_settlements ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'settlement_date TEXT NOT NULL, '
+      'bank_utr TEXT NULL, '
+      'bank_name TEXT NULL, '
+      "source TEXT NOT NULL DEFAULT 'manual', "
+      'amount_paise INTEGER NOT NULL, '
+      'note TEXT NULL, '
+      'recorded_by_staff_id INTEGER NULL, '
+      'created_at TEXT NOT NULL, '
+      'updated_at TEXT NOT NULL, '
+      'CHECK (amount_paise > 0), '
+      "CHECK (source IN ('manual','statement_paste','psp_batch'))"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_upi_settlements_date '
+      'ON upi_bank_settlements (settlement_date, created_at);',
+    );
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS upi_payment_references ('
+      'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      'payment_id INTEGER NOT NULL UNIQUE REFERENCES payments (id), '
+      'utr_code TEXT NULL, '
+      'payer_app TEXT NULL, '
+      "settlement_status TEXT NOT NULL DEFAULT 'unsettled', "
+      'settlement_entry_id INTEGER NULL REFERENCES upi_bank_settlements (id), '
+      'matched_at TEXT NULL, '
+      'notes TEXT NULL, '
+      'created_at TEXT NOT NULL, '
+      'updated_at TEXT NOT NULL, '
+      "CHECK (settlement_status IN ('unsettled','matched','disputed')), "
+      "CHECK ((settlement_status = 'matched' AND settlement_entry_id IS NOT NULL) OR settlement_status != 'matched')"
+      ');',
+    );
+    await db.customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_upi_payment_refs_status '
+      'ON upi_payment_references (settlement_status, settlement_entry_id);',
+    );
+    await db.customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_upi_payment_refs_utr '
+      'ON upi_payment_references (utr_code) '
+      'WHERE utr_code IS NOT NULL;',
     );
   }
 

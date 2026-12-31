@@ -26205,6 +26205,1238 @@ class PreorderLinesCompanion extends UpdateCompanion<PreorderLineRow> {
   }
 }
 
+class $UpiBankSettlementsTable extends UpiBankSettlements
+    with TableInfo<$UpiBankSettlementsTable, UpiBankSettlementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UpiBankSettlementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _settlementDateMeta = const VerificationMeta(
+    'settlementDate',
+  );
+  @override
+  late final GeneratedColumn<String> settlementDate = GeneratedColumn<String>(
+    'settlement_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bankUtrMeta = const VerificationMeta(
+    'bankUtr',
+  );
+  @override
+  late final GeneratedColumn<String> bankUtr = GeneratedColumn<String>(
+    'bank_utr',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankNameMeta = const VerificationMeta(
+    'bankName',
+  );
+  @override
+  late final GeneratedColumn<String> bankName = GeneratedColumn<String>(
+    'bank_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('manual'),
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordedByStaffIdMeta = const VerificationMeta(
+    'recordedByStaffId',
+  );
+  @override
+  late final GeneratedColumn<int> recordedByStaffId = GeneratedColumn<int>(
+    'recorded_by_staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    settlementDate,
+    bankUtr,
+    bankName,
+    source,
+    amountPaise,
+    note,
+    recordedByStaffId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'upi_bank_settlements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UpiBankSettlementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('settlement_date')) {
+      context.handle(
+        _settlementDateMeta,
+        settlementDate.isAcceptableOrUnknown(
+          data['settlement_date']!,
+          _settlementDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_settlementDateMeta);
+    }
+    if (data.containsKey('bank_utr')) {
+      context.handle(
+        _bankUtrMeta,
+        bankUtr.isAcceptableOrUnknown(data['bank_utr']!, _bankUtrMeta),
+      );
+    }
+    if (data.containsKey('bank_name')) {
+      context.handle(
+        _bankNameMeta,
+        bankName.isAcceptableOrUnknown(data['bank_name']!, _bankNameMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('recorded_by_staff_id')) {
+      context.handle(
+        _recordedByStaffIdMeta,
+        recordedByStaffId.isAcceptableOrUnknown(
+          data['recorded_by_staff_id']!,
+          _recordedByStaffIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UpiBankSettlementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UpiBankSettlementRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      settlementDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}settlement_date'],
+      )!,
+      bankUtr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_utr'],
+      ),
+      bankName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_name'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      recordedByStaffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}recorded_by_staff_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UpiBankSettlementsTable createAlias(String alias) {
+    return $UpiBankSettlementsTable(attachedDatabase, alias);
+  }
+}
+
+class UpiBankSettlementRow extends DataClass
+    implements Insertable<UpiBankSettlementRow> {
+  final int id;
+  final String settlementDate;
+  final String? bankUtr;
+  final String? bankName;
+  final String source;
+  final int amountPaise;
+  final String? note;
+  final int? recordedByStaffId;
+  final String createdAt;
+  final String updatedAt;
+  const UpiBankSettlementRow({
+    required this.id,
+    required this.settlementDate,
+    this.bankUtr,
+    this.bankName,
+    required this.source,
+    required this.amountPaise,
+    this.note,
+    this.recordedByStaffId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['settlement_date'] = Variable<String>(settlementDate);
+    if (!nullToAbsent || bankUtr != null) {
+      map['bank_utr'] = Variable<String>(bankUtr);
+    }
+    if (!nullToAbsent || bankName != null) {
+      map['bank_name'] = Variable<String>(bankName);
+    }
+    map['source'] = Variable<String>(source);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || recordedByStaffId != null) {
+      map['recorded_by_staff_id'] = Variable<int>(recordedByStaffId);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  UpiBankSettlementsCompanion toCompanion(bool nullToAbsent) {
+    return UpiBankSettlementsCompanion(
+      id: Value(id),
+      settlementDate: Value(settlementDate),
+      bankUtr: bankUtr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankUtr),
+      bankName: bankName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankName),
+      source: Value(source),
+      amountPaise: Value(amountPaise),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      recordedByStaffId: recordedByStaffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordedByStaffId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UpiBankSettlementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UpiBankSettlementRow(
+      id: serializer.fromJson<int>(json['id']),
+      settlementDate: serializer.fromJson<String>(json['settlementDate']),
+      bankUtr: serializer.fromJson<String?>(json['bankUtr']),
+      bankName: serializer.fromJson<String?>(json['bankName']),
+      source: serializer.fromJson<String>(json['source']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      note: serializer.fromJson<String?>(json['note']),
+      recordedByStaffId: serializer.fromJson<int?>(json['recordedByStaffId']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'settlementDate': serializer.toJson<String>(settlementDate),
+      'bankUtr': serializer.toJson<String?>(bankUtr),
+      'bankName': serializer.toJson<String?>(bankName),
+      'source': serializer.toJson<String>(source),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'note': serializer.toJson<String?>(note),
+      'recordedByStaffId': serializer.toJson<int?>(recordedByStaffId),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  UpiBankSettlementRow copyWith({
+    int? id,
+    String? settlementDate,
+    Value<String?> bankUtr = const Value.absent(),
+    Value<String?> bankName = const Value.absent(),
+    String? source,
+    int? amountPaise,
+    Value<String?> note = const Value.absent(),
+    Value<int?> recordedByStaffId = const Value.absent(),
+    String? createdAt,
+    String? updatedAt,
+  }) => UpiBankSettlementRow(
+    id: id ?? this.id,
+    settlementDate: settlementDate ?? this.settlementDate,
+    bankUtr: bankUtr.present ? bankUtr.value : this.bankUtr,
+    bankName: bankName.present ? bankName.value : this.bankName,
+    source: source ?? this.source,
+    amountPaise: amountPaise ?? this.amountPaise,
+    note: note.present ? note.value : this.note,
+    recordedByStaffId: recordedByStaffId.present
+        ? recordedByStaffId.value
+        : this.recordedByStaffId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UpiBankSettlementRow copyWithCompanion(UpiBankSettlementsCompanion data) {
+    return UpiBankSettlementRow(
+      id: data.id.present ? data.id.value : this.id,
+      settlementDate: data.settlementDate.present
+          ? data.settlementDate.value
+          : this.settlementDate,
+      bankUtr: data.bankUtr.present ? data.bankUtr.value : this.bankUtr,
+      bankName: data.bankName.present ? data.bankName.value : this.bankName,
+      source: data.source.present ? data.source.value : this.source,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      note: data.note.present ? data.note.value : this.note,
+      recordedByStaffId: data.recordedByStaffId.present
+          ? data.recordedByStaffId.value
+          : this.recordedByStaffId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiBankSettlementRow(')
+          ..write('id: $id, ')
+          ..write('settlementDate: $settlementDate, ')
+          ..write('bankUtr: $bankUtr, ')
+          ..write('bankName: $bankName, ')
+          ..write('source: $source, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('note: $note, ')
+          ..write('recordedByStaffId: $recordedByStaffId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    settlementDate,
+    bankUtr,
+    bankName,
+    source,
+    amountPaise,
+    note,
+    recordedByStaffId,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UpiBankSettlementRow &&
+          other.id == this.id &&
+          other.settlementDate == this.settlementDate &&
+          other.bankUtr == this.bankUtr &&
+          other.bankName == this.bankName &&
+          other.source == this.source &&
+          other.amountPaise == this.amountPaise &&
+          other.note == this.note &&
+          other.recordedByStaffId == this.recordedByStaffId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UpiBankSettlementsCompanion
+    extends UpdateCompanion<UpiBankSettlementRow> {
+  final Value<int> id;
+  final Value<String> settlementDate;
+  final Value<String?> bankUtr;
+  final Value<String?> bankName;
+  final Value<String> source;
+  final Value<int> amountPaise;
+  final Value<String?> note;
+  final Value<int?> recordedByStaffId;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const UpiBankSettlementsCompanion({
+    this.id = const Value.absent(),
+    this.settlementDate = const Value.absent(),
+    this.bankUtr = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.source = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.note = const Value.absent(),
+    this.recordedByStaffId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UpiBankSettlementsCompanion.insert({
+    this.id = const Value.absent(),
+    required String settlementDate,
+    this.bankUtr = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.source = const Value.absent(),
+    required int amountPaise,
+    this.note = const Value.absent(),
+    this.recordedByStaffId = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : settlementDate = Value(settlementDate),
+       amountPaise = Value(amountPaise),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<UpiBankSettlementRow> custom({
+    Expression<int>? id,
+    Expression<String>? settlementDate,
+    Expression<String>? bankUtr,
+    Expression<String>? bankName,
+    Expression<String>? source,
+    Expression<int>? amountPaise,
+    Expression<String>? note,
+    Expression<int>? recordedByStaffId,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (settlementDate != null) 'settlement_date': settlementDate,
+      if (bankUtr != null) 'bank_utr': bankUtr,
+      if (bankName != null) 'bank_name': bankName,
+      if (source != null) 'source': source,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (note != null) 'note': note,
+      if (recordedByStaffId != null) 'recorded_by_staff_id': recordedByStaffId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UpiBankSettlementsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? settlementDate,
+    Value<String?>? bankUtr,
+    Value<String?>? bankName,
+    Value<String>? source,
+    Value<int>? amountPaise,
+    Value<String?>? note,
+    Value<int?>? recordedByStaffId,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return UpiBankSettlementsCompanion(
+      id: id ?? this.id,
+      settlementDate: settlementDate ?? this.settlementDate,
+      bankUtr: bankUtr ?? this.bankUtr,
+      bankName: bankName ?? this.bankName,
+      source: source ?? this.source,
+      amountPaise: amountPaise ?? this.amountPaise,
+      note: note ?? this.note,
+      recordedByStaffId: recordedByStaffId ?? this.recordedByStaffId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (settlementDate.present) {
+      map['settlement_date'] = Variable<String>(settlementDate.value);
+    }
+    if (bankUtr.present) {
+      map['bank_utr'] = Variable<String>(bankUtr.value);
+    }
+    if (bankName.present) {
+      map['bank_name'] = Variable<String>(bankName.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (recordedByStaffId.present) {
+      map['recorded_by_staff_id'] = Variable<int>(recordedByStaffId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiBankSettlementsCompanion(')
+          ..write('id: $id, ')
+          ..write('settlementDate: $settlementDate, ')
+          ..write('bankUtr: $bankUtr, ')
+          ..write('bankName: $bankName, ')
+          ..write('source: $source, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('note: $note, ')
+          ..write('recordedByStaffId: $recordedByStaffId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UpiPaymentReferencesTable extends UpiPaymentReferences
+    with TableInfo<$UpiPaymentReferencesTable, UpiPaymentReferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UpiPaymentReferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _paymentIdMeta = const VerificationMeta(
+    'paymentId',
+  );
+  @override
+  late final GeneratedColumn<int> paymentId = GeneratedColumn<int>(
+    'payment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES payments (id)',
+    ),
+  );
+  static const VerificationMeta _utrCodeMeta = const VerificationMeta(
+    'utrCode',
+  );
+  @override
+  late final GeneratedColumn<String> utrCode = GeneratedColumn<String>(
+    'utr_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _payerAppMeta = const VerificationMeta(
+    'payerApp',
+  );
+  @override
+  late final GeneratedColumn<String> payerApp = GeneratedColumn<String>(
+    'payer_app',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _settlementStatusMeta = const VerificationMeta(
+    'settlementStatus',
+  );
+  @override
+  late final GeneratedColumn<String> settlementStatus = GeneratedColumn<String>(
+    'settlement_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('unsettled'),
+  );
+  static const VerificationMeta _settlementEntryIdMeta = const VerificationMeta(
+    'settlementEntryId',
+  );
+  @override
+  late final GeneratedColumn<int> settlementEntryId = GeneratedColumn<int>(
+    'settlement_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES upi_bank_settlements (id)',
+    ),
+  );
+  static const VerificationMeta _matchedAtMeta = const VerificationMeta(
+    'matchedAt',
+  );
+  @override
+  late final GeneratedColumn<String> matchedAt = GeneratedColumn<String>(
+    'matched_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    paymentId,
+    utrCode,
+    payerApp,
+    settlementStatus,
+    settlementEntryId,
+    matchedAt,
+    notes,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'upi_payment_references';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UpiPaymentReferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('payment_id')) {
+      context.handle(
+        _paymentIdMeta,
+        paymentId.isAcceptableOrUnknown(data['payment_id']!, _paymentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentIdMeta);
+    }
+    if (data.containsKey('utr_code')) {
+      context.handle(
+        _utrCodeMeta,
+        utrCode.isAcceptableOrUnknown(data['utr_code']!, _utrCodeMeta),
+      );
+    }
+    if (data.containsKey('payer_app')) {
+      context.handle(
+        _payerAppMeta,
+        payerApp.isAcceptableOrUnknown(data['payer_app']!, _payerAppMeta),
+      );
+    }
+    if (data.containsKey('settlement_status')) {
+      context.handle(
+        _settlementStatusMeta,
+        settlementStatus.isAcceptableOrUnknown(
+          data['settlement_status']!,
+          _settlementStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('settlement_entry_id')) {
+      context.handle(
+        _settlementEntryIdMeta,
+        settlementEntryId.isAcceptableOrUnknown(
+          data['settlement_entry_id']!,
+          _settlementEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('matched_at')) {
+      context.handle(
+        _matchedAtMeta,
+        matchedAt.isAcceptableOrUnknown(data['matched_at']!, _matchedAtMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UpiPaymentReferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UpiPaymentReferenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      paymentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}payment_id'],
+      )!,
+      utrCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}utr_code'],
+      ),
+      payerApp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payer_app'],
+      ),
+      settlementStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}settlement_status'],
+      )!,
+      settlementEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}settlement_entry_id'],
+      ),
+      matchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}matched_at'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UpiPaymentReferencesTable createAlias(String alias) {
+    return $UpiPaymentReferencesTable(attachedDatabase, alias);
+  }
+}
+
+class UpiPaymentReferenceRow extends DataClass
+    implements Insertable<UpiPaymentReferenceRow> {
+  final int id;
+  final int paymentId;
+  final String? utrCode;
+  final String? payerApp;
+  final String settlementStatus;
+  final int? settlementEntryId;
+  final String? matchedAt;
+  final String? notes;
+  final String createdAt;
+  final String updatedAt;
+  const UpiPaymentReferenceRow({
+    required this.id,
+    required this.paymentId,
+    this.utrCode,
+    this.payerApp,
+    required this.settlementStatus,
+    this.settlementEntryId,
+    this.matchedAt,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['payment_id'] = Variable<int>(paymentId);
+    if (!nullToAbsent || utrCode != null) {
+      map['utr_code'] = Variable<String>(utrCode);
+    }
+    if (!nullToAbsent || payerApp != null) {
+      map['payer_app'] = Variable<String>(payerApp);
+    }
+    map['settlement_status'] = Variable<String>(settlementStatus);
+    if (!nullToAbsent || settlementEntryId != null) {
+      map['settlement_entry_id'] = Variable<int>(settlementEntryId);
+    }
+    if (!nullToAbsent || matchedAt != null) {
+      map['matched_at'] = Variable<String>(matchedAt);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  UpiPaymentReferencesCompanion toCompanion(bool nullToAbsent) {
+    return UpiPaymentReferencesCompanion(
+      id: Value(id),
+      paymentId: Value(paymentId),
+      utrCode: utrCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(utrCode),
+      payerApp: payerApp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payerApp),
+      settlementStatus: Value(settlementStatus),
+      settlementEntryId: settlementEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(settlementEntryId),
+      matchedAt: matchedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(matchedAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UpiPaymentReferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UpiPaymentReferenceRow(
+      id: serializer.fromJson<int>(json['id']),
+      paymentId: serializer.fromJson<int>(json['paymentId']),
+      utrCode: serializer.fromJson<String?>(json['utrCode']),
+      payerApp: serializer.fromJson<String?>(json['payerApp']),
+      settlementStatus: serializer.fromJson<String>(json['settlementStatus']),
+      settlementEntryId: serializer.fromJson<int?>(json['settlementEntryId']),
+      matchedAt: serializer.fromJson<String?>(json['matchedAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'paymentId': serializer.toJson<int>(paymentId),
+      'utrCode': serializer.toJson<String?>(utrCode),
+      'payerApp': serializer.toJson<String?>(payerApp),
+      'settlementStatus': serializer.toJson<String>(settlementStatus),
+      'settlementEntryId': serializer.toJson<int?>(settlementEntryId),
+      'matchedAt': serializer.toJson<String?>(matchedAt),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  UpiPaymentReferenceRow copyWith({
+    int? id,
+    int? paymentId,
+    Value<String?> utrCode = const Value.absent(),
+    Value<String?> payerApp = const Value.absent(),
+    String? settlementStatus,
+    Value<int?> settlementEntryId = const Value.absent(),
+    Value<String?> matchedAt = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    String? createdAt,
+    String? updatedAt,
+  }) => UpiPaymentReferenceRow(
+    id: id ?? this.id,
+    paymentId: paymentId ?? this.paymentId,
+    utrCode: utrCode.present ? utrCode.value : this.utrCode,
+    payerApp: payerApp.present ? payerApp.value : this.payerApp,
+    settlementStatus: settlementStatus ?? this.settlementStatus,
+    settlementEntryId: settlementEntryId.present
+        ? settlementEntryId.value
+        : this.settlementEntryId,
+    matchedAt: matchedAt.present ? matchedAt.value : this.matchedAt,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UpiPaymentReferenceRow copyWithCompanion(UpiPaymentReferencesCompanion data) {
+    return UpiPaymentReferenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      paymentId: data.paymentId.present ? data.paymentId.value : this.paymentId,
+      utrCode: data.utrCode.present ? data.utrCode.value : this.utrCode,
+      payerApp: data.payerApp.present ? data.payerApp.value : this.payerApp,
+      settlementStatus: data.settlementStatus.present
+          ? data.settlementStatus.value
+          : this.settlementStatus,
+      settlementEntryId: data.settlementEntryId.present
+          ? data.settlementEntryId.value
+          : this.settlementEntryId,
+      matchedAt: data.matchedAt.present ? data.matchedAt.value : this.matchedAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiPaymentReferenceRow(')
+          ..write('id: $id, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('utrCode: $utrCode, ')
+          ..write('payerApp: $payerApp, ')
+          ..write('settlementStatus: $settlementStatus, ')
+          ..write('settlementEntryId: $settlementEntryId, ')
+          ..write('matchedAt: $matchedAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    paymentId,
+    utrCode,
+    payerApp,
+    settlementStatus,
+    settlementEntryId,
+    matchedAt,
+    notes,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UpiPaymentReferenceRow &&
+          other.id == this.id &&
+          other.paymentId == this.paymentId &&
+          other.utrCode == this.utrCode &&
+          other.payerApp == this.payerApp &&
+          other.settlementStatus == this.settlementStatus &&
+          other.settlementEntryId == this.settlementEntryId &&
+          other.matchedAt == this.matchedAt &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UpiPaymentReferencesCompanion
+    extends UpdateCompanion<UpiPaymentReferenceRow> {
+  final Value<int> id;
+  final Value<int> paymentId;
+  final Value<String?> utrCode;
+  final Value<String?> payerApp;
+  final Value<String> settlementStatus;
+  final Value<int?> settlementEntryId;
+  final Value<String?> matchedAt;
+  final Value<String?> notes;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  const UpiPaymentReferencesCompanion({
+    this.id = const Value.absent(),
+    this.paymentId = const Value.absent(),
+    this.utrCode = const Value.absent(),
+    this.payerApp = const Value.absent(),
+    this.settlementStatus = const Value.absent(),
+    this.settlementEntryId = const Value.absent(),
+    this.matchedAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UpiPaymentReferencesCompanion.insert({
+    this.id = const Value.absent(),
+    required int paymentId,
+    this.utrCode = const Value.absent(),
+    this.payerApp = const Value.absent(),
+    this.settlementStatus = const Value.absent(),
+    this.settlementEntryId = const Value.absent(),
+    this.matchedAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+  }) : paymentId = Value(paymentId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<UpiPaymentReferenceRow> custom({
+    Expression<int>? id,
+    Expression<int>? paymentId,
+    Expression<String>? utrCode,
+    Expression<String>? payerApp,
+    Expression<String>? settlementStatus,
+    Expression<int>? settlementEntryId,
+    Expression<String>? matchedAt,
+    Expression<String>? notes,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (paymentId != null) 'payment_id': paymentId,
+      if (utrCode != null) 'utr_code': utrCode,
+      if (payerApp != null) 'payer_app': payerApp,
+      if (settlementStatus != null) 'settlement_status': settlementStatus,
+      if (settlementEntryId != null) 'settlement_entry_id': settlementEntryId,
+      if (matchedAt != null) 'matched_at': matchedAt,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UpiPaymentReferencesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? paymentId,
+    Value<String?>? utrCode,
+    Value<String?>? payerApp,
+    Value<String>? settlementStatus,
+    Value<int?>? settlementEntryId,
+    Value<String?>? matchedAt,
+    Value<String?>? notes,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+  }) {
+    return UpiPaymentReferencesCompanion(
+      id: id ?? this.id,
+      paymentId: paymentId ?? this.paymentId,
+      utrCode: utrCode ?? this.utrCode,
+      payerApp: payerApp ?? this.payerApp,
+      settlementStatus: settlementStatus ?? this.settlementStatus,
+      settlementEntryId: settlementEntryId ?? this.settlementEntryId,
+      matchedAt: matchedAt ?? this.matchedAt,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (paymentId.present) {
+      map['payment_id'] = Variable<int>(paymentId.value);
+    }
+    if (utrCode.present) {
+      map['utr_code'] = Variable<String>(utrCode.value);
+    }
+    if (payerApp.present) {
+      map['payer_app'] = Variable<String>(payerApp.value);
+    }
+    if (settlementStatus.present) {
+      map['settlement_status'] = Variable<String>(settlementStatus.value);
+    }
+    if (settlementEntryId.present) {
+      map['settlement_entry_id'] = Variable<int>(settlementEntryId.value);
+    }
+    if (matchedAt.present) {
+      map['matched_at'] = Variable<String>(matchedAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UpiPaymentReferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('paymentId: $paymentId, ')
+          ..write('utrCode: $utrCode, ')
+          ..write('payerApp: $payerApp, ')
+          ..write('settlementStatus: $settlementStatus, ')
+          ..write('settlementEntryId: $settlementEntryId, ')
+          ..write('matchedAt: $matchedAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -26271,6 +27503,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $StoreCreditEntriesTable(this);
   late final $PreordersTable preorders = $PreordersTable(this);
   late final $PreorderLinesTable preorderLines = $PreorderLinesTable(this);
+  late final $UpiBankSettlementsTable upiBankSettlements =
+      $UpiBankSettlementsTable(this);
+  late final $UpiPaymentReferencesTable upiPaymentReferences =
+      $UpiPaymentReferencesTable(this);
   late final Index idxProductsActiveName = Index(
     'idx_products_active_name',
     'CREATE INDEX idx_products_active_name ON products (active, name)',
@@ -26463,6 +27699,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_preorder_lines_order',
     'CREATE INDEX idx_preorder_lines_order ON preorder_lines (preorder_id, line_order, id)',
   );
+  late final Index idxUpiSettlementsDate = Index(
+    'idx_upi_settlements_date',
+    'CREATE INDEX idx_upi_settlements_date ON upi_bank_settlements (settlement_date, created_at)',
+  );
+  late final Index idxUpiPaymentRefsStatus = Index(
+    'idx_upi_payment_refs_status',
+    'CREATE INDEX idx_upi_payment_refs_status ON upi_payment_references (settlement_status, settlement_entry_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -26510,6 +27754,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     storeCreditEntries,
     preorders,
     preorderLines,
+    upiBankSettlements,
+    upiPaymentReferences,
     idxProductsActiveName,
     idxBillsDate,
     idxBillsStaffDate,
@@ -26558,6 +27804,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxStoreCreditBill,
     idxPreordersStatusCreated,
     idxPreorderLinesOrder,
+    idxUpiSettlementsDate,
+    idxUpiPaymentRefsStatus,
   ];
 }
 
@@ -32441,6 +33689,31 @@ final class $$PaymentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $UpiPaymentReferencesTable,
+    List<UpiPaymentReferenceRow>
+  >
+  _upiPaymentReferencesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.upiPaymentReferences,
+        aliasName: 'payments__id__upi_payment_references__payment_id',
+      );
+
+  $$UpiPaymentReferencesTableProcessedTableManager
+  get upiPaymentReferencesRefs {
+    final manager = $$UpiPaymentReferencesTableTableManager(
+      $_db,
+      $_db.upiPaymentReferences,
+    ).filter((f) => f.paymentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _upiPaymentReferencesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PaymentsTableFilterComposer
@@ -32559,6 +33832,31 @@ class $$PaymentsTableFilterComposer
           }) => $$StoreCreditEntriesTableFilterComposer(
             $db: $db,
             $table: $db.storeCreditEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> upiPaymentReferencesRefs(
+    Expression<bool> Function($$UpiPaymentReferencesTableFilterComposer f) f,
+  ) {
+    final $$UpiPaymentReferencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.upiPaymentReferences,
+      getReferencedColumn: (t) => t.paymentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UpiPaymentReferencesTableFilterComposer(
+            $db: $db,
+            $table: $db.upiPaymentReferences,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -32764,6 +34062,32 @@ class $$PaymentsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> upiPaymentReferencesRefs<T extends Object>(
+    Expression<T> Function($$UpiPaymentReferencesTableAnnotationComposer a) f,
+  ) {
+    final $$UpiPaymentReferencesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.upiPaymentReferences,
+          getReferencedColumn: (t) => t.paymentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UpiPaymentReferencesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.upiPaymentReferences,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$PaymentsTableTableManager
@@ -32784,6 +34108,7 @@ class $$PaymentsTableTableManager
             bool customerId,
             bool khataEntriesRefs,
             bool storeCreditEntriesRefs,
+            bool upiPaymentReferencesRefs,
           })
         > {
   $$PaymentsTableTableManager(_$AppDatabase db, $PaymentsTable table)
@@ -32843,12 +34168,14 @@ class $$PaymentsTableTableManager
                 customerId = false,
                 khataEntriesRefs = false,
                 storeCreditEntriesRefs = false,
+                upiPaymentReferencesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (khataEntriesRefs) db.khataEntries,
                     if (storeCreditEntriesRefs) db.storeCreditEntries,
+                    if (upiPaymentReferencesRefs) db.upiPaymentReferences,
                   ],
                   addJoins:
                       <
@@ -32933,6 +34260,26 @@ class $$PaymentsTableTableManager
                           referencedColumn: 'payment_id',
                           typedResults: items,
                         ),
+                      if (upiPaymentReferencesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PaymentRow,
+                          $PaymentsTable,
+                          UpiPaymentReferenceRow,
+                          $UpiPaymentReferencesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PaymentsTableReferences
+                              ._upiPaymentReferencesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PaymentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).upiPaymentReferencesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'payment_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -32958,6 +34305,7 @@ typedef $$PaymentsTableProcessedTableManager =
         bool customerId,
         bool khataEntriesRefs,
         bool storeCreditEntriesRefs,
+        bool upiPaymentReferencesRefs,
       })
     >;
 typedef $$KhataEntriesTableCreateCompanionBuilder =
@@ -51147,6 +52495,949 @@ typedef $$PreorderLinesTableProcessedTableManager =
       PreorderLineRow,
       PrefetchHooks Function({bool preorderId, bool productId})
     >;
+typedef $$UpiBankSettlementsTableCreateCompanionBuilder =
+    UpiBankSettlementsCompanion Function({
+      Value<int> id,
+      required String settlementDate,
+      Value<String?> bankUtr,
+      Value<String?> bankName,
+      Value<String> source,
+      required int amountPaise,
+      Value<String?> note,
+      Value<int?> recordedByStaffId,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$UpiBankSettlementsTableUpdateCompanionBuilder =
+    UpiBankSettlementsCompanion Function({
+      Value<int> id,
+      Value<String> settlementDate,
+      Value<String?> bankUtr,
+      Value<String?> bankName,
+      Value<String> source,
+      Value<int> amountPaise,
+      Value<String?> note,
+      Value<int?> recordedByStaffId,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+final class $$UpiBankSettlementsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $UpiBankSettlementsTable,
+          UpiBankSettlementRow
+        > {
+  $$UpiBankSettlementsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $UpiPaymentReferencesTable,
+    List<UpiPaymentReferenceRow>
+  >
+  _upiPaymentReferencesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.upiPaymentReferences,
+    aliasName:
+        'upi_bank_settlements__id__upi_payment_references__settlement_entry_id',
+  );
+
+  $$UpiPaymentReferencesTableProcessedTableManager
+  get upiPaymentReferencesRefs {
+    final manager = $$UpiPaymentReferencesTableTableManager(
+      $_db,
+      $_db.upiPaymentReferences,
+    ).filter((f) => f.settlementEntryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _upiPaymentReferencesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$UpiBankSettlementsTableFilterComposer
+    extends Composer<_$AppDatabase, $UpiBankSettlementsTable> {
+  $$UpiBankSettlementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get settlementDate => $composableBuilder(
+    column: $table.settlementDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankUtr => $composableBuilder(
+    column: $table.bankUtr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get recordedByStaffId => $composableBuilder(
+    column: $table.recordedByStaffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> upiPaymentReferencesRefs(
+    Expression<bool> Function($$UpiPaymentReferencesTableFilterComposer f) f,
+  ) {
+    final $$UpiPaymentReferencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.upiPaymentReferences,
+      getReferencedColumn: (t) => t.settlementEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UpiPaymentReferencesTableFilterComposer(
+            $db: $db,
+            $table: $db.upiPaymentReferences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UpiBankSettlementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UpiBankSettlementsTable> {
+  $$UpiBankSettlementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get settlementDate => $composableBuilder(
+    column: $table.settlementDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankUtr => $composableBuilder(
+    column: $table.bankUtr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankName => $composableBuilder(
+    column: $table.bankName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordedByStaffId => $composableBuilder(
+    column: $table.recordedByStaffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UpiBankSettlementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UpiBankSettlementsTable> {
+  $$UpiBankSettlementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get settlementDate => $composableBuilder(
+    column: $table.settlementDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bankUtr =>
+      $composableBuilder(column: $table.bankUtr, builder: (column) => column);
+
+  GeneratedColumn<String> get bankName =>
+      $composableBuilder(column: $table.bankName, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get recordedByStaffId => $composableBuilder(
+    column: $table.recordedByStaffId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> upiPaymentReferencesRefs<T extends Object>(
+    Expression<T> Function($$UpiPaymentReferencesTableAnnotationComposer a) f,
+  ) {
+    final $$UpiPaymentReferencesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.upiPaymentReferences,
+          getReferencedColumn: (t) => t.settlementEntryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UpiPaymentReferencesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.upiPaymentReferences,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$UpiBankSettlementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UpiBankSettlementsTable,
+          UpiBankSettlementRow,
+          $$UpiBankSettlementsTableFilterComposer,
+          $$UpiBankSettlementsTableOrderingComposer,
+          $$UpiBankSettlementsTableAnnotationComposer,
+          $$UpiBankSettlementsTableCreateCompanionBuilder,
+          $$UpiBankSettlementsTableUpdateCompanionBuilder,
+          (UpiBankSettlementRow, $$UpiBankSettlementsTableReferences),
+          UpiBankSettlementRow,
+          PrefetchHooks Function({bool upiPaymentReferencesRefs})
+        > {
+  $$UpiBankSettlementsTableTableManager(
+    _$AppDatabase db,
+    $UpiBankSettlementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UpiBankSettlementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UpiBankSettlementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UpiBankSettlementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> settlementDate = const Value.absent(),
+                Value<String?> bankUtr = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> recordedByStaffId = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => UpiBankSettlementsCompanion(
+                id: id,
+                settlementDate: settlementDate,
+                bankUtr: bankUtr,
+                bankName: bankName,
+                source: source,
+                amountPaise: amountPaise,
+                note: note,
+                recordedByStaffId: recordedByStaffId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String settlementDate,
+                Value<String?> bankUtr = const Value.absent(),
+                Value<String?> bankName = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                required int amountPaise,
+                Value<String?> note = const Value.absent(),
+                Value<int?> recordedByStaffId = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => UpiBankSettlementsCompanion.insert(
+                id: id,
+                settlementDate: settlementDate,
+                bankUtr: bankUtr,
+                bankName: bankName,
+                source: source,
+                amountPaise: amountPaise,
+                note: note,
+                recordedByStaffId: recordedByStaffId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UpiBankSettlementsTable, UpiBankSettlementRow>(
+                    table,
+                  ),
+                  $$UpiBankSettlementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({upiPaymentReferencesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (upiPaymentReferencesRefs) db.upiPaymentReferences,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (upiPaymentReferencesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      UpiBankSettlementRow,
+                      $UpiBankSettlementsTable,
+                      UpiPaymentReferenceRow,
+                      $UpiPaymentReferencesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$UpiBankSettlementsTableReferences
+                          ._upiPaymentReferencesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$UpiBankSettlementsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).upiPaymentReferencesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'settlement_entry_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UpiBankSettlementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UpiBankSettlementsTable,
+      UpiBankSettlementRow,
+      $$UpiBankSettlementsTableFilterComposer,
+      $$UpiBankSettlementsTableOrderingComposer,
+      $$UpiBankSettlementsTableAnnotationComposer,
+      $$UpiBankSettlementsTableCreateCompanionBuilder,
+      $$UpiBankSettlementsTableUpdateCompanionBuilder,
+      (UpiBankSettlementRow, $$UpiBankSettlementsTableReferences),
+      UpiBankSettlementRow,
+      PrefetchHooks Function({bool upiPaymentReferencesRefs})
+    >;
+typedef $$UpiPaymentReferencesTableCreateCompanionBuilder =
+    UpiPaymentReferencesCompanion Function({
+      Value<int> id,
+      required int paymentId,
+      Value<String?> utrCode,
+      Value<String?> payerApp,
+      Value<String> settlementStatus,
+      Value<int?> settlementEntryId,
+      Value<String?> matchedAt,
+      Value<String?> notes,
+      required String createdAt,
+      required String updatedAt,
+    });
+typedef $$UpiPaymentReferencesTableUpdateCompanionBuilder =
+    UpiPaymentReferencesCompanion Function({
+      Value<int> id,
+      Value<int> paymentId,
+      Value<String?> utrCode,
+      Value<String?> payerApp,
+      Value<String> settlementStatus,
+      Value<int?> settlementEntryId,
+      Value<String?> matchedAt,
+      Value<String?> notes,
+      Value<String> createdAt,
+      Value<String> updatedAt,
+    });
+
+final class $$UpiPaymentReferencesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $UpiPaymentReferencesTable,
+          UpiPaymentReferenceRow
+        > {
+  $$UpiPaymentReferencesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PaymentsTable _paymentIdTable(_$AppDatabase db) => db.payments
+      .createAlias('upi_payment_references__payment_id__payments__id');
+
+  $$PaymentsTableProcessedTableManager get paymentId {
+    final $_column = $_itemColumn<int>('payment_id')!;
+
+    final manager = $$PaymentsTableTableManager(
+      $_db,
+      $_db.payments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_paymentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UpiBankSettlementsTable _settlementEntryIdTable(_$AppDatabase db) =>
+      db.upiBankSettlements.createAlias(
+        'upi_payment_references__settlement_entry_id__upi_bank_settlements__id',
+      );
+
+  $$UpiBankSettlementsTableProcessedTableManager? get settlementEntryId {
+    final $_column = $_itemColumn<int>('settlement_entry_id');
+    if ($_column == null) return null;
+    final manager = $$UpiBankSettlementsTableTableManager(
+      $_db,
+      $_db.upiBankSettlements,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_settlementEntryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$UpiPaymentReferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $UpiPaymentReferencesTable> {
+  $$UpiPaymentReferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get utrCode => $composableBuilder(
+    column: $table.utrCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payerApp => $composableBuilder(
+    column: $table.payerApp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get settlementStatus => $composableBuilder(
+    column: $table.settlementStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get matchedAt => $composableBuilder(
+    column: $table.matchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PaymentsTableFilterComposer get paymentId {
+    final $$PaymentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableFilterComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UpiBankSettlementsTableFilterComposer get settlementEntryId {
+    final $$UpiBankSettlementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.settlementEntryId,
+      referencedTable: $db.upiBankSettlements,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UpiBankSettlementsTableFilterComposer(
+            $db: $db,
+            $table: $db.upiBankSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UpiPaymentReferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UpiPaymentReferencesTable> {
+  $$UpiPaymentReferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get utrCode => $composableBuilder(
+    column: $table.utrCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payerApp => $composableBuilder(
+    column: $table.payerApp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get settlementStatus => $composableBuilder(
+    column: $table.settlementStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get matchedAt => $composableBuilder(
+    column: $table.matchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PaymentsTableOrderingComposer get paymentId {
+    final $$PaymentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UpiBankSettlementsTableOrderingComposer get settlementEntryId {
+    final $$UpiBankSettlementsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.settlementEntryId,
+      referencedTable: $db.upiBankSettlements,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UpiBankSettlementsTableOrderingComposer(
+            $db: $db,
+            $table: $db.upiBankSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UpiPaymentReferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UpiPaymentReferencesTable> {
+  $$UpiPaymentReferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get utrCode =>
+      $composableBuilder(column: $table.utrCode, builder: (column) => column);
+
+  GeneratedColumn<String> get payerApp =>
+      $composableBuilder(column: $table.payerApp, builder: (column) => column);
+
+  GeneratedColumn<String> get settlementStatus => $composableBuilder(
+    column: $table.settlementStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get matchedAt =>
+      $composableBuilder(column: $table.matchedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$PaymentsTableAnnotationComposer get paymentId {
+    final $$PaymentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentId,
+      referencedTable: $db.payments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UpiBankSettlementsTableAnnotationComposer get settlementEntryId {
+    final $$UpiBankSettlementsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.settlementEntryId,
+          referencedTable: $db.upiBankSettlements,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$UpiBankSettlementsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.upiBankSettlements,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$UpiPaymentReferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UpiPaymentReferencesTable,
+          UpiPaymentReferenceRow,
+          $$UpiPaymentReferencesTableFilterComposer,
+          $$UpiPaymentReferencesTableOrderingComposer,
+          $$UpiPaymentReferencesTableAnnotationComposer,
+          $$UpiPaymentReferencesTableCreateCompanionBuilder,
+          $$UpiPaymentReferencesTableUpdateCompanionBuilder,
+          (UpiPaymentReferenceRow, $$UpiPaymentReferencesTableReferences),
+          UpiPaymentReferenceRow,
+          PrefetchHooks Function({bool paymentId, bool settlementEntryId})
+        > {
+  $$UpiPaymentReferencesTableTableManager(
+    _$AppDatabase db,
+    $UpiPaymentReferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UpiPaymentReferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UpiPaymentReferencesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$UpiPaymentReferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> paymentId = const Value.absent(),
+                Value<String?> utrCode = const Value.absent(),
+                Value<String?> payerApp = const Value.absent(),
+                Value<String> settlementStatus = const Value.absent(),
+                Value<int?> settlementEntryId = const Value.absent(),
+                Value<String?> matchedAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+              }) => UpiPaymentReferencesCompanion(
+                id: id,
+                paymentId: paymentId,
+                utrCode: utrCode,
+                payerApp: payerApp,
+                settlementStatus: settlementStatus,
+                settlementEntryId: settlementEntryId,
+                matchedAt: matchedAt,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int paymentId,
+                Value<String?> utrCode = const Value.absent(),
+                Value<String?> payerApp = const Value.absent(),
+                Value<String> settlementStatus = const Value.absent(),
+                Value<int?> settlementEntryId = const Value.absent(),
+                Value<String?> matchedAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required String createdAt,
+                required String updatedAt,
+              }) => UpiPaymentReferencesCompanion.insert(
+                id: id,
+                paymentId: paymentId,
+                utrCode: utrCode,
+                payerApp: payerApp,
+                settlementStatus: settlementStatus,
+                settlementEntryId: settlementEntryId,
+                matchedAt: matchedAt,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $UpiPaymentReferencesTable,
+                    UpiPaymentReferenceRow
+                  >(table),
+                  $$UpiPaymentReferencesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({paymentId = false, settlementEntryId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (paymentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.paymentId,
+                            referencedTable:
+                                $$UpiPaymentReferencesTableReferences
+                                    ._paymentIdTable(db),
+                            referencedColumn:
+                                $$UpiPaymentReferencesTableReferences
+                                    ._paymentIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (settlementEntryId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.settlementEntryId,
+                            referencedTable:
+                                $$UpiPaymentReferencesTableReferences
+                                    ._settlementEntryIdTable(db),
+                            referencedColumn:
+                                $$UpiPaymentReferencesTableReferences
+                                    ._settlementEntryIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$UpiPaymentReferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UpiPaymentReferencesTable,
+      UpiPaymentReferenceRow,
+      $$UpiPaymentReferencesTableFilterComposer,
+      $$UpiPaymentReferencesTableOrderingComposer,
+      $$UpiPaymentReferencesTableAnnotationComposer,
+      $$UpiPaymentReferencesTableCreateCompanionBuilder,
+      $$UpiPaymentReferencesTableUpdateCompanionBuilder,
+      (UpiPaymentReferenceRow, $$UpiPaymentReferencesTableReferences),
+      UpiPaymentReferenceRow,
+      PrefetchHooks Function({bool paymentId, bool settlementEntryId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -51238,4 +53529,8 @@ class $AppDatabaseManager {
       $$PreordersTableTableManager(_db, _db.preorders);
   $$PreorderLinesTableTableManager get preorderLines =>
       $$PreorderLinesTableTableManager(_db, _db.preorderLines);
+  $$UpiBankSettlementsTableTableManager get upiBankSettlements =>
+      $$UpiBankSettlementsTableTableManager(_db, _db.upiBankSettlements);
+  $$UpiPaymentReferencesTableTableManager get upiPaymentReferences =>
+      $$UpiPaymentReferencesTableTableManager(_db, _db.upiPaymentReferences);
 }

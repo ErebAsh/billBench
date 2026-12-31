@@ -1430,6 +1430,7 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
       return;
     }
 
+    String? capturedUtr;
     if (_method == 'upi') {
       final upiId = widget.shopUpiId?.trim() ?? '';
       if (upiId.isEmpty) {
@@ -1439,14 +1440,15 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
         });
         return;
       }
-      final verified = await showUpiQrDialog(
+      final result = await showUpiQrCaptureDialog(
         context,
         upiId: upiId,
         shopName: widget.shopName,
         upiPaise: amountPaise,
         transactionNote: 'Khata Repayment - ${widget.customerName}',
       );
-      if (!mounted || !verified) return;
+      if (!mounted || result == null || !result.confirmed) return;
+      capturedUtr = result.utrCode;
     }
 
     setState(() {
@@ -1460,6 +1462,7 @@ class _RepaymentDialogState extends State<_RepaymentDialog> {
         amountPaise: amountPaise,
         method: _method,
         note: _noteController.text,
+        upiUtr: capturedUtr,
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);

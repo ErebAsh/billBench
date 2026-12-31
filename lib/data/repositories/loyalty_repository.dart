@@ -9,6 +9,8 @@ import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/loyalty_tables.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
+import 'package:billbench/data/repositories/upi_reconciliation_repository.dart';
+import 'package:billbench/domain/payments/upi_utr_validator.dart';
 import 'package:billbench/domain/pricing/loyalty_calculator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -424,6 +426,7 @@ class LoyaltyRepository {
     required int amountPaise,
     required String method,
     String? note,
+    String? upiUtr,
   }) async {
     if (amountPaise <= 0) {
       throw const ValidationFailure(
@@ -434,6 +437,9 @@ class LoyaltyRepository {
     if (!supportedTopUpMethods.contains(normalizedMethod)) {
       throw ValidationFailure('Unsupported payment method "$method".');
     }
+    final validatedUtr = normalizedMethod == 'upi'
+        ? UpiUtrValidator.validateOptional(upiUtr)
+        : null;
     final createdAt = clock.nowIsoTimestamp();
     final cleanNote = note?.trim();
 
@@ -453,6 +459,18 @@ class LoyaltyRepository {
               paidAt: createdAt,
             ),
           );
+
+      if (normalizedMethod == 'upi' && validatedUtr != null) {
+        await UpiReconciliationRepository(
+          db: db,
+          clock: clock,
+          eventLogRepository: _eventLog,
+        ).attachReferenceInTx(
+          paymentId: paymentId,
+          createdAt: createdAt,
+          utrCode: validatedUtr,
+        );
+      }
 
       final entryId = await db.into(db.storeCreditEntries).insert(
             StoreCreditEntriesCompanion.insert(
