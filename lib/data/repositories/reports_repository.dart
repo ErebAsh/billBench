@@ -12,6 +12,7 @@ import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/accounting/ledger_engine.dart';
+import 'package:billbench/domain/inventory/deposit_ledger.dart';
 import 'package:billbench/domain/inventory/reorder_forecaster.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
@@ -362,10 +363,11 @@ class ReportsRepository {
     final repaymentRow = await db
         .customSelect(
           'SELECT '
-          "COALESCE(SUM(CASE WHEN method = 'cash' THEN amount_paise ELSE 0 END), 0) AS repay_cash, "
-          "COALESCE(SUM(CASE WHEN method = 'upi' THEN amount_paise ELSE 0 END), 0) AS repay_upi "
-          'FROM payments '
-          'WHERE bill_id IS NULL AND paid_at >= ? AND paid_at < ?;',
+          "COALESCE(SUM(CASE WHEN p.method = 'cash' THEN p.amount_paise ELSE 0 END), 0) AS repay_cash, "
+          "COALESCE(SUM(CASE WHEN p.method = 'upi' THEN p.amount_paise ELSE 0 END), 0) AS repay_upi "
+          'FROM payments p '
+          'INNER JOIN khata_entries k ON k.payment_id = p.id '
+          'WHERE p.bill_id IS NULL AND p.paid_at >= ? AND p.paid_at < ?;',
           variables: dateVars,
         )
         .getSingle();
@@ -655,6 +657,9 @@ class ReportsRepository {
             db.dayClosings,
             db.suppliers,
             db.customers,
+            db.loyaltyEntries,
+            db.storeCreditEntries,
+            db.containerDepositEntries,
           },
         )
         .watch()
@@ -686,11 +691,24 @@ class ReportsRepository {
             "WHERE sc.bill_id = b.id AND sc.entry_type = 'redeem'), 0) AS store_credit_redeemed_paise, "
         : '0 AS loyalty_redeemed_paise, 0 AS store_credit_redeemed_paise, ';
 
+    final depositTableRows = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'container_deposit_entries';",
+        )
+        .get();
+    final hasDepositTable = depositTableRows.isNotEmpty;
+    final depositSelectSql = hasDepositTable
+        ? 'COALESCE((SELECT SUM(d.signed_liability_paise) FROM container_deposit_entries d '
+            "WHERE d.bill_id = b.id AND d.event_type = 'issue'), 0) AS deposit_paise, "
+        : '0 AS deposit_paise, ';
+
     final saleRows = await db
         .customSelect(
           'SELECT b.id AS id, b.bill_no AS bill_no, b.created_at AS created_at, '
           'b.total_paise AS total_paise, '
           '$loyaltySelectSql'
+          '$depositSelectSql'
           'c.name AS customer_name, '
           'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
           "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
@@ -718,6 +736,7 @@ class ReportsRepository {
             khataPaise: r.read<int>('khata_paise'),
             loyaltyPaise: r.read<int>('loyalty_redeemed_paise'),
             storeCreditPaise: r.read<int>('store_credit_redeemed_paise'),
+            depositPaise: r.read<int>('deposit_paise'),
             customerName: r.readNullable<String>('customer_name'),
           ),
         )
@@ -728,6 +747,7 @@ class ReportsRepository {
           'SELECT p.id AS id, p.paid_at AS paid_at, p.method AS method, '
           'p.amount_paise AS amount_paise, c.name AS customer_name '
           'FROM payments p '
+          'INNER JOIN khata_entries k ON k.payment_id = p.id '
           'LEFT JOIN customers c ON c.id = p.customer_id '
           'WHERE p.bill_id IS NULL AND p.paid_at >= ? AND p.paid_at < ? '
           'ORDER BY p.paid_at DESC, p.id DESC;',
@@ -746,6 +766,72 @@ class ReportsRepository {
           ),
         )
         .toList(growable: false);
+
+    final storeCreditAdvances = <LedgerStoreCreditAdvanceInput>[];
+    if (hasLoyaltyTables) {
+      final scAdvanceRows = await db
+          .customSelect(
+            'SELECT p.id AS id, p.paid_at AS paid_at, p.method AS method, '
+            'p.amount_paise AS amount_paise, c.name AS customer_name '
+            'FROM store_credit_entries sc '
+            'INNER JOIN payments p ON p.id = sc.payment_id '
+            'LEFT JOIN customers c ON c.id = sc.customer_id '
+            "WHERE sc.entry_type = 'issue_advance' "
+            'AND p.paid_at >= ? AND p.paid_at < ? '
+            'ORDER BY p.paid_at DESC, p.id DESC;',
+            variables: tsVars,
+          )
+          .get();
+      for (final r in scAdvanceRows) {
+        storeCreditAdvances.add(
+          LedgerStoreCreditAdvanceInput(
+            paymentId: r.read<int>('id'),
+            paidAtIso: r.read<String>('paid_at'),
+            method: r.read<String>('method'),
+            amountPaise: r.read<int>('amount_paise'),
+            customerName: r.readNullable<String>('customer_name'),
+          ),
+        );
+      }
+    }
+
+    final depositEvents = <LedgerDepositEventInput>[];
+    if (hasDepositTable) {
+      final depRows = await db
+          .customSelect(
+            'SELECT d.id, d.created_at, d.event_type, d.signed_liability_paise, '
+            'd.settlement_method, d.container_label, c.name AS customer_name '
+            'FROM container_deposit_entries d '
+            'LEFT JOIN customers c ON c.id = d.customer_id '
+            'WHERE d.bill_id IS NULL '
+            "AND d.event_type != 'exchange' "
+            'AND d.created_at >= ? AND d.created_at < ? '
+            'ORDER BY d.created_at DESC, d.id DESC;',
+            variables: tsVars,
+          )
+          .get();
+      for (final r in depRows) {
+        final signedPaise = r.read<int>('signed_liability_paise');
+        final absPaise = signedPaise.abs();
+        if (absPaise <= 0) continue;
+        final id = r.read<int>('id');
+        depositEvents.add(
+          LedgerDepositEventInput(
+            voucherNo: 'DEP-$id',
+            entryTimestamp: r.read<String>('created_at'),
+            eventType: ContainerDepositEventType.fromDbValue(
+              r.read<String>('event_type'),
+            ),
+            amountPaise: absPaise,
+            settlementMethod: DepositSettlementMethod.fromDbValue(
+              r.readNullable<String>('settlement_method'),
+            ),
+            containerLabel: r.readNullable<String>('container_label'),
+            customerName: r.readNullable<String>('customer_name'),
+          ),
+        );
+      }
+    }
 
     final returnRows = await db
         .customSelect(
@@ -850,6 +936,8 @@ class ReportsRepository {
     return LedgerEngine.buildBook(
       sales: sales,
       khataRepayments: repays,
+      storeCreditAdvances: storeCreditAdvances,
+      depositEvents: depositEvents,
       salesReturns: salesReturns,
       expenses: expenses,
       vendorEntries: vendorEntries,
@@ -998,9 +1086,10 @@ class ReportsRepository {
 
     final repayRows = await db
         .customSelect(
-          'SELECT paid_at, method, amount_paise '
-          'FROM payments '
-          'WHERE bill_id IS NULL AND paid_at >= ? AND paid_at < ?;',
+          'SELECT p.paid_at, p.method, p.amount_paise '
+          'FROM payments p '
+          'INNER JOIN khata_entries k ON k.payment_id = p.id '
+          'WHERE p.bill_id IS NULL AND p.paid_at >= ? AND p.paid_at < ?;',
           variables: tsVars,
         )
         .get();

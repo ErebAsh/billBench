@@ -251,6 +251,8 @@ abstract final class AccountingInvariantVerifier {
     required LedgerBookSummary book,
     required int rawKhataSumPaise,
     required int rawVendorPayablesSumPaise,
+    int? rawContainerDepositLiabilitySumPaise,
+    int? rawStoreCreditLiabilitySumPaise,
     int? fyRolloverCashPaise,
     int? fyRolloverBankUpiPaise,
     int? fyRolloverKhataPaise,
@@ -276,6 +278,30 @@ abstract final class AccountingInvariantVerifier {
           message:
               'SUM(vendor_ledger_entries.signed_amount_paise)=$rawVendorPayablesSumPaise != '
               'LedgerEngine AP=${book.payablesBalancePaise}.',
+        ),
+      );
+    }
+    if (rawContainerDepositLiabilitySumPaise != null &&
+        rawContainerDepositLiabilitySumPaise !=
+            book.balanceFor(LedgerAccount.containerDepositLiability)) {
+      violations.add(
+        AccountingInvariantViolation(
+          code: 'container_deposit_subsidiary_mismatch',
+          message:
+              'SUM(container_deposit_entries.signed_liability_paise)=$rawContainerDepositLiabilitySumPaise != '
+              'LedgerEngine ContainerDeposit=${book.balanceFor(LedgerAccount.containerDepositLiability)}.',
+        ),
+      );
+    }
+    if (rawStoreCreditLiabilitySumPaise != null &&
+        rawStoreCreditLiabilitySumPaise !=
+            book.balanceFor(LedgerAccount.storeCreditLiability)) {
+      violations.add(
+        AccountingInvariantViolation(
+          code: 'store_credit_subsidiary_mismatch',
+          message:
+              'StoreCredit+Loyalty net=$rawStoreCreditLiabilitySumPaise != '
+              'LedgerEngine StoreCreditLiability=${book.balanceFor(LedgerAccount.storeCreditLiability)}.',
         ),
       );
     }

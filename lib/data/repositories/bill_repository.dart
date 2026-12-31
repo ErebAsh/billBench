@@ -17,6 +17,7 @@ import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/data/repositories/upi_reconciliation_repository.dart';
 import 'package:billbench/domain/accounting/khata_risk_scorer.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
+import 'package:billbench/domain/inventory/deposit_ledger.dart';
 import 'package:billbench/domain/inventory/fefo_allocator.dart';
 import 'package:billbench/domain/payments/upi_utr_validator.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
@@ -44,6 +45,34 @@ final billDetailProvider =
       ref.watch(billRepositoryProvider).watchBillDetail(billId),
 );
 
+/// Refundable returnable-container line attached to a checkout bill (`Phase 171`).
+class ContainerDepositBillLine {
+  const ContainerDepositBillLine({
+    required this.containerType,
+    this.containerLabel,
+    required this.qty,
+    this.unitDepositPaise,
+  });
+
+  final ContainerType containerType;
+  final String? containerLabel;
+  final int qty;
+  final int? unitDepositPaise;
+
+  int get resolvedUnitDepositPaise =>
+      unitDepositPaise ?? containerType.defaultDepositPaise;
+
+  String get resolvedLabel => DepositLedger.normalizeLabel(
+        containerType: containerType,
+        customLabel: containerLabel,
+      );
+
+  int get totalDepositPaise => DepositLedger.computeIssueAmountPaise(
+        qty: qty,
+        unitDepositPaise: resolvedUnitDepositPaise,
+      );
+}
+
 /// Input payload passed to [BillRepository.saveBill] for atomic checkout (`F10`).
 class CheckoutDraft {
   const CheckoutDraft({
@@ -62,6 +91,7 @@ class CheckoutDraft {
     this.miscChargesPaise = 0,
     this.miscChargeLabel,
     this.roundOffPaise = 0,
+    this.depositLines = const <ContainerDepositBillLine>[],
     this.overrideAuditPayload,
   });
 
@@ -80,6 +110,7 @@ class CheckoutDraft {
   final int miscChargesPaise;
   final String? miscChargeLabel;
   final int roundOffPaise;
+  final List<ContainerDepositBillLine> depositLines;
   final Map<String, Object?>? overrideAuditPayload;
 }
 
@@ -293,10 +324,20 @@ class BillRepository {
     CheckoutDraft draft, {
     @visibleForTesting Future<void> Function(int billId)? onBeforeCommit,
   }) async {
+    final depositTotalPaise = draft.depositLines.fold<int>(
+      0,
+      (int sum, ContainerDepositBillLine d) => sum + d.totalDepositPaise,
+    );
+    if (depositTotalPaise > 0 && draft.customerId == null) {
+      throw const ValidationFailure(
+        'Select a customer to record refundable container deposits on a bill.',
+      );
+    }
+
     final totals = computeBillTotals(
       draft.lines,
       draft.discountPaise,
-      miscChargesPaise: draft.miscChargesPaise,
+      miscChargesPaise: draft.miscChargesPaise + depositTotalPaise,
       roundOffPaise: draft.roundOffPaise,
     );
     if (draft.loyaltyPointsToRedeem < 0 || draft.storeCreditPaise < 0) {
@@ -605,6 +646,34 @@ class BillRepository {
             );
       }
 
+      if (draft.depositLines.isNotEmpty && split.customerId != null) {
+        final primaryMethod = split.cashPaise > 0
+            ? DepositSettlementMethod.cash
+            : split.upiPaise > 0
+                ? DepositSettlementMethod.upi
+                : split.khataPaise > 0
+                    ? DepositSettlementMethod.khata
+                    : DepositSettlementMethod.none;
+        for (final dep in draft.depositLines) {
+          await db.into(db.containerDepositEntries).insert(
+                ContainerDepositEntriesCompanion.insert(
+                  customerId: split.customerId!,
+                  billId: Value<int?>(billId),
+                  containerType: dep.containerType.dbValue,
+                  containerLabel: dep.resolvedLabel,
+                  eventType: ContainerDepositEventType.issue.dbValue,
+                  signedQty: dep.qty,
+                  exchangeQty: const Value<int>(0),
+                  unitDepositPaise: dep.resolvedUnitDepositPaise,
+                  signedLiabilityPaise: dep.totalDepositPaise,
+                  settlementMethod: Value<String>(primaryMethod.dbValue),
+                  note: Value<String?>('Container deposit on Bill $billNo'),
+                  createdAt: createdAt,
+                ),
+              );
+        }
+      }
+
       final loyaltyApplied = await loyaltyRepo.applyBillLoyaltyInTx(
         billId: billId,
         billNo: billNo,
@@ -891,6 +960,39 @@ class BillRepository {
         billNo: summary.bill.billNo,
         cancelledAtIso: cancelledAt,
       );
+
+      final depositTableExists = await db
+          .customSelect(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'container_deposit_entries';",
+          )
+          .get();
+      if (depositTableExists.isNotEmpty) {
+        final issuedDeposits = await (db.select(db.containerDepositEntries)
+              ..where(
+                ($ContainerDepositEntriesTable t) =>
+                    t.billId.equals(billId) &
+                    t.eventType.equals(ContainerDepositEventType.issue.dbValue),
+              ))
+            .get();
+        for (final dep in issuedDeposits) {
+          await db.into(db.containerDepositEntries).insert(
+                ContainerDepositEntriesCompanion.insert(
+                  customerId: dep.customerId,
+                  billId: Value<int?>(billId),
+                  containerType: dep.containerType,
+                  containerLabel: dep.containerLabel,
+                  eventType: ContainerDepositEventType.returnRefund.dbValue,
+                  signedQty: -dep.signedQty,
+                  exchangeQty: const Value<int>(0),
+                  unitDepositPaise: dep.unitDepositPaise,
+                  signedLiabilityPaise: -dep.signedLiabilityPaise,
+                  settlementMethod: Value<String>(dep.settlementMethod),
+                  note: Value<String?>('Cancelled Bill ${summary.bill.billNo}'),
+                  createdAt: cancelledAt,
+                ),
+              );
+        }
+      }
 
       final cancelPayload = <String, Object?>{
         'billId': billId,

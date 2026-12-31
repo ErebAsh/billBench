@@ -69,6 +69,7 @@ enum JournalSourceType {
   vendorPayment('Vendor Payment'),
   vendorReturn('Vendor Return Credit'),
   contraTransfer('Cash ↔ Bank Transfer'),
+  storeCreditAdvance('Store Credit Advance'),
   depositIssue('Container Deposit Issue'),
   depositRefund('Container Deposit Refund'),
   depositForfeit('Container Deposit Forfeit'),
@@ -347,6 +348,23 @@ class LedgerContraTransferInput {
   final String? note;
 }
 
+/// Pure double-entry input for customer store-credit wallet cash/UPI top-ups (`Phase 171`).
+class LedgerStoreCreditAdvanceInput {
+  const LedgerStoreCreditAdvanceInput({
+    required this.paymentId,
+    required this.paidAtIso,
+    required this.method,
+    required this.amountPaise,
+    this.customerName,
+  });
+
+  final int paymentId;
+  final String paidAtIso;
+  final String method;
+  final int amountPaise;
+  final String? customerName;
+}
+
 /// Pure double-entry accounting input for standalone container deposit events (`Phase 169`).
 class LedgerDepositEventInput {
   const LedgerDepositEventInput({
@@ -476,6 +494,8 @@ abstract final class LedgerEngine {
         const <LedgerVendorEntryInput>[],
     List<LedgerContraTransferInput> contraTransfers =
         const <LedgerContraTransferInput>[],
+    List<LedgerStoreCreditAdvanceInput> storeCreditAdvances =
+        const <LedgerStoreCreditAdvanceInput>[],
     List<LedgerDepositEventInput> depositEvents =
         const <LedgerDepositEventInput>[],
     List<JournalEntry> openingEntries = const <JournalEntry>[],
@@ -582,6 +602,35 @@ abstract final class LedgerEngine {
               account: LedgerAccount.accountsReceivable,
               creditPaise: repay.amountPaise,
               memo: 'Reduced customer khata receivable',
+            ),
+          ],
+        ),
+      );
+    }
+
+    for (final adv in storeCreditAdvances) {
+      if (adv.amountPaise <= 0) continue;
+      final debitAccount = adv.method.trim().toLowerCase() == 'upi'
+          ? LedgerAccount.bankUpi
+          : LedgerAccount.cashInHand;
+      entries.add(
+        JournalEntry(
+          voucherNo: 'SC-${1000 + adv.paymentId}',
+          entryTimestamp: adv.paidAtIso,
+          sourceType: JournalSourceType.storeCreditAdvance,
+          description: adv.customerName == null
+              ? 'Store credit advance (${adv.method.toUpperCase()})'
+              : 'Store credit advance from ${adv.customerName}',
+          lines: <JournalLine>[
+            JournalLine(
+              account: debitAccount,
+              debitPaise: adv.amountPaise,
+              memo: 'Collected via ${adv.method.toUpperCase()}',
+            ),
+            JournalLine(
+              account: LedgerAccount.storeCreditLiability,
+              creditPaise: adv.amountPaise,
+              memo: 'Customer store-credit liability',
             ),
           ],
         ),
