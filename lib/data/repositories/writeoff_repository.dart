@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:math' as math;
+
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/batch_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/domain/pricing/line_calculator.dart';
 import 'package:drift/drift.dart';
@@ -318,6 +322,54 @@ class WriteoffRepository {
               createdAt: createdAt,
             ),
           );
+
+      final batchRepo = BatchRepository(db: db, clock: clock);
+      if (await batchRepo.hasBatchTablesInTx()) {
+        var remainingToDeduct = input.qty;
+        if (input.purchaseEntryId != null) {
+          final linkedBatch = await (db.select(db.productBatches)
+                ..where(
+                  ($ProductBatchesTable t) =>
+                      t.productId.equals(product.id) &
+                      t.purchaseEntryId.equals(input.purchaseEntryId!) &
+                      t.qtyRemaining.isBiggerThanValue(0),
+                )
+                ..orderBy(<OrderingTerm Function($ProductBatchesTable)>[
+                  ($ProductBatchesTable t) => OrderingTerm.asc(t.id),
+                ])
+                ..limit(1))
+              .getSingleOrNull();
+          if (linkedBatch != null && remainingToDeduct > 0) {
+            final take = math.min(remainingToDeduct, linkedBatch.qtyRemaining);
+            if (take > 0) {
+              await batchRepo.recordBatchAllocationInTx(
+                BatchAllocationInput(
+                  batchId: linkedBatch.id,
+                  qtyDelta: -take,
+                  allocationType: BatchAllocationType.writeoff,
+                  writeoffId: writeoffId,
+                  note: 'Write-off $writeoffNo (${input.reasonCode.dbValue})',
+                  syncProductStock: false,
+                ),
+                timestampOverride: createdAt,
+              );
+              remainingToDeduct -= take;
+            }
+          }
+        }
+        if (remainingToDeduct > 0) {
+          await batchRepo.syncStockDeltaInTx(
+            productId: product.id,
+            qtyDelta: -remainingToDeduct,
+            mrpPaise: product.pricePaise,
+            costPaise: input.unitCostPaise,
+            allocationType: BatchAllocationType.writeoff,
+            writeoffId: writeoffId,
+            note: 'Write-off $writeoffNo (${input.reasonCode.dbValue})',
+            createdAt: createdAt,
+          );
+        }
+      }
 
       await _eventLog.appendEvent(
         entityType: 'stock_writeoff',

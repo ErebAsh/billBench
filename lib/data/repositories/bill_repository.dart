@@ -604,6 +604,17 @@ class BillRepository {
           'Bill ${summary.bill.billNo} has already been cancelled.',
         );
       }
+      final existingReturns = await db
+          .customSelect(
+            'SELECT 1 FROM sales_returns WHERE original_bill_id = ? LIMIT 1;',
+            variables: <Variable<Object>>[Variable.withInt(billId)],
+          )
+          .get();
+      if (existingReturns.isNotEmpty) {
+        throw ValidationFailure(
+          'Cannot cancel ${summary.bill.billNo}: sales return credit note(s) already issued.',
+        );
+      }
 
       await (db.update(db.bills)..where(($BillsTable t) => t.id.equals(billId)))
           .write(const BillsCompanion(status: Value<String>('cancelled')));
