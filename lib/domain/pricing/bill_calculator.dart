@@ -15,6 +15,7 @@ class CartLine {
     required this.qty,
     this.labelId,
     this.lockedLineTotalPaise,
+    this.overrideBatchId,
   });
 
   final int productId;
@@ -28,6 +29,9 @@ class CartLine {
 
   /// Explicit locked total for `SL` label snapshots and `₹`-budget orders.
   final int? lockedLineTotalPaise;
+
+  /// Optional explicit batch/lot ID overriding automatic FEFO selection (`Phase 159`).
+  final int? overrideBatchId;
 
   /// Resolves the exact integer-paise line total without floating-point drift.
   int resolveLineTotalPaise() {

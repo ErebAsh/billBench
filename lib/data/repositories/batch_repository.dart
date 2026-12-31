@@ -10,6 +10,7 @@ import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/batch_tables.dart';
 import 'package:billbench/data/repositories/purchase_repository.dart';
 import 'package:billbench/data/repositories/stock_repository.dart';
+import 'package:billbench/domain/inventory/fefo_allocator.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -352,9 +353,20 @@ class BatchRepository {
         .getSingle();
   }
 
+  /// Returns `true` when `schema v19` batch tables exist in this SQLite file.
+  /// Allows repositories to remain backwards-compatible during pre-v19 migration hops.
+  Future<bool> hasBatchTablesInTx() async {
+    final rows = await db
+        .customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'product_batches' LIMIT 1;",
+        )
+        .get();
+    return rows.isNotEmpty;
+  }
+
   /// Synchronizes `product_batches` inside an existing purchase transaction
   /// without touching `products.stock_qty` (which the caller updates).
-  Future<BatchCreateResult> syncPurchaseBatchInTx({
+  Future<BatchCreateResult?> syncPurchaseBatchInTx({
     required int productId,
     required int purchaseEntryId,
     required int qty,
@@ -363,7 +375,8 @@ class BatchRepository {
     String? batchNo,
     String? expiryDate,
     String? createdAt,
-  }) {
+  }) async {
+    if (!await hasBatchTablesInTx()) return null;
     final effectiveBatchNo =
         (batchNo == null || batchNo.trim().isEmpty)
             ? 'LOT-PE-$purchaseEntryId'
@@ -400,6 +413,7 @@ class BatchRepository {
     String? createdAt,
   }) async {
     if (qtyDelta == 0) return;
+    if (!await hasBatchTablesInTx()) return;
     final ts = createdAt ?? clock.nowIsoTimestamp();
 
     if (qtyDelta > 0) {
@@ -474,51 +488,297 @@ class BatchRepository {
     }
 
     if (remainingToDeduct > 0) {
-      final existingDeficit = await (db.select(db.productBatches)
-            ..where(
-              ($ProductBatchesTable t) =>
-                  t.productId.equals(productId) &
-                  t.batchNo.equals(ProductBatches.openingDeficitBatchNo),
-            )
-            ..limit(1))
-          .getSingleOrNull();
-      if (existingDeficit != null) {
-        await recordBatchAllocationInTx(
-          BatchAllocationInput(
-            batchId: existingDeficit.id,
-            qtyDelta: -remainingToDeduct,
-            allocationType: allocationType,
-            note: note ?? 'Oversold deficit adjustment',
-            syncProductStock: false,
+      await _recordDeficitAllocationInTx(
+        productId: productId,
+        qtyDeducted: remainingToDeduct,
+        mrpPaise: mrpPaise,
+        costPaise: costPaise,
+        allocationType: allocationType,
+        note: note ?? 'Oversold deficit adjustment',
+        createdAt: ts,
+      );
+    }
+  }
+
+  Future<void> _recordDeficitAllocationInTx({
+    required int productId,
+    required int qtyDeducted,
+    required int mrpPaise,
+    required int costPaise,
+    required BatchAllocationType allocationType,
+    int? billId,
+    int? billItemId,
+    String? note,
+    required String createdAt,
+  }) async {
+    final existingDeficit = await (db.select(db.productBatches)
+          ..where(
+            ($ProductBatchesTable t) =>
+                t.productId.equals(productId) &
+                t.batchNo.equals(ProductBatches.openingDeficitBatchNo),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+    if (existingDeficit != null) {
+      await recordBatchAllocationInTx(
+        BatchAllocationInput(
+          batchId: existingDeficit.id,
+          qtyDelta: -qtyDeducted,
+          allocationType: allocationType,
+          billId: billId,
+          billItemId: billItemId,
+          note: note,
+          syncProductStock: false,
+        ),
+        timestampOverride: createdAt,
+      );
+      return;
+    }
+
+    final batchId = await db.into(db.productBatches).insert(
+          ProductBatchesCompanion.insert(
+            productId: productId,
+            batchNo: ProductBatches.openingDeficitBatchNo,
+            mrpPaise: mrpPaise,
+            costPaise: costPaise,
+            qtyInitial: -qtyDeducted,
+            qtyRemaining: -qtyDeducted,
+            isOpeningBackfill: const Value<bool>(false),
+            createdAt: createdAt,
           ),
-          timestampOverride: ts,
         );
-      } else {
-        final batchId = await db.into(db.productBatches).insert(
-              ProductBatchesCompanion.insert(
-                productId: productId,
-                batchNo: ProductBatches.openingDeficitBatchNo,
-                mrpPaise: mrpPaise,
-                costPaise: costPaise,
-                qtyInitial: -remainingToDeduct,
-                qtyRemaining: -remainingToDeduct,
-                isOpeningBackfill: const Value<bool>(false),
-                createdAt: ts,
-              ),
-            );
-        await db.into(db.batchAllocations).insert(
-              BatchAllocationsCompanion.insert(
-                batchId: batchId,
-                productId: productId,
-                allocationType: allocationType.dbValue,
-                qtyDelta: -remainingToDeduct,
-                unitCostPaiseSnapshot: costPaise,
-                mrpPaiseSnapshot: mrpPaise,
-                note: Value<String?>(note ?? 'Oversold deficit adjustment'),
-                createdAt: ts,
-              ),
-            );
+    await db.into(db.batchAllocations).insert(
+          BatchAllocationsCompanion.insert(
+            batchId: batchId,
+            productId: productId,
+            allocationType: allocationType.dbValue,
+            qtyDelta: -qtyDeducted,
+            unitCostPaiseSnapshot: costPaise,
+            mrpPaiseSnapshot: mrpPaise,
+            billId: Value<int?>(billId),
+            billItemId: Value<int?>(billItemId),
+            note: Value<String?>(note),
+            createdAt: createdAt,
+          ),
+        );
+  }
+
+  /// Loads active positive lots for [productId] as pure [FefoBatchCandidate]s (`Phase 159`).
+  Future<List<FefoBatchCandidate>> loadFefoCandidatesInTx(int productId) async {
+    if (!await hasBatchTablesInTx()) return <FefoBatchCandidate>[];
+    final lots = await listBatchesForProduct(productId, onlyActive: true);
+    return lots
+        .map(
+          (ProductBatchRow b) => FefoBatchCandidate(
+            batchId: b.id,
+            productId: b.productId,
+            batchNo: b.batchNo,
+            mrpPaise: b.mrpPaise,
+            costPaise: b.costPaise,
+            qtyRemaining: b.qtyRemaining,
+            expiryDate: b.expiryDate,
+            createdAt: b.createdAt,
+            isOpeningDeficit:
+                b.batchNo == ProductBatches.openingDeficitBatchNo,
+          ),
+        )
+        .toList(growable: true);
+  }
+
+  /// Persists a planned FEFO sale allocation (plus any oversell deficit) inside
+  /// `BillRepository.saveBill` without modifying `products.stock_qty` (`Phase 159`).
+  Future<void> applyFefoSalePlanInTx({
+    required FefoAllocationPlan plan,
+    required int billId,
+    required int billItemId,
+    required int fallbackMrpPaise,
+    required int fallbackCostPaise,
+    String? createdAt,
+  }) async {
+    if (!await hasBatchTablesInTx()) return;
+    final ts = createdAt ?? clock.nowIsoTimestamp();
+    for (final slice in plan.slices) {
+      await recordBatchAllocationInTx(
+        BatchAllocationInput(
+          batchId: slice.batchId,
+          qtyDelta: -slice.qtyAllocated,
+          allocationType: BatchAllocationType.sale,
+          billId: billId,
+          billItemId: billItemId,
+          note: slice.isOverride
+              ? 'Checkout override lot ${slice.batchNo}'
+              : 'FEFO lot ${slice.batchNo}',
+          syncProductStock: false,
+        ),
+        timestampOverride: ts,
+      );
+    }
+
+    if (plan.unallocatedDeficitQty > 0) {
+      await _recordDeficitAllocationInTx(
+        productId: plan.productId,
+        qtyDeducted: plan.unallocatedDeficitQty,
+        mrpPaise: fallbackMrpPaise,
+        costPaise: fallbackCostPaise,
+        allocationType: BatchAllocationType.sale,
+        billId: billId,
+        billItemId: billItemId,
+        note: 'Checkout oversold deficit',
+        createdAt: ts,
+      );
+    }
+  }
+
+  /// Reverses exact `batch_allocations` for a cancelled bill, falling back to
+  /// `syncStockDeltaInTx` for legacy pre-v19 bills without sale allocation rows (`Phase 159`).
+  Future<void> reverseBillAllocationsInTx({
+    required int billId,
+    required List<BillItemRow> billItems,
+    String? createdAt,
+  }) async {
+    if (!await hasBatchTablesInTx()) return;
+    final ts = createdAt ?? clock.nowIsoTimestamp();
+    final rows = await (db.select(db.batchAllocations)
+          ..where(($BatchAllocationsTable t) => t.billId.equals(billId))
+          ..orderBy(<OrderingTerm Function($BatchAllocationsTable)>[
+            ($BatchAllocationsTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    final ledger = rows
+        .map(
+          (BatchAllocationRow r) => FefoBatchLedgerRecord(
+            id: r.id,
+            batchId: r.batchId,
+            productId: r.productId,
+            allocationType: r.allocationType,
+            qtyDelta: r.qtyDelta,
+            unitCostPaiseSnapshot: r.unitCostPaiseSnapshot,
+            mrpPaiseSnapshot: r.mrpPaiseSnapshot,
+            billId: r.billId,
+            billItemId: r.billItemId,
+          ),
+        )
+        .toList(growable: false);
+
+    final reversals = FefoAllocator.planCancelReversal(billAllocations: ledger);
+    final handledItemIds = <int>{};
+    for (final rev in reversals) {
+      if (rev.billItemId != null) {
+        handledItemIds.add(rev.billItemId!);
       }
+      await recordBatchAllocationInTx(
+        BatchAllocationInput(
+          batchId: rev.batchId,
+          qtyDelta: rev.qtyToRestore,
+          allocationType: BatchAllocationType.cancelRestore,
+          billId: billId,
+          billItemId: rev.billItemId,
+          note: 'Bill #$billId cancel restore',
+          syncProductStock: false,
+        ),
+        timestampOverride: ts,
+      );
+    }
+
+    // Legacy pre-v19 bill fallback: items that have zero `'sale'` rows in `batch_allocations`.
+    final saleItemIds = ledger
+        .where((r) => r.allocationType == 'sale' && r.billItemId != null)
+        .map((r) => r.billItemId!)
+        .toSet();
+    for (final item in billItems) {
+      if (saleItemIds.contains(item.id) || handledItemIds.contains(item.id)) {
+        continue;
+      }
+      final product = await (db.select(db.products)
+            ..where(($ProductsTable t) => t.id.equals(item.productId)))
+          .getSingleOrNull();
+      await syncStockDeltaInTx(
+        productId: item.productId,
+        qtyDelta: item.qty,
+        mrpPaise: product?.pricePaise ?? item.unitPricePaise,
+        costPaise: product?.costPaise ?? 0,
+        allocationType: BatchAllocationType.cancelRestore,
+        note: 'Legacy pre-v19 bill #$billId cancel restore',
+        createdAt: ts,
+      );
+    }
+  }
+
+  /// Reverses exact `batch_allocations` for a returned [billItemId], falling back
+  /// to `syncStockDeltaInTx` for legacy pre-v19 bills (`Phase 159`).
+  Future<void> reverseReturnLineAllocationsInTx({
+    required int billId,
+    required int billItemId,
+    required int productId,
+    required int qtyReturned,
+    required int salesReturnId,
+    required int fallbackMrpPaise,
+    required int fallbackCostPaise,
+    String? createdAt,
+  }) async {
+    if (!await hasBatchTablesInTx()) return;
+    final ts = createdAt ?? clock.nowIsoTimestamp();
+    final rows = await (db.select(db.batchAllocations)
+          ..where(
+            ($BatchAllocationsTable t) => t.billItemId.equals(billItemId),
+          )
+          ..orderBy(<OrderingTerm Function($BatchAllocationsTable)>[
+            ($BatchAllocationsTable t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+
+    final ledger = rows
+        .map(
+          (BatchAllocationRow r) => FefoBatchLedgerRecord(
+            id: r.id,
+            batchId: r.batchId,
+            productId: r.productId,
+            allocationType: r.allocationType,
+            qtyDelta: r.qtyDelta,
+            unitCostPaiseSnapshot: r.unitCostPaiseSnapshot,
+            mrpPaiseSnapshot: r.mrpPaiseSnapshot,
+            billId: r.billId,
+            billItemId: r.billItemId,
+          ),
+        )
+        .toList(growable: false);
+
+    final hasTrackedSales =
+        ledger.any((r) => r.allocationType == 'sale' && r.qtyDelta < 0);
+
+    if (!hasTrackedSales) {
+      await syncStockDeltaInTx(
+        productId: productId,
+        qtyDelta: qtyReturned,
+        mrpPaise: fallbackMrpPaise,
+        costPaise: fallbackCostPaise,
+        allocationType: BatchAllocationType.returnRestore,
+        note: 'Legacy pre-v19 sales return #$salesReturnId restore',
+        createdAt: ts,
+      );
+      return;
+    }
+
+    final reversals = FefoAllocator.planReturnReversal(
+      billItemId: billItemId,
+      qtyReturned: qtyReturned,
+      itemAllocations: ledger,
+    );
+    for (final rev in reversals) {
+      await recordBatchAllocationInTx(
+        BatchAllocationInput(
+          batchId: rev.batchId,
+          qtyDelta: rev.qtyToRestore,
+          allocationType: BatchAllocationType.returnRestore,
+          billId: billId,
+          billItemId: billItemId,
+          salesReturnId: salesReturnId,
+          note: 'Sales return #$salesReturnId restore',
+          syncProductStock: false,
+        ),
+        timestampOverride: ts,
+      );
     }
   }
 

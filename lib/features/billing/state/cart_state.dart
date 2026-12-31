@@ -22,6 +22,7 @@ class CartLineEntry {
     this.availableStockQty,
     this.baseRetailPricePaise,
     this.appliedTierLabel,
+    this.overrideBatchId,
   });
 
   factory CartLineEntry.fromParkedItem(
@@ -58,6 +59,9 @@ class CartLineEntry {
   final int? baseRetailPricePaise;
   final String? appliedTierLabel;
 
+  /// Optional explicit lot ID overriding automatic FEFO selection at checkout (`Phase 159`).
+  final int? overrideBatchId;
+
   int get effectiveBaseRetailPricePaise =>
       baseRetailPricePaise ?? unitPricePaise;
 
@@ -80,6 +84,7 @@ class CartLineEntry {
         qty: qty,
         labelId: labelId,
         lockedLineTotalPaise: lockedLineTotalPaise,
+        overrideBatchId: overrideBatchId,
       );
 
   ParkedCartItem toParkedCartItem() => ParkedCartItem.fromCartLine(
@@ -100,6 +105,7 @@ class CartLineEntry {
     Object? availableStockQty = _sentinel,
     Object? baseRetailPricePaise = _sentinel,
     Object? appliedTierLabel = _sentinel,
+    Object? overrideBatchId = _sentinel,
   }) {
     return CartLineEntry(
       lineId: lineId ?? this.lineId,
@@ -122,6 +128,9 @@ class CartLineEntry {
       appliedTierLabel: appliedTierLabel == _sentinel
           ? this.appliedTierLabel
           : appliedTierLabel as String?,
+      overrideBatchId: overrideBatchId == _sentinel
+          ? this.overrideBatchId
+          : overrideBatchId as int?,
     );
   }
 

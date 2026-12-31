@@ -5,6 +5,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/bill_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
@@ -210,7 +211,9 @@ class ReturnsRepository {
         SalesReturnsCompanion(creditNoteNo: Value<String>(creditNoteNo)),
       );
 
+      final batchRepo = BatchRepository(db: db, clock: clock);
       final stockRestoredByProduct = <int, int>{};
+      final productMetaById = <int, ProductRow>{};
       for (final line in quote.lines) {
         await db.into(db.salesReturnItems).insert(
               SalesReturnItemsCompanion.insert(
@@ -225,12 +228,24 @@ class ReturnsRepository {
             );
         stockRestoredByProduct[line.productId] =
             (stockRestoredByProduct[line.productId] ?? 0) + line.qtyReturned;
+        final product = productMetaById[line.productId] ??=
+            await (db.select(db.products)
+                  ..where(($ProductsTable t) => t.id.equals(line.productId)))
+                .getSingle();
+        await batchRepo.reverseReturnLineAllocationsInTx(
+          billId: bill.id,
+          billItemId: line.billItemId,
+          productId: line.productId,
+          qtyReturned: line.qtyReturned,
+          salesReturnId: returnId,
+          fallbackMrpPaise: product.pricePaise,
+          fallbackCostPaise: product.costPaise ?? 0,
+          createdAt: createdAt,
+        );
       }
 
       for (final entry in stockRestoredByProduct.entries) {
-        final product = await (db.select(db.products)
-              ..where(($ProductsTable t) => t.id.equals(entry.key)))
-            .getSingle();
+        final product = productMetaById[entry.key]!;
         await (db.update(db.products)
               ..where(($ProductsTable t) => t.id.equals(entry.key)))
             .write(

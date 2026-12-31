@@ -8,10 +8,12 @@ import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
 import 'package:billbench/data/database/tables/audit_log_table.dart';
 import 'package:billbench/data/database/tables/staff_tables.dart';
+import 'package:billbench/data/repositories/batch_repository.dart';
 import 'package:billbench/data/repositories/event_log_repository.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
 import 'package:billbench/data/repositories/staff_repository.dart';
 import 'package:billbench/domain/auth/rbac_policy.dart';
+import 'package:billbench/domain/inventory/fefo_allocator.dart';
 import 'package:billbench/domain/pricing/bill_calculator.dart';
 import 'package:billbench/domain/pricing/round_off_calculator.dart';
 import 'package:billbench/services/security/audit_chain_service.dart';
@@ -298,6 +300,7 @@ class BillRepository {
       }
 
       final stockByProduct = <int, int>{};
+      final productsById = <int, ProductRow>{};
       final seenLabelIds = <int>{};
 
       for (final line in draft.lines) {
@@ -314,6 +317,7 @@ class BillRepository {
           if (product == null) {
             throw StorageFailure('Product #${line.productId} was not found.');
           }
+          productsById[line.productId] = product;
           stockByProduct[line.productId] = product.stockQty;
         }
 
@@ -371,9 +375,13 @@ class BillRepository {
       await (db.update(db.bills)..where(($BillsTable t) => t.id.equals(billId)))
           .write(BillsCompanion(billNo: Value<String>(billNo)));
 
+      final batchRepo = BatchRepository(db: db, clock: clock);
+      final batchTablesReady = await batchRepo.hasBatchTablesInTx();
+      final fefoPoolByProduct = <int, List<FefoBatchCandidate>>{};
+
       for (final line in draft.lines) {
         final resolvedTotal = line.resolveLineTotalPaise();
-        await db.into(db.billItems).insert(
+        final billItemId = await db.into(db.billItems).insert(
               BillItemsCompanion.insert(
                 billId: billId,
                 productId: line.productId,
@@ -398,6 +406,26 @@ class BillRepository {
                 createdAt: createdAt,
               ),
             );
+
+        if (batchTablesReady) {
+          final pool = fefoPoolByProduct[line.productId] ??=
+              await batchRepo.loadFefoCandidatesInTx(line.productId);
+          final fefoPlan = FefoAllocator.planAllocation(
+            productId: line.productId,
+            requestedQty: line.qty,
+            candidates: pool,
+            overrideBatchId: line.overrideBatchId,
+          );
+          final productMeta = productsById[line.productId]!;
+          await batchRepo.applyFefoSalePlanInTx(
+            plan: fefoPlan,
+            billId: billId,
+            billItemId: billItemId,
+            fallbackMrpPaise: productMeta.pricePaise,
+            fallbackCostPaise: productMeta.costPaise ?? 0,
+            createdAt: createdAt,
+          );
+        }
 
         if (line.labelId != null) {
           await (db.update(db.labels)
@@ -636,6 +664,12 @@ class BillRepository {
               ..where(($ProductsTable t) => t.id.equals(entry.key)))
             .write(ProductsCompanion(stockQty: Value<int>(entry.value)));
       }
+
+      await BatchRepository(db: db, clock: clock).reverseBillAllocationsInTx(
+        billId: billId,
+        billItems: summary.items,
+        createdAt: cancelledAt,
+      );
 
       var khataReversedPaise = 0;
       final positiveKhata = summary.khataEntry;
