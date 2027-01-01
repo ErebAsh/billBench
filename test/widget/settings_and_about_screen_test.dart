@@ -75,9 +75,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('SHOP & SECURITY'), findsOneWidget);
+      expect(find.text('Shop & Security'), findsOneWidget);
 
-      // 1. Edit Shop Profile & UPI ID
+      // 1. Open Shop & Security -> Edit Shop Profile & UPI ID
+      await tester.tap(
+        find.byKey(const ValueKey<String>('settings_cat_shop_security')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_edit_shop_tile')),
       );
@@ -106,14 +110,14 @@ void main() {
 
       updatedShop = await shopRepo.getShop();
       expect(updatedShop?.language, 'hi');
-      expect(find.text('सेटिंग्स'), findsOneWidget);
+      expect(find.text('दुकान और सुरक्षा'), findsWidgets);
 
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
 
       updatedShop = await shopRepo.getShop();
       expect(updatedShop?.language, 'en');
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Shop & Security'), findsWidgets);
 
       // 3. Change PIN cleanly (rejects wrong current PIN first, then succeeds)
       await tester.tap(
@@ -151,22 +155,18 @@ void main() {
 
       expect(await shopRepo.verifyPin('4321'), isTrue);
 
-      // 4. Toggle Icon Mode & TTS
+      // 4. Go back to hub, open Billing & Accessibility -> Toggle Icon Mode & TTS
       ScaffoldMessenger.of(navKey.currentContext!).clearSnackBars();
+      Navigator.of(navKey.currentContext!).pop();
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey<String>('settings_icon_mode_switch')),
-        150,
-        scrollable: find.byType(Scrollable).first,
+      await tester.tap(
+        find.byKey(const ValueKey<String>('settings_cat_billing_access')),
       );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_icon_mode_switch')),
       );
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey<String>('settings_tts_switch')),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('settings_tts_switch')),
       );
@@ -177,8 +177,9 @@ void main() {
       expect(container.read(iconModeEnabledProvider), isTrue);
       expect(container.read(ttsSettingsProvider).enabled, isTrue);
 
-      // 5. Verify last backup timestamp & navigate to AboutScreen
+      // 5. Return to hub -> Verify last backup timestamp & navigate to AboutScreen
       ScaffoldMessenger.of(navKey.currentContext!).clearSnackBars();
+      Navigator.of(navKey.currentContext!).pop();
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey<String>('settings_about_tile')),

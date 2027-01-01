@@ -113,15 +113,21 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Settings'), findsOneWidget);
 
+        await tester.tap(
+          find.byKey(const ValueKey<String>('settings_cat_shop_security')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('हिन्दी'));
         await tester.pumpAndSettle();
 
-        expect(find.text('सेटिंग्स'), findsOneWidget);
-        expect(find.text('दुकान और सुरक्षा'), findsOneWidget);
+        expect(find.text('दुकान और सुरक्षा'), findsWidgets);
         expect((await shopRepo.getShop())?.language, 'hi');
 
-        // Navigate back to Home -> renders Hindi KPIs & action tiles cleanly
+        // Navigate back to Settings hub -> Hindi title, then back to Home
         ScaffoldMessenger.of(navKey.currentContext!).clearSnackBars();
+        Navigator.of(navKey.currentContext!).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('सेटिंग्स'), findsOneWidget);
         Navigator.of(navKey.currentContext!).pop();
         await tester.pumpAndSettle();
 

@@ -349,7 +349,13 @@ void main() {
       await tester.tap(startBtn);
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey<String>('wizard_parity_card')), findsOneWidget);
+      final parityCard = find.byKey(const ValueKey<String>('wizard_parity_card'));
+      await tester.scrollUntilVisible(
+        parityCard,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(parityCard, findsOneWidget);
       expect(find.text('100% SQLite Parity Verified'), findsOneWidget);
       expect(find.text('products: 18'), findsOneWidget);
       expect(find.text('event_log: 15'), findsOneWidget);

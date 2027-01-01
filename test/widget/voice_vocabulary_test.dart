@@ -226,8 +226,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Open Settings -> tap Voice Training & Store Vocabulary tile
+      // 1. Open Settings -> Voice & Recognition -> Voice Training & Store Vocabulary tile
       unawaited(AppRouter.goToSettings(navKey.currentContext!));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('settings_cat_voice')),
+      );
       await tester.pumpAndSettle();
 
       final settingsTile = find.byKey(

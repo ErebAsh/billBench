@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/services/sync/peer_registry.dart';
 import 'package:billbench/services/sync/sync_engine.dart';
@@ -75,12 +75,23 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
     final controller = ref.watch(syncStatusControllerProvider);
     final snapshot = snapshotAsync.value ?? controller.currentSnapshot;
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Multi-Counter Sync',
-      useScreenPadding: false,
+      subtitle: 'Connected counters, outbox queue & sync status.',
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.sync_alt_rounded,
+            title: 'Counter Mesh Sync',
+            subtitle: 'Monitor LAN counters and pending delta packets.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _SummaryHeaderCard(
             snapshot: snapshot,
             syncingAll: _syncingAll,

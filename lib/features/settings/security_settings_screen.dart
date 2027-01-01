@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'package:billbench/app/inactivity_timer.dart';
+import 'package:billbench/app/tokens.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Settings screen for configuring inactivity auto-lock and security preferences.
@@ -17,29 +19,55 @@ class SecuritySettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Security & Auto-Lock')),
+    return SettingsWaveScaffold(
+      title: 'Security & Auto-Lock',
+      subtitle: 'Protect sensitive screens when the counter is idle.',
       body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'Inactivity Auto-Lock',
-            style: Theme.of(context).textTheme.titleMedium,
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
+        children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.lock_clock_rounded,
+            title: 'Inactivity Auto-Lock',
+            subtitle: 'Automatically lock PIN-protected pages after idle time.',
           ),
-          const SizedBox(height: 8),
-          RadioGroup<AutoLockTimeout>(
-            groupValue: selectedTimeout,
-            onChanged: (value) {
-              if (value != null) onTimeoutChanged(value);
-            },
-            child: Column(
-              children: [
-                for (final option in AutoLockTimeout.values)
-                  RadioListTile<AutoLockTimeout>(
-                    title: Text(option.label),
-                    value: option,
-                  ),
-              ],
+          const SizedBox(height: AppTokens.spaceLg),
+          const SettingsSectionHeading('Lock Timeout'),
+          SettingsSurfaceCard(
+            child: RadioGroup<AutoLockTimeout>(
+              groupValue: selectedTimeout,
+              onChanged: (AutoLockTimeout? value) {
+                if (value != null) onTimeoutChanged(value);
+              },
+              child: Column(
+                children: List<Widget>.generate(
+                  AutoLockTimeout.values.length,
+                  (int idx) {
+                    final option = AutoLockTimeout.values[idx];
+                    return Column(
+                      children: <Widget>[
+                        RadioListTile<AutoLockTimeout>(
+                          title: Text(
+                            option.label,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          activeColor: AppColors.primary,
+                          value: option,
+                        ),
+                        if (idx < AutoLockTimeout.values.length - 1)
+                          const Divider(height: 1),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ],

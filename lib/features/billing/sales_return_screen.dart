@@ -183,11 +183,20 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
   }
 
   Future<String?> _promptPinDialog(BuildContext context) {
-    return showDialog<String>(
+    return showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => const _ReturnPinDialog(),
     );
   }
+
+  IconData _methodIcon(ReturnRefundMethod method) => switch (method) {
+        ReturnRefundMethod.cash => Icons.payments_outlined,
+        ReturnRefundMethod.upi => Icons.qr_code_2_outlined,
+        ReturnRefundMethod.khata => Icons.menu_book_outlined,
+        ReturnRefundMethod.split => Icons.call_split_rounded,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +204,12 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
     if (targetId == null || targetId <= 0) {
       return const AppShell(
         title: 'Sales Return',
-        body: Center(child: Text('Bill reference is missing.')),
+        body: Center(
+          child: Text(
+            'Bill reference is missing.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
       );
     }
 
@@ -215,13 +229,21 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
     if (snapshot == null) {
       return AppShell(
         title: title,
-        body: const Center(child: Text('Bill not found.')),
+        body: const Center(
+          child: Text(
+            'Bill not found.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
       );
     }
 
     final summary = snapshot.billSummary;
     final quote = _tryComputeQuote(snapshot);
     final hasCustomer = summary.bill.customerId != null;
+    final selectedLineCount = _selectedQtyByBillItem.values
+        .where((int q) => q > 0)
+        .length;
     final textTheme = Theme.of(context).textTheme;
 
     return AppShell(
@@ -240,31 +262,147 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
                   : () => unawaited(_submitReturn(snapshot, quote)),
             ),
       body: ListView(
+        padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
         children: [
-          if (summary.isCancelled)
+          // Original Bill Overview Card
+          Container(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: summary.isCancelled
+                        ? AppColors.dangerSoft
+                        : AppColors.cream.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    summary.isCancelled
+                        ? Icons.cancel_outlined
+                        : Icons.receipt_long_outlined,
+                    color: summary.isCancelled
+                        ? AppColors.danger
+                        : AppColors.primary,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm + 2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bill #${summary.bill.billNo}',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${snapshot.returnableItems.length} item(s) • '
+                        '${summary.isCancelled ? "Cancelled" : snapshot.hasAnyRemaining ? "Eligible for return" : "Fully returned"}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: summary.isCancelled
+                              ? AppColors.danger
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Bill Total',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      PaiseFormatter.format(summary.bill.totalPaise),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceSm + 2),
+
+          if (summary.isCancelled) ...[
             Container(
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               decoration: BoxDecoration(
                 color: AppColors.dangerSoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.dangerBorder),
               ),
-              child: const Text(
-                'This bill is cancelled. Sales returns are disabled.',
+              child: const Row(
+                children: [
+                  Icon(Icons.block_rounded, color: AppColors.danger, size: 20),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'This bill is cancelled. Sales returns are disabled.',
+                      style: TextStyle(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(height: AppTokens.spaceSm + 2),
+          ],
           if (_successMessage != null) ...[
             Container(
               key: const ValueKey<String>('sales_return_success_banner'),
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                border: Border.all(color: AppColors.primaryBorder),
+                color: AppColors.successSoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.successBorder),
               ),
-              child: Text(_successMessage!, style: textTheme.bodyMedium),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline,
+                    color: AppColors.success,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _successMessage!,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppTokens.spaceSm),
+            const SizedBox(height: AppTokens.spaceSm + 2),
           ],
           if (_errorMessage != null) ...[
             Container(
@@ -272,30 +410,111 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               decoration: BoxDecoration(
                 color: AppColors.dangerSoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.dangerBorder),
               ),
-              child: Text(
-                _errorMessage!,
-                style: textTheme.bodyMedium?.copyWith(color: AppColors.danger),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _errorMessage!,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppTokens.spaceSm),
+            const SizedBox(height: AppTokens.spaceSm + 2),
           ],
+
+          // Live refund quote strip
+          if (quote != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spaceMd,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Refund Preview',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: AppColors.cream.withValues(alpha: 0.85),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '$selectedLineCount item(s) selected',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.92),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    PaiseFormatter.format(quote.totalRefundPaise),
+                    style: textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+          ],
+
           Row(
             children: [
               Expanded(
                 child: Text(
                   'Billable Items',
-                  style: textTheme.titleMedium,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               if (snapshot.hasAnyRemaining && !summary.isCancelled)
-                CounterButton(
+                OutlinedButton.icon(
                   key: const ValueKey<String>('sales_return_all_btn'),
-                  label: 'Return All',
-                  variant: CounterButtonVariant.secondary,
                   onPressed: () => _setReturnAll(snapshot),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: AppColors.surface,
+                    side: const BorderSide(color: AppColors.border),
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                  ),
+                  icon: const Icon(Icons.done_all_rounded, size: 17),
+                  label: const Text(
+                    'Return All',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
             ],
           ),
@@ -319,80 +538,147 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
             ),
             const SizedBox(height: AppTokens.spaceSm),
           ],
+
           if (snapshot.hasAnyRemaining && !summary.isCancelled) ...[
-            const SizedBox(height: AppTokens.spaceSm),
-            Text('Refund Method', style: textTheme.titleSmall),
-            const SizedBox(height: AppTokens.spaceXs),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceXs,
-              children: [
-                for (final method in ReturnRefundMethod.values)
-                  if (method != ReturnRefundMethod.khata || hasCustomer)
-                    ChoiceChip(
-                      key: ValueKey<String>('refund_method_${method.dbValue}'),
-                      label: Text(method.displayLabel),
-                      selected: _refundMethod == method,
-                      onSelected: (_) => setState(() {
-                        _refundMethod = method;
-                        _errorMessage = null;
-                      }),
-                    ),
-              ],
-            ),
-            if (_refundMethod == ReturnRefundMethod.split) ...[
-              const SizedBox(height: AppTokens.spaceSm),
-              Row(
+            const SizedBox(height: AppTokens.spaceMd),
+            Container(
+              padding: const EdgeInsets.all(AppTokens.spaceMd),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey<String>('return_split_cash_field'),
-                      controller: _cashController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Cash (₹)'),
+                  Text(
+                    'Refund Method',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey<String>('return_split_upi_field'),
-                      controller: _upiController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'UPI (₹)'),
-                    ),
+                  const SizedBox(height: AppTokens.spaceSm),
+                  Wrap(
+                    spacing: AppTokens.spaceSm,
+                    runSpacing: AppTokens.spaceSm,
+                    children: [
+                      for (final method in ReturnRefundMethod.values)
+                        if (method != ReturnRefundMethod.khata || hasCustomer)
+                          _RefundMethodPill(
+                            key: ValueKey<String>(
+                              'refund_method_${method.dbValue}',
+                            ),
+                            label: method.displayLabel,
+                            icon: _methodIcon(method),
+                            selected: _refundMethod == method,
+                            onTap: () => setState(() {
+                              _refundMethod = method;
+                              _errorMessage = null;
+                            }),
+                          ),
+                    ],
                   ),
-                  if (hasCustomer) ...[
-                    const SizedBox(width: AppTokens.spaceSm),
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey<String>('return_split_khata_field'),
-                        controller: _khataController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+                  if (_refundMethod == ReturnRefundMethod.split) ...[
+                    const SizedBox(height: AppTokens.spaceMd),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey<String>(
+                              'return_split_cash_field',
+                            ),
+                            controller: _cashController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Cash (₹)',
+                            ),
+                          ),
                         ),
-                        decoration:
-                            const InputDecoration(labelText: 'Khata (₹)'),
-                      ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey<String>(
+                              'return_split_upi_field',
+                            ),
+                            controller: _upiController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'UPI (₹)',
+                            ),
+                          ),
+                        ),
+                        if (hasCustomer) ...[
+                          const SizedBox(width: AppTokens.spaceSm),
+                          Expanded(
+                            child: TextField(
+                              key: const ValueKey<String>(
+                                'return_split_khata_field',
+                              ),
+                              controller: _khataController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: const InputDecoration(
+                                labelText: 'Khata (₹)',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
+                  const SizedBox(height: AppTokens.spaceMd),
+                  TextField(
+                    key: const ValueKey<String>('sales_return_reason_field'),
+                    controller: _reasonController,
+                    decoration: const InputDecoration(
+                      labelText: 'Return Reason (Optional)',
+                      hintText: 'e.g. Damaged pack / customer exchange',
+                      prefixIcon: Icon(Icons.notes_rounded),
+                    ),
+                  ),
                 ],
-              ),
-            ],
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('sales_return_reason_field'),
-              controller: _reasonController,
-              decoration: const InputDecoration(
-                labelText: 'Return Reason (Optional)',
-                hintText: 'e.g. Damaged pack / customer exchange',
               ),
             ),
           ],
+
           if (snapshot.issuedCreditNotes.isNotEmpty) ...[
             const SizedBox(height: AppTokens.spaceLg),
-            Text('Issued Credit Notes', style: textTheme.titleMedium),
+            Row(
+              children: [
+                Text(
+                  'Issued Credit Notes',
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    '${snapshot.issuedCreditNotes.length}',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppTokens.spaceSm),
             for (final rec in snapshot.issuedCreditNotes)
               Container(
@@ -400,46 +686,136 @@ class _SalesReturnScreenState extends ConsumerState<SalesReturnScreen> {
                   'credit_note_card_${rec.creditNote.creditNoteNo}',
                 ),
                 margin: const EdgeInsets.only(bottom: AppTokens.spaceSm),
-                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            rec.creditNote.creditNoteNo,
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Container(width: 4, color: AppColors.secondary),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTokens.spaceMd),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      rec.creditNote.creditNoteNo,
+                                      style: textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.primary,
+                                        fontFeatures: const <FontFeature>[
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      '${ReturnRefundMethod.fromDbValue(rec.creditNote.refundMethod).displayLabel}'
+                                      ' • ${rec.items.length} item(s)',
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.cream.withValues(alpha: 0.7),
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  PaiseFormatter.format(
+                                    rec.creditNote.totalRefundPaise,
+                                  ),
+                                  style: textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary,
+                                    fontFeatures: const <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          PaiseFormatter.format(rec.creditNote.totalRefundPaise),
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${ReturnRefundMethod.fromDbValue(rec.creditNote.refundMethod).displayLabel}'
-                      ' • ${rec.items.length} item(s)',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _RefundMethodPill extends StatelessWidget {
+  const _RefundMethodPill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : AppColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          height: AppTokens.minTouchTarget,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.borderSubtle,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -465,12 +841,19 @@ class _ReturnItemRowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+    final hasSelection = selectedQty > 0;
+    return AnimatedContainer(
+      duration: AppTokens.motionFast,
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.borderSubtle),
+        color: hasSelection
+            ? AppColors.cream.withValues(alpha: 0.28)
+            : AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: hasSelection ? AppColors.primary : AppColors.borderSubtle,
+          width: hasSelection ? 1.5 : 1,
+        ),
       ),
       child: Row(
         children: [
@@ -480,50 +863,134 @@ class _ReturnItemRowTile extends StatelessWidget {
               children: [
                 Text(
                   item.nameSnapshot,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    color: disabled
+                        ? AppColors.textSecondary
+                        : AppColors.primary,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Billed ${QuantityFormatter.format(item.originalQty, unit)} • '
-                  'Left ${QuantityFormatter.format(item.remainingQty, unit)}',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Billed ${QuantityFormatter.format(item.originalQty, unit)}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: item.remainingQty > 0
+                            ? AppColors.cream.withValues(alpha: 0.7)
+                            : AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Left ${QuantityFormatter.format(item.remainingQty, unit)}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: item.remainingQty > 0
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          IconButton(
-            key: ValueKey<String>('return_dec_${item.billItemId}'),
-            constraints: const BoxConstraints(
-              minWidth: AppTokens.minTouchTarget,
-              minHeight: AppTokens.minTouchTarget,
+          const SizedBox(width: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: hasSelection ? AppColors.surface : AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: hasSelection
+                    ? AppColors.primaryBorder
+                    : AppColors.borderSubtle,
+              ),
             ),
-            icon: const Icon(Icons.remove_circle_outline),
-            onPressed: disabled || selectedQty <= 0 ? null : onDecrement,
-          ),
-          SizedBox(
-            width: 56,
-            child: Text(
-              selectedQty == 0
-                  ? '0'
-                  : QuantityFormatter.format(selectedQty, unit),
-              key: ValueKey<String>('return_qty_${item.billItemId}'),
-              textAlign: TextAlign.center,
-              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  key: ValueKey<String>('return_dec_${item.billItemId}'),
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: Icon(
+                    Icons.remove_rounded,
+                    color: disabled || selectedQty <= 0
+                        ? AppColors.inactiveNavIcon
+                        : AppColors.primary,
+                  ),
+                  onPressed: disabled || selectedQty <= 0 ? null : onDecrement,
+                ),
+                SizedBox(
+                  width: 48,
+                  child: Text(
+                    selectedQty == 0
+                        ? '0'
+                        : QuantityFormatter.format(selectedQty, unit),
+                    key: ValueKey<String>('return_qty_${item.billItemId}'),
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: hasSelection
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: ValueKey<String>('return_inc_${item.billItemId}'),
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  icon: Icon(
+                    Icons.add_rounded,
+                    color: disabled || selectedQty >= item.remainingQty
+                        ? AppColors.inactiveNavIcon
+                        : AppColors.primary,
+                  ),
+                  onPressed: disabled || selectedQty >= item.remainingQty
+                      ? null
+                      : onIncrement,
+                ),
+              ],
             ),
-          ),
-          IconButton(
-            key: ValueKey<String>('return_inc_${item.billItemId}'),
-            constraints: const BoxConstraints(
-              minWidth: AppTokens.minTouchTarget,
-              minHeight: AppTokens.minTouchTarget,
-            ),
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed:
-                disabled || selectedQty >= item.remainingQty ? null : onIncrement,
           ),
         ],
       ),
@@ -540,6 +1007,7 @@ class _ReturnPinDialog extends StatefulWidget {
 
 class _ReturnPinDialogState extends State<_ReturnPinDialog> {
   final TextEditingController _pinController = TextEditingController();
+  bool _obscure = true;
 
   @override
   void dispose() {
@@ -549,29 +1017,150 @@ class _ReturnPinDialogState extends State<_ReturnPinDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Shopkeeper PIN'),
-      content: TextField(
-        key: const ValueKey<String>('sales_return_pin_field'),
-        controller: _pinController,
-        obscureText: true,
-        keyboardType: TextInputType.number,
-        autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'Enter PIN to approve refund',
+    final textTheme = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          12,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg + bottomInset,
+        ),
+        child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Shopkeeper PIN',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      Text(
+                        'Approve this refund & credit note.',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextField(
+              key: const ValueKey<String>('sales_return_pin_field'),
+              controller: _pinController,
+              obscureText: _obscure,
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: 'Enter PIN to approve refund',
+                prefixIcon: const Icon(Icons.pin_outlined),
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceLg),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: FilledButton.icon(
+                      key: const ValueKey<String>(
+                        'sales_return_pin_confirm_btn',
+                      ),
+                      onPressed: () =>
+                          Navigator.of(context).pop(_pinController.text.trim()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: const Text(
+                        'Confirm',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('sales_return_pin_confirm_btn'),
-          onPressed: () => Navigator.of(context).pop(_pinController.text.trim()),
-          child: const Text('Confirm'),
-        ),
-      ],
+      ),
     );
   }
 }

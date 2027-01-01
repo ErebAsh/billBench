@@ -65,140 +65,221 @@ class _StaffReportsScreenState extends ConsumerState<StaffReportsScreen> {
         .where((ShiftSummaryRow s) => (s.staffId ?? 0) == row.staffId)
         .toList(growable: false);
 
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext ctx) {
         final theme = Theme.of(ctx);
-        return AlertDialog(
+        return Container(
           key: const ValueKey<String>('staff_detail_dialog'),
-          title: Row(
-            children: <Widget>[
-              Icon(
-                _roleIcon(row.role),
-                color: _roleColor(row.role),
-                size: 22,
-              ),
-              const SizedBox(width: AppTokens.spaceXs),
-              Expanded(
-                child: Text(
-                  row.staffName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            12,
+            AppTokens.spaceLg,
+            AppTokens.spaceLg,
           ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  '${row.role.displayLabel} • '
-                  '${row.active ? 'Active Profile' : 'Inactive Profile'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.spaceSm),
-                _DetailLine(
-                  label: 'Finalized Sales',
-                  value:
-                      '${PaiseFormatter.format(row.finalSalesPaise)} (${row.finalBillCount} bills)',
-                ),
-                _DetailLine(
-                  label: 'Average Basket Size',
-                  value: row.formatAvgBasket(),
-                ),
-                _DetailLine(
-                  label: 'Billing Throughput',
-                  value:
-                      '${row.formatBillsPerHour()} (${row.formatDuration()})',
-                ),
-                _DetailLine(
-                  label: 'Tender Split',
-                  value: 'Cash ${PaiseFormatter.format(row.cashSalesPaise)} • '
-                      'UPI ${PaiseFormatter.format(row.upiSalesPaise)} • '
-                      'Khata ${PaiseFormatter.format(row.khataSalesPaise)}',
-                ),
-                _DetailLine(
-                  label: 'Discounts Granted',
-                  value: PaiseFormatter.format(row.discountTotalPaise),
-                ),
-                if (row.cancelledBillCount > 0)
-                  _DetailLine(
-                    label: 'Cancelled / Voided',
-                    value:
-                        '${row.cancelledBillCount} (${PaiseFormatter.format(row.cancelledTotalPaise)})',
-                  ),
-                const Divider(height: AppTokens.spaceMd),
-                _DetailLine(
-                  label: 'Shifts Logged',
-                  value:
-                      '${row.shiftCount} total (${row.closedShiftCount} closed, ${row.openShiftCount} open)',
-                ),
-                _DetailLine(
-                  label: 'Net Cash Variance',
-                  value: row.formatNetVariance(),
-                ),
-                if (row.totalShortagePaise > 0)
-                  _DetailLine(
-                    label: 'Total Cash Shortages',
-                    value: '-${PaiseFormatter.format(row.totalShortagePaise)} '
-                        '(${row.shortShiftCount} shift${row.shortShiftCount == 1 ? '' : 's'})',
-                  ),
-                if (row.totalExcessPaise > 0)
-                  _DetailLine(
-                    label: 'Total Cash Excesses',
-                    value: '+${PaiseFormatter.format(row.totalExcessPaise)} '
-                        '(${row.excessShiftCount} shift${row.excessShiftCount == 1 ? '' : 's'})',
-                  ),
-                if (staffShifts.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppTokens.spaceSm),
-                  Text(
-                    'Shifts in Range',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.spaceXs),
-                  for (final shift in staffShifts)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        '${shift.shiftNo}: ${shift.billCount} bills • '
-                        '${PaiseFormatter.format(shift.salesPaise)} • '
-                        '${shift.formatVarianceLabel()}',
-                        style: theme.textTheme.bodySmall,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius:
+                            BorderRadius.circular(AppTokens.radiusPill),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: _roleColor(row.role).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          _roleIcon(row.role),
+                          color: _roleColor(row.role),
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              row.staffName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            Text(
+                              '${row.role.displayLabel} • '
+                              '${row.active ? 'Active Profile' : 'Inactive Profile'}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  _DetailLine(
+                    label: 'Finalized Sales',
+                    value:
+                        '${PaiseFormatter.format(row.finalSalesPaise)} (${row.finalBillCount} bills)',
+                  ),
+                  _DetailLine(
+                    label: 'Average Basket Size',
+                    value: row.formatAvgBasket(),
+                  ),
+                  _DetailLine(
+                    label: 'Billing Throughput',
+                    value:
+                        '${row.formatBillsPerHour()} (${row.formatDuration()})',
+                  ),
+                  _DetailLine(
+                    label: 'Tender Split',
+                    value: 'Cash ${PaiseFormatter.format(row.cashSalesPaise)} • '
+                        'UPI ${PaiseFormatter.format(row.upiSalesPaise)} • '
+                        'Khata ${PaiseFormatter.format(row.khataSalesPaise)}',
+                  ),
+                  _DetailLine(
+                    label: 'Discounts Granted',
+                    value: PaiseFormatter.format(row.discountTotalPaise),
+                  ),
+                  if (row.cancelledBillCount > 0)
+                    _DetailLine(
+                      label: 'Cancelled / Voided',
+                      value:
+                          '${row.cancelledBillCount} (${PaiseFormatter.format(row.cancelledTotalPaise)})',
+                    ),
+                  const Divider(
+                    height: AppTokens.spaceMd,
+                    color: AppColors.borderSubtle,
+                  ),
+                  _DetailLine(
+                    label: 'Shifts Logged',
+                    value:
+                        '${row.shiftCount} total (${row.closedShiftCount} closed, ${row.openShiftCount} open)',
+                  ),
+                  _DetailLine(
+                    label: 'Net Cash Variance',
+                    value: row.formatNetVariance(),
+                  ),
+                  if (row.totalShortagePaise > 0)
+                    _DetailLine(
+                      label: 'Total Cash Shortages',
+                      value: '-${PaiseFormatter.format(row.totalShortagePaise)} '
+                          '(${row.shortShiftCount} shift${row.shortShiftCount == 1 ? '' : 's'})',
+                    ),
+                  if (row.totalExcessPaise > 0)
+                    _DetailLine(
+                      label: 'Total Cash Excesses',
+                      value: '+${PaiseFormatter.format(row.totalExcessPaise)} '
+                          '(${row.excessShiftCount} shift${row.excessShiftCount == 1 ? '' : 's'})',
+                    ),
+                  if (staffShifts.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: AppTokens.spaceSm),
+                    Text(
+                      'Shifts in Range',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.spaceXs),
+                    for (final shift in staffShifts)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          '${shift.shiftNo}: ${shift.billCount} bills • '
+                          '${PaiseFormatter.format(shift.salesPaise)} • '
+                          '${shift.formatVarianceLabel()}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: AppTokens.spaceLg),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: SizedBox(
+                          height: AppTokens.minTouchTarget,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              setState(() {
+                                _selectedStaffIdForShifts =
+                                    _selectedStaffIdForShifts == row.staffId
+                                        ? null
+                                        : row.staffId;
+                              });
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.border),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              _selectedStaffIdForShifts == row.staffId
+                                  ? 'Show All Shifts'
+                                  : 'Filter Shifts',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      Expanded(
+                        child: SizedBox(
+                          height: AppTokens.minTouchTarget,
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(ctx).pop(),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Text(
+                              'Close',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                setState(() {
-                  _selectedStaffIdForShifts =
-                      _selectedStaffIdForShifts == row.staffId
-                          ? null
-                          : row.staffId;
-                });
-              },
-              child: Text(
-                _selectedStaffIdForShifts == row.staffId
-                    ? 'Show All Shifts'
-                    : 'Filter Shifts',
               ),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Close'),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -432,23 +513,49 @@ class _StoreStaffSummaryCard extends StatelessWidget {
                 ? AppColors.danger
                 : AppColors.warning;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('staff_reports_summary_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Store Counter & Drawer Rollup',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            color: AppColors.primary,
+            child: Row(
+              children: <Widget>[
+                const Icon(
+                  Icons.groups_2_outlined,
+                  color: AppColors.cream,
+                  size: 19,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Store Counter & Drawer Rollup',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: AppTokens.spaceSm,
+              crossAxisSpacing: AppTokens.spaceSm,
+              childAspectRatio: 2.0,
               children: <Widget>[
                 _SummaryMetricBox(
                   key: const ValueKey<String>('staff_summary_sales'),
@@ -481,8 +588,8 @@ class _StoreStaffSummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -506,37 +613,45 @@ class _SummaryMetricBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      constraints: const BoxConstraints(minWidth: 136),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceSm,
-        vertical: AppTokens.spaceXs,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        border: Border.all(color: AppColors.borderSubtle),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: valueColor ?? AppColors.textPrimary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? AppColors.primary,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
           ),
           Text(
             subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
+              fontSize: 10.5,
             ),
           ),
         ],

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'package:billbench/app/tokens.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/services/security/biometric_service.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +26,7 @@ class BiometricSetupSheet extends StatefulWidget {
 class _BiometricSetupSheetState extends State<BiometricSetupSheet> {
   late bool _enabled;
   String? _statusMessage;
+  bool _isError = false;
 
   @override
   void initState() {
@@ -35,6 +38,7 @@ class _BiometricSetupSheetState extends State<BiometricSetupSheet> {
     if (!nextValue) {
       setState(() {
         _enabled = false;
+        _isError = false;
         _statusMessage = 'Biometric unlock disabled. PIN will be required.';
       });
       widget.onChanged(false);
@@ -49,12 +53,14 @@ class _BiometricSetupSheetState extends State<BiometricSetupSheet> {
     if (result == BiometricResult.success) {
       setState(() {
         _enabled = true;
+        _isError = false;
         _statusMessage = 'Biometric unlock enabled.';
       });
       widget.onChanged(true);
     } else {
       setState(() {
         _enabled = false;
+        _isError = result != BiometricResult.cancelled;
         _statusMessage = switch (result) {
           BiometricResult.unavailable => 'Biometrics unavailable on this device.',
           BiometricResult.lockedOut => 'Biometrics locked out. Use your PIN.',
@@ -67,33 +73,33 @@ class _BiometricSetupSheetState extends State<BiometricSetupSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Biometric Unlock',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              title: const Text('Use fingerprint / face to unlock'),
+    return SettingsSheetScaffold(
+      icon: Icons.fingerprint_rounded,
+      title: 'Biometric Unlock',
+      subtitle: 'Use fingerprint or face for faster PIN-gate unlock.',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SettingsSurfaceCard(
+            child: SwitchListTile(
+              title: const Text(
+                'Use fingerprint / face to unlock',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
               subtitle: const Text('Shopkeeper PIN remains as fallback'),
               value: _enabled,
               onChanged: _toggle,
             ),
-            if (_statusMessage != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _statusMessage!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
+          ),
+          if (_statusMessage != null) ...<Widget>[
+            const SizedBox(height: AppTokens.spaceMd),
+            SettingsStatusBanner(message: _statusMessage!, isError: _isError),
           ],
-        ),
+        ],
       ),
     );
   }

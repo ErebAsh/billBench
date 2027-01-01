@@ -44,8 +44,10 @@ class _CycleCountScreenState extends ConsumerState<CycleCountScreen> {
 
   Future<void> _openStartSessionDialog() async {
     final actor = ref.read(effectiveStaffActorProvider);
-    final result = await showDialog<_StartAuditDialogResult>(
+    final result = await showModalBottomSheet<_StartAuditDialogResult>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) => const _StartAuditDialog(),
     );
     if (result == null || !mounted) return;
@@ -199,8 +201,10 @@ class _CycleCountScreenState extends ConsumerState<CycleCountScreen> {
     required String title,
     required String subtitle,
   }) {
-    return showDialog<bool>(
+    return showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) => _PinApprovalDialog(
         title: title,
         subtitle: subtitle,
@@ -538,7 +542,23 @@ class _SessionHeaderCard extends StatelessWidget {
             'Counted ${s.countedLines} of ${s.totalLines} SKUs',
             style: textTheme.titleMedium?.copyWith(
               color: AppColors.cream,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            child: SizedBox(
+              height: 6,
+              child: LinearProgressIndicator(
+                value: s.totalLines > 0
+                    ? (s.countedLines / s.totalLines).clamp(0.0, 1.0)
+                    : 0.0,
+                backgroundColor: Colors.white.withValues(alpha: 0.16),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(AppColors.accent),
+              ),
             ),
           ),
           if (!blind) ...<Widget>[
@@ -776,65 +796,144 @@ class _StartAuditDialogState extends State<_StartAuditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Start Cycle Count'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          TextField(
-            key: const ValueKey<String>('cycle_start_aisle_field'),
-            controller: _aisleController,
-            decoration: const InputDecoration(
-              labelText: 'Aisle / Section (optional)',
-              hintText: 'e.g. Rack A / Dairy',
-            ),
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          Wrap(
-            spacing: AppTokens.spaceXs,
-            children: <StockAuditScope>[
-              StockAuditScope.allActive,
-              StockAuditScope.lowStock,
-            ]
-                .map(
-                  (StockAuditScope s) => ChoiceChip(
-                    key: ValueKey<String>('cycle_scope_${s.dbValue}'),
-                    label: Text(s.displayLabel),
-                    selected: _scope == s,
-                    onSelected: (_) => setState(() => _scope = s),
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          12,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg + bottomInset,
+        ),
+        child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                   ),
-                )
-                .toList(growable: false),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Text(
+                'Start Cycle Count',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                key: const ValueKey<String>('cycle_start_aisle_field'),
+                controller: _aisleController,
+                decoration: const InputDecoration(
+                  labelText: 'Aisle / Section (optional)',
+                  hintText: 'e.g. Rack A / Dairy',
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Wrap(
+                spacing: 6,
+                children: <StockAuditScope>[
+                  StockAuditScope.allActive,
+                  StockAuditScope.lowStock,
+                ]
+                    .map(
+                      (StockAuditScope s) => ChoiceChip(
+                        key: ValueKey<String>('cycle_scope_${s.dbValue}'),
+                        label: Text(s.displayLabel),
+                        selected: _scope == s,
+                        selectedColor: AppColors.primary,
+                        checkmarkColor: Colors.white,
+                        labelStyle: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: _scope == s
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                        ),
+                        onSelected: (_) => setState(() => _scope = s),
+                      ),
+                    )
+                    .toList(growable: false),
+              ),
+              const SizedBox(height: AppTokens.spaceSm),
+              SwitchListTile(
+                key: const ValueKey<String>('cycle_blind_mode_switch'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Blind Count Mode'),
+                subtitle: const Text(
+                  'Hide expected system stock until PIN reveal',
+                ),
+                value: _blindMode,
+                onChanged: (bool value) => setState(() => _blindMode = value),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: FilledButton(
+                        key: const ValueKey<String>('cycle_start_confirm_btn'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(
+                          _StartAuditDialogResult(
+                            aisleLabel: _aisleController.text,
+                            scope: _scope,
+                            blindMode: _blindMode,
+                          ),
+                        ),
+                        child: const Text(
+                          'Start Audit',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(height: AppTokens.spaceSm),
-          SwitchListTile(
-            key: const ValueKey<String>('cycle_blind_mode_switch'),
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Blind Count Mode'),
-            subtitle: const Text('Hide expected system stock until PIN reveal'),
-            value: _blindMode,
-            onChanged: (bool value) => setState(() => _blindMode = value),
-          ),
-        ],
+        ),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('cycle_start_confirm_btn'),
-          onPressed: () => Navigator.of(context).pop(
-            _StartAuditDialogResult(
-              aisleLabel: _aisleController.text,
-              scope: _scope,
-              blindMode: _blindMode,
-            ),
-          ),
-          child: const Text('Start Audit'),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1026,6 +1125,7 @@ class _PinApprovalDialogState extends State<_PinApprovalDialog> {
   final TextEditingController _pinController = TextEditingController();
   String? _error;
   bool _verifying = false;
+  bool _obscure = true;
 
   @override
   void dispose() {
@@ -1057,38 +1157,140 @@ class _PinApprovalDialogState extends State<_PinApprovalDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(widget.subtitle),
-          const SizedBox(height: AppTokens.spaceMd),
-          TextField(
-            key: const ValueKey<String>('cycle_count_pin_input'),
-            controller: _pinController,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: 'Shopkeeper PIN',
-              errorText: _error,
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          12,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg + bottomInset,
+        ),
+        child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+              ),
             ),
-            onSubmitted: (_) => unawaited(_submit()),
-          ),
-        ],
+            const SizedBox(height: AppTokens.spaceMd),
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceSm),
+            Text(
+              widget.subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            TextField(
+              key: const ValueKey<String>('cycle_count_pin_input'),
+              controller: _pinController,
+              obscureText: _obscure,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Shopkeeper PIN',
+                prefixIcon: const Icon(Icons.pin_outlined),
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                ),
+                errorText: _error,
+              ),
+              onSubmitted: (_) => unawaited(_submit()),
+            ),
+            const SizedBox(height: AppTokens.spaceLg),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton(
+                      onPressed: _verifying
+                          ? null
+                          : () => Navigator.of(context).pop(false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: FilledButton(
+                      key: const ValueKey<String>('cycle_count_pin_confirm_btn'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _verifying ? null : () => unawaited(_submit()),
+                      child: Text(
+                        _verifying ? 'Verifying...' : 'Approve',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: _verifying ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('cycle_count_pin_confirm_btn'),
-          onPressed: _verifying ? null : () => unawaited(_submit()),
-          child: Text(_verifying ? 'Verifying...' : 'Approve'),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -3,11 +3,11 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/services/printer/print_queue_service.dart';
 import 'package:billbench/services/printer/raw_socket_printer.dart';
 import 'package:billbench/services/printing/bluetooth_printer_manager.dart';
@@ -28,9 +28,9 @@ class PrinterSettingsScreen extends ConsumerWidget {
     final shopName =
         ref.watch(shopProfileProvider).asData?.value?.name ?? 'BillBench Shop';
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Printer Settings',
-      useScreenPadding: false,
+      subtitle: 'Bluetooth thermal, LAN sockets & A4 label PDF output.',
       bottomCta: CounterButton.primaryCta(
         key: const ValueKey<String>('printer_test_label_btn'),
         label: 'Print Test 50×25 mm Label',
@@ -41,10 +41,21 @@ class PrinterSettingsScreen extends ConsumerWidget {
             : () => unawaited(notifier.printTestLabel(shopName: shopName)),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+          const SettingsHeroBanner(
+            icon: Icons.print_rounded,
+            title: 'Thermal & Label Printing',
+            subtitle: 'Connect Bluetooth/LAN printers or use A4 PDF stickers.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _ActivePrinterCard(
             config: state.config,
             onUseA4PdfOnly: () => unawaited(notifier.useA4PdfOnly()),

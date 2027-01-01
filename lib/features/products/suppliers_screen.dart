@@ -67,9 +67,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
       useSafeArea: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTokens.radiusLg),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => const _CatalogCsvSheet(),
     );
@@ -82,9 +80,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
       useSafeArea: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppTokens.radiusLg),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => _SupplierHistorySheet(summary: summary),
     );
@@ -179,75 +175,114 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                 if (items.isEmpty) {
                   return Center(
                     key: const ValueKey<String>('suppliers_empty_view'),
-                    child: Text(
-                      l10n.suppliersEmptyMsg,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textSecondary,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: AppColors.cream.withValues(alpha: 0.7),
+                            shape: BoxShape.circle,
                           ),
+                          child: const Icon(
+                            Icons.local_shipping_outlined,
+                            color: AppColors.primary,
+                            size: 30,
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.spaceMd),
+                        Text(
+                          l10n.suppliersEmptyMsg,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
                     ),
                   );
                 }
                 return ListView.separated(
+                  padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
                   itemCount: items.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppTokens.cardGap),
+                      const SizedBox(height: AppTokens.spaceSm + 2),
                   itemBuilder: (BuildContext context, int index) {
                     final s = items[index];
-                    return InkWell(
+                    return Material(
                       key: ValueKey<String>('suppliers_card_${s.supplier.id}'),
-                      onTap: () => unawaited(_openSupplierHistory(s)),
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppTokens.spaceMd),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusMd),
-                          border: Border.all(color: AppColors.borderSubtle),
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            const Icon(
-                              Icons.local_shipping_outlined,
-                              color: AppColors.primary,
-                            ),
-                            const SizedBox(width: AppTokens.spaceMd),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    s.supplier.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                  const SizedBox(height: AppTokens.spaceXs),
-                                  Text(
-                                    '${s.purchaseCount} purchases'
-                                    '${s.supplier.phone == null ? '' : ' • ${s.supplier.phone}'}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: AppColors.textSecondary,
-                                        ),
-                                  ),
-                                ],
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: () => unawaited(_openSupplierHistory(s)),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppTokens.spaceMd),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.borderSubtle),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: AppColors.cream.withValues(alpha: 0.75),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.local_shipping_outlined,
+                                  color: AppColors.primary,
+                                  size: 20,
+                                ),
                               ),
-                            ),
-                            Text(
-                              PaiseFormatter.format(s.totalSpendPaise),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                            ),
-                          ],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      s.supplier.name,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.primary,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${s.purchaseCount} purchases'
+                                      '${s.supplier.phone == null ? '' : ' • ${s.supplier.phone}'}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                PaiseFormatter.format(s.totalSpendPaise),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

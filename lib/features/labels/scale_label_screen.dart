@@ -151,6 +151,7 @@ class _ScaleLabelScreenState extends ConsumerState<ScaleLabelScreen> {
                 : null,
           ),
           body: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -168,59 +169,85 @@ class _ScaleLabelScreenState extends ConsumerState<ScaleLabelScreen> {
                       ref.read(scaleManagerProvider.notifier).clearSoftwareTare(),
                 ),
                 const SizedBox(height: AppTokens.cardGap),
-                DropdownButtonFormField<int>(
-                  key: const Key('scale_label_product_dropdown'),
-                  initialValue: selected.id,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Weighable Product (kg)',
+                // Product & Auto-Print controls card
+                Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceMd),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.borderSubtle),
                   ),
-                  items: weighableProducts.map((ProductRow p) {
-                    return DropdownMenuItem<int>(
-                      value: p.id,
-                      child: Text(
-                        '${p.name} (${PaiseFormatter.format(p.pricePaise)}/kg)',
-                        overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DropdownButtonFormField<int>(
+                        key: const Key('scale_label_product_dropdown'),
+                        initialValue: selected.id,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Weighable Product (kg)',
+                          prefixIcon: Icon(Icons.inventory_2_outlined),
+                        ),
+                        items: weighableProducts.map((ProductRow p) {
+                          return DropdownMenuItem<int>(
+                            value: p.id,
+                            child: Text(
+                              '${p.name} (${PaiseFormatter.format(p.pricePaise)}/kg)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }).toList(growable: false),
+                        onChanged: (int? nextId) {
+                          if (nextId == null) return;
+                          setState(() {
+                            _selectedProductId = nextId;
+                            _autoLatch.reset();
+                            _errorMessage = null;
+                          });
+                        },
                       ),
-                    );
-                  }).toList(growable: false),
-                  onChanged: (int? nextId) {
-                    if (nextId == null) return;
-                    setState(() {
-                      _selectedProductId = nextId;
-                      _autoLatch.reset();
-                      _errorMessage = null;
-                    });
-                  },
-                ),
-                const SizedBox(height: AppTokens.cardGap),
-                Material(
-                  color: AppColors.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    side: const BorderSide(
-                      color: AppColors.border,
-                      width: AppTokens.borderWidth,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: SwitchListTile.adaptive(
-                    key: const Key('scale_label_autoprint_switch'),
-                    title: const Text('Auto-Print on Stabilize'),
-                    subtitle: Text(
-                      _autoPrintEnabled
-                          ? (_autoLatch.isArmed
-                              ? 'Armed: place >= ${_autoLatch.minTriggerGrams} g to print 1 SL label'
-                              : 'Printed: remove pack (<= ${_autoLatch.resetThresholdGrams} g) to re-arm')
-                          : 'Prints 1 SL label when weight stabilizes, then waits for 0 g.',
-                    ),
-                    value: _autoPrintEnabled,
-                    onChanged: (bool next) {
-                      setState(() {
-                        _autoPrintEnabled = next;
-                        _autoLatch.reset();
-                      });
-                    },
+                      const SizedBox(height: AppTokens.spaceSm),
+                      Material(
+                        color: _autoPrintEnabled
+                            ? AppColors.cream.withValues(alpha: 0.45)
+                            : AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(12),
+                        clipBehavior: Clip.antiAlias,
+                        child: SwitchListTile.adaptive(
+                          key: const Key('scale_label_autoprint_switch'),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 2,
+                          ),
+                          title: const Text(
+                            'Auto-Print on Stabilize',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            _autoPrintEnabled
+                                ? (_autoLatch.isArmed
+                                    ? 'Armed: place >= ${_autoLatch.minTriggerGrams} g to print 1 SL label'
+                                    : 'Printed: remove pack (<= ${_autoLatch.resetThresholdGrams} g) to re-arm')
+                                : 'Prints 1 SL label when weight stabilizes, then waits for 0 g.',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          value: _autoPrintEnabled,
+                          onChanged: (bool next) {
+                            setState(() {
+                              _autoPrintEnabled = next;
+                              _autoLatch.reset();
+                            });
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (_errorMessage != null) ...[
@@ -242,26 +269,40 @@ class _ScaleLabelScreenState extends ConsumerState<ScaleLabelScreen> {
                 const SizedBox(height: AppTokens.spaceLg),
                 Text(
                   'Live Sticker Preview',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
-                LabelPreviewCard(
-                  shopName: shopName,
-                  productName: selected.name,
-                  localName: selected.localName,
-                  unit: unit,
-                  unitPricePaise: selected.pricePaise,
-                  qty: previewQty,
-                  pricePaise: previewPrice,
-                  packedAt: now,
-                  barcodeData: barcodeData,
-                  isUnsavedPreview: latestMatching == null,
+                Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceMd),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: LabelPreviewCard(
+                    shopName: shopName,
+                    productName: selected.name,
+                    localName: selected.localName,
+                    unit: unit,
+                    unitPricePaise: selected.pricePaise,
+                    qty: previewQty,
+                    pricePaise: previewPrice,
+                    packedAt: now,
+                    barcodeData: barcodeData,
+                    isUnsavedPreview: latestMatching == null,
+                  ),
                 ),
                 if (_printedHistory.isNotEmpty) ...[
                   const SizedBox(height: AppTokens.spaceLg),
                   Text(
                     'Printed This Session (${_printedHistory.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
                   ),
                   const SizedBox(height: AppTokens.spaceSm),
                   for (final entry in _printedHistory)
@@ -365,36 +406,81 @@ class _ScaleLabelScreenState extends ConsumerState<ScaleLabelScreen> {
 
     await showModalBottomSheet<void>(
       context: context,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext ctx) {
-        return SafeArea(
+        return Material(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: const EdgeInsets.all(AppTokens.screenMargin),
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.spaceLg,
+              12,
+              AppTokens.spaceLg,
+              AppTokens.spaceLg,
+            ),
+            child: SafeArea(
+            top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
                 Text(
                   'Connect Weighing Scale',
-                  style: Theme.of(ctx).textTheme.titleMedium,
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
                 const SizedBox(height: AppTokens.spaceMd),
                 if (devices.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppTokens.spaceMd),
-                    child: Text(
+                  Container(
+                    padding: const EdgeInsets.all(AppTokens.spaceMd),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
                       'No BLE or USB-Serial scales detected. Check Bluetooth/OTG cable.',
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   )
                 else
                   for (final device in devices)
                     ListTile(
                       minTileHeight: AppTokens.minTouchTarget,
-                      leading: Icon(
-                        device.transportType == ScaleTransportType.bleGatt
-                            ? Icons.bluetooth_outlined
-                            : Icons.usb_outlined,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      title: Text(device.name),
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.cream.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          device.transportType == ScaleTransportType.bleGatt
+                              ? Icons.bluetooth_outlined
+                              : Icons.usb_outlined,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      title: Text(
+                        device.name,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       subtitle: Text(device.id),
                       onTap: () {
                         Navigator.of(ctx).pop();
@@ -403,6 +489,7 @@ class _ScaleLabelScreenState extends ConsumerState<ScaleLabelScreen> {
                     ),
               ],
             ),
+          ),
           ),
         );
       },
@@ -431,16 +518,33 @@ class _ScaleStatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final reading = scaleState.latestReading;
     final isReady = eligibility is ScaleCaptureReady;
-    final bg = !scaleState.isConnected
-        ? AppColors.surfaceMuted
-        : (reading != null && reading.isError
-            ? AppColors.dangerSoft
-            : (isReady ? AppColors.primarySoft : AppColors.warningSoft));
-    final border = !scaleState.isConnected
-        ? AppColors.border
-        : (reading != null && reading.isError
-            ? AppColors.dangerBorder
-            : (isReady ? AppColors.primaryBorder : AppColors.warningBorder));
+    final isError = reading != null && reading.isError;
+    final Color bg;
+    final Color fg;
+    final Color subFg;
+    final Color dotColor;
+
+    if (!scaleState.isConnected) {
+      bg = AppColors.surfaceMuted;
+      fg = AppColors.textPrimary;
+      subFg = AppColors.textSecondary;
+      dotColor = AppColors.inactiveNavIcon;
+    } else if (isError) {
+      bg = AppColors.dangerSoft;
+      fg = AppColors.danger;
+      subFg = AppColors.danger;
+      dotColor = AppColors.danger;
+    } else if (isReady) {
+      bg = AppColors.primary;
+      fg = Colors.white;
+      subFg = AppColors.cream;
+      dotColor = const Color(0xFF4ADE80);
+    } else {
+      bg = AppColors.warningSoft;
+      fg = AppColors.warning;
+      subFg = AppColors.bodyText;
+      dotColor = AppColors.warning;
+    }
 
     final weightDisplay = !scaleState.isConnected
         ? 'Scale Offline'
@@ -456,36 +560,71 @@ class _ScaleStatusPanel extends StatelessWidget {
 
     return Container(
       key: const Key('scale_label_status_panel'),
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      padding: const EdgeInsets.all(AppTokens.spaceLg),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: border, width: AppTokens.borderWidth),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isReady ? AppColors.primary : AppColors.borderSubtle,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.scale_outlined, color: AppColors.textPrimary),
-              const SizedBox(width: AppTokens.spaceSm),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: isReady
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : fg.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.scale_rounded, color: fg, size: 24),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: dotColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          scaleState.isConnected
+                              ? (isReady ? 'LIVE • STABLE' : 'LIVE')
+                              : 'DISCONNECTED',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.6,
+                            color: subFg,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
                     Text(
                       weightDisplay,
                       key: const Key('scale_label_live_weight'),
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                    ),
-                    Text(
-                      statusNote,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: fg,
+                                fontFeatures: const <FontFeature>[
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                     ),
                   ],
                 ),
@@ -493,6 +632,14 @@ class _ScaleStatusPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppTokens.spaceSm),
+          Text(
+            statusNote,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: subFg,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
           Wrap(
             spacing: AppTokens.spaceSm,
             runSpacing: AppTokens.spaceSm,

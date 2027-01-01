@@ -272,6 +272,7 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
     return AppShell(
       title: l10n.navStockInTitle,
       body: ListView(
+        padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
         children: [
           _buildLookupBar(context, l10n),
           if (searchAsync != null) ...[
@@ -289,15 +290,27 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               decoration: BoxDecoration(
                 color: AppColors.dangerSoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.dangerBorder),
               ),
-              child: Text(
-                _errorMessage!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w600,
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _errorMessage!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -481,25 +494,37 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
   Widget _buildSelectPromptCard(BuildContext context) {
     return Container(
       key: const ValueKey<String>('stock_in_empty_prompt'),
-      padding: const EdgeInsets.all(AppTokens.spaceLg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.spaceLg,
+        vertical: AppTokens.spaceXl,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.qr_code_scanner,
-            size: 40,
-            color: AppColors.primary,
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: AppColors.cream.withValues(alpha: 0.75),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.qr_code_scanner_rounded,
+              size: 30,
+              color: AppColors.primary,
+            ),
           ),
-          const SizedBox(height: AppTokens.spaceSm),
+          const SizedBox(height: AppTokens.spaceMd),
           Text(
             'Scan a barcode or search a product above to restock.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
           ),
         ],
@@ -516,187 +541,241 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
 
     return Container(
       key: const ValueKey<String>('stock_in_form_card'),
-      padding: const EdgeInsets.all(AppTokens.spaceLg),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.primaryBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      key: const ValueKey<String>('stock_in_selected_name'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                    ),
-                    const SizedBox(height: AppTokens.spaceXs),
-                    Text(
-                      'In stock: ${QuantityFormatter.format(product.stockQty, unit)} • Sell: ${PaiseFormatter.format(product.pricePaise)}',
-                      key: const ValueKey<String>('stock_in_selected_meta'),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Change item',
-                constraints: const BoxConstraints(
-                  minWidth: AppTokens.minTouchTarget,
-                  minHeight: AppTokens.minTouchTarget,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _selectedProduct = null;
-                    _errorMessage = null;
-                  });
-                },
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          TextField(
-            key: const ValueKey<String>('stock_in_qty_input'),
-            controller: _qtyController,
-            keyboardType: TextInputType.numberWithOptions(
-              decimal: unit != ProductUnit.piece,
-            ),
-            decoration: InputDecoration(
-              labelText: l10n.stockInQtyLabel(unit.shortLabel),
-            ),
-            onChanged: (_) => setState(() => _errorMessage = null),
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          Wrap(
-            spacing: AppTokens.spaceSm,
-            children: <int>[1, 5, 10].map((int delta) {
-              return ActionChip(
-                label: Text('+$delta ${unit.shortLabel}'),
-                onPressed: () => _bumpQty(delta, unit),
-              );
-            }).toList(growable: false),
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          TextField(
-            key: const ValueKey<String>('stock_in_cost_input'),
-            controller: _costController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.stockInCostLabel,
-              helperText: marginPaise == null
-                  ? null
-                  : 'Est. unit margin: ${PaiseFormatter.format(marginPaise)}',
-            ),
-            onChanged: (_) => setState(() => _errorMessage = null),
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          InkWell(
-            key: const ValueKey<String>('stock_in_supplier_btn'),
-            onTap: _pickSupplier,
-            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppTokens.minTouchTarget,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.spaceMd,
-                vertical: AppTokens.spaceSm,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.local_shipping_outlined,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: AppTokens.spaceMd),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.stockInSupplierLabel,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                        ),
-                        Text(
-                          _selectedSupplier?.name ?? l10n.stockInNoSupplier,
-                          key: const ValueKey<String>('stock_in_supplier_value'),
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_selectedSupplier != null)
-                    IconButton(
-                      tooltip: 'Clear supplier',
-                      constraints: const BoxConstraints(
-                        minWidth: AppTokens.minTouchTarget,
-                        minHeight: AppTokens.minTouchTarget,
+          // Cream selected item header band
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+            color: AppColors.cream.withValues(alpha: 0.5),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        key: const ValueKey<String>('stock_in_selected_name'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary,
+                            ),
                       ),
-                      onPressed: () => setState(() => _selectedSupplier = null),
-                      icon: const Icon(Icons.clear),
-                    )
-                  else
-                    const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-                ],
-              ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'In stock: ${QuantityFormatter.format(product.stockQty, unit)} • Sell: ${PaiseFormatter.format(product.pricePaise)}',
+                        key: const ValueKey<String>('stock_in_selected_meta'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Change item',
+                  constraints: const BoxConstraints(
+                    minWidth: AppTokens.minTouchTarget,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _selectedProduct = null;
+                      _errorMessage = null;
+                    });
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppTokens.spaceMd),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey<String>('stock_in_expiry_input'),
-                  controller: _expiryController,
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const ValueKey<String>('stock_in_qty_input'),
+                  controller: _qtyController,
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: unit != ProductUnit.piece,
+                  ),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                  ),
                   decoration: InputDecoration(
-                    labelText: l10n.stockInExpiryLabel,
-                    suffixIcon: _expiryController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Clear date',
-                            onPressed: () => setState(() {
-                              _expiryController.clear();
-                              _errorMessage = null;
-                            }),
-                            icon: const Icon(Icons.clear),
-                          ),
+                    labelText: l10n.stockInQtyLabel(unit.shortLabel),
                   ),
                   onChanged: (_) => setState(() => _errorMessage = null),
                 ),
-              ),
-              const SizedBox(width: AppTokens.spaceSm),
-              CounterButton(
-                key: const ValueKey<String>('stock_in_pick_date_btn'),
-                label: l10n.stockInPickDate,
-                icon: Icons.calendar_today_outlined,
-                variant: CounterButtonVariant.secondary,
-                onPressed: _pickExpiryDate,
-              ),
-            ],
+                const SizedBox(height: AppTokens.spaceSm),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  children: <int>[1, 5, 10].map((int delta) {
+                    return ActionChip(
+                      label: Text(
+                        '+$delta ${unit.shortLabel}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      backgroundColor: AppColors.cream.withValues(alpha: 0.6),
+                      side: const BorderSide(color: AppColors.primaryBorder),
+                      onPressed: () => _bumpQty(delta, unit),
+                    );
+                  }).toList(growable: false),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                TextField(
+                  key: const ValueKey<String>('stock_in_cost_input'),
+                  controller: _costController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.stockInCostLabel,
+                    prefixText: '₹ ',
+                    helperText: marginPaise == null
+                        ? null
+                        : 'Est. unit margin: ${PaiseFormatter.format(marginPaise)}',
+                  ),
+                  onChanged: (_) => setState(() => _errorMessage = null),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Material(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    key: const ValueKey<String>('stock_in_supplier_btn'),
+                    onTap: _pickSupplier,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minHeight: AppTokens.minTouchTarget,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.local_shipping_outlined,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n.stockInSupplierLabel,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                ),
+                                Text(
+                                  _selectedSupplier?.name ??
+                                      l10n.stockInNoSupplier,
+                                  key: const ValueKey<String>(
+                                    'stock_in_supplier_value',
+                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_selectedSupplier != null)
+                            IconButton(
+                              tooltip: 'Clear supplier',
+                              constraints: const BoxConstraints(
+                                minWidth: AppTokens.minTouchTarget,
+                                minHeight: AppTokens.minTouchTarget,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _selectedSupplier = null),
+                              icon: const Icon(Icons.clear_rounded),
+                            )
+                          else
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: AppColors.inactiveNavIcon,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey<String>('stock_in_expiry_input'),
+                        controller: _expiryController,
+                        decoration: InputDecoration(
+                          labelText: l10n.stockInExpiryLabel,
+                          suffixIcon: _expiryController.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'Clear date',
+                                  onPressed: () => setState(() {
+                                    _expiryController.clear();
+                                    _errorMessage = null;
+                                  }),
+                                  icon: const Icon(Icons.clear_rounded),
+                                ),
+                        ),
+                        onChanged: (_) => setState(() => _errorMessage = null),
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    CounterButton(
+                      key: const ValueKey<String>('stock_in_pick_date_btn'),
+                      label: l10n.stockInPickDate,
+                      icon: Icons.calendar_today_outlined,
+                      variant: CounterButtonVariant.secondary,
+                      onPressed: _pickExpiryDate,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),

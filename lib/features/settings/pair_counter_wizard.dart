@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/services/sync/pairing_handshake.dart';
 import 'package:billbench/services/sync/snapshot_bootstrap.dart';
@@ -146,12 +146,23 @@ class _PairCounterWizardState extends ConsumerState<PairCounterWizard> {
     final isDone = _progress.stage == SnapshotBootstrapStage.completed;
     final pct = (_progress.fraction * 100).round().clamp(0, 100);
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Pair & Catch-Up Counter',
-      useScreenPadding: false,
+      subtitle: 'QR pairing & encrypted snapshot bootstrap.',
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.qr_code_2_rounded,
+            title: 'Link a New Counter',
+            subtitle: 'Pair with the host counter using QR and a 6-digit PIN.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           Card(
             key: const ValueKey<String>('wizard_pairing_card'),
             child: Padding(

@@ -242,6 +242,11 @@ void main() {
     await settle();
 
     final tileFinder = find.byKey(ValueKey<String>('gst_product_tile_${product.id}'));
+    await tester.scrollUntilVisible(
+      tileFinder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(tileFinder);
     await tester.tap(tileFinder);
     await settle();

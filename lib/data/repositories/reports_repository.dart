@@ -216,6 +216,7 @@ class TopSoldItem {
     required this.unit,
     required this.totalQty,
     required this.totalPaise,
+    this.imagePath,
   });
 
   final int productId;
@@ -223,6 +224,7 @@ class TopSoldItem {
   final ProductUnit unit;
   final int totalQty;
   final int totalPaise;
+  final String? imagePath;
 }
 
 /// Bill row shown in [ReportsScreen] for drilling into [BillDetailScreen].
@@ -377,6 +379,7 @@ class ReportsRepository {
           'SELECT bi.product_id AS product_id, '
           'MAX(bi.name_snapshot) AS item_name, '
           "COALESCE(p.unit, 'piece') AS unit, "
+          'p.image_path AS image_path, '
           'COALESCE(SUM(bi.qty), 0) AS total_qty, '
           'COALESCE(SUM(bi.line_total_paise), 0) AS total_paise '
           'FROM bill_items bi '
@@ -441,6 +444,7 @@ class ReportsRepository {
         unit: ProductUnit.fromDbValue(row.read<String>('unit')),
         totalQty: row.read<int>('total_qty'),
         totalPaise: row.read<int>('total_paise'),
+        imagePath: row.readNullable<String>('image_path'),
       );
     }).toList(growable: false);
 

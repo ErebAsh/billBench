@@ -4,9 +4,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/domain/voice/noise_floor_calibrator.dart';
 import 'package:billbench/services/voice/native_audio_probe.dart';
 import 'package:billbench/services/voice/on_device_stt_engine.dart';
@@ -177,17 +177,23 @@ class _VoiceDiagnosticsScreenState
     final calibrated = ref.watch(calibratedVadThresholdsProvider);
     final effectiveVad = ref.watch(calibratedVadConfigProvider);
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Mic & Noise Diagnostics',
-      useScreenPadding: false,
+      subtitle: 'Calibrate 3s shop noise floor & check live SNR meter.',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppTokens.screenMargin,
-          AppTokens.spaceSm,
+          AppTokens.spaceXs,
           AppTokens.screenMargin,
           AppTokens.spaceXl,
         ),
         children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.graphic_eq_rounded,
+            title: 'Noise Floor Calibration',
+            subtitle: 'Filter fan and street noise for sharper voice billing.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _SttEngineHealthCard(
             modelState: modelState,
             speechService: speechService,

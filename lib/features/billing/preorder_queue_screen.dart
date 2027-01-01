@@ -60,6 +60,16 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
       };
     }).toList(growable: false);
 
+    int countFor(_QueueFilter f) => allOrders.where((PreorderDetail d) {
+          return switch (f) {
+            _QueueFilter.active => d.status.isActiveQueue,
+            _QueueFilter.intake => d.status == PreorderStatus.intake,
+            _QueueFilter.packing => d.status == PreorderStatus.packing,
+            _QueueFilter.ready => d.status == PreorderStatus.ready,
+            _QueueFilter.converted => d.status == PreorderStatus.converted,
+          };
+        }).length;
+
     return AppShell(
       title: 'Morning Pre-Orders',
       useScreenPadding: false,
@@ -77,18 +87,82 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
               AppTokens.screenMargin,
               AppTokens.spaceSm,
               AppTokens.screenMargin,
-              AppTokens.spaceSm,
+              AppTokens.spaceSm + 2,
             ),
             child: Row(
               children: <Widget>[
                 for (final f in _QueueFilter.values) ...<Widget>[
-                  ChoiceChip(
-                    key: ValueKey<String>('preorder_filter_${f.name}'),
-                    label: Text(f.label),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
+                  Material(
+                    color: _filter == f
+                        ? AppColors.primary
+                        : AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    child: InkWell(
+                      key: ValueKey<String>('preorder_filter_${f.name}'),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      onTap: () => setState(() => _filter = f),
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radiusPill,
+                          ),
+                          border: Border.all(
+                            color: _filter == f
+                                ? AppColors.primary
+                                : AppColors.borderSubtle,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              f.label,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: _filter == f
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                            if (countFor(f) > 0) ...<Widget>[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _filter == f
+                                      ? Colors.white.withValues(alpha: 0.2)
+                                      : AppColors.cream,
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${countFor(f)}',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: _filter == f
+                                        ? Colors.white
+                                        : AppColors.primary,
+                                    fontFeatures: const <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: AppTokens.spaceXs),
+                  const SizedBox(width: 8),
                 ],
               ],
             ),
@@ -98,16 +172,44 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : filtered.isEmpty
                     ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTokens.screenMargin),
-                          child: Text(
-                            'No pre-orders in ${_filter.label.toLowerCase()}. '
-                            'Tap "Paste / Add Morning Order" to stage a household grocery list.',
-                            textAlign: TextAlign.center,
-                            style:
-                                Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
+                        child: Container(
+                          margin: const EdgeInsets.all(AppTokens.screenMargin),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppTokens.spaceLg,
+                            vertical: AppTokens.spaceXl,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: AppColors.borderSubtle),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: AppColors.cream.withValues(alpha: 0.7),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.inventory_outlined,
+                                  color: AppColors.secondary,
+                                  size: 28,
+                                ),
+                              ),
+                              const SizedBox(height: AppTokens.spaceMd),
+                              Text(
+                                'No pre-orders in ${_filter.label.toLowerCase()}. '
+                                'Tap "Paste / Add Morning Order" to stage a household grocery list.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(color: AppColors.textSecondary),
+                              ),
+                            ],
                           ),
                         ),
                       )
@@ -165,7 +267,7 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -187,8 +289,10 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
         await ref.read(productRepositoryProvider).listActiveProducts();
     if (!mounted) return;
 
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) {
         return _ResolvePreorderLineDialog(
           line: line,
@@ -206,27 +310,124 @@ class _PreorderQueueScreenState extends ConsumerState<PreorderQueueScreen> {
   }
 
   Future<void> _confirmCancelOrder(PreorderDetail detail) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text('Cancel ${detail.header.orderNo}?'),
-          content: const Text(
-            'Cancelled pre-orders are removed from the active packing queue with zero stock changes.',
+        final textTheme = Theme.of(dialogContext).textTheme;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            12,
+            AppTokens.spaceLg,
+            AppTokens.spaceLg,
           ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Keep'),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: AppColors.dangerSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.cancel_outlined,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Cancel ${detail.header.orderNo}?',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.spaceSm + 2),
+                Text(
+                  'Cancelled pre-orders are removed from the active packing queue with zero stock changes.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceLg),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: SizedBox(
+                        height: AppTokens.minTouchTarget,
+                        child: OutlinedButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: AppColors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Keep',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    Expanded(
+                      child: SizedBox(
+                        height: AppTokens.minTouchTarget,
+                        child: FilledButton(
+                          key: ValueKey<String>(
+                            'preorder_confirm_cancel_${detail.header.id}',
+                          ),
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(true),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.danger,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Cancel Order',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            FilledButton(
-              key: ValueKey<String>(
-                'preorder_confirm_cancel_${detail.header.id}',
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Cancel Order'),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -291,117 +492,215 @@ class _PreorderPackingCard extends StatelessWidget {
     final statusColor = _statusColor(status);
     final editable = status != PreorderStatus.converted &&
         status != PreorderStatus.cancelled;
+    final ratio = detail.totalLines > 0
+        ? (detail.packedCount / detail.totalLines).clamp(0.0, 1.0)
+        : 0.0;
 
     return Container(
       key: ValueKey<String>('preorder_card_${detail.header.id}'),
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(width: 4.5, color: statusColor),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(
-                      '${detail.header.orderNo} • ${detail.header.customerName}',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                '${detail.header.orderNo} • ${detail.header.customerName}',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${detail.packedCount}/${detail.totalLines} packed • '
+                                'Est. ${PaiseFormatter.format(detail.estimatedTotalPaise)}',
+                                key: ValueKey<String>(
+                                  'preorder_progress_${detail.header.id}',
+                                ),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              if ((detail.header.deliveryNote ?? '')
+                                  .isNotEmpty) ...<Widget>[
+                                const SizedBox(height: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceMuted,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      const Icon(
+                                        Icons.location_on_outlined,
+                                        size: 12,
+                                        color: AppColors.secondary,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          detail.header.deliveryNote!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: AppColors.secondary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusPill,
+                            ),
+                          ),
+                          child: Text(
+                            status.displayLabel,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: statusColor,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${detail.packedCount}/${detail.totalLines} packed • '
-                      'Est. ${PaiseFormatter.format(detail.estimatedTotalPaise)}',
-                      key: ValueKey<String>(
-                        'preorder_progress_${detail.header.id}',
-                      ),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if ((detail.header.deliveryNote ?? '').isNotEmpty)
-                      Text(
-                        detail.header.deliveryNote!,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.secondary,
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      child: SizedBox(
+                        height: 5,
+                        child: LinearProgressIndicator(
+                          value: ratio,
+                          backgroundColor: AppColors.surfaceMuted,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(statusColor),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    const Divider(height: 1, color: AppColors.borderSubtle),
+                    for (final line in detail.lines)
+                      _PreorderLineTile(
+                        line: line,
+                        editable: editable,
+                        onTogglePacked: (bool next) =>
+                            onTogglePacked(line, next),
+                        onResolve: () => onResolveLine(line),
+                        onRemove: () => onRemoveLine(line),
+                      ),
+                    if (editable) ...<Widget>[
+                      const SizedBox(height: AppTokens.spaceSm),
+                      Row(
+                        children: <Widget>[
+                          SizedBox(
+                            height: AppTokens.minTouchTarget,
+                            child: OutlinedButton(
+                              key: ValueKey<String>(
+                                'preorder_cancel_btn_${detail.header.id}',
+                              ),
+                              onPressed: onCancelOrder,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                side: const BorderSide(
+                                  color: AppColors.dangerBorder,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: const Text(
+                                'Cancel',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppTokens.spaceSm),
+                          Expanded(
+                            child: SizedBox(
+                              height: AppTokens.minTouchTarget,
+                              child: FilledButton.icon(
+                                key: ValueKey<String>(
+                                  'preorder_convert_btn_${detail.header.id}',
+                                ),
+                                onPressed: detail.isReadyForCheckout
+                                    ? onConvertToBill
+                                    : null,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon: Icon(
+                                  detail.unresolvedCount > 0
+                                      ? Icons.build_circle_outlined
+                                      : Icons.shopping_cart_checkout_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  detail.unresolvedCount > 0
+                                      ? 'Resolve ${detail.unresolvedCount} Item(s)'
+                                      : 'Convert to Bill',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                ),
-                child: Text(
-                  status.displayLabel,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          const Divider(height: 1, color: AppColors.borderSubtle),
-          for (final line in detail.lines)
-            _PreorderLineTile(
-              line: line,
-              editable: editable,
-              onTogglePacked: (bool next) => onTogglePacked(line, next),
-              onResolve: () => onResolveLine(line),
-              onRemove: () => onRemoveLine(line),
-            ),
-          if (editable) ...<Widget>[
-            const SizedBox(height: AppTokens.spaceSm),
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  height: AppTokens.minTouchTarget,
-                  child: OutlinedButton(
-                    key: ValueKey<String>(
-                      'preorder_cancel_btn_${detail.header.id}',
-                    ),
-                    onPressed: onCancelOrder,
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: AppTokens.spaceSm),
-                Expanded(
-                  child: SizedBox(
-                    height: AppTokens.minTouchTarget,
-                    child: FilledButton.icon(
-                      key: ValueKey<String>(
-                        'preorder_convert_btn_${detail.header.id}',
-                      ),
-                      onPressed: detail.isReadyForCheckout
-                          ? onConvertToBill
-                          : null,
-                      icon: const Icon(Icons.shopping_cart_checkout, size: 18),
-                      label: Text(
-                        detail.unresolvedCount > 0
-                            ? 'Resolve ${detail.unresolvedCount} Item(s)'
-                            : 'Convert to Bill',
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -756,75 +1055,154 @@ class _ResolvePreorderLineDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final textTheme = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
       key: const ValueKey<String>('preorder_resolve_dialog'),
-      title: Text('Map "${widget.line.rawText}"'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          DropdownButtonFormField<int?>(
-            key: const ValueKey<String>('preorder_resolve_product_dropdown'),
-            isExpanded: true,
-            initialValue: _selectedProductId,
-            decoration: const InputDecoration(labelText: 'Catalog Item'),
-            items: <DropdownMenuItem<int?>>[
-              for (final p in widget.products)
-                DropdownMenuItem<int?>(
-                  value: p.id,
-                  child: Text(
-                    '${p.name} (${PaiseFormatter.format(p.pricePaise)}/${p.unit})',
-                    overflow: TextOverflow.ellipsis,
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        12,
+        AppTokens.spaceLg,
+        AppTokens.spaceLg + bottomInset,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Text(
+              'Map "${widget.line.rawText}"',
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            DropdownButtonFormField<int?>(
+              key: const ValueKey<String>('preorder_resolve_product_dropdown'),
+              isExpanded: true,
+              initialValue: _selectedProductId,
+              decoration: const InputDecoration(labelText: 'Catalog Item'),
+              items: <DropdownMenuItem<int?>>[
+                for (final p in widget.products)
+                  DropdownMenuItem<int?>(
+                    value: p.id,
+                    child: Text(
+                      '${p.name} (${PaiseFormatter.format(p.pricePaise)}/${p.unit})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (int? v) => setState(() => _selectedProductId = v),
+            ),
+            const SizedBox(height: AppTokens.spaceSm + 2),
+            TextField(
+              key: const ValueKey<String>('preorder_resolve_qty_input'),
+              controller: _qtyCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Base Quantity (pieces / grams / ml)',
+              ),
+            ),
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: AppTokens.spaceSm),
+              Text(
+                _error!,
+                style: const TextStyle(
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.spaceLg),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton(
+                      onPressed:
+                          _saving ? null : () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   ),
                 ),
-            ],
-            onChanged: (int? v) => setState(() => _selectedProductId = v),
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          TextField(
-            key: const ValueKey<String>('preorder_resolve_qty_input'),
-            controller: _qtyCtrl,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Base Quantity (pieces / grams / ml)',
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: FilledButton(
+                      key: const ValueKey<String>('preorder_resolve_save_btn'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _saving
+                          ? null
+                          : () async {
+                              final pid = _selectedProductId;
+                              final qty = int.tryParse(_qtyCtrl.text.trim());
+                              if (pid == null || qty == null || qty <= 0) {
+                                setState(
+                                  () => _error =
+                                      'Select product and valid qty > 0.',
+                                );
+                                return;
+                              }
+                              setState(() => _saving = true);
+                              try {
+                                await widget.onSave(productId: pid, qty: qty);
+                                if (context.mounted) {
+                                  Navigator.of(context).pop();
+                                }
+                              } on AppFailure catch (err) {
+                                setState(() {
+                                  _saving = false;
+                                  _error = err.message;
+                                });
+                              }
+                            },
+                      child: const Text(
+                        'Save',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          if (_error != null) ...<Widget>[
-            const SizedBox(height: AppTokens.spaceSm),
-            Text(_error!, style: const TextStyle(color: AppColors.danger)),
           ],
-        ],
+        ),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('preorder_resolve_save_btn'),
-          onPressed: _saving
-              ? null
-              : () async {
-                  final pid = _selectedProductId;
-                  final qty = int.tryParse(_qtyCtrl.text.trim());
-                  if (pid == null || qty == null || qty <= 0) {
-                    setState(() => _error = 'Select product and valid qty > 0.');
-                    return;
-                  }
-                  setState(() => _saving = true);
-                  try {
-                    await widget.onSave(productId: pid, qty: qty);
-                    if (context.mounted) Navigator.of(context).pop();
-                  } on AppFailure catch (err) {
-                    setState(() {
-                      _saving = false;
-                      _error = err.message;
-                    });
-                  }
-                },
-          child: const Text('Save'),
-        ),
-      ],
     );
   }
 }

@@ -175,9 +175,11 @@ void main() {
       );
 
       // Scan barcode inline.
-      await tester.tap(
-        find.byKey(const ValueKey<String>('product_scan_barcode_btn')),
+      final scanBarcodeBtn = find.byKey(
+        const ValueKey<String>('product_scan_barcode_btn'),
       );
+      await tester.ensureVisible(scanBarcodeBtn);
+      await tester.tap(scanBarcodeBtn);
       await tester.pumpAndSettle();
       expect(find.text('8901058001122'), findsOneWidget);
 
@@ -273,9 +275,11 @@ void main() {
       );
 
       // Tap "Open Existing Item" -> navigates to Edit Product for Parle-G.
-      await tester.tap(
-        find.byKey(const ValueKey<String>('product_open_existing_btn')),
+      final openExistingBtn = find.byKey(
+        const ValueKey<String>('product_open_existing_btn'),
       );
+      await tester.ensureVisible(openExistingBtn);
+      await tester.tap(openExistingBtn);
       await tester.pumpAndSettle();
 
       expect(find.text('Edit Product'), findsOneWidget);

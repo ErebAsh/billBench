@@ -198,6 +198,8 @@ void main() {
         150,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Restore').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Restore').first);
       await tester.pumpAndSettle();
 
@@ -224,6 +226,8 @@ void main() {
         150,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Restore').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Restore').first);
       await tester.pumpAndSettle();
 

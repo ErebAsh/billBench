@@ -68,18 +68,49 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: AppTokens.spaceSm,
-            runSpacing: AppTokens.spaceXs,
-            children: [
-              for (final f in SchemeFilter.values)
-                ChoiceChip(
-                  key: ValueKey<String>('schemes_filter_${f.name}'),
-                  label: Text(f.label),
-                  selected: _filter == f,
-                  onSelected: (_) => setState(() => _filter = f),
-                ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Row(
+              children: [
+                for (final f in SchemeFilter.values)
+                  Expanded(
+                    child: Material(
+                      color: _filter == f
+                          ? AppColors.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        key: ValueKey<String>('schemes_filter_${f.name}'),
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _filter = f),
+                        child: Container(
+                          height: 40,
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              f.label,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: _filter == f
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           if (_statusMessage != null) ...[
             const SizedBox(height: AppTokens.spaceSm),
@@ -224,81 +255,140 @@ class _SchemeCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Container(
       key: ValueKey<String>('scheme_card_${scheme.code}'),
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isEffectiveNow ? AppColors.primaryBorder : AppColors.border,
-          width: AppTokens.borderWidth,
+          color:
+              isEffectiveNow ? AppColors.primaryBorder : AppColors.borderSubtle,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Container(
+              width: 4.5,
+              color: isEffectiveNow ? AppColors.success : AppColors.border,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      scheme.name,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: isEffectiveNow
+                                ? AppColors.cream.withValues(alpha: 0.75)
+                                : AppColors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.local_offer_outlined,
+                            size: 19,
+                            color: isEffectiveNow
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                scheme.name,
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              Text(
+                                '${scheme.schemeType.displayLabel} • Code ${scheme.code} • Prio ${scheme.priority}',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          key: ValueKey<String>('scheme_switch_${scheme.code}'),
+                          value: scheme.active,
+                          onChanged: onToggleActive,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        _describeScheme(),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${scheme.schemeType.displayLabel} • Code ${scheme.code} • Prio ${scheme.priority}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              _TagChip(
+                                label: isEffectiveNow
+                                    ? 'LIVE'
+                                    : (scheme.active
+                                        ? 'SCHEDULED / EXPIRED'
+                                        : 'PAUSED'),
+                                highlighted: isEffectiveNow,
+                              ),
+                              _TagChip(
+                                label: scheme.isStackable
+                                    ? 'STACKABLE'
+                                    : 'EXCLUSIVE',
+                                highlighted: false,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          key: ValueKey<String>('scheme_delete_${scheme.code}'),
+                          constraints: const BoxConstraints(
+                            minWidth: AppTokens.minTouchTarget,
+                            minHeight: AppTokens.minTouchTarget,
+                          ),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: AppColors.danger,
+                          ),
+                          tooltip: 'Delete Scheme',
+                          onPressed: onDelete,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Switch(
-                key: ValueKey<String>('scheme_switch_${scheme.code}'),
-                value: scheme.active,
-                onChanged: onToggleActive,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceXs),
-          Text(_describeScheme(), style: textTheme.bodyMedium),
-          const SizedBox(height: AppTokens.spaceXs),
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: AppTokens.spaceXs,
-                  children: [
-                    _TagChip(
-                      label: isEffectiveNow
-                          ? 'LIVE'
-                          : (scheme.active ? 'SCHEDULED / EXPIRED' : 'PAUSED'),
-                      highlighted: isEffectiveNow,
-                    ),
-                    _TagChip(
-                      label: scheme.isStackable ? 'STACKABLE' : 'EXCLUSIVE',
-                      highlighted: false,
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                key: ValueKey<String>('scheme_delete_${scheme.code}'),
-                constraints: const BoxConstraints(
-                  minWidth: AppTokens.minTouchTarget,
-                  minHeight: AppTokens.minTouchTarget,
-                ),
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete Scheme',
-                onPressed: onDelete,
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -220,6 +220,40 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
     });
   }
 
+  String _formatShortDate(String iso) {
+    final parsed = DateTime.tryParse(iso)?.toLocal();
+    if (parsed == null) return iso;
+    const months = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final hh = parsed.hour.toString().padLeft(2, '0');
+    final mm = parsed.minute.toString().padLeft(2, '0');
+    return '${parsed.day} ${months[parsed.month - 1]} • $hh:$mm';
+  }
+
+  String? _tenderLabel(BillArchiveItem bill) {
+    if (bill.isCancelled) return null;
+    final count = (bill.cashPaise > 0 ? 1 : 0) +
+        (bill.upiPaise > 0 ? 1 : 0) +
+        (bill.khataPaise > 0 ? 1 : 0);
+    if (count == 0) return null;
+    if (count > 1) return 'Split';
+    if (bill.upiPaise > 0) return 'UPI';
+    if (bill.khataPaise > 0) return 'Khata';
+    return 'Cash';
+  }
+
   @override
   Widget build(BuildContext context) {
     final feed = ref.watch(billsArchiveFeedProvider);
@@ -232,34 +266,73 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppTokens.spaceMd,
-              AppTokens.spaceMd,
-              AppTokens.spaceMd,
+              AppTokens.screenMargin,
               AppTokens.spaceSm,
+              AppTokens.screenMargin,
+              AppTokens.spaceSm + 2,
             ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                TextField(
-                  key: const ValueKey<String>('archive_bill_search_input'),
-                  controller: _searchCtrl,
-                  onChanged: _onSearchChanged,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    hintText: 'Filter by Bill No prefix (e.g. BB-2026-)',
-                    border: const OutlineInputBorder(),
-                    suffixIcon: _searchCtrl.text.isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              unawaited(notifier.setBillNoSearch(''));
-                            },
-                            icon: const Icon(Icons.clear),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _searchCtrl,
+                  builder: (BuildContext context, TextEditingValue value, _) {
+                    return TextField(
+                      key: const ValueKey<String>('archive_bill_search_input'),
+                      controller: _searchCtrl,
+                      onChanged: _onSearchChanged,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: AppColors.surface,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: AppColors.textSecondary,
+                        ),
+                        hintText: 'Filter by Bill No prefix (e.g. BB-2026-)',
+                        hintStyle: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.borderSubtle,
                           ),
-                  ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                        ),
+                        suffixIcon: value.text.isEmpty
+                            ? null
+                            : IconButton(
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  unawaited(notifier.setBillNoSearch(''));
+                                },
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                      ),
+                    );
+                  },
                 ),
-                const SizedBox(height: AppTokens.spaceSm),
+                const SizedBox(height: AppTokens.spaceSm + 2),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -270,13 +343,13 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
                             for (final filter in BillArchiveStatusFilter.values)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
+                                child: _ArchiveFilterPill(
                                   key: ValueKey<String>(
                                     'archive_filter_${filter.name}',
                                   ),
-                                  label: Text(filter.label),
+                                  label: filter.label,
                                   selected: feed.query.statusFilter == filter,
-                                  onSelected: (_) => unawaited(
+                                  onTap: () => unawaited(
                                     notifier.setStatusFilter(filter),
                                   ),
                                 ),
@@ -285,23 +358,43 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(width: AppTokens.spaceSm),
                     Container(
                       key: const ValueKey<String>('archive_latency_badge'),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 4,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
-                        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                      ),
-                      child: Text(
-                        '${feed.items.length} loaded • ${feed.lastFetchMs.toStringAsFixed(1)} ms',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                        color: AppColors.cream.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: AppColors.secondary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${feed.items.length} loaded • ${feed.lastFetchMs.toStringAsFixed(1)} ms',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                              fontFeatures: <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -311,15 +404,37 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
           ),
           if (feed.errorMessage != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceMd),
-              child: Card(
-                color: AppColors.dangerSoft,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.spaceSm),
-                  child: Text(
-                    feed.errorMessage!,
-                    style: const TextStyle(color: AppColors.danger),
-                  ),
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.screenMargin,
+                0,
+                AppTokens.screenMargin,
+                AppTokens.spaceSm,
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: AppColors.dangerBorder),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.error_outline,
+                      color: AppColors.danger,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        feed.errorMessage!,
+                        style: const TextStyle(
+                          color: AppColors.danger,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -339,11 +454,38 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (feed.items.isEmpty) {
-      return const Center(
-        key: ValueKey<String>('archive_empty_view'),
-        child: Text(
-          'No archived bills match the selected filter.',
-          style: TextStyle(color: AppColors.textSecondary),
+      return Center(
+        key: const ValueKey<String>('archive_empty_view'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.spaceXl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(alpha: 0.65),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: AppColors.secondary,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              const Text(
+                'No archived bills match the selected filter.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -353,10 +495,10 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
       key: const ValueKey<String>('archive_virtual_listview'),
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceMd,
+        AppTokens.screenMargin,
         0,
-        AppTokens.spaceMd,
-        AppTokens.spaceMd,
+        AppTokens.screenMargin,
+        AppTokens.spaceLg,
       ),
       itemExtent: _rowExtent,
       itemCount: itemCount,
@@ -366,67 +508,237 @@ class _BillsArchiveScreenState extends ConsumerState<BillsArchiveScreen> {
             child: feed.isLoadingMore
                 ? const CircularProgressIndicator()
                 : SizedBox(
-                    height: 48,
-                    child: OutlinedButton(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton.icon(
                       key: const ValueKey<String>('archive_load_more_btn'),
                       onPressed: () => unawaited(notifier.loadNextPage()),
-                      child: const Text('Load Older Bills'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.history, size: 18),
+                      label: const Text(
+                        'Load Older Bills',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
           );
         }
 
         final bill = feed.items[index];
+        final tender = _tenderLabel(bill);
+        final cancelled = bill.isCancelled;
+        final customer = bill.customerName ?? 'Walk-in';
+
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Card(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Material(
             key: ValueKey<String>('archive_bill_${bill.billId}'),
-            margin: EdgeInsets.zero,
-            child: ListTile(
-              minVerticalPadding: 10,
-              title: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      bill.billNo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  Text(
-                    PaiseFormatter.format(bill.totalPaise),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
-              ),
-              subtitle: Text(
-                '${bill.createdAt} • '
-                '${bill.customerName ?? "Walk-in"}'
-                '${bill.isCancelled ? " • CANCELLED" : ""}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: bill.isCancelled
-                      ? AppColors.danger
-                      : AppColors.textSecondary,
-                ),
-              ),
-              trailing: const Icon(Icons.chevron_right),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
               onTap: () => unawaited(
                 AppRouter.goToBillDetail(
                   context,
                   args: BillDetailArgs(billId: bill.billId),
                 ),
               ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: cancelled
+                        ? AppColors.dangerBorder.withValues(alpha: 0.7)
+                        : AppColors.borderSubtle,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: cancelled
+                            ? AppColors.dangerSoft
+                            : AppColors.cream.withValues(alpha: 0.75),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        cancelled
+                            ? Icons.cancel_outlined
+                            : Icons.receipt_long_outlined,
+                        color:
+                            cancelled ? AppColors.danger : AppColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            bill.billNo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.5,
+                              color: cancelled
+                                  ? AppColors.textSecondary
+                                  : AppColors.primary,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$customer • ${_formatShortDate(bill.createdAt)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        Text(
+                          PaiseFormatter.format(bill.totalPaise),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: cancelled
+                                ? AppColors.danger
+                                : AppColors.textPrimary,
+                            decoration: cancelled
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        if (cancelled)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.dangerSoft,
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.radiusPill,
+                              ),
+                            ),
+                            child: const Text(
+                              'CANCELLED',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.danger,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          )
+                        else if (tender != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.radiusPill,
+                              ),
+                            ),
+                            child: Text(
+                              tender,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.secondary,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.inactiveNavIcon,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ArchiveFilterPill extends StatelessWidget {
+  const _ArchiveFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.borderSubtle,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

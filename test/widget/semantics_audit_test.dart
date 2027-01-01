@@ -420,6 +420,11 @@ void main() {
         MaterialApp appBefore = tester.widget<MaterialApp>(find.byType(MaterialApp));
         expect(appBefore.theme?.colorScheme.primary, AppColors.primary);
 
+        await tester.tap(
+          find.byKey(const ValueKey<String>('settings_cat_billing_access')),
+        );
+        await tester.pumpAndSettle();
+
         final aaaSwitch = find.byKey(
           const ValueKey<String>('settings_high_contrast_aaa_switch'),
         );
