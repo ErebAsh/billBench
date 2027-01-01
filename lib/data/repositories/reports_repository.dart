@@ -7,6 +7,7 @@ import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/core/time/clock.dart';
 import 'package:billbench/data/database/app_database.dart';
+import 'package:billbench/data/database/tables/branch_tables.dart';
 import 'package:billbench/data/database/tables/expense_tables.dart';
 import 'package:billbench/data/database/tables/purchase_tables.dart';
 import 'package:billbench/data/database/tables/returns_tables.dart';
@@ -14,6 +15,7 @@ import 'package:billbench/data/database/tables/staff_tables.dart';
 import 'package:billbench/domain/accounting/ledger_engine.dart';
 import 'package:billbench/domain/inventory/deposit_ledger.dart';
 import 'package:billbench/domain/inventory/reorder_forecaster.dart';
+import 'package:billbench/domain/reports/consolidated_branch_metrics.dart';
 import 'package:billbench/domain/reports/margin_calculator.dart';
 import 'package:billbench/domain/reports/pnl_calculator.dart';
 import 'package:billbench/domain/reports/staff_metrics.dart';
@@ -141,6 +143,38 @@ final reorderPlanProvider =
     StreamProvider.autoDispose.family<ReorderPlanSummary, ReorderPlanQuery>(
   (Ref ref, ReorderPlanQuery query) =>
       ref.watch(reportsRepositoryProvider).watchReorderPlan(query),
+);
+
+/// Query key pairing calendar window, sort order, and inactive-branch
+/// visibility for [multiBranchDashboardProvider] (`Phase 175`).
+class MultiBranchReportQuery {
+  const MultiBranchReportQuery({
+    required this.range,
+    this.sortBy = BranchComparisonSortBy.salesDesc,
+    this.includeInactiveBranches = false,
+  });
+
+  final ReportDateRange range;
+  final BranchComparisonSortBy sortBy;
+  final bool includeInactiveBranches;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MultiBranchReportQuery &&
+          range == other.range &&
+          sortBy == other.sortBy &&
+          includeInactiveBranches == other.includeInactiveBranches;
+
+  @override
+  int get hashCode => Object.hash(range, sortBy, includeInactiveBranches);
+}
+
+/// Reactive consolidated owner multi-branch dashboard stream (`Phase 175`).
+final multiBranchDashboardProvider = StreamProvider.autoDispose
+    .family<ConsolidatedBranchSummary, MultiBranchReportQuery>(
+  (Ref ref, MultiBranchReportQuery query) =>
+      ref.watch(reportsRepositoryProvider).watchConsolidatedBranchMetrics(query),
 );
 
 /// Built-in calendar filter presets for [ReportsScreen] (`F16`).
@@ -1394,5 +1428,388 @@ class ReportsRepository {
       );
     }
     return inputs;
+  }
+
+  /// Watches consolidated multi-branch sales, gross margin, cash variance,
+  /// and low-stock metrics reactively across all synced branches (`Phase 175`).
+  Stream<ConsolidatedBranchSummary> watchConsolidatedBranchMetrics(
+    MultiBranchReportQuery query,
+  ) {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: <TableInfo<Table, Object?>>{
+            db.branches,
+            db.branchNodeBindings,
+            db.branchStockBalances,
+            db.bills,
+            db.billItems,
+            db.payments,
+            db.khataEntries,
+            db.salesReturns,
+            db.cashShifts,
+            db.dayClosings,
+            db.products,
+            db.stockTransferVouchers,
+            db.stockTransferLines,
+          },
+        )
+        .watch()
+        .asyncMap((_) => fetchConsolidatedBranchMetrics(query));
+  }
+
+  /// Fetches an atomic snapshot of consolidated owner multi-branch KPIs and
+  /// side-by-side branch comparison rows (`Phase 175`).
+  Future<ConsolidatedBranchSummary> fetchConsolidatedBranchMetrics(
+    MultiBranchReportQuery query,
+  ) async {
+    final start = query.range.startPrefix;
+    final end = query.range.endExclusivePrefix;
+    final tsVars = <Variable<Object>>[
+      Variable.withString(start),
+      Variable.withString(end),
+    ];
+
+    final existingTables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name IN ('branches','branch_node_bindings','branch_stock_balances',"
+          "'stock_transfer_vouchers','stock_transfer_lines','cash_shifts',"
+          "'day_closings','sales_returns');",
+        )
+        .get();
+    final tableNames =
+        existingTables.map((QueryRow r) => r.read<String>('name')).toSet();
+
+    final hasBranches = tableNames.contains('branches');
+    final hasBranchBindings = tableNames.contains('branch_node_bindings');
+    final hasBranchStock = tableNames.contains('branch_stock_balances');
+    final hasTransfers = tableNames.contains('stock_transfer_vouchers') &&
+        tableNames.contains('stock_transfer_lines');
+    final hasCashShifts = tableNames.contains('cash_shifts');
+    final hasDayClosings = tableNames.contains('day_closings');
+    final hasSalesReturns = tableNames.contains('sales_returns');
+
+    Future<bool> hasBranchIdColumn(String tableName) async {
+      final cols = await db.customSelect('PRAGMA table_info($tableName);').get();
+      return cols.any((QueryRow r) => r.read<String>('name') == 'branch_id');
+    }
+
+    final billsHaveBranchId = await hasBranchIdColumn('bills');
+    final billBranchExpr = billsHaveBranchId ? 'b.branch_id' : '1';
+
+    final nodeStatsByBranch =
+        <int, ({int count, String? lastUpdatedAt})>{};
+    if (hasBranchBindings) {
+      final nodeRows = await db
+          .customSelect(
+            'SELECT branch_id, COUNT(*) AS node_count, MAX(updated_at) AS last_sync '
+            'FROM branch_node_bindings '
+            'GROUP BY branch_id;',
+          )
+          .get();
+      for (final row in nodeRows) {
+        nodeStatsByBranch[row.read<int>('branch_id')] = (
+          count: row.read<int>('node_count'),
+          lastUpdatedAt: row.readNullable<String>('last_sync'),
+        );
+      }
+    }
+
+    final branches = <BranchDescriptorInput>[];
+    if (hasBranches) {
+      final branchRows = await db
+          .customSelect(
+            'SELECT id, branch_code, name, role, status, is_primary, '
+            'allow_local_price_override, updated_at '
+            'FROM branches '
+            'ORDER BY is_primary DESC, id ASC;',
+          )
+          .get();
+      for (final row in branchRows) {
+        final bid = row.read<int>('id');
+        final nodeStats = nodeStatsByBranch[bid];
+        branches.add(
+          BranchDescriptorInput(
+            branchId: bid,
+            branchCode: row.read<String>('branch_code'),
+            name: row.read<String>('name'),
+            role: BranchRole.fromDbValue(row.read<String>('role')),
+            status: BranchStatus.fromDbValue(row.read<String>('status')),
+            isPrimary: row.read<int>('is_primary') == 1,
+            allowLocalPriceOverride:
+                row.read<int>('allow_local_price_override') == 1,
+            boundNodeCount: nodeStats?.count ?? 0,
+            lastSyncedAtIso:
+                nodeStats?.lastUpdatedAt ?? row.read<String>('updated_at'),
+          ),
+        );
+      }
+    }
+    if (branches.isEmpty) {
+      final shopRow = await db
+          .customSelect('SELECT name FROM shop WHERE id = 1;')
+          .getSingleOrNull();
+      branches.add(
+        BranchDescriptorInput(
+          branchId: 1,
+          branchCode: 'MAIN',
+          name: shopRow?.readNullable<String>('name') ?? 'Main Store',
+          role: BranchRole.headOffice,
+          status: BranchStatus.active,
+          isPrimary: true,
+        ),
+      );
+    }
+
+    final billRows = await db
+        .customSelect(
+          'SELECT b.id AS id, '
+          '$billBranchExpr AS branch_id, '
+          'b.created_at AS created_at, '
+          'b.status AS status, '
+          'b.total_paise AS total_paise, '
+          'b.discount_paise AS discount_paise, '
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'cash'), 0) AS cash_paise, "
+          'COALESCE((SELECT SUM(p.amount_paise) FROM payments p '
+          "WHERE p.bill_id = b.id AND p.method = 'upi'), 0) AS upi_paise, "
+          'COALESCE((SELECT SUM(k.amount_paise) FROM khata_entries k '
+          'WHERE k.bill_id = b.id AND k.amount_paise > 0), 0) AS khata_paise '
+          'FROM bills b '
+          'WHERE b.created_at >= ? AND b.created_at < ?;',
+          variables: tsVars,
+        )
+        .get();
+
+    final bills = billRows
+        .map(
+          (QueryRow r) => BranchBillMetricInput(
+            billId: r.read<int>('id'),
+            branchId: r.read<int>('branch_id'),
+            createdAtIso: r.read<String>('created_at'),
+            status: r.read<String>('status'),
+            totalPaise: r.read<int>('total_paise'),
+            discountPaise: r.read<int>('discount_paise'),
+            cashPaise: r.read<int>('cash_paise'),
+            upiPaise: r.read<int>('upi_paise'),
+            khataPaise: r.read<int>('khata_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final soldLineRows = await db
+        .customSelect(
+          'SELECT $billBranchExpr AS branch_id, '
+          'bi.product_id AS product_id, '
+          'bi.name_snapshot AS item_name, '
+          "COALESCE(p.unit, 'piece') AS unit, "
+          'bi.qty AS qty, '
+          'bi.line_total_paise AS line_total_paise, '
+          'p.cost_paise AS cost_paise '
+          'FROM bill_items bi '
+          'INNER JOIN bills b ON b.id = bi.bill_id '
+          'LEFT JOIN products p ON p.id = bi.product_id '
+          "WHERE b.status = 'final' AND b.created_at >= ? AND b.created_at < ?;",
+          variables: tsVars,
+        )
+        .get();
+
+    final soldLines = soldLineRows
+        .map(
+          (QueryRow r) => BranchSoldLineCostInput(
+            branchId: r.read<int>('branch_id'),
+            productId: r.read<int>('product_id'),
+            productName: r.read<String>('item_name'),
+            unit: ProductUnit.fromDbValue(r.read<String>('unit')),
+            qty: r.read<int>('qty'),
+            revenuePaise: r.read<int>('line_total_paise'),
+            unitCostPaise: r.readNullable<int>('cost_paise'),
+          ),
+        )
+        .toList(growable: false);
+
+    final salesReturns = <BranchSalesReturnInput>[];
+    if (hasSalesReturns) {
+      final returnsHaveBranchId = await hasBranchIdColumn('sales_returns');
+      final retBranchExpr = returnsHaveBranchId ? 'branch_id' : '1';
+      final retRows = await db
+          .customSelect(
+            'SELECT $retBranchExpr AS branch_id, total_refund_paise '
+            'FROM sales_returns '
+            'WHERE created_at >= ? AND created_at < ?;',
+            variables: tsVars,
+          )
+          .get();
+      for (final r in retRows) {
+        salesReturns.add(
+          BranchSalesReturnInput(
+            branchId: r.read<int>('branch_id'),
+            totalRefundPaise: r.read<int>('total_refund_paise'),
+          ),
+        );
+      }
+    }
+
+    final shiftVariances = <BranchShiftVarianceInput>[];
+    if (hasCashShifts) {
+      final shiftsHaveBranchId = await hasBranchIdColumn('cash_shifts');
+      final shiftBranchExpr = shiftsHaveBranchId ? 'branch_id' : '1';
+      final shiftRows = await db
+          .customSelect(
+            'SELECT $shiftBranchExpr AS branch_id, '
+            'COALESCE(expected_cash_paise, 0) AS expected_cash_paise, '
+            'COALESCE(counted_cash_paise, 0) AS counted_cash_paise, '
+            'COALESCE(variance_paise, 0) AS variance_paise '
+            'FROM cash_shifts '
+            "WHERE status IN ('closed','handed_over') "
+            'AND expected_cash_paise IS NOT NULL '
+            'AND counted_cash_paise IS NOT NULL '
+            'AND COALESCE(closed_at, opened_at) >= ? '
+            'AND COALESCE(closed_at, opened_at) < ?;',
+            variables: tsVars,
+          )
+          .get();
+      for (final r in shiftRows) {
+        shiftVariances.add(
+          BranchShiftVarianceInput(
+            branchId: r.read<int>('branch_id'),
+            expectedCashPaise: r.read<int>('expected_cash_paise'),
+            countedCashPaise: r.read<int>('counted_cash_paise'),
+            variancePaise: r.read<int>('variance_paise'),
+          ),
+        );
+      }
+    }
+
+    final dayClosings = <BranchDayClosingVarianceInput>[];
+    if (hasDayClosings) {
+      final closingsHaveBranchId = await hasBranchIdColumn('day_closings');
+      final closingBranchExpr = closingsHaveBranchId ? 'branch_id' : '1';
+      final closingRows = await db
+          .customSelect(
+            'SELECT $closingBranchExpr AS branch_id, '
+            'business_date, expected_cash_paise, counted_cash_paise '
+            'FROM day_closings '
+            'WHERE business_date >= ? AND business_date < ?;',
+            variables: tsVars,
+          )
+          .get();
+      for (final r in closingRows) {
+        dayClosings.add(
+          BranchDayClosingVarianceInput(
+            branchId: r.read<int>('branch_id'),
+            businessDate: r.read<String>('business_date'),
+            expectedCashPaise: r.read<int>('expected_cash_paise'),
+            countedCashPaise: r.read<int>('counted_cash_paise'),
+          ),
+        );
+      }
+    }
+
+    final stockLevels = <BranchStockLevelInput>[];
+    if (hasBranchStock) {
+      final bsbRows = await db
+          .customSelect(
+            'SELECT bsb.branch_id AS branch_id, '
+            'bsb.product_id AS product_id, '
+            'bsb.stock_qty AS stock_qty, '
+            'CASE WHEN bsb.low_stock_qty > 0 THEN bsb.low_stock_qty '
+            'ELSE p.low_stock_qty END AS effective_low_qty '
+            'FROM branch_stock_balances bsb '
+            'INNER JOIN products p ON p.id = bsb.product_id '
+            'WHERE p.active = 1;',
+          )
+          .get();
+      final branchOneSeededProducts = <int>{};
+      for (final r in bsbRows) {
+        final bid = r.read<int>('branch_id');
+        final pid = r.read<int>('product_id');
+        if (bid == 1) {
+          branchOneSeededProducts.add(pid);
+        }
+        stockLevels.add(
+          BranchStockLevelInput(
+            branchId: bid,
+            productId: pid,
+            stockQty: r.read<int>('stock_qty'),
+            lowStockQty: r.read<int>('effective_low_qty'),
+          ),
+        );
+      }
+
+      // Include any primary-branch products created after initial v21 seeding
+      // that have not yet written an explicit row to `branch_stock_balances`.
+      final hasPrimaryBranch =
+          branches.any((BranchDescriptorInput b) => b.branchId == 1);
+      if (hasPrimaryBranch) {
+        final prodRows = await db
+            .customSelect(
+              'SELECT id, stock_qty, low_stock_qty FROM products WHERE active = 1;',
+            )
+            .get();
+        for (final r in prodRows) {
+          final pid = r.read<int>('id');
+          if (branchOneSeededProducts.contains(pid)) continue;
+          stockLevels.add(
+            BranchStockLevelInput(
+              branchId: 1,
+              productId: pid,
+              stockQty: r.read<int>('stock_qty'),
+              lowStockQty: r.read<int>('low_stock_qty'),
+            ),
+          );
+        }
+      }
+    } else {
+      final prodRows = await db
+          .customSelect(
+            'SELECT id, stock_qty, low_stock_qty FROM products WHERE active = 1;',
+          )
+          .get();
+      for (final r in prodRows) {
+        stockLevels.add(
+          BranchStockLevelInput(
+            branchId: 1,
+            productId: r.read<int>('id'),
+            stockQty: r.read<int>('stock_qty'),
+            lowStockQty: r.read<int>('low_stock_qty'),
+          ),
+        );
+      }
+    }
+
+    final inTransitByBranch = <int, int>{};
+    if (hasTransfers) {
+      final transitRows = await db
+          .customSelect(
+            'SELECT v.dest_branch_id AS dest_branch_id, '
+            'COALESCE(SUM(l.dispatched_qty - l.received_qty - l.returned_qty), 0) AS qty '
+            'FROM stock_transfer_lines l '
+            'INNER JOIN stock_transfer_vouchers v ON v.id = l.voucher_id '
+            "WHERE v.status IN ('dispatched','partially_received') "
+            'GROUP BY v.dest_branch_id;',
+          )
+          .get();
+      for (final r in transitRows) {
+        final qty = r.read<int>('qty');
+        if (qty > 0) {
+          inTransitByBranch[r.read<int>('dest_branch_id')] = qty;
+        }
+      }
+    }
+
+    return ConsolidatedBranchMetricsCalculator.compute(
+      branches: branches,
+      bills: bills,
+      soldLines: soldLines,
+      salesReturns: salesReturns,
+      shiftVariances: shiftVariances,
+      dayClosings: dayClosings,
+      stockLevels: stockLevels,
+      inTransitIncomingByBranch: inTransitByBranch,
+      includeInactiveBranches: query.includeInactiveBranches,
+      sortBy: query.sortBy,
+    );
   }
 }

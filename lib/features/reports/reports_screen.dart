@@ -485,6 +485,12 @@ class _ReportsBody extends StatelessWidget {
                 icon: Icons.auto_graph_rounded,
                 onTap: () => AppRouter.goToReorderPlanner(context),
               ),
+              _QuickActionItem(
+                key: const ValueKey<String>('reports_multi_branch_btn'),
+                title: 'Branches',
+                icon: Icons.store_mall_directory_outlined,
+                onTap: () => AppRouter.goToMultiBranchDashboard(context),
+              ),
             ],
           ),
           const SizedBox(height: AppTokens.cardGap),

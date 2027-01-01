@@ -38,6 +38,7 @@ import 'package:billbench/features/reports/bills_archive_screen.dart';
 import 'package:billbench/features/reports/cash_bank_book_screen.dart';
 import 'package:billbench/features/reports/expenses_screen.dart';
 import 'package:billbench/features/reports/gstr_summary_screen.dart';
+import 'package:billbench/features/reports/multi_branch_dashboard_screen.dart';
 import 'package:billbench/features/reports/pnl_screen.dart';
 import 'package:billbench/features/reports/reorder_planner_screen.dart';
 import 'package:billbench/features/reports/reports_screen.dart';
@@ -98,6 +99,7 @@ abstract final class AppRoutes {
   static const String cashBankBook = '/reports/cash-bank-book';
   static const String upiReconciliation = '/reports/upi-reconciliation';
   static const String pnl = '/reports/pnl';
+  static const String multiBranchDashboard = '/reports/multi-branch';
   static const String reorderPlanner = '/reports/reorder-planner';
   static const String billsArchive = '/reports/bills-archive';
   static const String settings = '/settings';
@@ -180,6 +182,7 @@ abstract final class AppRouter {
     AppRoutes.cashBankBook,
     AppRoutes.upiReconciliation,
     AppRoutes.pnl,
+    AppRoutes.multiBranchDashboard,
     AppRoutes.reorderPlanner,
     AppRoutes.vendorLedger,
     AppRoutes.backupRestore,
@@ -352,6 +355,9 @@ abstract final class AppRouter {
   static Future<T?> goToPnl<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.pnl);
 
+  static Future<T?> goToMultiBranchDashboard<T>(BuildContext context) =>
+      Navigator.of(context).pushNamed<T>(AppRoutes.multiBranchDashboard);
+
   static Future<T?> goToReorderPlanner<T>(BuildContext context) =>
       Navigator.of(context).pushNamed<T>(AppRoutes.reorderPlanner);
 
@@ -508,6 +514,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.cashBankBook ||
       AppRoutes.upiReconciliation ||
       AppRoutes.pnl ||
+      AppRoutes.multiBranchDashboard ||
       AppRoutes.reorderPlanner ||
       AppRoutes.vendorLedger ||
       AppRoutes.backupRestore =>
@@ -535,6 +542,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
         AppRoutes.cashBankBook => 'Cash & Bank Book',
         AppRoutes.upiReconciliation => 'UPI & Bank Matching',
         AppRoutes.pnl => 'Profit & Loss',
+        AppRoutes.multiBranchDashboard => 'Multi-Branch Overview',
         AppRoutes.reorderPlanner => 'Smart Reorder Planner',
         AppRoutes.vendorLedger => 'Vendor Payables',
         AppRoutes.backupRestore => 'Backup Restore',
@@ -599,6 +607,7 @@ class _GuardedRouteHostState extends ConsumerState<_GuardedRouteHost> {
       AppRoutes.cashBankBook => const CashBankBookScreen(),
       AppRoutes.upiReconciliation => const UpiReconciliationScreen(),
       AppRoutes.pnl => const PnlScreen(),
+      AppRoutes.multiBranchDashboard => const MultiBranchDashboardScreen(),
       AppRoutes.reorderPlanner => const ReorderPlannerScreen(),
       AppRoutes.billsArchive => const BillsArchiveScreen(),
       AppRoutes.settings => const SettingsScreen(),
