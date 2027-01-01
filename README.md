@@ -8,6 +8,7 @@
 
 <p><b>Offline Voice, Barcode &amp; Khata Counter for Small Shops</b></p>
 
+[![Download](https://img.shields.io/badge/Download-billbench.vercel.app-253E2F?style=flat-square&logo=vercel&logoColor=white)](https://billbench.vercel.app)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
 [![Database](https://img.shields.io/badge/SQLite-Drift%20(11%20Tables)-0F766E?style=flat-square)](docs/03_ADD_Architecture_Design_Document.md)
@@ -16,6 +17,7 @@
 [![License](https://img.shields.io/badge/License-AGPL--3.0-6B7280?style=flat-square)](LICENSE)
 
 <p>
+  <a href="#download">Download</a> &nbsp;•&nbsp;
   <a href="#features">Features</a> &nbsp;•&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;•&nbsp;
   <a href="#formulas--core-logic">Formulas & Core Logic</a> &nbsp;•&nbsp;
@@ -41,6 +43,15 @@
 | Paper credit notebooks (*khata*) that are hard to total and easy to dispute | **Immutable, itemized `khata_entries` ledger** linked to bill items, where balances equal the sum of entries                    |
 | Single-mode checkout or separate credit apps                                | **Split checkout + Hold/Park cart** (Cash + UPI QR + Khata) inside one atomic SQLite transaction                                |
 | Complex GST accounting suites built for larger businesses                   | **Narrow focus for very small shops** — large touch targets (≥ 48 dp), Icon Mode, spoken tally, 100% offline                    |
+
+---
+
+## Download
+
+Get the latest Android APK builds from the official website: **[https://billbench.vercel.app](https://billbench.vercel.app)**
+
+- **Demo Build** — Preloaded with sample store data so you can explore billing, labels, khata, and reports immediately.
+- **Standard Build** — Clean empty store setup ready for real daily counter use.
 
 ---
 
@@ -307,7 +318,21 @@ flutter test
 
 ---
 
+## Contributors
+
+<p align="center">
+  <a href="https://github.com/ErebAsh/billBench/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=ErebAsh/billBench&columns=8" alt="BillBench Contributors" />
+  </a>
+</p>
+
+<p align="center">
+  <small>Thanks to everyone contributing to BillBench.</small>
+</p>
+
+---
+
 <p align="center">
   Designed for small shops by <b>Himanshu Raj</b><br />
-  <small>BillBench • <a href="LICENSE">AGPL-3.0 License</a> • <a href="SECURITY.md">Security Policy</a></small>
+  <small>BillBench • <a href="https://billbench.vercel.app">Download</a> • <a href="LICENSE">AGPL-3.0 License</a> • <a href="SECURITY.md">Security Policy</a></small>
 </p>
