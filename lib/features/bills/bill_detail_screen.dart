@@ -362,7 +362,18 @@ class BillDetailScreen extends ConsumerWidget {
           builder: (BuildContext dialogContext) {
             return AlertDialog(
               key: const ValueKey<String>('bill_void_rbac_denied_dialog'),
-              title: const Text('Role Permission Required'),
+              backgroundColor: AppColors.surface,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                'Role Permission Required',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
               content: Text(
                 rbac.denialReason ??
                     'Your current role cannot cancel finalized bills.',
@@ -1054,7 +1065,16 @@ class _CancelBillPinDialogState extends State<_CancelBillPinDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const ValueKey<String>('bill_cancel_pin_dialog'),
-      title: Text('Cancel ${widget.billNo}?'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Cancel ${widget.billNo}?',
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1130,7 +1150,16 @@ class _CancelBillSummaryDialog extends StatelessWidget {
 
     return AlertDialog(
       key: const ValueKey<String>('bill_cancel_summary_dialog'),
-      title: Text('Bill #${summary.billNo} cancelled.'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Bill #${summary.billNo} cancelled.',
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

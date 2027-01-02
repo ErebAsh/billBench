@@ -278,13 +278,18 @@ class _ContainerDepositsSheetState
                   ),
                   const SizedBox(height: AppTokens.spaceSm),
                   if (summary.holdings.isEmpty)
-                    const Card(
-                      key: ValueKey<String>('deposit_no_holdings_card'),
-                      child: Padding(
-                        padding: EdgeInsets.all(AppTokens.spaceLg),
-                        child: Text(
-                          'No returnable containers issued yet.',
-                        ),
+                    Container(
+                      key: const ValueKey<String>('deposit_no_holdings_card'),
+                      padding: const EdgeInsets.all(AppTokens.spaceLg),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: const Text(
+                        'No returnable containers issued yet.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   else
@@ -331,18 +336,43 @@ class _ContainerDepositsSheetState
     final totalPreview =
         (qtyPreview > 0 && ratePreview > 0) ? qtyPreview * ratePreview : 0;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('deposit_issue_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-        child: Column(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'Issue Returnable Container',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.add_box_outlined,
+                    size: 17,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Issue Returnable Container',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppTokens.spaceSm),
             Wrap(
@@ -436,7 +466,6 @@ class _ContainerDepositsSheetState
               onPressed: _issuing ? null : _submitIssue,
             ),
           ],
-        ),
       ),
     );
   }
@@ -452,11 +481,14 @@ class _DepositSummaryBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final balanced = summary.isBalanced;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('deposit_summary_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-        child: Column(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
@@ -468,7 +500,7 @@ class _DepositSummaryBanner extends StatelessWidget {
                       Text(
                         'Held Containers',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: AppColors.cream.withValues(alpha: 0.9),
                         ),
                       ),
                       Text(
@@ -476,7 +508,10 @@ class _DepositSummaryBanner extends StatelessWidget {
                         key: const ValueKey<String>('deposit_held_qty_text'),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: Colors.white,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                       ),
                     ],
@@ -489,19 +524,26 @@ class _DepositSummaryBanner extends StatelessWidget {
                       Text(
                         'Refundable Deposit Held',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: AppColors.cream.withValues(alpha: 0.9),
                         ),
                       ),
-                      Text(
-                        PaiseFormatter.format(
-                          summary.totalOutstandingLiabilityPaise,
-                        ),
-                        key: const ValueKey<String>(
-                          'deposit_liability_paise_text',
-                        ),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          PaiseFormatter.format(
+                            summary.totalOutstandingLiabilityPaise,
+                          ),
+                          key: const ValueKey<String>(
+                            'deposit_liability_paise_text',
+                          ),
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -509,19 +551,31 @@ class _DepositSummaryBanner extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.spaceXs),
-            Text(
-              'Issued ${PaiseFormatter.format(summary.totalChargedPaise)} • '
-              'Refunded ${PaiseFormatter.format(summary.totalRefundedPaise)} • '
-              'Variance ${PaiseFormatter.format(summary.reconciliationVariancePaise.abs())}',
-              key: const ValueKey<String>('deposit_reconciliation_line'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: balanced ? AppColors.primary : AppColors.danger,
+            const SizedBox(height: AppTokens.spaceSm),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: balanced
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : AppColors.dangerSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'Issued ${PaiseFormatter.format(summary.totalChargedPaise)} • '
+                'Refunded ${PaiseFormatter.format(summary.totalRefundedPaise)} • '
+                'Variance ${PaiseFormatter.format(summary.reconciliationVariancePaise.abs())}',
+                key: const ValueKey<String>('deposit_reconciliation_line'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: balanced ? AppColors.cream : AppColors.danger,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
               ),
             ),
           ],
-        ),
       ),
     );
   }
@@ -545,11 +599,15 @@ class _HoldingCard extends StatelessWidget {
     final theme = Theme.of(context);
     final settled = holding.outstandingQty == 0;
 
-    return Card(
+    return Container(
       key: ValueKey<String>('deposit_holding_${holding.bucketKey}'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-        child: Column(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
@@ -558,21 +616,46 @@ class _HoldingCard extends StatelessWidget {
                   child: Text(
                     holding.containerLabel,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
-                Text(
-                  '${holding.outstandingQty} held • '
-                  '${PaiseFormatter.format(holding.outstandingLiabilityPaise)}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: settled ? AppColors.textSecondary : AppColors.primary,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: settled
+                          ? AppColors.surfaceMuted
+                          : AppColors.cream.withValues(alpha: 0.75),
+                      borderRadius:
+                          BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${holding.outstandingQty} held • '
+                        '${PaiseFormatter.format(holding.outstandingLiabilityPaise)}',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: settled
+                              ? AppColors.textSecondary
+                              : AppColors.primary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               'Issued: ${holding.issuedQty} • Returned: ${holding.returnedQty} • '
               'Exchanged: ${holding.exchangedQty} • Forfeited: ${holding.forfeitedQty}',
@@ -613,7 +696,6 @@ class _HoldingCard extends StatelessWidget {
               ),
             ],
           ],
-        ),
       ),
     );
   }
@@ -778,7 +860,16 @@ class _ReturnContainersDialogState
     final quote = _previewQuote();
     return AlertDialog(
       key: const ValueKey<String>('deposit_return_dialog'),
-      title: Text('Return ${widget.holding.containerLabel}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Return ${widget.holding.containerLabel}',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -911,7 +1002,16 @@ class _ExchangeContainersDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const ValueKey<String>('deposit_exchange_dialog'),
-      title: Text('1:1 Exchange — ${widget.holding.containerLabel}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        '1:1 Exchange — ${widget.holding.containerLabel}',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1011,7 +1111,16 @@ class _ForfeitContainersDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       key: const ValueKey<String>('deposit_forfeit_dialog'),
-      title: Text('Forfeit — ${widget.holding.containerLabel}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Forfeit — ${widget.holding.containerLabel}',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

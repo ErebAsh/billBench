@@ -118,7 +118,12 @@ class _ConflictResolutionScreenState
             const SizedBox(height: AppTokens.spaceSm),
             Card(
               key: const ValueKey<String>('conflict_resolution_feedback'),
+              elevation: 0,
               color: AppColors.primarySoft,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.primaryBorder),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(AppTokens.spaceSm),
                 child: Text(
@@ -142,9 +147,15 @@ class _ConflictResolutionScreenState
           ),
           const SizedBox(height: AppTokens.spaceSm),
           if (pending.isEmpty)
-            const Card(
-              key: ValueKey<String>('conflict_empty_card'),
-              child: Padding(
+            Card(
+              key: const ValueKey<String>('conflict_empty_card'),
+              elevation: 0,
+              color: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.borderSubtle),
+              ),
+              child: const Padding(
                 padding: EdgeInsets.all(AppTokens.spaceMd),
                 child: Row(
                   children: <Widget>[
@@ -214,6 +225,12 @@ class _ConflictSummaryBanner extends StatelessWidget {
     final hasPending = pendingCount > 0;
     return Card(
       key: const ValueKey<String>('conflict_summary_card'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Row(
@@ -274,6 +291,12 @@ class _SideBySideConflictCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       key: ValueKey<String>('conflict_card_${conflict.conflictId}'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Column(
@@ -456,7 +479,12 @@ class _ResolvedConflictTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       key: ValueKey<String>('resolved_conflict_${conflict.conflictId}'),
+      elevation: 0,
       color: AppColors.primarySoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.primaryBorder),
+      ),
       child: ListTile(
         leading: const Icon(Icons.check_circle, color: AppColors.primary),
         title: Text('${conflict.entityLabel} • ${conflict.fieldLabel}'),
@@ -493,7 +521,16 @@ class _CustomPaiseDialogState extends State<_CustomPaiseDialog> {
   Widget build(BuildContext context) {
     final conflict = widget.conflict;
     return AlertDialog(
-      title: Text('Set Custom ${conflict.fieldLabel}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Set Custom ${conflict.fieldLabel}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

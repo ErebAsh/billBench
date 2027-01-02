@@ -139,6 +139,9 @@ class _UpiQrDialogState extends State<UpiQrDialog> {
 
     return AlertDialog(
       key: const ValueKey<String>('upi_qr_dialog'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       insetPadding: const EdgeInsets.symmetric(
         horizontal: AppTokens.screenMargin,
         vertical: AppTokens.spaceLg,

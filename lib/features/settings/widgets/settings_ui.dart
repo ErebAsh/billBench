@@ -98,7 +98,7 @@ class SettingsWaveScaffold extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (actions != null) ...actions!,
+                        ...?actions,
                       ],
                     ),
                   ),

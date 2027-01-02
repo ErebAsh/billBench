@@ -1079,8 +1079,17 @@ abstract final class AppDatabaseMigrations {
   }) {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
-        await m.createAll();
-        await ensureDefaultBranchSeed(db);
+        // Wrap full DDL + seed + partial indexes in a single atomic transaction
+        // so fresh cold opens perform one journal commit instead of ~100 fsyncs.
+        await db.transaction(() async {
+          await m.createAll();
+          await ensureStockAuditSchema(db);
+          await ensurePreorderSchema(db);
+          await ensureUpiReconcileSchema(db);
+          await ensureContainerDepositSchema(db);
+          await ensureStockTransferSchema(db);
+          await ensureDefaultBranchSeed(db);
+        });
       },
       onUpgrade: (Migrator m, int from, int to) async {
         await runStepByStepUpgrade(
@@ -1096,12 +1105,15 @@ abstract final class AppDatabaseMigrations {
         await db.customStatement('PRAGMA journal_mode = WAL;');
         await db.customStatement('PRAGMA synchronous = NORMAL;');
         await db.customStatement('PRAGMA busy_timeout = 5000;');
-        if (details.versionNow >= currentSchemaVersion) {
-          await ensureStockAuditSchema(db);
-          await ensurePreorderSchema(db);
-          await ensureUpiReconcileSchema(db);
-          await ensureContainerDepositSchema(db);
-          await ensureStockTransferSchema(db);
+        if (!details.wasCreated &&
+            details.versionNow >= currentSchemaVersion) {
+          await db.transaction(() async {
+            await ensureStockAuditSchema(db);
+            await ensurePreorderSchema(db);
+            await ensureUpiReconcileSchema(db);
+            await ensureContainerDepositSchema(db);
+            await ensureStockTransferSchema(db);
+          });
         }
       },
     );

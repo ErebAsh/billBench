@@ -1231,7 +1231,16 @@ class _LiveTesterCard extends StatelessWidget {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Assign Nickname to Product'),
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text(
+            'Assign Nickname to Product',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
           content: SizedBox(
             width: double.maxFinite,
             height: 300,
@@ -1578,7 +1587,16 @@ class _AddNicknameDialogState extends State<_AddNicknameDialog> {
         .join(', ');
 
     return AlertDialog(
-      title: Text('Add Nickname • ${widget.product.name}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Add Nickname • ${widget.product.name}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
