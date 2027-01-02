@@ -137,7 +137,16 @@ class _OfflineVoiceModelsScreenState
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: Text('Delete ${pack.spec.displayName}?'),
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'Delete ${pack.spec.displayName}?',
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
           content: Text(
             'Reclaims ${formatModelBytes(pack.actualBytes)} of local storage. Active billing voice automatically falls back to Android OS RecognitionService if needed.',
           ),

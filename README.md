@@ -11,7 +11,7 @@
 [![Download](https://img.shields.io/badge/Download-billbench.vercel.app-253E2F?style=flat-square&logo=vercel&logoColor=white)](https://billbench.vercel.app)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=flat-square&logo=dart&logoColor=white)](https://dart.dev)
-[![Database](https://img.shields.io/badge/SQLite-Drift%20(11%20Tables)-0F766E?style=flat-square)](docs/03_ADD_Architecture_Design_Document.md)
+[![Database](https://img.shields.io/badge/SQLite-Drift%20(50%20Tables%20•%20v21)-0F766E?style=flat-square)](docs/03_ADD_Architecture_Design_Document.md)
 [![Offline](https://img.shields.io/badge/Offline--First-100%25-059669?style=flat-square)]()
 [![Security](https://img.shields.io/badge/Privacy-DPDP%20Rules%202025-10B981?style=flat-square&logo=shield)](SECURITY.md)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-6B7280?style=flat-square)](LICENSE)
@@ -89,7 +89,7 @@ Get the latest Android APK builds from the official website: **[https://billbenc
 
 ## Architecture
 
-BillBench is a single offline-first Flutter application backed by a local 11-table SQLite database via Drift, with zero backend servers in Version 1:
+BillBench is a single offline-first Flutter application backed by a local SQLite database via Drift (**50 tables, schema v21** — expanding from the 11 core V1 billing tables to cover batches/FEFO, loyalty, container deposits, UPI settlement, staff/RBAC, expenses, audit logs, and multi-branch sync), with zero required backend servers:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -106,10 +106,10 @@ BillBench is a single offline-first Flutter application backed by a local 11-tab
 │  Repositories (Transactional Data Access)                           │
 │  Atomic SQLite transactions across bills, payments, khata & stock   │
 ├─────────────────────────────────────────────────────────────────────┤
-│  SQLite Database via Drift (11 Tables, On-Device Only)              │
-│  shop • products • product_aliases • labels • customers • bills     │
-│  bill_items • payments • khata_entries • stock_movements            │
-│  day_closings                                                       │
+│  SQLite Database via Drift (50 Tables, Schema v21, On-Device Only)  │
+│  Core: shop • products • product_aliases • labels • customers       │
+│  bills • bill_items • payments • khata_entries • stock_movements    │
+│  day_closings • + batches, loyalty, deposits, RBAC, sync & branches │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -147,7 +147,7 @@ BillBench/
 │   ├── core/                          # Money (paise), quantity, dates, errors
 │   ├── l10n/                          # English & local language translations
 │   ├── data/
-│   │   ├── database/                  # Drift tables (11 tables) & migrations
+│   │   ├── database/                  # Drift tables (50 tables, schema v21) & migrations
 │   │   └── repositories/              # Transactional products, bills, khata, stock
 │   ├── domain/                        # Bill, payment split, label, budget & multi-item voice rules
 │   ├── services/                      # Scanner, printer, PDF, encrypted backup, offline STT/TTS
@@ -221,7 +221,7 @@ upi://pay?pa=<UPI ID>&pn=<shop name>&am=300.00&cu=INR&tn=<bill number>
 
 ## Testing
 
-All test cases below represent the **planned verification suite** (`T1–T18` and voice accuracy benchmarks) that must pass before the Version 1.0 release gate; no test runs have been executed against an implementation yet.
+BillBench includes **690+ automated tests** (unit, database migration/parity, voice benchmarks, hardware fault-injection, and widget/E2E suites) verifying the core `T1–T18` matrix below and extended multi-branch/accounting invariants:
 
 | ID      | Scenario / Action                                   | Expected Result                                                    |
 | :------ | :-------------------------------------------------- | :----------------------------------------------------------------- |

@@ -165,6 +165,12 @@ class _PairCounterWizardState extends ConsumerState<PairCounterWizard> {
           const SizedBox(height: AppTokens.cardGap),
           Card(
             key: const ValueKey<String>('wizard_pairing_card'),
+            elevation: 0,
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.borderSubtle),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               child: Column(
@@ -272,6 +278,12 @@ class _PairCounterWizardState extends ConsumerState<PairCounterWizard> {
           const SizedBox(height: AppTokens.cardGap),
           Card(
             key: const ValueKey<String>('wizard_progress_card'),
+            elevation: 0,
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.borderSubtle),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(AppTokens.spaceMd),
               child: Column(
@@ -342,7 +354,12 @@ class _ParitySummaryCard extends StatelessWidget {
     final pctSaved = ((1.0 - report.compressionRatio) * 100).round().clamp(0, 99);
     return Card(
       key: const ValueKey<String>('wizard_parity_card'),
+      elevation: 0,
       color: AppColors.primarySoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.primaryBorder),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Column(

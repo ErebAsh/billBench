@@ -59,21 +59,59 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.background,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text('Stock Transfers'),
-          bottom: const TabBar(
-            tabs: <Tab>[
-              Tab(
-                key: ValueKey<String>('stock_transfer_tab_vouchers'),
-                text: 'Vouchers',
+          foregroundColor: AppColors.primary,
+          title: Text(
+            'Stock Transfers',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(54),
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(
+                AppTokens.screenMargin,
+                0,
+                AppTokens.screenMargin,
+                8,
               ),
-              Tab(
-                key: ValueKey<String>('stock_transfer_tab_dispatch'),
-                text: 'Dispatch New',
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                border: Border.all(color: AppColors.borderSubtle),
               ),
-            ],
+              child: TabBar(
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelColor: Colors.white,
+                unselectedLabelColor: AppColors.textPrimary,
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                ),
+                indicator: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+                tabs: const <Tab>[
+                  Tab(
+                    key: ValueKey<String>('stock_transfer_tab_vouchers'),
+                    height: 38,
+                    text: 'Vouchers',
+                  ),
+                  Tab(
+                    key: ValueKey<String>('stock_transfer_tab_dispatch'),
+                    height: 38,
+                    text: 'Dispatch New',
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         body: SafeArea(
@@ -274,31 +312,49 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
       StockTransferStatus.cancelled => AppColors.danger,
     };
 
-    return Card(
+    return Container(
       key: ValueKey<String>('transfer_voucher_${v.id}'),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        side: const BorderSide(color: AppColors.borderSubtle),
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-        child: Column(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping_outlined,
+                    size: 19,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     '${v.voucherNo}  (${detail.sourceBranch.branchCode} -> ${detail.destBranch.branchCode})',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 10,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
@@ -309,47 +365,75 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
                     st.displayLabel,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: statusColor,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.spaceXs),
-            for (final line in detail.lines)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      line.nameSnapshot,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    Text(
-                      'Sent ${line.dispatchedQty} | Rcvd ${line.receivedQty} | Transit ${line.dispatchedQty - line.receivedQty - line.returnedQty}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                    ),
-                  ],
-                ),
+            const SizedBox(height: AppTokens.spaceSm),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in detail.lines)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            line.nameSnapshot,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                          ),
+                          Text(
+                            'Sent ${line.dispatchedQty} | Rcvd ${line.receivedQty} | Transit ${line.dispatchedQty - line.receivedQty - line.returnedQty}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
             if (!st.isClosed) ...[
-              const SizedBox(height: AppTokens.spaceSm),
+              const SizedBox(height: AppTokens.spaceSm + 2),
               Row(
                 children: [
                   Expanded(
                     child: FilledButton(
                       key: ValueKey<String>('receive_voucher_${v.id}_btn'),
                       style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
                         minimumSize: const Size(
                           AppTokens.minTouchTarget,
                           AppTokens.minTouchTarget,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       onPressed: _submitting
@@ -357,7 +441,10 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
                           : () => _openReceiveDialog(detail),
                       child: const FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Receive Stock'),
+                        child: Text(
+                          'Receive Stock',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                   ),
@@ -367,9 +454,13 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
                       key: ValueKey<String>('cancel_voucher_${v.id}_btn'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.danger,
+                        side: const BorderSide(color: AppColors.dangerBorder),
                         minimumSize: const Size(
                           AppTokens.minTouchTarget,
                           AppTokens.minTouchTarget,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       onPressed: _submitting
@@ -377,7 +468,10 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
                           : () => _cancelRemaining(detail),
                       child: const FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Cancel Remaining'),
+                        child: Text(
+                          'Cancel Remaining',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                   ),
@@ -385,7 +479,6 @@ class _StockTransferScreenState extends ConsumerState<StockTransferScreen> {
               ),
             ],
           ],
-        ),
       ),
     );
   }
@@ -747,7 +840,36 @@ class _ReceiveTransferDialogState extends State<_ReceiveTransferDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Receive ${widget.detail.voucher.voucherNo}'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.move_to_inbox_rounded,
+              color: AppColors.primary,
+              size: 19,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Receive ${widget.detail.voucher.voucherNo}',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+            ),
+          ),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

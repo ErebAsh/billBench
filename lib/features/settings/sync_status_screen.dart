@@ -105,7 +105,12 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
             const SizedBox(height: AppTokens.spaceSm),
             Card(
               key: const ValueKey<String>('sync_status_banner'),
+              elevation: 0,
               color: AppColors.primarySoft,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.primaryBorder),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(AppTokens.spaceSm),
                 child: Text(
@@ -131,9 +136,15 @@ class _SyncStatusScreenState extends ConsumerState<SyncStatusScreen> {
           ),
           const SizedBox(height: AppTokens.spaceSm),
           if (snapshot.peers.isEmpty)
-            const Card(
-              key: ValueKey<String>('sync_empty_peers_card'),
-              child: Padding(
+            Card(
+              key: const ValueKey<String>('sync_empty_peers_card'),
+              elevation: 0,
+              color: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.borderSubtle),
+              ),
+              child: const Padding(
                 padding: EdgeInsets.all(AppTokens.spaceMd),
                 child: Row(
                   children: <Widget>[
@@ -186,6 +197,12 @@ class _SummaryHeaderCard extends StatelessWidget {
 
     return Card(
       key: const ValueKey<String>('sync_summary_card'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Column(
@@ -298,6 +315,12 @@ class _BackpressureTelemetryCard extends StatelessWidget {
     final hlcText = snapshot.localHighWaterHlc?.encode() ?? 'none';
     return Card(
       key: const ValueKey<String>('sync_backpressure_card'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Column(
@@ -371,6 +394,12 @@ class _PeerStatusCard extends StatelessWidget {
     final liveness = _livenessAppearance(peer.livenessStatus);
     return Card(
       key: ValueKey<String>('sync_peer_card_${peer.nodeId}'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         child: Column(

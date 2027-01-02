@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'package:billbench/app/tokens.dart';
 import 'package:flutter/material.dart';
 
 class _TourStep {
@@ -73,6 +74,12 @@ class _IconModeTourState extends State<IconModeTour> {
 
     return Card(
       key: const Key('icon_mode_tour_card'),
+      elevation: 0,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.borderSubtle),
+      ),
       margin: const EdgeInsets.all(16),
       child: Padding(
         padding: const EdgeInsets.all(20),

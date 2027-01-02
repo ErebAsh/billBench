@@ -369,7 +369,16 @@ class _PinInputDialogState extends State<_PinInputDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        widget.title,
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          color: AppColors.primary,
+        ),
+      ),
       content: TextField(
         key: widget.fieldKey,
         controller: _controller,

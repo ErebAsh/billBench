@@ -305,6 +305,9 @@ class _ManagerOverrideDialogState extends ConsumerState<ManagerOverrideDialog> {
     final textTheme = Theme.of(context).textTheme;
     return AlertDialog(
       key: const ValueKey<String>('manager_override_dialog'),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Row(
         children: <Widget>[
           const Icon(Icons.verified_user_outlined, color: AppColors.warning),
