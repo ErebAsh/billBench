@@ -488,10 +488,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const ValueKey<String>('credit_note_card_CN-1001')),
-        findsOneWidget,
+      final creditNoteCard = find.byKey(
+        const ValueKey<String>('credit_note_card_CN-1001'),
       );
+      await tester.scrollUntilVisible(
+        creditNoteCard,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(creditNoteCard, findsOneWidget);
       expect((await productRepo.getById(biscuit.id))!.stockQty, 18);
 
       await tester.pumpWidget(const SizedBox.shrink());

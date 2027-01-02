@@ -3,13 +3,13 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/repositories/shop_repository.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/services/hardware/cash_drawer_service.dart';
 import 'package:billbench/services/hardware/pole_display_service.dart';
 import 'package:billbench/services/hardware/scale_manager.dart';
@@ -66,14 +66,25 @@ class _HardwareDiagnosticsScreenState
       }
     });
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Hardware Diagnostics',
-      useScreenPadding: false,
+      subtitle: 'Scale, thermal print, cash drawer & pole display tools.',
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SettingsHeroBanner(
+              icon: Icons.build_circle_rounded,
+              title: 'Peripheral Workbench',
+              subtitle: 'Test connected devices or run the built-in simulator.',
+            ),
+            const SizedBox(height: AppTokens.cardGap),
             _SimulatorControlCard(
               simState: simState,
               onToggleSimulator: (bool enabled) => unawaited(

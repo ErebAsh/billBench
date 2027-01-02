@@ -315,51 +315,123 @@ class _HeadlineProfitCard extends StatelessWidget {
     final profitable = statement.netProfitPaise >= 0;
     final profitColor = profitable ? AppColors.primary : AppColors.danger;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('pnl_headline_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceLg),
-        child: Wrap(
-          spacing: AppTokens.spaceMd,
-          runSpacing: AppTokens.spaceSm,
-          children: <Widget>[
-            _MetricBox(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            color: AppColors.primary,
+            child: Row(
               key: const ValueKey<String>('pnl_kpi_net_profit'),
-              label: 'Net Profit / (Loss)',
-              value: _formatSigned(statement.netProfitPaise),
-              subtitle: 'Net Margin ${statement.formatNetMarginPercent()}',
-              valueColor: profitColor,
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Net Profit / (Loss)',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: AppColors.cream.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _formatSigned(statement.netProfitPaise),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: profitable
+                              ? Colors.white
+                              : const Color(0xFFFCA5A5),
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    'Net Margin ${statement.formatNetMarginPercent()}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.cream,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            _MetricBox(
-              key: const ValueKey<String>('pnl_kpi_gross_margin'),
-              label: 'Gross Profit',
-              value: _formatSigned(statement.grossProfitPaise),
-              subtitle: 'Gross Margin ${statement.formatGrossMarginPercent()}',
-              valueColor: statement.grossProfitPaise >= 0
-                  ? AppColors.primary
-                  : AppColors.danger,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _MetricBox(
+                        key: const ValueKey<String>('pnl_kpi_gross_margin'),
+                        label: 'Gross Profit',
+                        value: _formatSigned(statement.grossProfitPaise),
+                        subtitle:
+                            'Gross Margin ${statement.formatGrossMarginPercent()}',
+                        valueColor: statement.grossProfitPaise >= 0
+                            ? AppColors.primary
+                            : AppColors.danger,
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    Expanded(
+                      child: _MetricBox(
+                        key: const ValueKey<String>('pnl_kpi_net_cashflow'),
+                        label: 'Net Cashflow',
+                        value: _formatSigned(statement.cashflow.netCashflowPaise),
+                        subtitle:
+                            'Cash ${_formatSigned(statement.cashflow.netCashDrawerFlowPaise)} • '
+                            'Bank ${_formatSigned(statement.cashflow.netBankUpiFlowPaise)}',
+                        valueColor: statement.cashflow.netCashflowPaise >= 0
+                            ? AppColors.primary
+                            : AppColors.warning,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Text(
+                  '${statement.billCount} Final Bills • '
+                  'Net Revenue ${PaiseFormatter.format(statement.netRevenuePaise)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: profitColor == AppColors.danger
+                        ? AppColors.danger
+                        : AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            _MetricBox(
-              key: const ValueKey<String>('pnl_kpi_net_cashflow'),
-              label: 'Net Cashflow',
-              value: _formatSigned(statement.cashflow.netCashflowPaise),
-              subtitle:
-                  'Cash ${_formatSigned(statement.cashflow.netCashDrawerFlowPaise)} • '
-                  'Bank ${_formatSigned(statement.cashflow.netBankUpiFlowPaise)}',
-              valueColor: statement.cashflow.netCashflowPaise >= 0
-                  ? AppColors.primary
-                  : AppColors.warning,
-            ),
-            Text(
-              '${statement.billCount} Final Bills • '
-              'Net Revenue ${PaiseFormatter.format(statement.netRevenuePaise)}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -383,33 +455,45 @@ class _MetricBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      constraints: const BoxConstraints(minWidth: 136),
-      padding: const EdgeInsets.all(AppTokens.spaceSm),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        border: Border.all(color: AppColors.borderSubtle),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          Text(
-            value,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? AppColors.textPrimary,
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? AppColors.primary,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
           ),
           Text(
             subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
+              fontSize: 10.5,
             ),
           ),
         ],

@@ -76,8 +76,13 @@ abstract interface class SpeechEngineDriver {
 }
 
 /// Shared Riverpod provider for offline-first push-to-talk voice recognition (`ADR-008`, `Phase 152`).
+///
+/// Kept non-autoDispose so bottom sheets, permission prompts, and `ref.read()`
+/// callers (e.g. `KhataVoiceSheet`, `VoiceVocabularyScreen`) never receive a
+/// prematurely disposed engine instance. Mic capture remains strictly push-to-talk
+/// and cancels immediately on stop or app backgrounding.
 final speechRecognizerServiceProvider =
-    Provider.autoDispose<SpeechRecognizerService>((Ref ref) {
+    Provider<SpeechRecognizerService>((Ref ref) {
   final initialPaths = ref.read(activeSherpaModelPathsProvider);
   final initialPref = ref.read(voiceEnginePreferenceProvider);
   final probe = ref.watch(nativeAudioProbeProvider);

@@ -3,8 +3,8 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/tokens.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/services/platform/native_file_picker.dart';
 import 'package:billbench/services/voice/sherpa_model_manager.dart';
 import 'package:billbench/services/voice/sherpa_model_manifest.dart';
@@ -185,17 +185,23 @@ class _OfflineVoiceModelsScreenState
     final state = ref.watch(sherpaModelStateProvider);
     final manager = ref.read(sherpaModelManagerProvider);
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Offline Voice Models',
-      useScreenPadding: false,
+      subtitle: 'Install verified Sherpa-ONNX packs or choose OS fallback.',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppTokens.screenMargin,
-          AppTokens.spaceSm,
+          AppTokens.spaceXs,
           AppTokens.screenMargin,
           AppTokens.spaceXl,
         ),
         children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.download_rounded,
+            title: 'On-Device Voice Packs',
+            subtitle: 'Run 100% offline Hindi/English recognition without cloud.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _VoiceModeSwitcherCard(
             state: state,
             onPreferenceSelected: (VoiceEnginePreference pref) => unawaited(

@@ -3,8 +3,8 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/tokens.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/money/paise_formatter.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
@@ -607,9 +607,9 @@ class _VoiceVocabularyScreenState extends ConsumerState<VoiceVocabularyScreen> {
     final productsAsync = ref.watch(allProductsProvider);
     final aliasesAsync = ref.watch(_allAliasesProvider);
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Voice Training & Vocabulary',
-      useScreenPadding: false,
+      subtitle: 'Test top 20 nicknames & live recognition confidence.',
       body: productsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace _) => Center(

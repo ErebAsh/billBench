@@ -220,6 +220,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -235,256 +236,386 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               ],
               _buildPhotoSection(),
               const SizedBox(height: AppTokens.spaceMd),
-              TextFormField(
-                key: const ValueKey<String>('product_name_field'),
-                controller: _nameController,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Item Name *',
-                  hintText: 'e.g. Sugar',
-                ),
-                validator: (String? value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Product name is required.';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppTokens.spaceMd),
-              TextFormField(
-                key: const ValueKey<String>('product_local_name_field'),
-                controller: _localNameController,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Local Name (Hindi / Regional)',
-                  hintText: 'e.g. चीनी',
-                ),
-              ),
-              const SizedBox(height: AppTokens.spaceMd),
-              Text(
-                'Unit *',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppTokens.spaceSm),
-              _buildUnitSelector(),
-              const SizedBox(height: AppTokens.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+
+              // Section 1: Basic Item Details
+              _FormSectionCard(
+                title: 'Basic Details',
+                icon: Icons.inventory_2_outlined,
                 children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('product_price_field'),
-                      controller: _priceController,
-                      readOnly: _isEditMode && !canEditPrices,
-                      enabled: !_isEditMode || canEditPrices,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Sell Price (₹/${_unit.shortLabel}) *',
-                        hintText: 'e.g. 44.00',
-                        prefixText: '₹ ',
-                        helperText: (_isEditMode && !canEditPrices)
-                            ? 'Locked (${staffActor.role.displayLabel})'
-                            : null,
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      validator: (String? value) {
-                        final parsed = PaiseFormatter.parseInput(value ?? '');
-                        if (parsed == null || parsed < 0) {
-                          return 'Enter a valid non-negative rupee amount.';
-                        }
-                        return null;
-                      },
+                  TextFormField(
+                    key: const ValueKey<String>('product_name_field'),
+                    controller: _nameController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Item Name *',
+                      hintText: 'e.g. Sugar',
+                    ),
+                    validator: (String? value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Product name is required.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  TextFormField(
+                    key: const ValueKey<String>('product_local_name_field'),
+                    controller: _localNameController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Local Name (Hindi / Regional)',
+                      hintText: 'e.g. चीनी',
                     ),
                   ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  if (canViewCost)
-                    Expanded(
-                      child: TextFormField(
-                        key: const ValueKey<String>('product_cost_field'),
-                        controller: _costController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Text(
+                    'Unit *',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
                         ),
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: 'Cost (₹/${_unit.shortLabel}, Opt.)',
-                          hintText: 'e.g. 38.00',
-                          prefixText: '₹ ',
-                        ),
-                        onChanged: (_) => setState(() {}),
-                        validator: (String? value) {
-                          final trimmed = (value ?? '').trim();
-                          if (trimmed.isEmpty) return null;
-                          final parsed = PaiseFormatter.parseInput(trimmed);
-                          if (parsed == null || parsed < 0) {
-                            return 'Enter a valid non-negative cost amount.';
-                          }
-                          return null;
-                        },
-                      ),
-                    )
-                  else
-                    Expanded(
-                      child: Container(
-                        key: const ValueKey<String>(
-                          'product_cost_hidden_notice',
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppTokens.spaceSm,
-                          vertical: AppTokens.spaceMd,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          borderRadius: BorderRadius.circular(
-                            AppTokens.radiusSm,
+                  ),
+                  const SizedBox(height: AppTokens.spaceSm),
+                  _buildUnitSelector(),
+                ],
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+
+              // Section 2: Pricing & Margin
+              _FormSectionCard(
+                title: 'Pricing & Margin',
+                icon: Icons.currency_rupee_rounded,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: const ValueKey<String>('product_price_field'),
+                          controller: _priceController,
+                          readOnly: _isEditMode && !canEditPrices,
+                          enabled: !_isEditMode || canEditPrices,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                           ),
-                          border: Border.all(color: AppColors.borderSubtle),
+                          textInputAction: TextInputAction.next,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Sell Price (₹/${_unit.shortLabel}) *',
+                            hintText: 'e.g. 44.00',
+                            prefixText: '₹ ',
+                            helperText: (_isEditMode && !canEditPrices)
+                                ? 'Locked (${staffActor.role.displayLabel})'
+                                : null,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          validator: (String? value) {
+                            final parsed =
+                                PaiseFormatter.parseInput(value ?? '');
+                            if (parsed == null || parsed < 0) {
+                              return 'Enter a valid non-negative rupee amount.';
+                            }
+                            return null;
+                          },
                         ),
-                        child: Text(
-                          'Cost hidden (${staffActor.role.displayLabel})',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      if (canViewCost)
+                        Expanded(
+                          child: TextFormField(
+                            key: const ValueKey<String>('product_cost_field'),
+                            controller: _costController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            textInputAction: TextInputAction.next,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Cost (₹/${_unit.shortLabel}, Opt.)',
+                              hintText: 'e.g. 38.00',
+                              prefixText: '₹ ',
+                            ),
+                            onChanged: (_) => setState(() {}),
+                            validator: (String? value) {
+                              final trimmed = (value ?? '').trim();
+                              if (trimmed.isEmpty) return null;
+                              final parsed = PaiseFormatter.parseInput(trimmed);
+                              if (parsed == null || parsed < 0) {
+                                return 'Enter a valid non-negative cost amount.';
+                              }
+                              return null;
+                            },
+                          ),
+                        )
+                      else
+                        Expanded(
+                          child: Container(
+                            key: const ValueKey<String>(
+                              'product_cost_hidden_notice',
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppTokens.spaceSm,
+                              vertical: AppTokens.spaceMd,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: BorderRadius.circular(12),
+                              border:
+                                  Border.all(color: AppColors.borderSubtle),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.visibility_off_outlined,
+                                  size: 16,
+                                  color: AppColors.textSecondary,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Cost hidden (${staffActor.role.displayLabel})',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: AppColors.textSecondary,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (canViewCost) ..._buildMarginGuardBannerSection(context),
+                ],
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+
+              // Section 3: Stock & Barcode
+              _FormSectionCard(
+                title: 'Stock & Barcode',
+                icon: Icons.qr_code_2_outlined,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: const ValueKey<String>('product_barcode_field'),
+                          controller: _barcodeController,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Barcode (Optional)',
+                            hintText: 'EAN / UPC / Code 128',
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      SizedBox(
+                        height: 54,
+                        child: FilledButton.tonalIcon(
+                          key: const ValueKey<String>(
+                            'product_scan_barcode_btn',
+                          ),
+                          onPressed: () => unawaited(_scanBarcode()),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.cream,
+                            foregroundColor: AppColors.primary,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.qr_code_scanner, size: 19),
+                          label: const Text(
+                            'Scan',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: const ValueKey<String>('product_stock_field'),
+                          controller: _stockController,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: _unit != ProductUnit.piece,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: _isEditMode
+                                ? 'Stock (${_unit.shortLabel})'
+                                : 'Opening Stock (${_unit.shortLabel})',
+                          ),
+                          validator: (String? value) =>
+                              _validateQuantity(value, fieldLabel: 'stock'),
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      Expanded(
+                        child: TextFormField(
+                          key: const ValueKey<String>(
+                            'product_low_stock_field',
+                          ),
+                          controller: _lowStockController,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: _unit != ProductUnit.piece,
+                          ),
+                          textInputAction: TextInputAction.done,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Low Limit (${_unit.shortLabel})',
+                          ),
+                          validator: (String? value) => _validateQuantity(
+                            value,
+                            fieldLabel: 'low limit',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-              if (canViewCost) ..._buildMarginGuardBannerSection(context),
               const SizedBox(height: AppTokens.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('product_barcode_field'),
-                      controller: _barcodeController,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Barcode (Optional)',
-                        hintText: 'EAN / UPC / Code 128',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  CounterButton(
-                    key: const ValueKey<String>('product_scan_barcode_btn'),
-                    label: 'Scan',
-                    icon: Icons.qr_code_scanner,
-                    variant: CounterButtonVariant.secondary,
-                    minHeight: 54,
-                    onPressed: () => unawaited(_scanBarcode()),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppTokens.spaceMd),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('product_stock_field'),
-                      controller: _stockController,
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: _unit != ProductUnit.piece,
-                      ),
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: _isEditMode
-                            ? 'Stock (${_unit.shortLabel})'
-                            : 'Opening Stock (${_unit.shortLabel})',
-                      ),
-                      validator: (String? value) =>
-                          _validateQuantity(value, fieldLabel: 'stock'),
-                    ),
-                  ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('product_low_stock_field'),
-                      controller: _lowStockController,
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: _unit != ProductUnit.piece,
-                      ),
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: 'Low Limit (${_unit.shortLabel})',
-                      ),
-                      validator: (String? value) =>
-                          _validateQuantity(value, fieldLabel: 'low limit'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppTokens.spaceLg),
+
               _buildAliasesSection(aliases),
+
               if (_isEditMode) ...[
                 const SizedBox(height: AppTokens.spaceMd),
-                CounterButton(
-                  key: const ValueKey<String>('product_form_price_tiers_btn'),
-                  label: 'Wholesale & Quantity Price Tiers',
-                  icon: Icons.layers_outlined,
-                  variant: CounterButtonVariant.secondary,
-                  expand: true,
-                  onPressed: _isSaving
-                      ? null
-                      : () => unawaited(
-                            showPriceTiersSheet(
-                              context,
-                              productId: widget.productId!,
-                              productName: _nameController.text.trim().isEmpty
-                                  ? 'Item'
-                                  : _nameController.text.trim(),
-                              unit: _unit,
-                              retailPricePaise: PaiseFormatter.parseInput(
-                                    _priceController.text.trim(),
-                                  ) ??
-                                  0,
-                            ),
-                          ),
+                // Grouped quick tools card
+                Material(
+                  color: AppColors.surface,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppColors.borderSubtle),
+                  ),
+                  child: Column(
+                    children: [
+                      _FormActionRow(
+                        key: const ValueKey<String>(
+                          'product_form_price_tiers_btn',
+                        ),
+                        icon: Icons.layers_outlined,
+                        title: 'Wholesale & Quantity Price Tiers',
+                        subtitle: 'Set bulk discounts per pack or weight',
+                        onTap: _isSaving
+                            ? null
+                            : () => unawaited(
+                                  showPriceTiersSheet(
+                                    context,
+                                    productId: widget.productId!,
+                                    productName:
+                                        _nameController.text.trim().isEmpty
+                                            ? 'Item'
+                                            : _nameController.text.trim(),
+                                    unit: _unit,
+                                    retailPricePaise: PaiseFormatter.parseInput(
+                                          _priceController.text.trim(),
+                                        ) ??
+                                        0,
+                                  ),
+                                ),
+                      ),
+                      const Divider(
+                        height: 1,
+                        indent: 62,
+                        color: AppColors.borderSubtle,
+                      ),
+                      _FormActionRow(
+                        key: const ValueKey<String>(
+                          'product_form_price_history_btn',
+                        ),
+                        icon: Icons.history_rounded,
+                        title: 'Price History',
+                        subtitle: 'Audit past sell & cost changes',
+                        onTap: _isSaving
+                            ? null
+                            : () => unawaited(
+                                  showPriceHistorySheet(
+                                    context,
+                                    productId: widget.productId!,
+                                    productName:
+                                        _nameController.text.trim().isEmpty
+                                            ? 'Item'
+                                            : _nameController.text.trim(),
+                                    unit: _unit,
+                                    currentPricePaise:
+                                        PaiseFormatter.parseInput(
+                                              _priceController.text.trim(),
+                                            ) ??
+                                            0,
+                                    currentCostPaise: _parseOptionalCostPaise(),
+                                  ),
+                                ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: AppTokens.spaceSm),
-                CounterButton(
-                  key: const ValueKey<String>('product_form_price_history_btn'),
-                  label: 'Price History',
-                  icon: Icons.history,
-                  variant: CounterButtonVariant.secondary,
-                  expand: true,
-                  onPressed: _isSaving
-                      ? null
-                      : () => unawaited(
-                            showPriceHistorySheet(
-                              context,
-                              productId: widget.productId!,
-                              productName: _nameController.text.trim().isEmpty
-                                  ? 'Item'
-                                  : _nameController.text.trim(),
-                              unit: _unit,
-                              currentPricePaise: PaiseFormatter.parseInput(
-                                    _priceController.text.trim(),
-                                  ) ??
-                                  0,
-                              currentCostPaise: _parseOptionalCostPaise(),
-                            ),
-                          ),
-                ),
-                const SizedBox(height: AppTokens.spaceLg),
-                CounterButton(
-                  key: const ValueKey<String>('product_form_toggle_active_btn'),
-                  label:
+                const SizedBox(height: AppTokens.spaceMd),
+                SizedBox(
+                  height: AppTokens.minTouchTarget + 4,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>(
+                      'product_form_toggle_active_btn',
+                    ),
+                    onPressed: _isSaving
+                        ? null
+                        : () => setState(() => _active = !_active),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor:
+                          _active ? AppColors.danger : AppColors.primary,
+                      backgroundColor: _active
+                          ? AppColors.dangerSoft.withValues(alpha: 0.45)
+                          : AppColors.cream.withValues(alpha: 0.55),
+                      side: BorderSide(
+                        color: _active
+                            ? AppColors.dangerBorder
+                            : AppColors.primaryBorder,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: Icon(
+                      _active
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 19,
+                    ),
+                    label: Text(
                       _active ? 'Deactivate Product' : 'Reactivate Product',
-                  icon: _active
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  variant: _active
-                      ? CounterButtonVariant.danger
-                      : CounterButtonVariant.tonal,
-                  expand: true,
-                  onPressed: _isSaving
-                      ? null
-                      : () => setState(() => _active = !_active),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -503,21 +634,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 76,
+            height: 76,
             decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-              border: Border.all(color: AppColors.borderSubtle),
+              color: hasFile
+                  ? AppColors.surfaceMuted
+                  : AppColors.cream.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: hasFile
+                    ? AppColors.borderSubtle
+                    : AppColors.primaryBorder,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: hasFile
@@ -527,33 +661,55 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     errorBuilder: (_, _, _) => const Icon(
                       Icons.inventory_2_outlined,
                       color: AppColors.textSecondary,
+                      size: 28,
                     ),
                   )
                 : const Icon(
-                    Icons.inventory_2_outlined,
-                    color: AppColors.textSecondary,
+                    Icons.add_photo_alternate_outlined,
+                    color: AppColors.secondary,
+                    size: 30,
                   ),
           ),
           const SizedBox(width: AppTokens.spaceMd),
           Expanded(
-            child: Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CounterButton(
-                  key: const ValueKey<String>('product_photo_btn'),
-                  label: _imagePath == null ? 'Add Photo' : 'Change Photo',
-                  icon: Icons.photo_camera_outlined,
-                  variant: CounterButtonVariant.secondary,
-                  onPressed: () => unawaited(_pickPhoto()),
+                Text(
+                  hasFile ? 'Product Photo' : 'Add Product Photo',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
-                if (_imagePath != null)
-                  CounterButton(
-                    key: const ValueKey<String>('product_photo_remove_btn'),
-                    label: 'Remove',
-                    variant: CounterButtonVariant.tonal,
-                    onPressed: () => setState(() => _imagePath = null),
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  'Shown on billing tiles & low stock list.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceSm,
+                  children: [
+                    CounterButton(
+                      key: const ValueKey<String>('product_photo_btn'),
+                      label: _imagePath == null ? 'Add Photo' : 'Change Photo',
+                      icon: Icons.photo_camera_outlined,
+                      variant: CounterButtonVariant.secondary,
+                      onPressed: () => unawaited(_pickPhoto()),
+                    ),
+                    if (_imagePath != null)
+                      CounterButton(
+                        key: const ValueKey<String>('product_photo_remove_btn'),
+                        label: 'Remove',
+                        variant: CounterButtonVariant.tonal,
+                        onPressed: () => setState(() => _imagePath = null),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -563,52 +719,61 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   }
 
   Widget _buildUnitSelector() {
-    return Row(
-      children: <ProductUnit>[
-        ProductUnit.kg,
-        ProductUnit.litre,
-        ProductUnit.piece,
-      ].map((ProductUnit unit) {
-        final selected = _unit == unit;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: unit == ProductUnit.piece ? 0 : AppTokens.spaceSm,
-            ),
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
+        children: <ProductUnit>[
+          ProductUnit.kg,
+          ProductUnit.litre,
+          ProductUnit.piece,
+        ].map((ProductUnit unit) {
+          final selected = _unit == unit;
+          return Expanded(
             child: Material(
-              color: selected ? AppColors.primarySoft : AppColors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                side: BorderSide(
-                  color: selected ? AppColors.primary : AppColors.border,
-                  width: AppTokens.borderWidth,
-                ),
-              ),
+              color: selected ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
               child: InkWell(
                 key: ValueKey<String>('product_unit_${unit.dbValue}'),
-                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                borderRadius: BorderRadius.circular(10),
                 onTap: () => setState(() => _unit = unit),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minWidth: AppTokens.minTouchTarget,
                     minHeight: AppTokens.minTouchTarget,
                   ),
-                  child: Center(
-                    child: Text(
-                      unit.dbValue.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: selected
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
-                          ),
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (selected) ...[
+                        const Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        unit.dbValue.toUpperCase(),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: selected
+                                  ? Colors.white
+                                  : AppColors.textPrimary,
+                            ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }).toList(growable: false),
+          );
+        }).toList(growable: false),
+      ),
     );
   }
 
@@ -617,27 +782,41 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.record_voice_over_outlined,
+                  color: AppColors.primary,
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Voice Aliases (${aliases.length})',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
               ),
               CounterButton(
                 key: const ValueKey<String>('product_manage_aliases_btn'),
                 label: 'Manage',
-                icon: Icons.record_voice_over_outlined,
+                icon: Icons.edit_outlined,
                 variant: CounterButtonVariant.secondary,
                 onPressed: () => unawaited(_openAliasEditor()),
               ),
@@ -646,21 +825,39 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           if (aliases.isNotEmpty) ...[
             const SizedBox(height: AppTokens.spaceSm),
             Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceXs,
+              spacing: 6,
+              runSpacing: 6,
               children: aliases
                   .map(
-                    (PendingProductAlias a) => Chip(
-                      label: Text('${a.alias} (${a.language})'),
+                    (PendingProductAlias a) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
+                        ),
+                      ),
+                      child: Text(
+                        '${a.alias} (${a.language})',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
                     ),
                   )
                   .toList(growable: false),
             ),
           ] else ...[
-            const SizedBox(height: AppTokens.spaceXs),
+            const SizedBox(height: AppTokens.spaceSm),
             Text(
               'Optional spoken nicknames for Hindi/English voice billing.',
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ],
@@ -940,11 +1137,134 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Future<({bool confirmed, String? reason})> _confirmBelowCostSave(
     MarginEvaluation eval,
   ) async {
-    final result = await showDialog<({bool confirmed, String? reason})>(
+    final result =
+        await showModalBottomSheet<({bool confirmed, String? reason})>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => _BelowCostConfirmDialog(eval: eval),
     );
     return result ?? (confirmed: false, reason: null);
+  }
+}
+
+class _FormSectionCard extends StatelessWidget {
+  const _FormSectionCard({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 17, color: AppColors.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _FormActionRow extends StatelessWidget {
+  const _FormActionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.cream.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: AppColors.primary, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.inactiveNavIcon,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -969,20 +1289,78 @@ class _BelowCostConfirmDialogState extends State<_BelowCostConfirmDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final textTheme = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
       key: const ValueKey<String>('below_cost_confirm_dialog'),
-      title: const Text('Selling Below Cost'),
-      content: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        12,
+        AppTokens.spaceLg,
+        AppTokens.spaceLg + bottomInset,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.eval.formatBannerMessage(),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w600,
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerSoft,
+                    borderRadius: BorderRadius.circular(12),
                   ),
+                  child: const Icon(
+                    Icons.warning_amber_rounded,
+                    color: AppColors.danger,
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
+                  child: Text(
+                    'Selling Below Cost',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.danger,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.dangerSoft.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.dangerBorder),
+              ),
+              child: Text(
+                widget.eval.formatBannerMessage(),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             const SizedBox(height: AppTokens.spaceMd),
             TextField(
@@ -994,38 +1372,64 @@ class _BelowCostConfirmDialogState extends State<_BelowCostConfirmDialog> {
                 hintText: 'e.g. Clearance, Near Expiry',
               ),
             ),
+            const SizedBox(height: AppTokens.spaceLg),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('below_cost_cancel_btn'),
+                      onPressed: () => Navigator.of(context).pop(
+                        (confirmed: false, reason: null),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Adjust Price',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceSm),
+                Expanded(
+                  child: SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: FilledButton(
+                      key: const ValueKey<String>(
+                        'below_cost_confirm_save_btn',
+                      ),
+                      onPressed: () => Navigator.of(context).pop(
+                        (
+                          confirmed: true,
+                          reason: _reasonController.text.trim(),
+                        ),
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Save Below Cost',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          key: const ValueKey<String>('below_cost_cancel_btn'),
-          style: TextButton.styleFrom(
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: () => Navigator.of(context).pop(
-            (confirmed: false, reason: null),
-          ),
-          child: const Text('Adjust Price'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('below_cost_confirm_save_btn'),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.danger,
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: () => Navigator.of(context).pop(
-            (confirmed: true, reason: _reasonController.text.trim()),
-          ),
-          child: const Text('Save Below Cost'),
-        ),
-      ],
     );
   }
 }

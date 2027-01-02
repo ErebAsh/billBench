@@ -202,7 +202,7 @@ void main() {
           ),
         ),
         (
-          expectedText: 'SHOP & SECURITY',
+          expectedText: 'Shop & Security',
           open: () => AppRouter.goToSettings(navKey.currentContext!),
         ),
         (

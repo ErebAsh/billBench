@@ -83,10 +83,7 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
     });
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final service = ref.read(speechRecognizerServiceProvider);
+  void _bindSpeechService(SpeechRecognizerService service) {
     if (!identical(_speechService, service)) {
       _speechService?.removeListener(_onSpeechChanged);
       _speechService = service;
@@ -105,7 +102,11 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _speechService?.removeListener(_onSpeechChanged);
+    final service = _speechService;
+    if (service != null && service.isListening) {
+      unawaited(service.cancelListening());
+    }
+    service?.removeListener(_onSpeechChanged);
     _pinController.dispose();
     _queryController.dispose();
     super.dispose();
@@ -287,6 +288,8 @@ class _KhataVoiceSheetState extends ConsumerState<KhataVoiceSheet>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final pinState = ref.watch(pinSessionProvider);
+    final speechService = ref.watch(speechRecognizerServiceProvider);
+    _bindSpeechService(speechService);
     final shopLang =
         ref.watch(shopProfileProvider).asData?.value?.language ?? 'hi';
     final viewInsets = MediaQuery.viewInsetsOf(context);

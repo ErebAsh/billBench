@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
+import 'dart:io';
+
 import 'package:billbench/app/pin_session_provider.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
@@ -558,23 +560,9 @@ class _ReportsBody extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: AppTokens.spaceSm + 2),
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.background,
-                                    borderRadius: BorderRadius.circular(
-                                      AppTokens.radiusSm,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.borderSubtle,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    _itemIcon(item.unit.name),
-                                    size: 18,
-                                    color: AppColors.secondary,
-                                  ),
+                                _TopItemThumbnail(
+                                  imagePath: item.imagePath,
+                                  fallbackIcon: _itemIcon(item.unit.name),
                                 ),
                                 const SizedBox(width: AppTokens.spaceSm + 2),
                                 Expanded(
@@ -1739,6 +1727,48 @@ class _KeyValueRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TopItemThumbnail extends StatelessWidget {
+  const _TopItemThumbnail({
+    required this.imagePath,
+    required this.fallbackIcon,
+  });
+
+  final String? imagePath;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = imagePath?.trim() ?? '';
+    final hasFile = trimmed.isNotEmpty && File(trimmed).existsSync();
+
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: hasFile
+          ? Image.file(
+              File(trimmed),
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _placeholder(),
+            )
+          : _placeholder(),
+    );
+  }
+
+  Widget _placeholder() {
+    return Icon(
+      fallbackIcon,
+      size: 18,
+      color: AppColors.secondary,
     );
   }
 }

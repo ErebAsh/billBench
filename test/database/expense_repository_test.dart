@@ -358,7 +358,11 @@ void main() {
         final voidBtn =
             find.byKey(const ValueKey<String>('expense_void_btn_1'));
         await tester.drag(
-          find.byType(SingleChildScrollView),
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is SingleChildScrollView &&
+                w.scrollDirection == Axis.vertical,
+          ),
           const Offset(0, -300),
         );
         await tester.pumpAndSettle();

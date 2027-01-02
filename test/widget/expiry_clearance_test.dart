@@ -277,14 +277,17 @@ void main() {
       );
 
       // One-tap Print Shelf Label on Batch 3 dispatches exact integer-paise label payload.
+      final printBtn3 = find.byKey(
+        const ValueKey<String>('clearance_print_label_btn_3'),
+      );
       await tester.scrollUntilVisible(
-        find.byKey(const ValueKey<String>('clearance_print_label_btn_3')),
+        printBtn3,
         120,
         scrollable: listFinder,
       );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('clearance_print_label_btn_3')),
-      );
+      await tester.ensureVisible(printBtn3);
+      await tester.pumpAndSettle();
+      await tester.tap(printBtn3);
       await tester.pumpAndSettle();
 
       expect(printer.printedBatches, hasLength(1));

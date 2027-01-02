@@ -70,8 +70,10 @@ class _VendorLedgerScreenState extends ConsumerState<VendorLedgerScreen> {
         await ref.read(vendorLedgerRepositoryProvider).fetchOverview();
     if (!mounted || latestOverview.suppliers.isEmpty) return;
 
-    final created = await showDialog<VendorLedgerEntryRow>(
+    final created = await showModalBottomSheet<VendorLedgerEntryRow>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => _RecordCreditPurchaseDialog(
         suppliers: latestOverview.suppliers
             .map((SupplierPayableSummary s) => s.supplier)
@@ -92,8 +94,10 @@ class _VendorLedgerScreenState extends ConsumerState<VendorLedgerScreen> {
   }
 
   Future<void> _openPaymentDialog(SupplierPayableSummary summary) async {
-    final created = await showDialog<VendorLedgerEntryRow>(
+    final created = await showModalBottomSheet<VendorLedgerEntryRow>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => _RecordSupplierPaymentDialog(summary: summary),
     );
     if (created == null || !mounted) return;
@@ -271,52 +275,79 @@ class _PayableAgingSummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final a = overview.storeAging;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('vendor_aging_summary_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceXs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            color: AppColors.primary,
+            child: Row(
               children: <Widget>[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Total Vendor Payable',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Total Vendor Payable',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: AppColors.cream.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    Text(
-                      PaiseFormatter.format(overview.totalPayablePaise),
-                      key: const ValueKey<String>('vendor_total_payable'),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: overview.totalPayablePaise > 0
-                            ? AppColors.danger
-                            : AppColors.primary,
+                      const SizedBox(height: 2),
+                      Text(
+                        PaiseFormatter.format(overview.totalPayablePaise),
+                        key: const ValueKey<String>('vendor_total_payable'),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: overview.totalPayablePaise > 0
+                              ? const Color(0xFFFCA5A5)
+                              : Colors.white,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Text(
-                  '${overview.suppliersWithDueCount} due • As of ${overview.asOfDate}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    '${overview.suppliersWithDueCount} due • As of ${overview.asOfDate}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.cream,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: AppTokens.spaceSm,
+              crossAxisSpacing: AppTokens.spaceSm,
+              childAspectRatio: 2.35,
               children: <Widget>[
                 _AgingBucketChip(
                   key: const ValueKey<String>('aging_bucket_0_7'),
@@ -344,8 +375,8 @@ class _PayableAgingSummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -367,34 +398,39 @@ class _AgingBucketChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      constraints: const BoxConstraints(minWidth: 136),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceSm,
-        vertical: AppTokens.spaceXs,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: valuePaise > 0
-              ? color.withValues(alpha: 0.4)
+              ? color.withValues(alpha: 0.35)
               : AppColors.borderSubtle,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             label,
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          Text(
-            PaiseFormatter.format(valuePaise),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: valuePaise > 0 ? color : AppColors.textSecondary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              PaiseFormatter.format(valuePaise),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: valuePaise > 0 ? color : AppColors.textSecondary,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
           ),
         ],
@@ -653,96 +689,157 @@ class _RecordCreditPurchaseDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
       key: const ValueKey<String>('vendor_credit_dialog'),
-      title: const Text('Record Credit Bill'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            DropdownButtonFormField<int>(
-              key: const ValueKey<String>('vendor_credit_supplier_dropdown'),
-              initialValue: _selectedSupplierId,
-              decoration: const InputDecoration(labelText: 'Wholesaler *'),
-              items: widget.suppliers.map((SupplierRow s) {
-                return DropdownMenuItem<int>(
-                  value: s.id,
-                  child: Text(s.name),
-                );
-              }).toList(growable: false),
-              onChanged: (int? v) {
-                if (v != null) setState(() => _selectedSupplierId = v);
-              },
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('vendor_credit_amount_field'),
-              controller: _amountCtrl,
-              autofocus: true,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Invoice Amount (₹) *',
-                prefixText: '₹ ',
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        12,
+        AppTokens.spaceLg,
+        AppTokens.spaceLg + bottomInset,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                ),
               ),
-              onChanged: (_) {
-                if (_errorMessage != null) setState(() => _errorMessage = null);
-              },
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('vendor_credit_ref_field'),
-              controller: _invoiceRefCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Wholesaler Invoice #',
-                hintText: 'e.g. INV-8841',
-              ),
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('vendor_credit_note_field'),
-              controller: _noteCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Note (Optional)',
-              ),
-            ),
-            if (_errorMessage != null) ...<Widget>[
-              const SizedBox(height: AppTokens.spaceSm),
+              const SizedBox(height: AppTokens.spaceMd),
               Text(
-                _errorMessage!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w600,
+                'Record Credit Bill',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
               ),
+              const SizedBox(height: AppTokens.spaceMd),
+              DropdownButtonFormField<int>(
+                key: const ValueKey<String>('vendor_credit_supplier_dropdown'),
+                initialValue: _selectedSupplierId,
+                decoration: const InputDecoration(labelText: 'Wholesaler *'),
+                items: widget.suppliers.map((SupplierRow s) {
+                  return DropdownMenuItem<int>(
+                    value: s.id,
+                    child: Text(s.name),
+                  );
+                }).toList(growable: false),
+                onChanged: (int? v) {
+                  if (v != null) setState(() => _selectedSupplierId = v);
+                },
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('vendor_credit_amount_field'),
+                controller: _amountCtrl,
+                autofocus: true,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Invoice Amount (₹) *',
+                  prefixText: '₹ ',
+                ),
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('vendor_credit_ref_field'),
+                controller: _invoiceRefCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Wholesaler Invoice #',
+                  hintText: 'e.g. INV-8841',
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('vendor_credit_note_field'),
+                controller: _noteCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Note (Optional)',
+                ),
+              ),
+              if (_errorMessage != null) ...<Widget>[
+                const SizedBox(height: AppTokens.spaceSm),
+                Text(
+                  _errorMessage!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+              const SizedBox(height: AppTokens.spaceLg),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: OutlinedButton(
+                        onPressed:
+                            _saving ? null : () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: FilledButton(
+                        key: const ValueKey<String>('vendor_credit_save_btn'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _saving ? null : () => unawaited(_submit()),
+                        child: const Text(
+                          'Save Credit',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ],
+          ),
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('vendor_credit_save_btn'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: _saving ? null : () => unawaited(_submit()),
-          child: const Text('Save Credit'),
-        ),
-      ],
     );
   }
 }
@@ -818,93 +915,174 @@ class _RecordSupplierPaymentDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
       key: const ValueKey<String>('vendor_payment_dialog'),
-      title: Text('Pay ${widget.summary.supplier.name}'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              'Current Balance: ${PaiseFormatter.format(widget.summary.balancePaise)}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.danger,
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        12,
+        AppTokens.spaceLg,
+        AppTokens.spaceLg + bottomInset,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                   ),
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceXs,
-              children: VendorPaymentMethod.values.map((m) {
-                return ChoiceChip(
-                  key: ValueKey<String>('vendor_pay_method_${m.name}'),
-                  label: Text(m.displayLabel),
-                  selected: _method == m,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onSelected: (_) => setState(() => _method = m),
-                );
-              }).toList(growable: false),
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('vendor_payment_amount_field'),
-              controller: _amountCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Payment Amount (₹) *',
-                prefixText: '₹ ',
+                ),
               ),
-              onChanged: (_) {
-                if (_errorMessage != null) setState(() => _errorMessage = null);
-              },
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('vendor_payment_ref_field'),
-              controller: _refCtrl,
-              decoration: const InputDecoration(
-                labelText: 'UTR / Receipt Reference (Optional)',
-              ),
-            ),
-            if (_errorMessage != null) ...<Widget>[
-              const SizedBox(height: AppTokens.spaceSm),
+              const SizedBox(height: AppTokens.spaceMd),
               Text(
-                _errorMessage!,
-                key: const ValueKey<String>('vendor_payment_error'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w600,
+                'Pay ${widget.summary.supplier.name}',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
               ),
+              const SizedBox(height: AppTokens.spaceSm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerSoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Current Balance: ${PaiseFormatter.format(widget.summary.balancePaise)}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.danger,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Wrap(
+                spacing: 6,
+                children: VendorPaymentMethod.values.map((m) {
+                  final selected = _method == m;
+                  return ChoiceChip(
+                    key: ValueKey<String>('vendor_pay_method_${m.name}'),
+                    label: Text(m.displayLabel),
+                    selected: selected,
+                    selectedColor: AppColors.primary,
+                    checkmarkColor: Colors.white,
+                    labelStyle: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : AppColors.textPrimary,
+                    ),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: (_) => setState(() => _method = m),
+                  );
+                }).toList(growable: false),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                key: const ValueKey<String>('vendor_payment_amount_field'),
+                controller: _amountCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Payment Amount (₹) *',
+                  prefixText: '₹ ',
+                ),
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('vendor_payment_ref_field'),
+                controller: _refCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'UTR / Receipt Reference (Optional)',
+                ),
+              ),
+              if (_errorMessage != null) ...<Widget>[
+                const SizedBox(height: AppTokens.spaceSm),
+                Text(
+                  _errorMessage!,
+                  key: const ValueKey<String>('vendor_payment_error'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+              const SizedBox(height: AppTokens.spaceLg),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: OutlinedButton(
+                        onPressed:
+                            _saving ? null : () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: FilledButton(
+                        key: const ValueKey<String>('vendor_payment_save_btn'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _saving ? null : () => unawaited(_submit()),
+                        child: const Text(
+                          'Record Payment',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ],
+          ),
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('vendor_payment_save_btn'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(
-              AppTokens.minTouchTarget,
-              AppTokens.minTouchTarget,
-            ),
-          ),
-          onPressed: _saving ? null : () => unawaited(_submit()),
-          child: const Text('Record Payment'),
-        ),
-      ],
     );
   }
 }

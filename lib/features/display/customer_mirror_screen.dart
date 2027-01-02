@@ -307,50 +307,74 @@ class _PairingPromptView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTokens.screenMargin),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.tv_outlined,
-            size: 56,
-            color: AppColors.primary,
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppTokens.screenMargin),
+        child: Container(
+          padding: const EdgeInsets.all(AppTokens.spaceLg),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.borderSubtle),
           ),
-          const SizedBox(height: AppTokens.spaceMd),
-          Text(
-            'Pair Customer Display',
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          Text(
-            'Enter the local Wi-Fi URL shown in Settings -> Customer Mirror Display on the billing phone.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream.withValues(alpha: 0.75),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.tv_rounded,
+                    size: 34,
+                    color: AppColors.primary,
+                  ),
                 ),
-            textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              Text(
+                'Pair Customer Display',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTokens.spaceSm),
+              Text(
+                'Enter the local Wi-Fi URL shown in Settings -> Customer Mirror Display on the billing phone.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTokens.spaceLg),
+              TextField(
+                key: const Key('mirror_pairing_url_field'),
+                controller: controller,
+                decoration: InputDecoration(
+                  labelText: 'Counter Mirror URL',
+                  hintText: 'http://192.168.1.10:8090/?token=ABCD1234',
+                  prefixIcon: const Icon(Icons.link_rounded),
+                  errorText: errorMessage,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              CounterButton.primaryCta(
+                key: const Key('mirror_connect_btn'),
+                label: 'Connect to Counter',
+                icon: Icons.cast_connected_rounded,
+                isLoading: isConnecting,
+                onPressed: onConnect,
+              ),
+            ],
           ),
-          const SizedBox(height: AppTokens.spaceLg),
-          TextField(
-            key: const Key('mirror_pairing_url_field'),
-            controller: controller,
-            decoration: InputDecoration(
-              labelText: 'Counter Mirror URL',
-              hintText: 'http://192.168.1.10:8090/?token=ABCD1234',
-              errorText: errorMessage,
-            ),
-          ),
-          const SizedBox(height: AppTokens.spaceMd),
-          CounterButton.primaryCta(
-            key: const Key('mirror_connect_btn'),
-            label: 'Connect to Counter',
-            icon: Icons.link_outlined,
-            isLoading: isConnecting,
-            onPressed: onConnect,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -509,12 +533,15 @@ class _LiveCustomerBillView extends StatelessWidget {
           ),
         Container(
           key: const Key('mirror_total_footer'),
-          padding: const EdgeInsets.all(AppTokens.screenMargin),
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.screenMargin,
+            AppTokens.spaceMd,
+            AppTokens.screenMargin,
+            AppTokens.spaceLg,
+          ),
           decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              top: BorderSide(color: AppColors.border, width: AppTokens.borderWidth),
-            ),
+            color: AppColors.primary,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,26 +550,51 @@ class _LiveCustomerBillView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Subtotal', style: textTheme.bodyMedium),
+                    Text(
+                      'Subtotal',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.cream.withValues(alpha: 0.85),
+                      ),
+                    ),
                     Text(
                       PaiseFormatter.format(snapshot.subtotalPaise),
-                      style: textTheme.bodyMedium,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.cream,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
                     ),
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Discount', style: textTheme.bodyMedium),
+                    Text(
+                      'Discount',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.cream.withValues(alpha: 0.85),
+                      ),
+                    ),
                     Text(
                       '-${PaiseFormatter.format(snapshot.discountPaise)}',
                       style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.primary,
+                        color: const Color(0xFFA7F3C0),
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppTokens.spaceXs),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Divider(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.16),
+                  ),
+                ),
               ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -552,7 +604,9 @@ class _LiveCustomerBillView extends StatelessWidget {
                         ? 'PAID'
                         : 'TOTAL',
                     style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.cream,
+                      letterSpacing: 0.6,
                     ),
                   ),
                   Text(
@@ -560,7 +614,10 @@ class _LiveCustomerBillView extends StatelessWidget {
                     key: const Key('mirror_total_amount_text'),
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: Colors.white,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
                   ),
                 ],
@@ -617,6 +674,7 @@ Future<void> showCustomerDisplayHostSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    backgroundColor: Colors.transparent,
     builder: (BuildContext _) => const CustomerDisplayHostSheet(),
   );
 }
@@ -630,104 +688,169 @@ class CustomerDisplayHostSheet extends ConsumerWidget {
     final shopName =
         ref.watch(shopProfileProvider).asData?.value?.name ?? 'BillBench Shop';
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.screenMargin),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Customer Mirror Display (LAN)',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: AppTokens.spaceXs),
-            Text(
-              'Mirror live cart items, ₹ totals, and UPI QR onto a second tablet or phone browser over local Wi-Fi.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-            ),
-            const SizedBox(height: AppTokens.spaceMd),
-            if (hostState.errorMessage != null) ...[
-              Text(
-                hostState.errorMessage!,
-                style: const TextStyle(color: AppColors.danger),
-              ),
-              const SizedBox(height: AppTokens.spaceSm),
-            ],
-            if (hostState.isRunning && hostState.pairingUri != null) ...[
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.spaceLg,
+        12,
+        AppTokens.spaceLg,
+        AppTokens.spaceLg,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Center(
                 child: Container(
-                  padding: const EdgeInsets.all(AppTokens.spaceSm),
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border.all(color: AppColors.border),
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                  ),
-                  child: BarcodeWidget(
-                    key: const Key('host_pairing_qr'),
-                    barcode: Barcode.qrCode(),
-                    data: hostState.pairingUri.toString(),
-                    width: 160,
-                    height: 160,
-                    drawText: false,
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                   ),
                 ),
               ),
-              const SizedBox(height: AppTokens.spaceSm),
-              SelectableText(
-                hostState.pairingUri.toString(),
-                key: const Key('host_pairing_url'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontFamily: 'monospace',
+              const SizedBox(height: AppTokens.spaceMd),
+              Text(
+                'Customer Mirror Display (LAN)',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
               ),
               const SizedBox(height: AppTokens.spaceXs),
               Text(
-                'Connected mirrors: ${hostState.connectedClientCount}',
-                key: const Key('host_client_count'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
+                'Mirror live cart items, ₹ totals, and UPI QR onto a second tablet or phone browser over local Wi-Fi.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
               ),
               const SizedBox(height: AppTokens.spaceMd),
+              if (hostState.errorMessage != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerSoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    hostState.errorMessage!,
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+              ],
+              if (hostState.isRunning && hostState.pairingUri != null) ...[
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      border: Border.all(color: AppColors.borderSubtle),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      color: Colors.white,
+                      child: BarcodeWidget(
+                        key: const Key('host_pairing_qr'),
+                        barcode: Barcode.qrCode(),
+                        data: hostState.pairingUri.toString(),
+                        width: 160,
+                        height: 160,
+                        drawText: false,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: SelectableText(
+                    hostState.pairingUri.toString(),
+                    key: const Key('host_pairing_url'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontFamily: 'monospace',
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceSm),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.cream.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                    child: Text(
+                      'Connected mirrors: ${hostState.connectedClientCount}',
+                      key: const Key('host_client_count'),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                CounterButton(
+                  key: const Key('host_stop_btn'),
+                  label: 'Stop Display Server',
+                  variant: CounterButtonVariant.danger,
+                  expand: true,
+                  onPressed: () => unawaited(
+                    ref
+                        .read(customerDisplayServerProvider.notifier)
+                        .stopServer(),
+                  ),
+                ),
+              ] else
+                CounterButton.primaryCta(
+                  key: const Key('host_start_btn'),
+                  label: 'Start Customer Mirror Server',
+                  icon: Icons.cast_connected_outlined,
+                  onPressed: () => unawaited(
+                    ref
+                        .read(customerDisplayServerProvider.notifier)
+                        .startServer(shopName: shopName),
+                  ),
+                ),
+              const SizedBox(height: AppTokens.spaceSm),
               CounterButton(
-                key: const Key('host_stop_btn'),
-                label: 'Stop Display Server',
-                variant: CounterButtonVariant.danger,
+                key: const Key('host_open_mirror_screen_btn'),
+                label: 'Open Mirror Mode on This Device',
+                icon: Icons.tv_outlined,
+                variant: CounterButtonVariant.secondary,
                 expand: true,
-                onPressed: () => unawaited(
-                  ref.read(customerDisplayServerProvider.notifier).stopServer(),
-                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(AppRouter.goToCustomerMirror(context));
+                },
               ),
-            ] else
-              CounterButton.primaryCta(
-                key: const Key('host_start_btn'),
-                label: 'Start Customer Mirror Server',
-                icon: Icons.cast_connected_outlined,
-                onPressed: () => unawaited(
-                  ref
-                      .read(customerDisplayServerProvider.notifier)
-                      .startServer(shopName: shopName),
-                ),
-              ),
-            const SizedBox(height: AppTokens.spaceSm),
-            CounterButton(
-              key: const Key('host_open_mirror_screen_btn'),
-              label: 'Open Mirror Mode on This Device',
-              icon: Icons.tv_outlined,
-              variant: CounterButtonVariant.secondary,
-              expand: true,
-              onPressed: () {
-                Navigator.of(context).pop();
-                unawaited(AppRouter.goToCustomerMirror(context));
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

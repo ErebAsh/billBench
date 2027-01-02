@@ -521,149 +521,176 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 padding: const EdgeInsets.all(AppTokens.spaceMd),
                 decoration: BoxDecoration(
                   color: AppColors.dangerSoft,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.dangerBorder),
                 ),
-                child: Text(
-                  _errorMessage!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.danger,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppTokens.screenMargin),
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.screenMargin,
+                AppTokens.spaceSm + 2,
+                AppTokens.screenMargin,
+                AppTokens.spaceLg,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _SummaryCard(
-                  lineCount: cart.lineCount,
-                  subtotalPaise: cart.subtotalPaise,
-                  discountController: _discountController,
-                  discountError: _discountError ?? discountEval.error,
-                  billTotalPaise: billTotalPaise,
-                  miscChargesPaise: activeMiscPaise,
-                  miscChargeLabel: _miscChargeLabel,
-                  roundOffPaise: summaryQuote.roundOffPaise,
-                  showOverrideButton: discountEval.requiresOverride,
-                  approvedOverrideBy: _hasMatchingOverride(
-                    cart.subtotalPaise,
-                    activeDiscountPaise,
-                  )
-                      ? _approvedDiscountOverride?.approver.name
-                      : null,
-                  onRequestOverride: () => unawaited(
-                    _requestDiscountOverride(
+                    lineCount: cart.lineCount,
+                    subtotalPaise: cart.subtotalPaise,
+                    discountController: _discountController,
+                    discountError: _discountError ?? discountEval.error,
+                    billTotalPaise: billTotalPaise,
+                    miscChargesPaise: activeMiscPaise,
+                    miscChargeLabel: _miscChargeLabel,
+                    roundOffPaise: summaryQuote.roundOffPaise,
+                    showOverrideButton: discountEval.requiresOverride,
+                    approvedOverrideBy: _hasMatchingOverride(
                       cart.subtotalPaise,
-                      discountEval.discountPaise,
+                      activeDiscountPaise,
+                    )
+                        ? _approvedDiscountOverride?.approver.name
+                        : null,
+                    onRequestOverride: () => unawaited(
+                      _requestDiscountOverride(
+                        cart.subtotalPaise,
+                        discountEval.discountPaise,
+                      ),
+                    ),
+                    onDiscountChanged: (_) =>
+                        _onDiscountChanged(cart.subtotalPaise),
+                  ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Text(
+                    'Payment Mode',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
                   ),
-                  onDiscountChanged: (_) =>
-                      _onDiscountChanged(cart.subtotalPaise),
-                ),
-                const SizedBox(height: AppTokens.cardGap),
-                Text(
-                  'Payment Mode',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                  const SizedBox(height: AppTokens.spaceSm),
+                  // 4-column segmented payment mode rail
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Row(
+                      children: [
+                        for (final mode in CheckoutPaymentMode.values)
+                          Expanded(
+                            child: _CheckoutModeTab(
+                              key: ValueKey<String>(
+                                'checkout_mode_${mode.name}',
+                              ),
+                              mode: mode,
+                              selected: _mode == mode,
+                              onTap: () => _selectMode(mode, billTotalPaise),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppTokens.spaceSm),
-                Wrap(
-                  spacing: AppTokens.spaceSm,
-                  runSpacing: AppTokens.spaceSm,
-                  children: [
-                    for (final mode in CheckoutPaymentMode.values)
-                      CounterButton(
-                        key: ValueKey<String>('checkout_mode_${mode.name}'),
-                        label: mode.label,
-                        variant: _mode == mode
-                            ? CounterButtonVariant.primary
-                            : CounterButtonVariant.secondary,
-                        onPressed: () => _selectMode(mode, billTotalPaise),
-                      ),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  _TenderFieldsCard(
+                    cashController: _cashController,
+                    upiController: _upiController,
+                    upiUtrController: _upiUtrController,
+                    showUpiUtrField:
+                        upiPaise > 0 || _mode == CheckoutPaymentMode.upi,
+                    khataController: _khataController,
+                    splitSumPaise: splitSumPaise,
+                    remainingPaise: remainingPaise,
+                    onChanged: _onTenderFieldChanged,
+                  ),
+                  if (loyaltyWallet != null &&
+                      (loyaltyWallet.policy.enabled ||
+                          loyaltyWallet.redeemablePoints > 0 ||
+                          loyaltyWallet.storeCreditPaise > 0)) ...[
+                    const SizedBox(height: AppTokens.cardGap),
+                    _LoyaltyRedemptionCard(
+                      wallet: loyaltyWallet,
+                      billTotalPaise: billTotalPaise,
+                      cashPaise: cashPaise,
+                      upiPaise: upiPaise,
+                      khataPaise: khataPaise,
+                      pointsController: _loyaltyPtsController,
+                      storeCreditController: _storeCreditController,
+                      onChanged: () =>
+                          _onWalletFieldChanged(billTotalPaise, loyaltyWallet),
+                    ),
                   ],
-                ),
-                const SizedBox(height: AppTokens.cardGap),
-                _TenderFieldsCard(
-                  cashController: _cashController,
-                  upiController: _upiController,
-                  upiUtrController: _upiUtrController,
-                  showUpiUtrField:
-                      upiPaise > 0 || _mode == CheckoutPaymentMode.upi,
-                  khataController: _khataController,
-                  splitSumPaise: splitSumPaise,
-                  remainingPaise: remainingPaise,
-                  onChanged: _onTenderFieldChanged,
-                ),
-                if (loyaltyWallet != null &&
-                    (loyaltyWallet.policy.enabled ||
-                        loyaltyWallet.redeemablePoints > 0 ||
-                        loyaltyWallet.storeCreditPaise > 0)) ...[
                   const SizedBox(height: AppTokens.cardGap),
-                  _LoyaltyRedemptionCard(
-                    wallet: loyaltyWallet,
-                    billTotalPaise: billTotalPaise,
-                    cashPaise: cashPaise,
-                    upiPaise: upiPaise,
-                    khataPaise: khataPaise,
-                    pointsController: _loyaltyPtsController,
-                    storeCreditController: _storeCreditController,
-                    onChanged: () =>
-                        _onWalletFieldChanged(billTotalPaise, loyaltyWallet),
+                  _AdjustmentsCard(
+                    miscController: _miscController,
+                    miscError: _miscError ?? miscEval.error,
+                    activeMiscPaise: activeMiscPaise,
+                    roundOffMode: _roundOffMode,
+                    roundOffPaise: summaryQuote.roundOffPaise,
+                    onMiscChanged: (_) =>
+                        _onMiscChargeChanged(cart.subtotalPaise),
+                    onPresetSelected: (CarryBagPreset p) =>
+                        _selectCarryBagPreset(p, cart.subtotalPaise),
+                    onRoundOffToggled: (bool enabled) =>
+                        _toggleRoundOff(enabled, cart.subtotalPaise),
                   ),
-                ],
-                const SizedBox(height: AppTokens.cardGap),
-                _AdjustmentsCard(
-                  miscController: _miscController,
-                  miscError: _miscError ?? miscEval.error,
-                  activeMiscPaise: activeMiscPaise,
-                  roundOffMode: _roundOffMode,
-                  roundOffPaise: summaryQuote.roundOffPaise,
-                  onMiscChanged: (_) => _onMiscChargeChanged(cart.subtotalPaise),
-                  onPresetSelected: (CarryBagPreset p) =>
-                      _selectCarryBagPreset(p, cart.subtotalPaise),
-                  onRoundOffToggled: (bool enabled) =>
-                      _toggleRoundOff(enabled, cart.subtotalPaise),
-                ),
-                const SizedBox(height: AppTokens.cardGap),
-                _CustomerSection(
-                  customers: customers,
-                  topRegularCustomers: topRegularCustomers,
-                  selectedCustomerId: _selectedCustomerId,
-                  selectedCustomer: selectedCustomer,
-                  khataPaise: khataPaise,
-                  creditLimitExceeded: creditLimitExceeded,
-                  khataGate: khataGate,
-                  onSelectCustomer: (int? customerId) {
-                    CustomerSummary? match;
-                    for (final c in customers) {
-                      if (c.id == customerId) {
-                        match = c;
-                        break;
+                  const SizedBox(height: AppTokens.cardGap),
+                  _CustomerSection(
+                    customers: customers,
+                    topRegularCustomers: topRegularCustomers,
+                    selectedCustomerId: _selectedCustomerId,
+                    selectedCustomer: selectedCustomer,
+                    khataPaise: khataPaise,
+                    creditLimitExceeded: creditLimitExceeded,
+                    khataGate: khataGate,
+                    onSelectCustomer: (int? customerId) {
+                      CustomerSummary? match;
+                      for (final c in customers) {
+                        if (c.id == customerId) {
+                          match = c;
+                          break;
+                        }
                       }
-                    }
-                    setState(() {
-                      _selectedCustomerId = customerId;
-                      _loyaltyPtsController.clear();
-                      _storeCreditController.clear();
-                      _errorMessage = null;
-                      if (_mode != CheckoutPaymentMode.split) {
-                        _applySingleTenderPrefill(_mode, billTotalPaise);
-                      }
-                    });
-                    ref.read(cartProvider.notifier).selectCustomer(
-                          customerId,
-                          customerName: match?.name,
-                        );
-                  },
-                  onCreateCustomer: () =>
-                      unawaited(_showCreateCustomerDialog()),
-                ),
+                      setState(() {
+                        _selectedCustomerId = customerId;
+                        _loyaltyPtsController.clear();
+                        _storeCreditController.clear();
+                        _errorMessage = null;
+                        if (_mode != CheckoutPaymentMode.split) {
+                          _applySingleTenderPrefill(_mode, billTotalPaise);
+                        }
+                      });
+                      ref.read(cartProvider.notifier).selectCustomer(
+                            customerId,
+                            customerName: match?.name,
+                          );
+                    },
+                    onCreateCustomer: () =>
+                        unawaited(_showCreateCustomerDialog()),
+                  ),
                 ],
               ),
             ),
@@ -677,30 +704,140 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     required CustomerSummary customer,
     required CreditLimitEvaluation eval,
   }) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
+        final textTheme = Theme.of(dialogContext).textTheme;
+        return Container(
           key: const ValueKey<String>('checkout_credit_override_dialog'),
-          title: const Text('Credit Limit Exceeded'),
-          content: Text(
-            '${customer.name} will reach ${PaiseFormatter.format(eval.projectedBalancePaise)} '
-            '(limit ${PaiseFormatter.format(eval.creditLimitPaise!)}, '
-            'over by ${PaiseFormatter.format(eval.excessPaise)}).\n\n'
-            'Allow owner override and complete this Khata bill?',
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            12,
+            AppTokens.spaceLg,
+            AppTokens.spaceLg,
           ),
-          actions: <Widget>[
-            TextButton(
-              key: const ValueKey<String>('checkout_credit_override_cancel_btn'),
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.warning_amber_rounded,
+                        color: AppColors.warning,
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceMd),
+                    Expanded(
+                      child: Text(
+                        'Credit Limit Exceeded',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.warningSoft.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.warningBorder),
+                  ),
+                  child: Text(
+                    '${customer.name} will reach ${PaiseFormatter.format(eval.projectedBalancePaise)} '
+                    '(limit ${PaiseFormatter.format(eval.creditLimitPaise!)}, '
+                    'over by ${PaiseFormatter.format(eval.excessPaise)}).\n\n'
+                    'Allow owner override and complete this Khata bill?',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.bodyText,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceLg),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: SizedBox(
+                        height: AppTokens.minTouchTarget,
+                        child: OutlinedButton(
+                          key: const ValueKey<String>(
+                            'checkout_credit_override_cancel_btn',
+                          ),
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: AppColors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceSm),
+                    Expanded(
+                      child: SizedBox(
+                        height: AppTokens.minTouchTarget,
+                        child: FilledButton(
+                          key: const ValueKey<String>(
+                            'checkout_credit_override_confirm_btn',
+                          ),
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(true),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Allow & Save',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            ElevatedButton(
-              key: const ValueKey<String>('checkout_credit_override_confirm_btn'),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Allow & Save'),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -709,8 +846,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   Future<void> _showCreateCustomerDialog() async {
     final repo = ref.read(customerRepositoryProvider);
-    final created = await showDialog<({int id, String name})>(
+    final created = await showModalBottomSheet<({int id, String name})>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext _) => _CreateCustomerDialog(repository: repo),
     );
 
@@ -1037,6 +1176,67 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 }
 
+class _CheckoutModeTab extends StatelessWidget {
+  const _CheckoutModeTab({
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final CheckoutPaymentMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  IconData _iconForMode(CheckoutPaymentMode mode) => switch (mode) {
+        CheckoutPaymentMode.cash => Icons.payments_outlined,
+        CheckoutPaymentMode.upi => Icons.qr_code_2_rounded,
+        CheckoutPaymentMode.khata => Icons.menu_book_outlined,
+        CheckoutPaymentMode.split => Icons.call_split_rounded,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppTokens.minTouchTarget,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  _iconForMode(mode),
+                  size: 18,
+                  color: selected ? Colors.white : AppColors.primary,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  mode.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.lineCount,
@@ -1070,145 +1270,203 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Subtotal ($lineCount item${lineCount == 1 ? '' : 's'})',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              Text(
-                PaiseFormatter.format(subtotalPaise),
-                key: const ValueKey<String>('checkout_subtotal_text'),
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTokens.spaceSm),
-          TextField(
-            key: const ValueKey<String>('checkout_discount_input'),
-            controller: discountController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: 'Discount (₹)',
-              hintText: '0.00',
-              errorText: discountError,
-            ),
-            onChanged: onDiscountChanged,
-          ),
-          if (showOverrideButton && onRequestOverride != null) ...[
-            const SizedBox(height: AppTokens.spaceSm),
-            CounterButton(
-              key: const ValueKey<String>('checkout_override_btn'),
-              label: 'Request Manager Override (PIN)',
-              icon: Icons.verified_user_outlined,
-              variant: CounterButtonVariant.secondary,
-              expand: true,
-              onPressed: onRequestOverride,
-            ),
-          ] else if (approvedOverrideBy != null) ...[
-            const SizedBox(height: AppTokens.spaceSm),
-            Container(
-              key: const ValueKey<String>('checkout_override_approved_badge'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.spaceSm,
-                vertical: AppTokens.spaceXs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                border: Border.all(color: AppColors.primaryBorder),
-              ),
-              child: Text(
-                'Override approved by $approvedOverrideBy',
-                style: textTheme.bodySmall?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-          if (miscChargesPaise > 0) ...[
-            const SizedBox(height: AppTokens.spaceXs),
-            Row(
+          // Dark Forest total hero band
+          Container(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            color: AppColors.primary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    miscChargeLabel ?? 'Carry Bag / Misc',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Subtotal ($lineCount item${lineCount == 1 ? '' : 's'})',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.cream.withValues(alpha: 0.9),
+                        ),
+                      ),
                     ),
+                    Text(
+                      PaiseFormatter.format(subtotalPaise),
+                      key: const ValueKey<String>('checkout_subtotal_text'),
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.cream,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (miscChargesPaise > 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          miscChargeLabel ?? 'Carry Bag / Misc',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.cream.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        PaiseFormatter.format(miscChargesPaise),
+                        style: textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.cream,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                if (roundOffPaise != 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Round-Off',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.cream.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        RoundOffCalculator.formatSignedPaise(roundOffPaise),
+                        style: textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.cream,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Divider(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.16),
                   ),
                 ),
-                Text(
-                  PaiseFormatter.format(miscChargesPaise),
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'BILL TOTAL',
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.cream,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      PaiseFormatter.format(billTotalPaise),
+                      key: const ValueKey<String>('checkout_total_text'),
+                      style: textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-          if (roundOffPaise != 0) ...[
-            const SizedBox(height: AppTokens.spaceXs),
-            Row(
+          ),
+          // White lower discount band
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    'Round-Off',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                TextField(
+                  key: const ValueKey<String>('checkout_discount_input'),
+                  controller: discountController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Discount (₹)',
+                    hintText: '0.00',
+                    prefixText: '₹ ',
+                    prefixIcon: const Icon(Icons.local_offer_outlined, size: 19),
+                    errorText: discountError,
+                  ),
+                  onChanged: onDiscountChanged,
+                ),
+                if (showOverrideButton && onRequestOverride != null) ...[
+                  const SizedBox(height: AppTokens.spaceSm),
+                  CounterButton(
+                    key: const ValueKey<String>('checkout_override_btn'),
+                    label: 'Request Manager Override (PIN)',
+                    icon: Icons.verified_user_outlined,
+                    variant: CounterButtonVariant.secondary,
+                    expand: true,
+                    onPressed: onRequestOverride,
+                  ),
+                ] else if (approvedOverrideBy != null) ...[
+                  const SizedBox(height: AppTokens.spaceSm),
+                  Container(
+                    key: const ValueKey<String>(
+                      'checkout_override_approved_badge',
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.spaceSm + 2,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.successSoft,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.successBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.verified_user_outlined,
+                          size: 16,
+                          color: AppColors.success,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Override approved by $approvedOverrideBy',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.success,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Text(
-                  RoundOffCalculator.formatSignedPaise(roundOffPaise),
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                ],
               ],
             ),
-          ],
-          const SizedBox(height: AppTokens.spaceMd),
-          const Divider(height: 1, color: AppColors.borderSubtle),
-          const SizedBox(height: AppTokens.spaceSm),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'BILL TOTAL',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Text(
-                PaiseFormatter.format(billTotalPaise),
-                key: const ValueKey<String>('checkout_total_text'),
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -1244,29 +1502,60 @@ class _AdjustmentsCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Carry-Bag & Round-Off',
-            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 17,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Carry-Bag & Round-Off',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppTokens.spaceXs),
+          const SizedBox(height: AppTokens.spaceSm),
           Wrap(
-            spacing: AppTokens.spaceXs,
-            runSpacing: AppTokens.spaceXs,
+            spacing: 6,
+            runSpacing: 6,
             children: [
               for (final preset in RoundOffCalculator.defaultCarryBagPresets)
                 ChoiceChip(
                   key: ValueKey<String>('checkout_bag_preset_${preset.id}'),
                   label: Text(preset.label),
                   selected: activeMiscPaise == preset.chargePaise,
+                  selectedColor: AppColors.primary,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    color: activeMiscPaise == preset.chargePaise
+                        ? Colors.white
+                        : AppColors.textPrimary,
+                  ),
+                  checkmarkColor: Colors.white,
                   onSelected: (_) => onPresetSelected(preset),
                 ),
             ],
@@ -1276,44 +1565,60 @@ class _AdjustmentsCard extends StatelessWidget {
             key: const ValueKey<String>('checkout_misc_charge_field'),
             controller: miscController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
             decoration: InputDecoration(
               labelText: 'Carry-Bag / Misc Charge (₹)',
               hintText: '0.00',
+              prefixText: '₹ ',
               errorText: miscError,
             ),
             onChanged: onMiscChanged,
           ),
           const SizedBox(height: AppTokens.spaceSm),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Nearest-₹ Round-Off',
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nearest-₹ Round-Off',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      roundOffMode == RoundOffMode.none
-                          ? 'Off (exact paise billing)'
-                          : 'Delta: ${RoundOffCalculator.formatSignedPaise(roundOffPaise)}',
-                      key: const ValueKey<String>('checkout_round_off_text'),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                      Text(
+                        roundOffMode == RoundOffMode.none
+                            ? 'Off (exact paise billing)'
+                            : 'Delta: ${RoundOffCalculator.formatSignedPaise(roundOffPaise)}',
+                        key: const ValueKey<String>('checkout_round_off_text'),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Switch(
-                key: const ValueKey<String>('checkout_round_off_switch'),
-                value: roundOffMode == RoundOffMode.nearestRupee,
-                onChanged: onRoundOffToggled,
-              ),
-            ],
+                Switch(
+                  key: const ValueKey<String>('checkout_round_off_switch'),
+                  value: roundOffMode == RoundOffMode.nearestRupee,
+                  onChanged: onRoundOffToggled,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1351,11 +1656,8 @@ class _TenderFieldsCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1364,19 +1666,35 @@ class _TenderFieldsCard extends StatelessWidget {
             key: const ValueKey<String>('checkout_cash_input'),
             controller: cashController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Cash Received (₹)'),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
+            decoration: const InputDecoration(
+              labelText: 'Cash Received (₹)',
+              prefixText: '₹ ',
+              prefixIcon: Icon(Icons.payments_outlined, size: 19),
+            ),
             onChanged: (_) => onChanged(),
           ),
-          const SizedBox(height: AppTokens.spaceSm),
+          const SizedBox(height: AppTokens.spaceSm + 2),
           TextField(
             key: const ValueKey<String>('checkout_upi_input'),
             controller: upiController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'UPI Amount (₹)'),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
+            decoration: const InputDecoration(
+              labelText: 'UPI Amount (₹)',
+              prefixText: '₹ ',
+              prefixIcon: Icon(Icons.qr_code_2_rounded, size: 19),
+            ),
             onChanged: (_) => onChanged(),
           ),
           if (showUpiUtrField) ...[
-            const SizedBox(height: AppTokens.spaceSm),
+            const SizedBox(height: AppTokens.spaceSm + 2),
             TextField(
               key: const ValueKey<String>('checkout_upi_utr_input'),
               controller: upiUtrController,
@@ -1385,31 +1703,49 @@ class _TenderFieldsCard extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'UPI 12-digit UTR / Ref No. (Optional)',
                 hintText: 'e.g. 432198765432',
+                prefixIcon: Icon(Icons.tag_rounded, size: 19),
                 counterText: '',
               ),
             ),
           ],
-          const SizedBox(height: AppTokens.spaceSm),
+          const SizedBox(height: AppTokens.spaceSm + 2),
           TextField(
             key: const ValueKey<String>('checkout_khata_input'),
             controller: khataController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Khata Credit (₹)'),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
+            decoration: const InputDecoration(
+              labelText: 'Khata Credit (₹)',
+              prefixText: '₹ ',
+              prefixIcon: Icon(Icons.menu_book_outlined, size: 19),
+            ),
             onChanged: (_) => onChanged(),
           ),
           const SizedBox(height: AppTokens.spaceMd),
           Container(
-            padding: const EdgeInsets.all(AppTokens.spaceSm),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: isBalanced ? AppColors.primarySoft : AppColors.warningSoft,
-              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+              color: isBalanced ? AppColors.successSoft : AppColors.warningSoft,
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color:
-                    isBalanced ? AppColors.primaryBorder : AppColors.warningBorder,
+                color: isBalanced
+                    ? AppColors.successBorder
+                    : AppColors.warningBorder,
               ),
             ),
             child: Row(
               children: [
+                Icon(
+                  isBalanced
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.error_outline_rounded,
+                  size: 18,
+                  color: isBalanced ? AppColors.success : AppColors.danger,
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Split Sum: ${PaiseFormatter.format(splitSumPaise)}',
@@ -1417,6 +1753,9 @@ class _TenderFieldsCard extends StatelessWidget {
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
                   ),
                 ),
@@ -1426,8 +1765,11 @@ class _TenderFieldsCard extends StatelessWidget {
                       : 'Diff: ${PaiseFormatter.format(remainingPaise)}',
                   key: const ValueKey<String>('checkout_split_balance_text'),
                   style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isBalanced ? AppColors.primary : AppColors.danger,
+                    fontWeight: FontWeight.w800,
+                    color: isBalanced ? AppColors.success : AppColors.danger,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
                   ),
                 ),
               ],
@@ -1471,10 +1813,10 @@ class _CustomerSection extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: needsCustomer ? AppColors.dangerBorder : AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
+          width: needsCustomer ? 1.5 : AppTokens.borderWidth,
         ),
       ),
       child: Column(
@@ -1482,14 +1824,30 @@ class _CustomerSection extends StatelessWidget {
         children: [
           Row(
             children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: needsCustomer
+                      ? AppColors.dangerSoft
+                      : AppColors.cream.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.person_outline_rounded,
+                  size: 17,
+                  color: needsCustomer ? AppColors.danger : AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   khataPaise > 0
                       ? 'Customer (Required for Khata)'
                       : 'Customer (Optional)',
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    color: needsCustomer ? AppColors.danger : AppColors.primary,
                   ),
                 ),
               ),
@@ -1550,12 +1908,12 @@ class _CustomerSection extends StatelessWidget {
             const SizedBox(height: AppTokens.spaceSm),
             Container(
               key: const ValueKey<String>('checkout_credit_limit_warning'),
-              padding: const EdgeInsets.all(AppTokens.spaceSm),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: (khataGate?.requiresManagerPin ?? false)
                     ? AppColors.dangerSoft
                     : AppColors.warningSoft,
-                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: (khataGate?.requiresManagerPin ?? false)
                       ? AppColors.dangerBorder
@@ -1645,64 +2003,164 @@ class _CreateCustomerDialogState extends State<_CreateCustomerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('New Khata Customer'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const ValueKey<String>('new_customer_name_input'),
-              controller: _nameController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Customer Name *',
+    final textTheme = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.spaceLg,
+          12,
+          AppTokens.spaceLg,
+          AppTokens.spaceLg + bottomInset,
+        ),
+        child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('new_customer_phone_input'),
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Phone (optional)',
+              const SizedBox(height: AppTokens.spaceMd),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  onPressed:
+                      _busy ? null : () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            TextField(
-              key: const ValueKey<String>('new_customer_limit_input'),
-              controller: _limitController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              Center(
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.person_add_alt_1_rounded,
+                    color: AppColors.primary,
+                    size: 28,
+                  ),
+                ),
               ),
-              decoration: const InputDecoration(
-                labelText: 'Credit Limit ₹ (optional)',
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: AppTokens.spaceSm),
+              const SizedBox(height: AppTokens.spaceSm + 2),
               Text(
-                _error!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.danger,
+                'New Khata Customer',
+                textAlign: TextAlign.center,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                key: const ValueKey<String>('new_customer_name_input'),
+                controller: _nameController,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Customer Name *',
+                  prefixIcon: Icon(Icons.person_outline_rounded),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('new_customer_phone_input'),
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Phone (optional)',
+                  prefixIcon: Icon(Icons.phone_outlined),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceSm + 2),
+              TextField(
+                key: const ValueKey<String>('new_customer_limit_input'),
+                controller: _limitController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Credit Limit ₹ (optional)',
+                  prefixIcon: Icon(Icons.currency_rupee_rounded),
+                ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppTokens.spaceSm),
+                Text(
+                  _error!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppTokens.spaceLg),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: OutlinedButton(
+                        onPressed:
+                            _busy ? null : () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceSm),
+                  Expanded(
+                    child: SizedBox(
+                      height: AppTokens.minTouchTarget,
+                      child: FilledButton.icon(
+                        key: const ValueKey<String>('new_customer_save_btn'),
+                        onPressed: _busy ? null : () => unawaited(_submit()),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: const Text(
+                          'Save',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          key: const ValueKey<String>('new_customer_save_btn'),
-          onPressed: _busy ? null : () => unawaited(_submit()),
-          child: const Text('Save'),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1749,54 +2207,67 @@ class _LoyaltyRedemptionCard extends StatelessWidget {
       key: const ValueKey<String>('checkout_loyalty_card'),
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.borderSubtle,
-          width: AppTokens.borderWidth,
-        ),
+        color: AppColors.cream.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primaryBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.card_giftcard_rounded,
+                  size: 17,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Loyalty & Store Credit',
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
               if (earnPreview.earnedPoints > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceSm,
-                    vertical: 2,
+                    horizontal: 8,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.successSoft,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                   ),
                   child: Text(
                     '+${earnPreview.earnedPoints} pts on bill',
                     key: const ValueKey<String>('checkout_loyalty_earn_preview'),
-                    style: textTheme.bodySmall?.copyWith(
+                    style: textTheme.labelSmall?.copyWith(
                       color: AppColors.success,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: AppTokens.spaceXs),
+          const SizedBox(height: AppTokens.spaceXs + 2),
           Text(
             'Available: ${wallet.redeemablePoints} pts '
             '(${PaiseFormatter.format(wallet.pointsValuePaise)}) • '
             'Store Credit: ${PaiseFormatter.format(wallet.storeCreditPaise)}',
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
           if (wallet.policy.enabled && maxPoints > 0) ...[
@@ -1808,7 +2279,13 @@ class _LoyaltyRedemptionCard extends StatelessWidget {
                     key: const ValueKey<String>('checkout_loyalty_pts_input'),
                     controller: pointsController,
                     keyboardType: TextInputType.number,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                    ),
                     decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.surface,
                       labelText: 'Redeem Points (max $maxPoints)',
                       hintText: '0',
                     ),
@@ -1824,7 +2301,18 @@ class _LoyaltyRedemptionCard extends StatelessWidget {
                       pointsController.text = '$maxPoints';
                       onChanged();
                     },
-                    child: const Text('Max Pts'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primaryBorder),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Max Pts',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],
@@ -1840,9 +2328,16 @@ class _LoyaltyRedemptionCard extends StatelessWidget {
                     controller: storeCreditController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.surface,
                       labelText: 'Use Store Credit (₹)',
                       hintText: '0.00',
+                      prefixText: '₹ ',
                     ),
                     onChanged: (_) => onChanged(),
                   ),
@@ -1865,7 +2360,18 @@ class _LoyaltyRedemptionCard extends StatelessWidget {
                           usable == 0 ? '0.00' : PaiseFormatter.formatPlain(usable);
                       onChanged();
                     },
-                    child: const Text('Use Credit'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primaryBorder),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Use Credit',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],

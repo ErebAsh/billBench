@@ -538,79 +538,152 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       // Fall back to raw JSON string.
     }
 
-    return showDialog<void>(
+    return showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext dialogContext) {
         final textTheme = Theme.of(dialogContext).textTheme;
-        return AlertDialog(
+        return Container(
           key: const ValueKey<String>('audit_detail_dialog'),
-          title: Text('#${row.seqNo} • ${entry.eventType.displayLabel}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(row.summary, style: textTheme.bodyMedium),
-                const SizedBox(height: AppTokens.spaceSm),
-                Text(
-                  'Actor: ${row.actorName} (${row.actorRole})',
-                  style: textTheme.bodySmall,
-                ),
-                Text(
-                  'Timestamp (UTC): ${row.occurredAt}',
-                  style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: AppTokens.spaceSm),
-                Text(
-                  'Payload:',
-                  style: textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.spaceLg,
+            12,
+            AppTokens.spaceLg,
+            AppTokens.spaceLg,
+          ),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius:
+                            BorderRadius.circular(AppTokens.radiusPill),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppTokens.spaceXs),
-                Container(
-                  padding: const EdgeInsets.all(AppTokens.spaceSm),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.cream.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.shield_outlined,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '#${row.seqNo} • ${entry.eventType.displayLabel}',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    prettyPayload,
-                    style: textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+                  const SizedBox(height: AppTokens.spaceSm + 2),
+                  Text(
+                    row.summary,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.bodyText,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppTokens.spaceSm),
-                Text(
-                  'Prev Hash: ${row.prevHash}',
-                  style: textTheme.labelSmall?.copyWith(
-                    fontFamily: 'monospace',
-                    color: AppColors.textSecondary,
+                  const SizedBox(height: AppTokens.spaceSm),
+                  Text(
+                    'Actor: ${row.actorName} (${row.actorRole})',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppTokens.spaceXs),
-                Text(
-                  'Entry Hash: ${row.entryHash}',
-                  style: textTheme.labelSmall?.copyWith(
-                    fontFamily: 'monospace',
-                    color: AppColors.textSecondary,
+                  Text(
+                    'Timestamp (UTC): ${row.occurredAt}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppTokens.spaceMd),
+                  Text(
+                    'Payload',
+                    style: textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceXs),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      prettyPayload,
+                      style: textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceSm),
+                  Text(
+                    'Prev Hash: ${row.prevHash}',
+                    style: textTheme.labelSmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceXs),
+                  Text(
+                    'Entry Hash: ${row.entryHash}',
+                    style: textTheme.labelSmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.spaceLg),
+                  SizedBox(
+                    height: AppTokens.minTouchTarget,
+                    child: FilledButton(
+                      key: const ValueKey<String>('audit_detail_close_btn'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      child: const Text(
+                        'Close',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          actions: <Widget>[
-            TextButton(
-              key: const ValueKey<String>('audit_detail_close_btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(
-                  AppTokens.minTouchTarget,
-                  AppTokens.minTouchTarget,
-                ),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
-            ),
-          ],
         );
       },
     );

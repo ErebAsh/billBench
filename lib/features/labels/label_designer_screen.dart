@@ -115,28 +115,63 @@ class _LabelDesignerScreenState extends ConsumerState<LabelDesignerScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               'Sticker Size & Preset',
-              style: Theme.of(context).textTheme.titleSmall,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
             ),
             const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
-              children: [
-                for (final preset in LabelPresetSize.values)
-                  CounterButton(
-                    key: Key('designer_preset_${preset.name}'),
-                    label: preset.label,
-                    variant: template.presetSize == preset
-                        ? CounterButtonVariant.primary
-                        : CounterButtonVariant.secondary,
-                    onPressed: () => unawaited(_selectPreset(bundle, preset)),
-                  ),
-              ],
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Row(
+                children: [
+                  for (final preset in LabelPresetSize.values)
+                    Expanded(
+                      child: Material(
+                        color: template.presetSize == preset
+                            ? AppColors.primary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        child: InkWell(
+                          key: Key('designer_preset_${preset.name}'),
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => unawaited(_selectPreset(bundle, preset)),
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minHeight: AppTokens.minTouchTarget,
+                            ),
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                preset.label,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: template.presetSize == preset
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: AppTokens.cardGap),
             _DesignerCanvas(
@@ -174,24 +209,27 @@ class _LabelDesignerScreenState extends ConsumerState<LabelDesignerScreen> {
                 });
               },
             ),
-            const SizedBox(height: AppTokens.spaceSm),
+            const SizedBox(height: AppTokens.spaceSm + 2),
             Row(
               children: [
                 Expanded(
                   child: Material(
                     color: AppColors.surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      side: const BorderSide(
-                        color: AppColors.border,
-                        width: AppTokens.borderWidth,
-                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: AppColors.borderSubtle),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: SwitchListTile.adaptive(
                       key: const Key('designer_snap_switch'),
                       dense: true,
-                      title: const Text('1 mm Snap'),
+                      title: const Text(
+                        '1 mm Snap',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
                       value: template.snapToGrid,
                       onChanged: (bool next) {
                         setState(() {
@@ -207,17 +245,20 @@ class _LabelDesignerScreenState extends ConsumerState<LabelDesignerScreen> {
                   child: Material(
                     color: AppColors.surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                      side: const BorderSide(
-                        color: AppColors.border,
-                        width: AppTokens.borderWidth,
-                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: AppColors.borderSubtle),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: SwitchListTile.adaptive(
                       key: const Key('designer_border_switch'),
                       dense: true,
-                      title: const Text('Border'),
+                      title: const Text(
+                        'Border',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
                       value: template.showBorder,
                       onChanged: (bool next) {
                         setState(() {
@@ -249,29 +290,69 @@ class _LabelDesignerScreenState extends ConsumerState<LabelDesignerScreen> {
             const SizedBox(height: AppTokens.cardGap),
             Text(
               'Elements (Tap to Edit)',
-              style: Theme.of(context).textTheme.titleSmall,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
             ),
             const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
-              children: [
-                for (final element in template.elements)
-                  CounterButton(
-                    key: Key('designer_elem_${element.type.name}'),
-                    label: element.visible
-                        ? element.type.displayName
-                        : '${element.type.displayName} (Off)',
-                    variant: element.type == selected.type
-                        ? CounterButtonVariant.primary
-                        : CounterButtonVariant.secondary,
-                    onPressed: () {
-                      setState(() {
-                        _selectedElement = element.type;
-                      });
-                    },
-                  ),
-              ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final element in template.elements) ...[
+                    Material(
+                      color: element.type == selected.type
+                          ? AppColors.primary
+                          : AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      child: InkWell(
+                        key: Key('designer_elem_${element.type.name}'),
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusPill,
+                        ),
+                        onTap: () {
+                          setState(() {
+                            _selectedElement = element.type;
+                          });
+                        },
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minHeight: AppTokens.minTouchTarget,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusPill,
+                            ),
+                            border: Border.all(
+                              color: element.type == selected.type
+                                  ? AppColors.primary
+                                  : AppColors.borderSubtle,
+                            ),
+                          ),
+                          child: Text(
+                            element.visible
+                                ? element.type.displayName
+                                : '${element.type.displayName} (Off)',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: element.type == selected.type
+                                  ? Colors.white
+                                  : (element.visible
+                                      ? AppColors.textPrimary
+                                      : AppColors.textSecondary),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: AppTokens.cardGap),
             _ElementInspectorCard(
@@ -630,11 +711,8 @@ class _ElementInspectorCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.border,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -644,15 +722,29 @@ class _ElementInspectorCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Selected: ${element.type.displayName}',
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
               ),
-              Text(
-                'X: $xMm mm • Y: $yMm mm',
-                key: const Key('designer_coords_text'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.cream.withValues(alpha: 0.75),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+                child: Text(
+                  'X: $xMm mm • Y: $yMm mm',
+                  key: const Key('designer_coords_text'),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                ),
               ),
             ],
           ),

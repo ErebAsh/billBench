@@ -2,11 +2,10 @@
 // Copyright (C) 2026 Himanshu Raj and BillBench contributors
 
 import 'dart:async';
+import 'dart:io';
 
-import 'package:billbench/app/app_shell.dart';
 import 'package:billbench/app/router.dart';
 import 'package:billbench/app/tokens.dart';
-import 'package:billbench/app/widgets/counter_button.dart';
 import 'package:billbench/core/errors/app_failure.dart';
 import 'package:billbench/core/quantity/quantity_formatter.dart';
 import 'package:billbench/data/database/app_database.dart';
@@ -39,46 +38,81 @@ class LowStockScreen extends ConsumerWidget {
     final items = lowStockAsync.asData?.value ?? const <ProductRow>[];
 
     final l10n = context.l10n;
-    return AppShell(
-      title: items.isEmpty
-          ? l10n.navLowStockAlertsTitle
-          : '${l10n.navLowStockAlertsTitle} (${items.length})',
-      actions: [
-        IconButton(
-          key: const ValueKey<String>('low_stock_reorder_planner_btn'),
-          tooltip: 'Smart Reorder Planner',
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          tooltip: 'Back',
           constraints: const BoxConstraints(
             minWidth: AppTokens.minTouchTarget,
             minHeight: AppTokens.minTouchTarget,
           ),
-          icon: const Icon(
-            Icons.auto_graph_rounded,
-            color: AppColors.primary,
-          ),
-          onPressed: () => unawaited(AppRouter.goToReorderPlanner(context)),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
         ),
-        Padding(
-          padding: const EdgeInsets.only(right: AppTokens.spaceSm),
-          child: CounterButton(
-            key: const ValueKey<String>('low_stock_share_btn'),
-            label: l10n.actionShare,
-            icon: Icons.share_outlined,
-            variant: CounterButtonVariant.secondary,
-            onPressed: items.isEmpty
-                ? null
-                : () => unawaited(
-                      _shareList(
-                        context,
-                        ref,
-                        items: items,
-                        shopName: shopName,
-                      ),
-                    ),
-          ),
+        title: Text(
+          items.isEmpty
+              ? l10n.navLowStockAlertsTitle
+              : '${l10n.navLowStockAlertsTitle} (${items.length})',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+                color: AppColors.primary,
+              ),
         ),
-      ],
+        actions: [
+          IconButton(
+            key: const ValueKey<String>('low_stock_reorder_planner_btn'),
+            tooltip: 'Smart Reorder Planner',
+            constraints: const BoxConstraints(
+              minWidth: AppTokens.minTouchTarget,
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            icon: const Icon(
+              Icons.auto_graph_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => unawaited(AppRouter.goToReorderPlanner(context)),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceSm),
+            child: Center(
+              child: OutlinedButton.icon(
+                key: const ValueKey<String>('low_stock_share_btn'),
+                onPressed: items.isEmpty
+                    ? null
+                    : () => unawaited(
+                          _shareList(
+                            context,
+                            ref,
+                            items: items,
+                            shopName: shopName,
+                          ),
+                        ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                ),
+                icon: const Icon(Icons.share_outlined, size: 17),
+                label: Text(l10n.actionShare),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: lowStockAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
         error: (_, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -88,10 +122,9 @@ class LowStockScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppTokens.spaceMd),
-              CounterButton(
-                label: 'Retry',
-                variant: CounterButtonVariant.secondary,
+              OutlinedButton(
                 onPressed: () => ref.invalidate(lowStockProductsProvider),
+                child: const Text('Retry'),
               ),
             ],
           ),
@@ -103,9 +136,15 @@ class LowStockScreen extends ConsumerWidget {
 
           return ListView.separated(
             key: const ValueKey<String>('low_stock_list_view'),
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.screenMargin,
+              AppTokens.spaceSm,
+              AppTokens.screenMargin,
+              AppTokens.spaceXl,
+            ),
             itemCount: rows.length,
             separatorBuilder: (_, _) =>
-                const SizedBox(height: AppTokens.spaceSm),
+                const SizedBox(height: AppTokens.spaceSm + 2),
             itemBuilder: (BuildContext context, int index) {
               final product = rows[index];
               return _LowStockCard(
@@ -146,8 +185,15 @@ class LowStockScreen extends ConsumerWidget {
     WidgetRef ref,
     ProductRow product,
   ) async {
-    final qtyDelta = await showDialog<int>(
+    final qtyDelta = await showModalBottomSheet<int>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTokens.spaceXl),
+        ),
+      ),
       builder: (BuildContext dialogContext) {
         return _RestockDialog(product: product);
       },
@@ -200,45 +246,110 @@ class _LowStockCard extends StatelessWidget {
         : '${product.name} ($local)';
     final stockText = QuantityFormatter.format(product.stockQty, unit);
     final limitText = QuantityFormatter.format(product.lowStockQty, unit);
+    final ratio = product.lowStockQty <= 0
+        ? 0.0
+        : (product.stockQty / product.lowStockQty).clamp(0.0, 1.0);
+    final isCritical = ratio <= 0.35;
+    final accentColor = isCritical ? AppColors.danger : AppColors.warning;
+    final softColor = isCritical ? AppColors.dangerSoft : AppColors.warningSoft;
+    final borderColor =
+        isCritical ? AppColors.dangerBorder : AppColors.warningBorder;
+    final imgPath = product.imagePath?.trim() ?? '';
+    final hasImage = imgPath.isNotEmpty && File(imgPath).existsSync();
 
     return Container(
       key: ValueKey<String>('low_stock_card_${product.id}'),
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.warningBorder,
-          width: AppTokens.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: softColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: borderColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: hasImage
+                ? Image.file(
+                    File(imgPath),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Icon(
+                      Icons.inventory_2_outlined,
+                      size: 22,
+                      color: accentColor,
+                    ),
+                  )
+                : Icon(
+                    Icons.inventory_2_outlined,
+                    size: 22,
+                    color: accentColor,
+                  ),
+          ),
+          const SizedBox(width: AppTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: AppColors.primary,
+                      ),
                 ),
-                const SizedBox(height: AppTokens.spaceXs),
+                const SizedBox(height: 3),
                 Text(
                   'Stock: $stockText (Limit: $limitText)',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.warning,
-                        fontWeight: FontWeight.w600,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: accentColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
                       ),
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 5,
+                    color: accentColor,
+                    backgroundColor: softColor,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppTokens.spaceSm),
-          CounterButton(
+          const SizedBox(width: AppTokens.spaceSm + 2),
+          ElevatedButton.icon(
             key: ValueKey<String>('low_stock_restock_btn_${product.id}'),
-            label: 'Restock',
-            icon: Icons.add,
             onPressed: onRestock,
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(0, AppTokens.minTouchTarget),
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnAccent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Restock'),
           ),
         ],
       ),
@@ -269,62 +380,138 @@ class _RestockDialogState extends State<_RestockDialog> {
   Widget build(BuildContext context) {
     final unit = ProductUnit.fromDbValue(widget.product.unit);
     final presets = _presetsForUnit(unit);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return AlertDialog(
-      title: Text('Restock ${widget.product.name}'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Current: ${QuantityFormatter.format(widget.product.stockQty, unit)}',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppTokens.spaceMd),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
-              children: presets
-                  .map(
-                    (_RestockPreset preset) => CounterButton(
-                      key: ValueKey<String>('restock_preset_${preset.baseQty}'),
-                      label: '+${preset.label}',
-                      variant: CounterButtonVariant.secondary,
-                      onPressed: () =>
-                          Navigator.of(context).pop(preset.baseQty),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppTokens.screenMargin + 2,
+          AppTokens.spaceSm + 2,
+          AppTokens.screenMargin + 2,
+          AppTokens.screenMargin + bottomInset,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceLg),
+              Text(
+                'Restock ${widget.product.name}',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
                     ),
-                  )
-                  .toList(growable: false),
-            ),
-            const SizedBox(height: AppTokens.spaceMd),
-            TextField(
-              key: const ValueKey<String>('restock_custom_qty_field'),
-              controller: _customController,
-              keyboardType: TextInputType.numberWithOptions(
-                decimal: unit != ProductUnit.piece,
               ),
-              decoration: InputDecoration(
-                labelText: 'Custom qty (${unit.shortLabel})',
-                hintText: unit == ProductUnit.piece ? 'e.g. 12' : 'e.g. 2.5',
-                errorText: _errorText,
+              const SizedBox(height: 2),
+              Text(
+                'Current: ${QuantityFormatter.format(widget.product.stockQty, unit)}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppTokens.spaceMd),
+              Wrap(
+                spacing: AppTokens.spaceSm,
+                runSpacing: AppTokens.spaceSm,
+                children: presets
+                    .map(
+                      (_RestockPreset preset) => OutlinedButton(
+                        key: ValueKey<String>(
+                          'restock_preset_${preset.baseQty}',
+                        ),
+                        onPressed: () =>
+                            Navigator.of(context).pop(preset.baseQty),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, AppTokens.minTouchTarget),
+                          backgroundColor: const Color(0xFFEAF1DF),
+                          foregroundColor: AppColors.primary,
+                          side:
+                              const BorderSide(color: AppColors.primaryBorder),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusPill),
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        child: Text('+${preset.label}'),
+                      ),
+                    )
+                    .toList(growable: false),
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+              TextField(
+                key: const ValueKey<String>('restock_custom_qty_field'),
+                controller: _customController,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: unit != ProductUnit.piece,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Custom qty (${unit.shortLabel})',
+                  hintText: unit == ProductUnit.piece ? 'e.g. 12' : 'e.g. 2.5',
+                  errorText: _errorText,
+                ),
+              ),
+              const SizedBox(height: AppTokens.spaceLg),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('restock_cancel_btn'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                        ),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceMd),
+                  Expanded(
+                    flex: 5,
+                    child: ElevatedButton.icon(
+                      key: const ValueKey<String>('restock_confirm_btn'),
+                      onPressed: () => _submitCustom(unit),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        elevation: 0,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.textOnAccent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 19),
+                      label: const Text('Add Stock'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          key: const ValueKey<String>('restock_cancel_btn'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        CounterButton(
-          key: const ValueKey<String>('restock_confirm_btn'),
-          label: 'Add Stock',
-          onPressed: () => _submitCustom(unit),
-        ),
-      ],
     );
   }
 

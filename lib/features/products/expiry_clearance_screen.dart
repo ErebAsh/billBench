@@ -248,8 +248,8 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,20 +257,28 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
           Text(
             'Expiry Window',
             style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: AppTokens.spaceXs),
+          const SizedBox(height: AppTokens.spaceXs + 2),
           Wrap(
-            spacing: AppTokens.spaceSm,
-            runSpacing: AppTokens.spaceXs,
+            spacing: 6,
+            runSpacing: 6,
             children: <Widget>[
               for (final days in ExpiryMarkdownPolicy.windowPresets)
                 ChoiceChip(
                   key: ValueKey<String>('clearance_window_$days'),
                   label: Text('$days Days'),
                   selected: _windowDays == days,
+                  selectedColor: AppColors.primary,
+                  checkmarkColor: Colors.white,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _windowDays == days
+                        ? Colors.white
+                        : AppColors.textPrimary,
+                  ),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (bool selected) {
                     if (selected) {
@@ -280,18 +288,18 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: AppTokens.spaceSm),
+          const SizedBox(height: AppTokens.spaceSm + 2),
           Text(
             'Margin Floor Protection',
             style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: AppTokens.spaceXs),
+          const SizedBox(height: AppTokens.spaceXs + 2),
           Wrap(
-            spacing: AppTokens.spaceSm,
-            runSpacing: AppTokens.spaceXs,
+            spacing: 6,
+            runSpacing: 6,
             children: <Widget>[
               for (final preset in const <(int bps, String label)>[
                 (0, 'Cost Floor (0%)'),
@@ -302,6 +310,14 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
                   key: ValueKey<String>('clearance_floor_${preset.$1}'),
                   label: Text(preset.$2),
                   selected: !_allowBelowCost && _minMarginBps == preset.$1,
+                  selectedColor: AppColors.primary,
+                  checkmarkColor: Colors.white,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: (!_allowBelowCost && _minMarginBps == preset.$1)
+                        ? Colors.white
+                        : AppColors.textPrimary,
+                  ),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (bool selected) {
                     if (selected) {
@@ -314,25 +330,33 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: AppTokens.spaceXs),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Allow below-cost clearance',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+          const SizedBox(height: AppTokens.spaceXs + 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'Allow below-cost clearance',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
-              ),
-              Switch.adaptive(
-                key: const ValueKey<String>('clearance_below_cost_switch'),
-                value: _allowBelowCost,
-                onChanged: (bool value) {
-                  setState(() => _allowBelowCost = value);
-                },
-              ),
-            ],
+                Switch.adaptive(
+                  key: const ValueKey<String>('clearance_below_cost_switch'),
+                  value: _allowBelowCost,
+                  onChanged: (bool value) {
+                    setState(() => _allowBelowCost = value);
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -346,16 +370,15 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
     return Container(
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(color: AppColors.border),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Wrap(
-            spacing: AppTokens.spaceSm,
-            runSpacing: AppTokens.spaceXs,
+            spacing: 8,
+            runSpacing: 6,
             children: <Widget>[
               _MetricChip(
                 key: const ValueKey<String>('clearance_summary_flagged'),
@@ -374,7 +397,7 @@ class _ExpiryClearanceScreenState extends ConsumerState<ExpiryClearanceScreen> {
             ],
           ),
           if (summary.actionableClearanceCount > 0) ...<Widget>[
-            const SizedBox(height: AppTokens.spaceSm),
+            const SizedBox(height: AppTokens.spaceSm + 2),
             CounterButton(
               key: const ValueKey<String>('clearance_print_all_btn'),
               label:
@@ -403,20 +426,17 @@ class _MetricChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceSm,
-        vertical: AppTokens.spaceXs,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-        border: Border.all(color: AppColors.border),
+        color: Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.cream,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
       ),
     );
@@ -473,173 +493,211 @@ class _ClearanceBatchCard extends StatelessWidget {
         ),
     };
 
-    return Card(
+    return Container(
       key: ValueKey<String>('clearance_batch_card_${c.batchId}'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
-        child: Column(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        c.productName,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Lot ${c.batchNo} • Stock $qtyStr • Exp ${c.expiryDate}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppTokens.spaceSm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.spaceSm,
-                    vertical: AppTokens.spaceXs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                  ),
-                  child: Text(
-                    statusText,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: badgeFg,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.spaceSm),
-            if (proposal.isExpiredBlocked) ...<Widget>[
-              Text(
-                'Expired stock must be written off rather than discounted.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.danger,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppTokens.spaceSm),
-              CounterButton(
-                key: ValueKey<String>('clearance_writeoff_btn_${c.batchId}'),
-                label: 'Write Off Expired Lot',
-                icon: Icons.delete_sweep_outlined,
-                variant: CounterButtonVariant.danger,
-                onPressed: onWriteOff,
-              ),
-            ] else ...<Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
+            Container(width: 4.5, color: badgeFg),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.spaceMd),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          'Original: ${PaiseFormatter.format(q.originalUnitPricePaise)}${c.unit.rateSuffix}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                c.productName,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Lot ${c.batchNo} • Stock $qtyStr • Exp ${c.expiryDate}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Clearance: ${PaiseFormatter.format(q.clearanceUnitPricePaise)}${c.unit.rateSuffix} (${q.effectiveDiscountPct}% OFF)',
-                          key: ValueKey<String>(
-                            'clearance_price_label_${c.batchId}',
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
                           ),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusPill,
+                            ),
+                          ),
+                          child: Text(
+                            statusText,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: badgeFg,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  IconButton.outlined(
-                    key: ValueKey<String>('clearance_dec_pct_btn_${c.batchId}'),
-                    tooltip: 'Decrease markdown by 5%',
-                    constraints: const BoxConstraints(
-                      minWidth: AppTokens.minTouchTarget,
-                      minHeight: AppTokens.minTouchTarget,
-                    ),
-                    onPressed:
-                        q.requestedDiscountPct > 0 ? onDecreasePct : null,
-                    icon: const Icon(Icons.remove),
-                  ),
-                  const SizedBox(width: AppTokens.spaceXs),
-                  IconButton.outlined(
-                    key: ValueKey<String>('clearance_inc_pct_btn_${c.batchId}'),
-                    tooltip: 'Increase markdown by 5%',
-                    constraints: const BoxConstraints(
-                      minWidth: AppTokens.minTouchTarget,
-                      minHeight: AppTokens.minTouchTarget,
-                    ),
-                    onPressed:
-                        q.requestedDiscountPct < 95 ? onIncreasePct : null,
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppTokens.spaceXs),
-              Wrap(
-                spacing: AppTokens.spaceXs,
-                runSpacing: AppTokens.spaceXs,
-                children: <Widget>[
-                  if (q.clampedByMarginFloor)
-                    Container(
-                      key: ValueKey<String>(
-                        'clearance_floor_badge_${c.batchId}',
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.spaceSm,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
-                        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-                        border: Border.all(color: AppColors.warningBorder),
-                      ),
-                      child: Text(
-                        'Floor Clamped (>= ${PaiseFormatter.format(q.floorPricePaise)})',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.warning,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(height: AppTokens.spaceSm),
+                    if (proposal.isExpiredBlocked) ...<Widget>[
+                      Text(
+                        'Expired stock must be written off rather than discounted.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                  Text(
-                    q.marginEvaluation.formatBannerMessage(),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: q.marginEvaluation.isBelowCost
-                          ? AppColors.danger
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+                      const SizedBox(height: AppTokens.spaceSm),
+                      CounterButton(
+                        key: ValueKey<String>(
+                          'clearance_writeoff_btn_${c.batchId}',
+                        ),
+                        label: 'Write Off Expired Lot',
+                        icon: Icons.delete_sweep_outlined,
+                        variant: CounterButtonVariant.danger,
+                        onPressed: onWriteOff,
+                      ),
+                    ] else ...<Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Original: ${PaiseFormatter.format(q.originalUnitPricePaise)}${c.unit.rateSuffix}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Clearance: ${PaiseFormatter.format(q.clearanceUnitPricePaise)}${c.unit.rateSuffix} (${q.effectiveDiscountPct}% OFF)',
+                                  key: ValueKey<String>(
+                                    'clearance_price_label_${c.batchId}',
+                                  ),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary,
+                                    fontFeatures: const <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton.outlined(
+                            key: ValueKey<String>(
+                              'clearance_dec_pct_btn_${c.batchId}',
+                            ),
+                            tooltip: 'Decrease markdown by 5%',
+                            constraints: const BoxConstraints(
+                              minWidth: AppTokens.minTouchTarget,
+                              minHeight: AppTokens.minTouchTarget,
+                            ),
+                            onPressed: q.requestedDiscountPct > 0
+                                ? onDecreasePct
+                                : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
+                          const SizedBox(width: AppTokens.spaceXs),
+                          IconButton.outlined(
+                            key: ValueKey<String>(
+                              'clearance_inc_pct_btn_${c.batchId}',
+                            ),
+                            tooltip: 'Increase markdown by 5%',
+                            constraints: const BoxConstraints(
+                              minWidth: AppTokens.minTouchTarget,
+                              minHeight: AppTokens.minTouchTarget,
+                            ),
+                            onPressed: q.requestedDiscountPct < 95
+                                ? onIncreasePct
+                                : null,
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTokens.spaceXs),
+                      Wrap(
+                        spacing: AppTokens.spaceXs,
+                        runSpacing: AppTokens.spaceXs,
+                        children: <Widget>[
+                          if (q.clampedByMarginFloor)
+                            Container(
+                              key: ValueKey<String>(
+                                'clearance_floor_badge_${c.batchId}',
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTokens.spaceSm,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.warningSoft,
+                                borderRadius: BorderRadius.circular(
+                                  AppTokens.radiusSm,
+                                ),
+                                border: Border.all(
+                                  color: AppColors.warningBorder,
+                                ),
+                              ),
+                              child: Text(
+                                'Floor Clamped (>= ${PaiseFormatter.format(q.floorPricePaise)})',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: AppColors.warning,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            q.marginEvaluation.formatBannerMessage(),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: q.marginEvaluation.isBelowCost
+                                  ? AppColors.danger
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTokens.spaceSm),
+                      CounterButton(
+                        key: ValueKey<String>(
+                          'clearance_print_label_btn_${c.batchId}',
+                        ),
+                        label: 'Print Shelf Label',
+                        icon: Icons.print_outlined,
+                        variant: CounterButtonVariant.primary,
+                        isLoading: isPrinting,
+                        onPressed: onPrintLabel,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(height: AppTokens.spaceSm),
-              CounterButton(
-                key: ValueKey<String>('clearance_print_label_btn_${c.batchId}'),
-                label: 'Print Shelf Label',
-                icon: Icons.print_outlined,
-                variant: CounterButtonVariant.primary,
-                isLoading: isPrinting,
-                onPressed: onPrintLabel,
-              ),
-            ],
+            ),
           ],
         ),
       ),

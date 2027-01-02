@@ -249,8 +249,10 @@ void main() {
       expect(container.read(cartProvider).isEmpty, isTrue);
       expect(find.text('TOTAL ₹0.00'), findsOneWidget);
 
-      // Re-open, parse transcript, and Confirm All (`T16`).
+      // Re-open, switch to Type / Edit, parse transcript, and Confirm All (`T16`).
       await tester.tap(find.byKey(const ValueKey<String>('billing_mic_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('voice_mode_type_btn')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey<String>('voice_transcript_input')),
@@ -319,6 +321,8 @@ void main() {
 
       // 1. V3 multi-match choice picker (`"1 kilo chawal"`).
       await tester.tap(find.byKey(const ValueKey<String>('billing_mic_btn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('voice_mode_type_btn')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey<String>('voice_transcript_input')),

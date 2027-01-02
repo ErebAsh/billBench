@@ -385,26 +385,30 @@ class _UpiReconciliationScreenState
                     children: <Widget>[
                       _UpiSummaryBanner(summary: summary),
                       const SizedBox(height: AppTokens.spaceMd),
-                      Wrap(
-                        spacing: AppTokens.spaceSm,
-                        runSpacing: AppTokens.spaceSm,
+                      Row(
                         children: <Widget>[
-                          CounterButton.primaryCta(
-                            key: const ValueKey<String>(
-                              'upi_add_bank_entry_btn',
+                          Expanded(
+                            child: CounterButton.primaryCta(
+                              key: const ValueKey<String>(
+                                'upi_add_bank_entry_btn',
+                              ),
+                              label: 'Add Bank Entry',
+                              icon: Icons.account_balance_outlined,
+                              onPressed: () => _openAddBankEntryDialog(range),
                             ),
-                            label: 'Add Bank Entry',
-                            icon: Icons.account_balance_outlined,
-                            onPressed: () => _openAddBankEntryDialog(range),
                           ),
-                          CounterButton(
-                            key: const ValueKey<String>(
-                              'upi_paste_statement_btn',
+                          const SizedBox(width: AppTokens.spaceSm),
+                          Expanded(
+                            child: CounterButton(
+                              key: const ValueKey<String>(
+                                'upi_paste_statement_btn',
+                              ),
+                              label: 'Paste Statement',
+                              icon: Icons.content_paste_go_outlined,
+                              variant: CounterButtonVariant.secondary,
+                              minHeight: AppTokens.primaryCtaHeight,
+                              onPressed: () => _openPasteStatementDialog(range),
                             ),
-                            label: 'Paste Statement',
-                            icon: Icons.content_paste_go_outlined,
-                            variant: CounterButtonVariant.secondary,
-                            onPressed: () => _openPasteStatementDialog(range),
                           ),
                         ],
                       ),
@@ -618,14 +622,21 @@ class _UpiSummaryBanner extends StatelessWidget {
     final parityOk = summary.conservationVariancePaise == 0;
     final settledOk = summary.isBalanced;
 
-    return Card(
+    return Container(
       key: const ValueKey<String>('upi_summary_card'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            color: AppColors.primary,
+            child: Row(
               children: <Widget>[
                 Icon(
                   settledOk
@@ -634,10 +645,11 @@ class _UpiSummaryBanner extends StatelessWidget {
                           ? Icons.account_balance_outlined
                           : Icons.error_outline,
                   color: settledOk
-                      ? AppColors.primary
+                      ? const Color(0xFFA7F3C0)
                       : parityOk
-                          ? AppColors.warning
-                          : AppColors.danger,
+                          ? AppColors.cream
+                          : const Color(0xFFFCA5A5),
+                  size: 20,
                 ),
                 const SizedBox(width: AppTokens.spaceSm),
                 Expanded(
@@ -647,42 +659,50 @@ class _UpiSummaryBanner extends StatelessWidget {
                         : 'UPI Collections vs Bank Settlement',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.spaceSm),
-            Wrap(
-              spacing: AppTokens.spaceSm,
-              runSpacing: AppTokens.spaceSm,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _MetricPill(
-                  key: const ValueKey<String>('upi_total_collected_metric'),
-                  label: 'POS UPI (${summary.totalCount})',
-                  value: PaiseFormatter.format(summary.totalUpiPaymentsPaise),
-                  color: AppColors.textPrimary,
-                ),
-                _MetricPill(
-                  key: const ValueKey<String>('upi_matched_metric'),
-                  label: 'Matched (${summary.matchedCount})',
-                  value: PaiseFormatter.format(summary.matchedPaise),
-                  color: AppColors.primary,
-                ),
-                _MetricPill(
-                  key: const ValueKey<String>('upi_unsettled_metric'),
-                  label: 'Unsettled (${summary.unsettledCount})',
-                  value: PaiseFormatter.format(summary.unsettledPaise),
-                  color: summary.unsettledPaise == 0
-                      ? AppColors.primary
-                      : AppColors.warning,
-                ),
-                _MetricPill(
-                  key: const ValueKey<String>('upi_bank_total_metric'),
-                  label: 'Bank Credits (${summary.settlements.length})',
-                  value: PaiseFormatter.format(summary.bankStatementTotalPaise),
-                  color: AppColors.textPrimary,
+                Wrap(
+                  spacing: AppTokens.spaceSm,
+                  runSpacing: AppTokens.spaceSm,
+                  children: <Widget>[
+                    _MetricPill(
+                      key: const ValueKey<String>('upi_total_collected_metric'),
+                      label: 'POS UPI (${summary.totalCount})',
+                      value:
+                          PaiseFormatter.format(summary.totalUpiPaymentsPaise),
+                      color: AppColors.textPrimary,
+                    ),
+                    _MetricPill(
+                      key: const ValueKey<String>('upi_matched_metric'),
+                      label: 'Matched (${summary.matchedCount})',
+                      value: PaiseFormatter.format(summary.matchedPaise),
+                      color: AppColors.primary,
+                    ),
+                    _MetricPill(
+                      key: const ValueKey<String>('upi_unsettled_metric'),
+                      label: 'Unsettled (${summary.unsettledCount})',
+                      value: PaiseFormatter.format(summary.unsettledPaise),
+                      color: summary.unsettledPaise == 0
+                          ? AppColors.primary
+                          : AppColors.warning,
+                    ),
+                    _MetricPill(
+                      key: const ValueKey<String>('upi_bank_total_metric'),
+                      label: 'Bank Credits (${summary.settlements.length})',
+                      value: PaiseFormatter.format(
+                        summary.bankStatementTotalPaise,
+                      ),
+                      color: AppColors.textPrimary,
                 ),
               ],
             ),
@@ -695,10 +715,15 @@ class _UpiSummaryBanner extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: parityOk ? AppColors.primary : AppColors.danger,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -563,6 +563,12 @@ Future<void> runCounterE2eScenario(WidgetTester tester) async {
   await _settleIo(
     tester,
     until: () =>
+        find.byKey(const ValueKey<String>('voice_mode_type_btn')).evaluate().isNotEmpty,
+  );
+  await tester.tap(find.byKey(const ValueKey<String>('voice_mode_type_btn')));
+  await _settleIo(
+    tester,
+    until: () =>
         find.byKey(const ValueKey<String>('voice_transcript_input')).evaluate().isNotEmpty,
   );
   await tester.enterText(
@@ -774,6 +780,8 @@ Future<void> runCounterE2eScenario(WidgetTester tester) async {
     maxScrolls: 15,
     scrollable: find.byType(Scrollable).first,
   );
+  await tester.ensureVisible(find.text('Restore').first);
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Restore').first);
   await _settleIo(
     tester,

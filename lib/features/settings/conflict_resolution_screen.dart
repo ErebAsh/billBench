@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:billbench/app/app_shell.dart';
+import 'package:billbench/features/settings/widgets/settings_ui.dart';
 import 'package:billbench/app/tokens.dart';
 import 'package:billbench/domain/sync/conflict_detector.dart';
 import 'package:flutter/material.dart';
@@ -93,12 +93,23 @@ class _ConflictResolutionScreenState
         .where((StagedSyncConflict c) => c.status == StagedConflictStatus.resolved)
         .toList(growable: false);
 
-    return AppShell(
+    return SettingsWaveScaffold(
       title: 'Sync Conflict Resolution',
-      useScreenPadding: false,
+      subtitle: 'Review concurrent price & credit limit edits.',
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenMargin,
+          AppTokens.spaceXs,
+          AppTokens.screenMargin,
+          AppTokens.spaceXl,
+        ),
         children: <Widget>[
+          const SettingsHeroBanner(
+            icon: Icons.compare_arrows_rounded,
+            title: 'Resolve Conflicts',
+            subtitle: 'Choose the right value when two counters edit together.',
+          ),
+          const SizedBox(height: AppTokens.cardGap),
           _ConflictSummaryBanner(
             pendingCount: pending.length,
             resolvedCount: resolved.length,

@@ -193,6 +193,7 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
                     ),
           ),
           body: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -201,30 +202,67 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
                     padding: const EdgeInsets.all(AppTokens.spaceMd),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSoft,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.dangerBorder),
                     ),
-                    child: Text(
-                      _errorMessage!,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.danger,
-                            fontWeight: FontWeight.w600,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.danger,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _errorMessage!,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: AppColors.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppTokens.spaceMd),
                 ],
-                _buildProductSelector(products, selected),
-                const SizedBox(height: AppTokens.spaceMd),
-                _buildModeSelector(
-                  activeMode: effectiveMode,
-                  supportsBudget: supportsBudget,
+                // Grouped Label Builder Card
+                Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceMd),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildProductSelector(products, selected),
+                      const SizedBox(height: AppTokens.spaceMd),
+                      _buildModeSelector(
+                        activeMode: effectiveMode,
+                        supportsBudget: supportsBudget,
+                      ),
+                      if (effectiveMode != LabelMode.staticPack) ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Divider(
+                            height: 1,
+                            color: AppColors.borderSubtle,
+                          ),
+                        ),
+                        if (effectiveMode == LabelMode.byWeight)
+                          _buildWeightInputs(unit)
+                        else
+                          _buildBudgetInputs(selected, unit, draft),
+                      ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: AppTokens.spaceMd),
-                if (effectiveMode == LabelMode.byWeight)
-                  _buildWeightInputs(unit)
-                else if (effectiveMode == LabelMode.byBudget)
-                  _buildBudgetInputs(selected, unit, draft),
                 if (effectiveMode != LabelMode.staticPack) ...[
                   const SizedBox(height: AppTokens.spaceMd),
                   _buildCopyStepper(),
@@ -232,24 +270,37 @@ class _LabelMakerScreenState extends ConsumerState<LabelMakerScreen> {
                 const SizedBox(height: AppTokens.spaceLg),
                 Text(
                   'Live Label Preview',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
-                if (draft != null)
-                  LabelPreviewCard(
-                    shopName: shopName,
-                    productName: selected.name,
-                    localName: selected.localName,
-                    unit: unit,
-                    unitPricePaise: selected.pricePaise,
-                    qty: draft.qty,
-                    pricePaise: draft.pricePaise,
-                    packedAt: now,
-                    barcodeData: previewCode,
-                    isUnsavedPreview: isUnsavedPreview,
-                  )
-                else
-                  _InvalidDraftPlaceholder(mode: effectiveMode, unit: unit),
+                Container(
+                  padding: const EdgeInsets.all(AppTokens.spaceMd),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: draft != null
+                      ? LabelPreviewCard(
+                          shopName: shopName,
+                          productName: selected.name,
+                          localName: selected.localName,
+                          unit: unit,
+                          unitPricePaise: selected.pricePaise,
+                          qty: draft.qty,
+                          pricePaise: draft.pricePaise,
+                          packedAt: now,
+                          barcodeData: previewCode,
+                          isUnsavedPreview: isUnsavedPreview,
+                        )
+                      : _InvalidDraftPlaceholder(
+                          mode: effectiveMode,
+                          unit: unit,
+                        ),
+                ),
                 if (_generatedBatch.isNotEmpty &&
                     effectiveMode != LabelMode.staticPack) ...[
                   const SizedBox(height: AppTokens.spaceMd),
@@ -983,29 +1034,57 @@ class _GeneratedBatchSummary extends StatelessWidget {
       key: const ValueKey<String>('label_generated_batch_banner'),
       padding: const EdgeInsets.all(AppTokens.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: AppColors.primaryBorder,
-          width: AppTokens.borderWidth,
-        ),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primaryBorder, width: 1.2),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Created ${labels.length} unique ${labels.length == 1 ? 'label' : 'labels'}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: AppColors.successSoft,
+                  shape: BoxShape.circle,
                 ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: AppColors.success,
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Created ${labels.length} unique ${labels.length == 1 ? 'label' : 'labels'}',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppTokens.spaceXs),
-          Text(
-            codes,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+          const SizedBox(height: AppTokens.spaceSm),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              codes,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+            ),
           ),
           const SizedBox(height: AppTokens.spaceMd),
           _A4ExportActionRow(
@@ -1121,9 +1200,26 @@ class _EmptyCatalogView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.cream.withValues(alpha: 0.75),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.qr_code_2_rounded,
+                size: 32,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
             Text(
               'Add a product before printing labels',
-              style: textTheme.titleLarge,
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppTokens.spaceSm),
